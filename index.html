@@ -2336,7 +2336,6 @@ const LEAD_KEY = 'ns_eng_lead', LEAD_MAX = 80, LEAD_CHARS = 700;
 const LEAD_FROM = [
   [/^https?:\/\/(?:www\.)?npr\.org\//,          '#storytext > p'],
   [/^https?:\/\/en\.yna\.co\.kr\//,             'article.story-news > p'],
-  [/^https?:\/\/(?:www\.)?bbc\.(?:co\.uk|com)\//, 'article [data-component="text-block"] p'],
 ];
 const LEAD_SKIP = /^(?:Stay up to date|Subscribe|Good morning\. You're reading|Sign up|Follow |Listen to|https?:)|newsletter/i;
 let engLeads = lsGetJSON(LEAD_KEY, {}), leadQueue = [], leadBusy = 0;
@@ -2378,7 +2377,7 @@ async function fetchPage(url) {
 async function loadLead(n) {
   try {
     const p = pickLead(await fetchPage(n.link), leadRule(n));
-    if (p.join(' ').length <= n.snippet.length) throw new Error('이 기사는 글로 된 본문이 짧거나 형식이 다릅니다.');
+    if (p.join(' ').length <= n.snippet.length) throw new Error('');   // 라디오 위주 기사 등은 요약만 조용히 보여준다
     engLeads[n.link] = {t: Date.now(), p};
     engLeads = Object.fromEntries(Object.entries(engLeads).sort((a, b) => b[1].t - a[1].t).slice(0, LEAD_MAX));
     lsSetJSON(LEAD_KEY, engLeads);
@@ -2405,7 +2404,7 @@ const leadWatch = new IntersectionObserver(list => {
 
 const needLead = n => !!leadRule(n) && !engLeads[n.link] && !leadMiss.has(n.link);
 const engBodyHtml = n => engBody(n).map(x => `<p>${engText(x)}</p>`).join('') + (needLead(n) ? '<p class="note">앞부분을 더 가져오는 중…</p>' :
-  leadMiss.has(n.link) ? `<p class="note" lang="ko">앞부분을 더 가져오지 못했습니다. ${escapeHtml(leadMiss.get(n.link))} <button class="link" data-lead>다시 시도</button></p>` : '');
+  leadMiss.get(n.link) ? `<p class="note" lang="ko">앞부분을 더 가져오지 못했습니다. ${escapeHtml(leadMiss.get(n.link))} <button class="link" data-lead>다시 시도</button></p>` : '');
 const engWordsHtml = n => keyWords(n).map(engWord).join('');
 
 function drawEngBody(el, n) {
