@@ -3,6 +3,7 @@
  *  1) 프록시: GET /?url=...   (뉴스 RSS, 시세, 실거래가, 법령)
  *  2) 예약 알림: 앱을 닫아도 텔레그램으로 알림
  *       매일 오전 9시(한국): 관심 아파트, 법령 개정, 뉴스 키워드
+ *       오전 8시 30분: 새 노동 판례·해석을 찾아 두었다가 9시 알림에 함께 보냄
  *       30분마다: 가격 알림
  *  설정 방법은 worker/README.md 참고. 키는 코드에 쓰지 말고 Cloudflare의 Secret으로 넣는다.
  */
@@ -45,7 +46,10 @@ export default {
   },
 
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(event.cron === '0 0 * * *' ? runDaily(env) : runPriceAlerts(env));
+    // 한 번에 보낼 수 있는 요청 수가 정해져 있어 노동 자료는 9시 확인과 나눈다.
+    // 8시 30분(UTC 23:30)은 국내외 장이 모두 닫혀 있어 가격 알림 대신 쓴다
+    const at = new Date(event.scheduledTime), isLabor = at.getUTCHours() === 23 && at.getUTCMinutes() === 30;
+    ctx.waitUntil(event.cron === '0 0 * * *' ? runDaily(env) : isLabor ? findLabor(env) : runPriceAlerts(env));
   },
 };
 
@@ -143,7 +147,7 @@ async function getJson(url) {
 /* ── 매일 아침 ───────────────────────────────────────────── */
 async function runDaily(env) {
   const sections = [];
-  for (const [name, check] of [['관심 아파트', checkApts], ['법령 개정', checkLaws]]) {
+  for (const [name, check] of [['관심 아파트', checkApts], ['법령 개정', checkLaws], ['새 노동 자료', laborLines]]) {
     try {
       const lines = await check(env);
       if (lines.length) sections.push(`[${name}]\n${lines.join('\n')}`);
@@ -241,6 +245,54 @@ async function checkLaws(env) {
   return lines;
 }
 
+/* 노동 판례·해석: index.html의 기본 조회(laborStreams)와 같아야 한다 */
+const LABOR_STREAMS = {
+  prec: ['근로기준법', '노동조합 및 노동관계조정법', '산업재해보상보험법', '근로자퇴직급여 보장법', '기간제 및 단시간근로자 보호 등에 관한 법률', '산업안전보건법'].map(JO => ['prec', {JO}]),
+  expc: [['moelCgmExpc', {}], ...['근로', '고용보험', '산업안전보건법'].map(query => ['expc', {query}])],
+  nlrc: [['nlrc', {}]],
+  comp: [['iaciac', {}], ['eiac', {}]],
+  decc: ['근로', '고용', '산업재해', '산재보험'].map(query => ['decc', {query}]),
+};
+const LABOR_LABEL = {prec: '판례', expc: '행정해석', nlrc: '노동위원회', comp: '산재·고용보험', decc: '행정심판'};
+const LABOR_KEEP = 7 * 86400000;
+
+async function fetchLabor(env, target, params) {
+  const data = await getJson(`http://www.law.go.kr/DRF/lawSearch.do?OC=${encodeURIComponent(env.LAW_OC)}&type=JSON&${new URLSearchParams({target, sort: 'ddes', display: 20, page: 1, ...params})}`);
+  if (typeof data?.result === 'string') throw new Error(data.result);
+  const root = Object.values(data || {}).find(v => v && typeof v === 'object');
+  const raw = Object.values(root || {}).find(v => v && typeof v === 'object');
+  const pick = (it, keys) => String(keys.map(k => it[k]).find(v => v !== undefined && v !== null && v !== '') ?? '');
+  return (Array.isArray(raw) ? raw : raw ? [raw] : []).map(it => {
+    const id = String(it[Object.keys(it).find(k => /일련번호$/.test(k))] || '').replace(/[^\w-]/g, '');
+    const date = pick(it, ['선고일자', '회신일자', '해석일자', '결정일자', '의결일자', '판정일자', '의결일', '등록일']).replace(/\D/g, '');
+    return {id: id && `${target}|${id}`, title: pick(it, ['사건명', '안건명', '제목', '사건']).replace(/<[^>]*>/g, '').trim() || '제목 없음', date: date.length === 8 && +date ? date : ''};
+  }).filter(it => it.id);
+}
+
+// 앱에서 노동 판례·해석을 한 번 열면 기준 목록이 생기고, 그 뒤로 처음 보는 번호가 새 자료다
+async function findLabor(env) {
+  if (!env.LAW_OC) return;
+  const store = await readStore(env, 'labor_seen'), update = {}, now = Date.now();
+  await Promise.all(Object.entries(store.items).filter(([k]) => LABOR_STREAMS[k]).map(async ([k, {d: cur}]) => {
+    try {
+      const items = [...new Map((await Promise.all(LABOR_STREAMS[k].map(([t, p]) => fetchLabor(env, t, p)))).flat().map(it => [it.id, it])).values()];
+      const known = new Set(cur.ids), fresh = items.filter(it => !known.has(it.id) && (!it.date || it.date >= cur.min)).sort((a, b) => b.date.localeCompare(a.date));
+      if (!fresh.length) return;
+      const news = [...fresh.map(it => ({...it, at: now, w: 1})), ...cur.news].filter(n => now - n.at < LABOR_KEEP).slice(0, 60);
+      update[k] = {...cur, ids: [...fresh.map(it => it.id), ...cur.ids].slice(0, 600), news, seen: false};
+    } catch (e) { console.error('노동 자료', k, e.message); }
+  }));
+  if (Object.keys(update).length) await writeStore(env, 'labor_seen', store, {update});
+}
+
+async function laborLines(env) {
+  const store = await readStore(env, 'labor_seen'), since = Date.now() - 2 * 3600000;
+  return Object.values(store.items).filter(x => !x.d.seen).flatMap(({d}) => {
+    const news = d.news.filter(n => n.w && n.at > since);
+    return news.length ? [`${LABOR_LABEL[d.k]} ${news.length}건`, ...news.slice(0, 3).map(n => `- ${n.title}${n.date ? ` (${ymd(n.date)})` : ''}`)] : [];
+  });
+}
+
 const NEWS_FEEDS = [
   'https://www.yna.co.kr/rss/news.xml',
   'https://www.yna.co.kr/rss/politics.xml',
@@ -315,6 +367,10 @@ async function selfCheck(env) {
   await run('법령', async () => {
     const d = await getJson(`http://www.law.go.kr/DRF/lawSearch.do?OC=${encodeURIComponent(env.LAW_OC || '')}&target=law&type=JSON&query=${encodeURIComponent('민법')}&display=1`);
     if (!d?.LawSearch?.law) throw new Error('응답에 법령이 없습니다. LAW_OC를 확인해 주세요');
+  });
+  for (const [k, label] of Object.entries(LABOR_LABEL)) await run(`노동 ${label}`, async () => {
+    const [t, p] = LABOR_STREAMS[k][0], list = await fetchLabor(env, t, p);
+    if (!list.length) throw new Error('자료가 없습니다. 법제처 OPEN API 신청에 이 자료가 있는지 확인해 주세요');
   });
   await run('텔레그램', () => sendTelegram(env, 'NEWSTAND 알림 연결을 확인했습니다.'));
   return out;
