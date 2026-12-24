@@ -224,7 +224,9 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 }
 .news-rail{margin:-4px -8px 0 -14px;padding:4px 8px 0 14px;}
 .news-rail h2{font-size:13px;color:var(--fg-3);font-weight:600;margin:20px 0 6px;letter-spacing:0;}
-.src-list{display:grid;}
+.src-list{display:grid;} .press-toggle{display:none;} .by-more{color:var(--brand);font-weight:600;}
+.src-list .src-group{display:block;margin:12px 0 2px -10px;padding:2px 10px;font-size:12px;font-weight:600;color:var(--fg-3);} .src-list button.src-group:hover{color:var(--brand);background:none;}
+.src-list .src-manage{margin-top:12px;font-size:13px;color:var(--fg-3);} .src-list .off{color:var(--fg-3);text-decoration:line-through;} .src-list .off small{text-decoration:none;}
 .src-list button{text-align:left;padding:5px 10px;margin-left:-10px;border-radius:6px;font-size:14px;color:var(--fg-2);}
 .src-list button:hover{color:var(--fg);background:var(--sunken);}
 .src-list button{display:flex;justify-content:space-between;gap:8px;align-items:center;} .src-list small{font-size:12px;font-weight:400;color:var(--fg-3);font-variant-numeric:tabular-nums;} .news-more{display:block;margin:20px auto 0;}
@@ -567,9 +569,11 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
   .side-scroll{position:static;max-height:none;overflow:visible;}
   .news-rail{margin:0;padding:0;min-width:0;}
   .news-rail h2{display:none;}
-  .src-list,#keyword-filters{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none;margin:10px calc(var(--gutter)*-1) 0;padding:0 var(--gutter);}
+  #keyword-filters{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none;margin:10px calc(var(--gutter)*-1) 0;padding:0 var(--gutter);}
   .src-list button{margin:0;flex-shrink:0;padding:0 12px;min-height:34px;border:1px solid var(--line);background:var(--surface);font-size:13px;}
   .src-list button.active{border-color:var(--brand);}
+  .press-toggle{display:inline-flex;align-items:center;gap:8px;margin-top:10px;} .press-toggle b{color:var(--brand);} .press-toggle::after{content:'';width:7px;height:7px;border-right:2px solid var(--fg-3);border-bottom:2px solid var(--fg-3);transform:translateY(-2px) rotate(45deg);} .press-toggle[aria-expanded=true]::after{transform:translateY(2px) rotate(-135deg);}
+  .src-list{display:none;} .src-list.open{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;} .src-list button:not(.src-group){min-height:38px;} .src-list .src-group{flex-basis:100%;margin:6px 0 0;padding:0;min-height:0;border:0;background:none;} .src-list .note{flex-basis:100%;} .src-list .src-manage{border:0;background:none;margin:4px 0 0;flex-basis:100%;padding:0;}
   #keyword-filters .chip{flex-shrink:0;min-height:34px;}
   .re-layout,.law-home,.mm-grid,.td-layout{grid-template-columns:minmax(0,1fr);}
   .law-cols{gap:16px;}
@@ -761,6 +765,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
         </form>
       </div>
       <h2>매체</h2>
+      <button class="btn press-toggle" id="press-toggle" aria-expanded="false" aria-controls="source-filters">매체 <b id="press-toggle-label">전체</b></button>
       <div class="src-list" id="source-filters"></div>
     </aside>
     <div>
@@ -1270,15 +1275,15 @@ create policy "anon all" on user_settings for all using (true) with check (true)
 /* ── RSS FEEDS ─────────────────────────────────────────── */
 const RSS_FEEDS = [
   // 연합뉴스 (세분화)
-  {name:'연합-최신', url:'https://www.yna.co.kr/rss/news.xml',          topic:'최신'},
-  {name:'연합-정치', url:'https://www.yna.co.kr/rss/politics.xml',      topic:'정치'},
-  {name:'연합-경제', url:'https://www.yna.co.kr/rss/economy.xml',       topic:'경제'},
-  {name:'연합-마켓', url:'https://www.yna.co.kr/rss/market.xml',        topic:'마켓'},
-  {name:'연합-산업', url:'https://www.yna.co.kr/rss/industry.xml',      topic:'산업'},
-  {name:'연합-사회', url:'https://www.yna.co.kr/rss/society.xml',       topic:'사회'},
-  {name:'연합-세계', url:'https://www.yna.co.kr/rss/international.xml', topic:'세계'},
-  {name:'연합-문화', url:'https://www.yna.co.kr/rss/culture.xml',       topic:'문화'},
-  {name:'연합-건강', url:'https://www.yna.co.kr/rss/health.xml',        topic:'건강'},
+  {name:'연합뉴스', url:'https://www.yna.co.kr/rss/news.xml',          topic:'최신'},
+  {name:'연합뉴스', url:'https://www.yna.co.kr/rss/politics.xml',      topic:'정치'},
+  {name:'연합뉴스', url:'https://www.yna.co.kr/rss/economy.xml',       topic:'경제'},
+  {name:'연합뉴스', url:'https://www.yna.co.kr/rss/market.xml',        topic:'주식'},
+  {name:'연합뉴스', url:'https://www.yna.co.kr/rss/industry.xml',      topic:'산업'},
+  {name:'연합뉴스', url:'https://www.yna.co.kr/rss/society.xml',       topic:'사회'},
+  {name:'연합뉴스', url:'https://www.yna.co.kr/rss/international.xml', topic:'세계'},
+  {name:'연합뉴스', url:'https://www.yna.co.kr/rss/culture.xml',       topic:'문화'},
+  {name:'연합뉴스', url:'https://www.yna.co.kr/rss/health.xml',        topic:'건강'},
   // 한국경제
   {name:'한국경제', url:'https://www.hankyung.com/feed/economy',        topic:'경제'},
   {name:'한국경제', url:'https://www.hankyung.com/feed/finance',        topic:'금융'},
@@ -1310,6 +1315,13 @@ const RSS_FEEDS = [
   {name:'SBS',        url:'https://news.sbs.co.kr/news/SectionRssFeed.do?sectionId=02&plink=RSSREADER', topic:'경제', extra:true},
   {name:'SBS',        url:'https://news.sbs.co.kr/news/SectionRssFeed.do?sectionId=03&plink=RSSREADER', topic:'사회', extra:true},
   {name:'ZDNet',      url:'https://feeds.feedburner.com/zdkorea',                 topic:'기술', extra:true},
+];
+
+const PRESS_GROUPS = [
+  ['종합', ['연합뉴스', '연합뉴스TV', '뉴시스', 'SBS', '경향신문', '동아일보', '조선일보', '한겨레', '오마이뉴스']],
+  ['경제', ['한국경제', '매일경제', '이데일리', '조선비즈']],
+  ['IT',   ['전자신문', 'ZDNet', '블로터']],
+  ['노동', ['매일노동뉴스']],
 ];
 
 const ENG_FEEDS = [
@@ -1512,7 +1524,6 @@ try { Object.keys(localStorage).filter(k => /^ns_feed_[\w+/=]{32}$/.test(k)).for
 const FEED_CACHE_TTL   = 25 * 60 * 1000; // 25분 로컬 캐시
 
 let allNews          = [];
-let currentSource    = 'all';
 let currentKeyword   = 'all';
 let newsSearchQuery  = '';
 let currentModalType = 'investment';
@@ -2035,6 +2046,16 @@ function isFunNews(title, link, cats = []) {
   return FUN_TITLE.test(title) && !FUN_KEEP.test(title);
 }
 
+// 요약에서 저작권 안내, 발신지와 기자 이름, 이메일을 뺀다
+function leadText(list) {
+  for (const raw of list) {
+    const x = plainText(raw || '').replace(/\s*\(Image credit:.*$/s, '').replace(/\s*◎ ?공감언론.*$/s, '').replace(/^후속 ?기사가 이어집니다\.?/, '')
+      .replace(/^[\[(][^\])]{0,20}(?:뉴시스|연합뉴스|지디넷코리아)[\])]\s*/, '').replace(/^[가-힣·,\s]{2,40}(?:기자|특파원)\s?=\s*/, '').trim();
+    if (x && !/^(?:ⓒ|©|▶|☞|Copyright)/i.test(x)) return x;
+  }
+  return '';
+}
+
 function parseXmlItems(xml, en) {
   const doc   = new DOMParser().parseFromString(xml, 'text/xml');
   // RSS 2.0: <item>, Atom: <entry>
@@ -2058,7 +2079,7 @@ function parseXmlItems(xml, en) {
     return {
       title:   plainText(g('title')),
       link,
-      snippet: plainText(cd?.textContent || g('description') || g('summary') || g('content')).replace(/\s*\(Image credit:.*$/s, '').slice(0, en ? 400 : 120),
+      snippet: leadText([cd?.textContent, g('description'), g('summary'), g('content')]).slice(0, en ? 400 : 120),
       pubDate,
     };
   });
@@ -2205,7 +2226,7 @@ async function loadAllNews(forceRefresh = false) {
 
   /* 캐시 즉시 표시 */
   if (newsCache && !forceRefresh) {
-    allNews = newsCache;
+    allNews = unhidden(newsCache);
     renderNews();
     updateTicker();
     const age = Math.round((Date.now() - newsCacheTime) / 1000);
@@ -2230,12 +2251,62 @@ async function loadAllNews(forceRefresh = false) {
 
 const FEED_DOWN_KEY = 'ns_feed_down', FEED_DOWN_TTL = 6 * 3600000;   // 응답 없는 매체는 6시간 뒤 다시 시도한다
 
+/* 매체 고르기: 고른 매체는 이 기기에만, 숨긴 매체는 기기 간에 함께 저장한다 */
+const PRESS_PICK_KEY = 'ns_press_pick', PRESS_HIDE_KEY = 'ns_press_hide';
+let pressPick = new Set(lsGetJSON(PRESS_PICK_KEY, [])), pressHide = lsGetJSON(PRESS_HIDE_KEY, []), pressEdit = false;
+const unhidden = list => pressHide.length ? list.filter(n => !pressHide.includes(n.source)) : list;
+const pickedIn = list => new Set(list.map(n => n.source).filter(x => pressPick.has(x)));
+
+// 고른 매체의 기사가 하나도 없으면 빈 화면 대신 전체를 보여준다
+function pickPress(list) {
+  const on = pickedIn(list);
+  return on.size ? list.filter(n => on.has(n.source)) : list;
+}
+
 function renderSources() {
-  const en = newsLang === 'en', feeds = en ? ENG_FEEDS : RSS_FEEDS, list = en ? engNews : allNews, count = {};
-  list.forEach(n => count[n.source] = (count[n.source] || 0) + 1);
-  const names = [...new Set(feeds.map(f => f.name))].filter(n => !list.length || count[n]);
-  document.getElementById('source-filters').innerHTML = [['all', '전체 매체'], ...names.map(n => [n, n.replace('-', ' ')])].map(([k, l]) =>
-    `<button class="filter-btn ${k === currentSource ? 'active' : ''}" data-source="${k}">${l}<small>${k === 'all' ? list.length || '' : count[k] || ''}</small></button>`).join('');
+  const en = newsLang === 'en', feeds = en ? ENG_FEEDS : RSS_FEEDS, raw = (en ? engAll : newsCache) || [], list = unhidden(raw), on = pickedIn(list), count = {};
+  raw.forEach(n => count[n.source] = (count[n.source] || 0) + 1);
+  const known  = [...new Set(feeds.map(f => f.name))], hidden = known.filter(n => pressHide.includes(n));
+  const names  = known.filter(n => pressEdit ? count[n] || hidden.includes(n) : !hidden.includes(n) && (!raw.length || count[n]));
+  const groups = en ? [['', names]] : PRESS_GROUPS.map(([g, all]) => [g, all.filter(n => names.includes(n))]).filter(x => x[1].length);
+  const row = n => pressEdit
+    ? `<button class="src-edit ${hidden.includes(n) ? 'off' : ''}" data-hide="${n}" aria-pressed="${!hidden.includes(n)}">${n}<small>${hidden.includes(n) ? '숨김' : '보임'}</small></button>`
+    : `<button class="${on.has(n) ? 'active' : ''}" aria-pressed="${on.has(n)}" data-source="${n}">${n}<small>${count[n] || ''}</small></button>`;
+  document.getElementById('source-filters').innerHTML =
+    (pressEdit ? '<p class="note">누르면 숨기거나 다시 보입니다.</p>' : `<button class="${on.size ? '' : 'active'}" aria-pressed="${!on.size}" data-source="all">전체 매체<small>${list.length || ''}</small></button>`) +
+    groups.map(([g, ns]) => (!g ? '' : pressEdit || ns.length < 2 ? `<span class="src-group">${g}</span>` : `<button class="src-group" data-group="${g}" title="${g} 매체 모두 고르기">${g}</button>`) + ns.map(row).join('')).join('') +
+    `<button class="link src-manage" data-manage>${pressEdit ? '완료' : hidden.length ? `숨긴 매체 ${hidden.length}곳` : '숨길 매체 고르기'}</button>`;
+  const first = names.find(n => on.has(n));
+  document.getElementById('press-toggle-label').textContent = on.size ? first + (on.size > 1 ? ` 외 ${on.size - 1}곳` : '') : '전체';
+}
+
+function setPressPick(names) {
+  pressPick = new Set(names);
+  lsSetJSON(PRESS_PICK_KEY, [...pressPick]);
+  newsLimit = NEWS_PAGE;
+  renderSources();
+  renderNewsList();
+}
+
+function applyPressHide() {
+  allNews = unhidden(newsCache || []);
+  engNews = unhidden(engAll);
+  renderSources();
+  if (allNews.length || engNews.length) renderNewsList();
+  updateTicker();
+  todaySoon();
+}
+
+function togglePressHide(name) {
+  const known = (newsLang === 'en' ? ENG_FEEDS : RSS_FEEDS).map(f => f.name), raw = (newsLang === 'en' ? engAll : newsCache) || [];
+  if (pressHide.includes(name)) pressHide = pressHide.filter(n => n !== name);
+  else {
+    if (!raw.some(n => known.includes(n.source) && n.source !== name && !pressHide.includes(n.source))) { showToast('한 곳은 남겨 두어야 합니다'); return; }
+    pressHide = [...pressHide, name];
+  }
+  lsSetJSON(PRESS_HIDE_KEY, pressHide);
+  syncSoon('press_hide');
+  applyPressHide();
 }
 
 async function _fetchAndUpdate(forceRefresh = false) {
@@ -2243,7 +2314,7 @@ async function _fetchAndUpdate(forceRefresh = false) {
   const show = lists => {
     newsCache     = sortNews(dedup(lists.flat()));
     newsCacheTime = Date.now();
-    allNews       = newsCache;
+    allNews       = unhidden(newsCache);
     renderNews();
     updateTicker();
     todaySoon();
@@ -2332,7 +2403,7 @@ radioAudio.addEventListener('error', () => {
 });
 
 /* ── 영어 뉴스 ───────────────────────────────────────────── */
-let newsLang = 'ko', engNews = [], engReq = 0, vocabMap = null, engShown = [];
+let newsLang = 'ko', engNews = [], engAll = [], engReq = 0, vocabMap = null, engShown = [];
 const ENG_PAGE = 12, ENG_WORDS = 6, dictCache = new Map();
 const renderNewsList = () => newsLang === 'en' ? renderEnglish() : renderNews();
 
@@ -2340,7 +2411,7 @@ function setNewsLang(lang) {
   if (lang === newsLang) return;
   window.speechSynthesis?.cancel();
   newsWord = ''; document.getElementById('news-cloud').hidden = lang === 'en';
-  newsLang = lang; currentSource = 'all'; newsLimit = NEWS_PAGE;
+  newsLang = lang; pressEdit = false; newsLimit = NEWS_PAGE;
   document.getElementById('tab-news').classList.toggle('eng', lang === 'en');
   document.querySelectorAll('#news-lang button').forEach(b => { b.classList.toggle('active', b.dataset.lang === lang); b.setAttribute('aria-pressed', b.dataset.lang === lang); });
   renderSources();
@@ -2362,7 +2433,8 @@ async function loadEnglish(force = false) {
   btn.classList.add('spinning');
   const lists = [], draw = () => {
     if (req !== engReq) return;
-    engNews = sortNews(dedup(lists.flat()));
+    engAll  = sortNews(dedup(lists.flat()));
+    engNews = unhidden(engAll);
     if (newsLang === 'en') { renderSources(); renderEnglish(); }
   };
   await loadVocab();
@@ -2488,7 +2560,7 @@ function drawEngBody(el, n) {
 
 function renderEnglish() {
   leadWatch.disconnect(); leadQueue = [];
-  const list = engNews.filter(n => (currentSource === 'all' || n.source === currentSource) && (!newsSearchQuery || `${n.title} ${n.snippet}`.toLowerCase().includes(newsSearchQuery)));
+  const list = pickPress(engNews).filter(n => (!newsSearchQuery || `${n.title} ${n.snippet}`.toLowerCase().includes(newsSearchQuery)));
   engShown = list.slice(0, newsLimit / NEWS_PAGE * ENG_PAGE);
   document.getElementById('news-count').textContent = list.length;
   document.getElementById('news-more').hidden = list.length <= engShown.length;
@@ -2750,15 +2822,14 @@ document.getElementById('news-cloud').addEventListener('click', e => {
 
 function renderNews() {
   if (newsLang === 'en') return;
-  let filtered = allNews;
-  if (currentSource !== 'all')  filtered = filtered.filter(n => n.source === currentSource);
+  let filtered = pickPress(allNews);
   if (currentKeyword !== 'all') filtered = filtered.filter(n => matchesKeyword(n, currentKeyword));
   if (newsSearchQuery) {
     filtered = filtered.filter(n => ((n.title||'') + ' ' + (n.snippet||'')).toLowerCase().includes(newsSearchQuery));
   }
   const hits = renderCloud(filtered);
   if (newsWord) filtered = hits;
-  const groups = groupNews(filtered.slice(0, 400)), topN = groups.slice(0, newsLimit);
+  const groups = mixPress(groupNews(filtered.slice(0, 400))), topN = groups.slice(0, newsLimit);
   const grid = document.getElementById('news-grid');
   document.getElementById('news-count').textContent = groups.length;
   document.getElementById('news-more').hidden = groups.length <= newsLimit;
@@ -2811,8 +2882,21 @@ function groupNews(items) {
   return groups;
 }
 
-const newsPress  = item => item.source.split('-')[0];
+const newsPress  = item => item.source;
 const newsAge    = item => { const d = item.pubDate && parsePubDate(item.pubDate); return d ? d : null; };
+
+// 시간순을 크게 흩뜨리지 않는 선에서 같은 매체가 가까이 붙지 않게 한다
+const MIX_SPAN = 3 * 3600000;
+function mixPress(groups) {
+  const rest = groups.map(g => ({g, at: newsAge(g.lead)?.getTime() || 0, press: newsPress(g.lead)})), out = [];
+  while (rest.length) {
+    const [x, y] = [out[out.length - 1]?.press, out[out.length - 2]?.press], near = z => rest[0].at - z.at < MIX_SPAN;
+    let i = rest.findIndex(z => near(z) && z.press !== x && z.press !== y);
+    if (i < 0) i = rest.findIndex(z => near(z) && z.press !== x);
+    out.push(rest.splice(Math.max(i, 0), 1)[0]);
+  }
+  return out.map(z => z.g);
+}
 
 function storyHtml({lead: item, others}, big, keyword = 'all') {
   const pd      = newsAge(item);
@@ -2820,14 +2904,15 @@ function storyHtml({lead: item, others}, big, keyword = 'all') {
   const attr    = `data-title="${escapeHtml(item.title)}" data-link="${encodeURIComponent(item.link)}"`;
   const snippet = highlightKeyword(item.snippet, keyword);
   const stocks  = detectStockTags((item.title||'') + ' ' + (item.snippet||''));
+  const also    = new Set(others.map(newsPress).filter(x => x !== newsPress(item))).size;
   const mine    = newsKeywords.filter(k => [item, ...others].some(n => matchesKeyword(n, k)));
   return `
     <article class="story ${big ? 'lead' : ''}">
-      <div class="story-by"><b>${escapeHtml(item.source.replace('-', ' '))}</b><span title="${exact}">${pd ? relativeTime(pd) : ''}</span>${mine.length ? `<span class="kw-hit">${mine.map(escapeHtml).join(', ')}</span>` : ''}</div>
+      <div class="story-by"><b>${escapeHtml(item.source)}</b>${also ? `<span class="by-more" title="같은 소식을 다룬 다른 매체 수">외 ${also}곳</span>` : ''}<span title="${exact}">${pd ? relativeTime(pd) : ''}</span>${mine.length ? `<span class="kw-hit">${mine.map(escapeHtml).join(', ')}</span>` : ''}</div>
       <h3><a href="${escapeHtml(item.link)}" target="_blank" rel="noopener">${highlightKeyword(item.title, keyword)}</a></h3>
       ${snippet ? `<p>${snippet}</p>` : ''}
       ${others.length ? `<details class="story-more"><summary>같은 소식 ${others.length}건</summary>${others.map(n =>
-        `<a href="${escapeHtml(n.link)}" target="_blank" rel="noopener"><b>${escapeHtml(n.source.replace('-', ' '))}</b>${escapeHtml(n.title)}</a>`).join('')}</details>` : ''}
+        `<a href="${escapeHtml(n.link)}" target="_blank" rel="noopener"><b>${escapeHtml(n.source)}</b>${escapeHtml(n.title)}</a>`).join('')}</details>` : ''}
       <div class="story-foot">
         ${stocks.map(s => `<button class="stock-tag" onclick="goToStock('${s.code}')" title="관심 종목에서 보기">${s.name}</button>`).join('')}
         <span class="story-save">
@@ -2896,7 +2981,7 @@ function checkNewsKeywords() {
 
 function updateTicker() {
   document.getElementById('ticker').innerHTML = topNews(18).map(g => g.lead).map(n =>
-    `<a href="${escapeHtml(n.link)}" target="_blank" rel="noopener"><b>${n.source.replace('-', ' ')}</b>${escapeHtml(n.title)}</a>`
+    `<a href="${escapeHtml(n.link)}" target="_blank" rel="noopener"><b>${escapeHtml(n.source)}</b>${escapeHtml(n.title)}</a>`
   ).join('');
 }
 
@@ -2910,13 +2995,24 @@ document.getElementById('news-grid').addEventListener('click', e => {
 
 /* ── FILTER EVENTS ───────────────────────────────────────── */
 document.getElementById('source-filters').addEventListener('click', e => {
-  const btn = e.target.closest('.filter-btn');
-  if (!btn) return;
-  document.querySelectorAll('#source-filters .filter-btn').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  currentSource = btn.dataset.source;
-  newsLimit = NEWS_PAGE;
-  renderNewsList();
+  const b = e.target.closest('button');
+  if (!b) return;
+  const {source, group, hide} = b.dataset;
+  if (hide) { togglePressHide(hide); return; }
+  if ('manage' in b.dataset) { pressEdit = !pressEdit; renderSources(); return; }
+  if (source === 'all') { setPressPick([]); return; }
+  if (group) {
+    const names = PRESS_GROUPS.find(x => x[0] === group)[1].filter(n => allNews.some(x => x.source === n));
+    const all = names.every(n => pressPick.has(n));
+    setPressPick(all ? [...pressPick].filter(n => !names.includes(n)) : [...pressPick, ...names]);
+    return;
+  }
+  setPressPick(pressPick.has(source) ? [...pressPick].filter(n => n !== source) : [...pressPick, source]);
+});
+
+document.getElementById('press-toggle').addEventListener('click', e => {
+  const open = document.getElementById('source-filters').classList.toggle('open');
+  e.currentTarget.setAttribute('aria-expanded', open);
 });
 
 document.getElementById('keyword-filters').addEventListener('click', e => {
@@ -2984,6 +3080,7 @@ const SYNC_STORES = {
   labor_seen:    {label:'노동 자료 확인 기록', ls:'ns_labor_seen', id: x => x.k,                             get: () => laborSeen,      set: v => { laborSeen = v; },      render: () => todaySoon()},
   price_alerts:  {label:'가격 알림',     ls:'ns_price_alerts',  id: a => `${a.code}|${a.cond}`,             get: () => priceAlerts,    set: v => { priceAlerts = v; },    render: () => { updateAlertBadge(); renderAlertList(); }},
   news_keywords: {label:'뉴스 키워드',   ls:'ns_news_keywords', id: k => k,                                  get: () => newsKeywords,   set: v => { newsKeywords = v; },   render: () => { renderNewsKeywords(); renderNews(); }},
+  press_hide:    {label:'숨긴 매체',     ls:'ns_press_hide',    id: k => k,                                  get: () => pressHide,      set: v => { pressHide = v; },      render: () => applyPressHide()},
   post_view:     {label:'글 관점',       ls:'ns_post_view',     id: () => 'view',                           get: () => postView,       set: v => { postView = v.slice(0, 1); }, render: () => { const el = document.getElementById('essay-view'); if (el && el !== document.activeElement) el.value = essayView(); }},
   pf_history:    {label:'자산 기록',     ls:'ns_pf_history',    id: h => h.d,                                get: () => pfHistory,      set: v => { pfHistory = v.sort((a,b) => a.d.localeCompare(b.d)); }, render: () => renderPfTrend()},
   journal:       {label:'투자일지',      ls:'ns_journal',       id: j => String(j.id),                      get: () => journalEntries, set: v => { journalEntries = v; }, render: () => renderJournal()},
