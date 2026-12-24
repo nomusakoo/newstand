@@ -199,6 +199,8 @@ select.field{width:auto;min-height:34px;padding:4px 8px;font-size:13px;}
 .row .m span+span::before,.facts span+span::before{content:"";display:inline-block;width:1px;height:10px;background:var(--line-2);margin:0 9px;vertical-align:-1px;}
 
 /* ── 데이터 표 ── */
+tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-weight:400;}
+.void-tag{font-size:12px;font-weight:600;color:var(--danger);margin-right:8px;}
 .tbl-wrap{overflow-x:auto;}
 .tbl{width:100%;border-collapse:collapse;font-size:13px;}
 .tbl th{font-size:12px;font-weight:600;color:var(--fg-3);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line-2);white-space:nowrap;}
@@ -1010,10 +1012,11 @@ select.field{width:auto;min-height:34px;padding:4px 8px;font-size:13px;}
       <span class="set-status" id="law-oc-status"></span>
     </section>
     <section>
-      <h3>Supabase <small>인사이트·포트폴리오 저장 (추천)</small></h3>
+      <h3>Supabase <small>인사이트·포트폴리오 저장, 기기 간 동기화 (추천)</small></h3>
       <div class="fg"><label for="cfg-sb-url">Project URL</label><input class="field" type="text" id="cfg-sb-url" placeholder="https://xxxx.supabase.co"></div>
       <div class="fg"><label for="cfg-sb-key">anon (public) key</label><input class="field" type="text" id="cfg-sb-key"></div>
       <span class="set-status" id="sb-status"></span>
+      <p class="note" id="sync-status"></p>
       <details style="margin-top:8px">
         <summary>처음 한 번 실행할 테이블 생성 SQL</summary>
         <pre><code>create table insights (
@@ -1027,7 +1030,15 @@ select.field{width:auto;min-height:34px;padding:4px 8px;font-size:13px;}
   created_at timestamptz default now()
 );
 alter table insights enable row level security;
-create policy "anon all" on insights for all using (true) with check (true);</code></pre>
+create policy "anon all" on insights for all using (true) with check (true);
+
+create table if not exists user_settings (
+  key text primary key,
+  value jsonb,
+  updated_at timestamptz default now()
+);
+alter table user_settings enable row level security;
+create policy "anon all" on user_settings for all using (true) with check (true);</code></pre>
       </details>
     </section>
     <section>
@@ -2081,6 +2092,112 @@ async function sbLoadSetting(key) {
   } catch(e) { console.warn('sbLoadSetting 실패:', e); return null; }
 }
 
+/* ── 기기 간 동기화 ───────────────────────────────────────
+   목록을 통째로 덮어쓰면 다른 기기에서 넣은 항목이 사라지므로, 항목마다 수정 시각을 두고
+   병합한다. user_settings 한 행 = {items: {id: {t, d}}, del: {id: 지운 시각}} */
+const SYNC_META_KEY = 'ns_sync_meta';
+const SYNC_DEL_KEEP = 180 * 86400000;
+const SYNC_STORES = {
+  watched_apts:  {label:'관심 아파트',   ls:'ns_watched_apts',  id: w => `${w.guCode}|${w.dong}|${w.name}`, get: () => watchedApts,    set: v => { watchedApts = v; },    render: () => renderWatchList()},
+  law_favorites: {label:'법령 즐겨찾기', ls:'ns_law_favorites', id: f => String(f.lawId || f.name),         get: () => lawFavorites,   set: v => { lawFavorites = v; },   render: () => renderLawFavList()},
+  price_alerts:  {label:'가격 알림',     ls:'ns_price_alerts',  id: a => `${a.code}|${a.cond}`,             get: () => priceAlerts,    set: v => { priceAlerts = v; },    render: () => { updateAlertBadge(); renderAlertList(); }},
+  journal:       {label:'투자일지',      ls:'ns_journal',       id: j => String(j.id),                      get: () => journalEntries, set: v => { journalEntries = v; }, render: () => renderJournal()},
+};
+const syncTimers = {}, syncChains = {};
+let syncLast = {at: 0, err: ''};
+
+// 저장된 값과 메타를 견주어 바뀐 항목에 시각을 매긴다
+function syncLocalDoc(name) {
+  const store = SYNC_STORES[name], meta = lsGetJSON(SYNC_META_KEY, {}), now = Date.now();
+  const first = !meta[name], prev = meta[name] || {t: {}, del: {}}, doc = {items: {}, del: {...prev.del}};
+  store.get().forEach(d => {
+    const id = store.id(d), json = JSON.stringify(d), old = prev.t[id];
+    doc.items[id] = {t: old && old[1] === json ? old[0] : first ? 1 : now, d};
+    delete doc.del[id];
+  });
+  Object.keys(prev.t).forEach(id => { if (!doc.items[id]) doc.del[id] = now; });
+  return doc;
+}
+
+function syncSaveMeta(name, doc) {
+  const meta = lsGetJSON(SYNC_META_KEY, {});
+  meta[name] = {t: Object.fromEntries(Object.entries(doc.items).map(([id, x]) => [id, [x.t, JSON.stringify(x.d)]])), del: doc.del};
+  lsSetJSON(SYNC_META_KEY, meta);
+}
+
+function mergeSyncDocs(a, b) {
+  const out = {items: {}, del: {}}, cut = Date.now() - SYNC_DEL_KEEP;
+  for (const src of [a, b]) for (const [id, t] of Object.entries(src?.del || {})) if (t > cut) out.del[id] = Math.max(t, out.del[id] || 0);
+  for (const src of [a, b]) for (const [id, x] of Object.entries(src?.items || {})) {
+    const cur = out.items[id];
+    if (!cur || x.t > cur.t || (x.t === cur.t && JSON.stringify(x.d) > JSON.stringify(cur.d))) out.items[id] = x;
+  }
+  for (const [id, t] of Object.entries(out.del)) {
+    if (!out.items[id]) continue;
+    if (out.items[id].t > t) delete out.del[id]; else delete out.items[id];
+  }
+  return out;
+}
+
+const syncStable = doc => JSON.stringify([doc?.items, doc?.del].map(o => Object.entries(o || {}).sort(([x], [y]) => x < y ? -1 : 1)));
+
+// 읽기 실패와 "아직 없음"을 구분해야 원격 자료를 덮어쓰지 않는다
+async function syncFetchRemote(name) {
+  const res = await fetch(`${getSbCfg().url}/rest/v1/user_settings?key=eq.${name}&limit=1`, {headers: sbHeaders(), cache: 'no-store'});
+  if (!res.ok) throw new Error(res.status === 404 ? 'user_settings 테이블이 없습니다' : `HTTP ${res.status}`);
+  return (await res.json())[0]?.value ?? null;
+}
+
+async function syncStoreNow(name) {
+  const store = SYNC_STORES[name];
+  try {
+    const remote = await syncFetchRemote(name);
+    const local  = syncLocalDoc(name), merged = mergeSyncDocs(local, remote);
+    if (syncStable(merged) !== syncStable(local)) {
+      const order = Object.keys(local.items);
+      const ids = [...order.filter(id => merged.items[id]), ...Object.keys(merged.items).filter(id => !local.items[id])];
+      store.set(ids.map(id => merged.items[id].d));
+      lsSetJSON(store.ls, store.get());
+      store.render();
+    }
+    syncSaveMeta(name, merged);
+    if (syncStable(merged) !== syncStable(remote) && !await sbSaveSetting(name, merged)) throw new Error('저장하지 못했습니다');
+    syncLast = {at: Date.now(), err: ''};
+  } catch(e) {
+    console.warn(`[동기화] ${store.label}:`, e.message);
+    syncLast = {...syncLast, err: `${store.label}: ${e.message}`};
+  }
+  renderSyncStatus();
+}
+
+// 같은 목록의 동기화는 한 번에 하나씩 차례로 돈다
+function syncStore(name) {
+  if (!getSbCfg()) return Promise.resolve();
+  return syncChains[name] = (syncChains[name] || Promise.resolve()).then(() => syncStoreNow(name));
+}
+
+function syncSoon(name) {
+  syncSaveMeta(name, syncLocalDoc(name));
+  clearTimeout(syncTimers[name]);
+  syncTimers[name] = setTimeout(() => syncStore(name), 600);
+}
+
+const syncAll = () => Promise.all(Object.keys(SYNC_STORES).map(syncStore));
+
+function renderSyncStatus() {
+  const el = document.getElementById('sync-status');
+  if (!el) return;
+  el.textContent = !getSbCfg() ? '연결하면 관심 아파트, 법령 즐겨찾기, 가격 알림, 투자일지가 모든 기기에서 같아집니다'
+    : syncLast.err ? `동기화하지 못했습니다 (${syncLast.err})`
+    : syncLast.at ? `기기 간 동기화됨, ${new Date(syncLast.at).toLocaleTimeString('ko-KR', {hour:'2-digit', minute:'2-digit'})}` : '동기화 중…';
+  el.style.color = syncLast.err && getSbCfg() ? 'var(--danger)' : '';
+}
+
+// 다른 기기에서 바꾼 내용은 화면으로 돌아올 때 받아온다
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && getSbCfg() && Date.now() - syncLast.at > 60000) syncAll();
+});
+
 /* ── GITHUB CONFIG (폴백용) ──────────────────────────────── */
 function saveGitHubConfig(owner, repo) {
   const cfg = lsGetJSON(LS_KEY, {});
@@ -2381,6 +2498,7 @@ function openWorkerModal() {
   const sbS = document.getElementById('sb-status');
   sbS.textContent = sbUrl ? 'Supabase 연결됨' : '미연결';
   sbS.style.color = sbUrl ? 'var(--brand)' : 'var(--fg-3)';
+  renderSyncStatus();
   // GitHub 필드 복원
   const cfg = lsGetJSON(LS_KEY, {});
   const c   = cfg.invest || cfg.blog || {};
@@ -2499,6 +2617,10 @@ function saveAllSettings() {
     autoLoadFromStorage('invest');
     autoLoadFromStorage('blog');
   }
+
+  syncLast = {at: 0, err: ''};
+  renderSyncStatus();
+  syncSettingsFromSb();
 
   setTimeout(closeWorkerModal, 700);
 }
@@ -2689,6 +2811,8 @@ function scheduleFinance() {
 
 /* ── INIT ────────────────────────────────────────────────── */
 function initApp() {
+  // 형식이 바뀌어 더는 쓰지 않는 실거래 캐시 정리
+  Object.keys(localStorage).filter(k => /^re_(trend\d*_)?\d{5}_\d{6}$/.test(k)).forEach(k => localStorage.removeItem(k));
   updateWorkerBtn(!!(localStorage.getItem('ns_worker_url')));
   const theme = localStorage.getItem('newsstand_theme');
   if (theme === 'light') document.documentElement.setAttribute('data-theme','light');
@@ -2706,6 +2830,7 @@ function initApp() {
 
 async function syncSettingsFromSb() {
   if (!getSbCfg()) return;
+  syncAll();
   try {
     const [stockUpdated, guUpdated] = await Promise.all([
       syncStockListFromSb(),
@@ -2911,28 +3036,16 @@ async function loadTodayGuTrades(code) {
 
   let failed = null;
   // 이번 달 + 전월 (월초에도 최근 30일치 대부분 확보)
-  const results = await Promise.all(recentYmList(2).map(async ym => {
-    const rawUrl = `${RE_API_BASE}/getRTMSDataSvcAptTrade?serviceKey=${reApiKey()}&pageNo=1&numOfRows=1000&LAWD_CD=${code}&DEAL_YMD=${ym}&_type=json`;
-    try {
-      const res = await fetch(`${workerUrl}?url=${encodeURIComponent(rawUrl)}`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = await res.json();
-      const rc   = json?.response?.header?.resultCode;
-      if (rc !== '000' && rc !== '00') throw new Error(json?.response?.header?.resultMsg || `오류코드 ${rc}`);
-      const items = json?.response?.body?.items?.item;
-      return !items ? [] : Array.isArray(items) ? items : [items];
-    } catch(e) {
-      console.warn(`[부동산 API] ${ym} 실패:`, e.message);
-      failed = e.message;
-      return [];
-    }
-  }));
-  const items = results.flat();
-  if (!items.length && failed) {
+  const results = await Promise.all(recentYmList(2).map(ym => fetchTradeMonth(code, ym, true).catch(e => {
+    console.warn(`[부동산 API] ${ym} 실패:`, e.message);
+    failed = e.message;
+    return [];
+  })));
+  const trades = liveTrades(results.flat());
+  if (!trades.length && failed) {
     list.innerHTML = stateBox(`실거래가를 불러오지 못했습니다 (${escapeHtml(failed)})`, '설정의 서비스 키와 Worker를 확인해 주세요.', 'sm err');
     return;
   }
-  const trades = parseTradeItems(items);
   todayTradesCache[code] = {ts: Date.now(), trades};
   renderTodayTrades(trades);
 }
@@ -2951,9 +3064,34 @@ function parseTradeItems(items) {
     roadNmBonbun: String(item.roadNmBonbun || '').trim(),
     roadNmBubun:  String(item.roadNmBubun || '').trim(),
     dealDate: `${item.dealYear}${String(item.dealMonth).padStart(2,'0')}${String(item.dealDay).padStart(2,'0')}`,
+    // 해제된 계약은 cdealType이 'O'로 온다
+    cancelled: String(item.cdealType || '').trim().toUpperCase() === 'O',
+    cancelDay: String(item.cdealDay || '').trim(),
   }))
   .filter(t => t.aptNm && t.amount > 0)
   .sort((a,b) => b.dealDate.localeCompare(a.dealDate));
+}
+
+// 시세 계산에는 해제되지 않은 거래만 쓴다
+const liveTrades = list => list.filter(t => !t.cancelled);
+
+// 한 자치구의 한 달치 매매 신고 (해제 거래 포함). 실패하면 예외를 던진다
+async function fetchTradeMonth(guCode, ym, fresh = false) {
+  const cacheKey = `re4_${guCode}_${ym}`;
+  const cached = fresh ? null : getTTLCache(cacheKey, RE_CACHE_TTL_MS);
+  if (cached) return cached;
+  const workerUrl = getWorkerUrl();
+  const rawUrl = `${RE_API_BASE}/getRTMSDataSvcAptTrade?serviceKey=${reApiKey()}&pageNo=1&numOfRows=1000&LAWD_CD=${guCode}&DEAL_YMD=${ym}&_type=json`;
+  const res = await fetch(workerUrl ? `${workerUrl}?url=${encodeURIComponent(rawUrl)}` : rawUrl);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const json = await res.json();
+  const rc   = json?.response?.header?.resultCode;
+  if (rc !== '000' && rc !== '00') throw new Error(json?.response?.header?.resultMsg || `오류코드 ${rc}`);
+  const items = json?.response?.body?.items?.item;
+  if (!items) return [];
+  const trades = parseTradeItems(Array.isArray(items) ? items : [items]);
+  setTTLCache(cacheKey, trades);
+  return trades;
 }
 
 // 지번/도로명 주소 조합 (도로명이 있으면 우선, 없으면 지번 주소로 대체)
@@ -3033,30 +3171,12 @@ async function loadTodayTrades() {
 
 /* ── 아파트 이름 검색 (서울 25개 자치구 전체 조회) ────────── */
 
-// 특정 자치구·특정 월들의 실거래 목록 조회 (loadAptList와 동일한 24시간 캐시 키 공유)
-async function fetchGuMonthsTrades(code, yyyymmList, workerUrl) {
+// 특정 자치구·특정 월들의 실거래 목록 (해제 거래 제외)
+async function fetchGuMonthsTrades(code, yyyymmList) {
   const all = [];
   for (const ym of yyyymmList) {
-    const cacheKey = `re_${code}_${ym}`;
-    const cached = getTTLCache(cacheKey, RE_CACHE_TTL_MS);
-    if (cached) { all.push(...cached); continue; }
-    const rawUrl = `${RE_API_BASE}/getRTMSDataSvcAptTrade?serviceKey=${reApiKey()}&pageNo=1&numOfRows=1000&LAWD_CD=${code}&DEAL_YMD=${ym}&_type=json`;
-    const url = `${workerUrl}?url=${encodeURIComponent(rawUrl)}`;
-    try {
-      const res  = await fetch(url);
-      if (!res.ok) continue;
-      const json = await res.json();
-      const rc   = json?.response?.header?.resultCode;
-      if (rc !== '000' && rc !== '00') continue;
-      const rawItems = json?.response?.body?.items?.item;
-      if (!rawItems) continue;
-      const items  = Array.isArray(rawItems) ? rawItems : [rawItems];
-      const parsed = parseTradeItems(items);
-      setTTLCache(cacheKey, parsed);
-      all.push(...parsed);
-    } catch(e) {
-      console.warn('[아파트 검색]', code, ym, e.message);
-    }
+    try { all.push(...liveTrades(await fetchTradeMonth(code, ym))); }
+    catch(e) { console.warn('[아파트 거래 조회]', code, ym, e.message); }
   }
   return all;
 }
@@ -3085,7 +3205,7 @@ async function searchApts() {
   for (let i = 0; i < ALL_GU_LIST.length; i += batchSize) {
     const batch = ALL_GU_LIST.slice(i, i + batchSize);
     await Promise.all(batch.map(async gu => {
-      const guTrades = await fetchGuMonthsTrades(gu.code, months, workerUrl);
+      const guTrades = await fetchGuMonthsTrades(gu.code, months);
       done++;
       statusEl.textContent = `서울 25개 자치구 검색 중… (${done}/${ALL_GU_LIST.length})`;
       const hit = guTrades.filter(t => t.aptNm.includes(query));
@@ -3131,7 +3251,14 @@ function openSearchAptDetail(idx) {
 
 /* ── 관심 아파트 등록/모니터링 ────────────────────────────── */
 
-function saveWatchedApts() { lsSetJSON(WATCH_KEY, watchedApts); }
+function saveWatchedApts() { lsSetJSON(WATCH_KEY, watchedApts); syncSoon('watched_apts'); }
+
+function notify(title, msgs) {
+  showToast(msgs[0] + (msgs.length > 1 ? ` 외 ${msgs.length - 1}건` : ''));
+  if ('Notification' in window && Notification.permission === 'granted') {
+    try { new Notification(title, {body: msgs.slice(0, 5).join('\n'), icon: '/favicon.ico'}); } catch(e) {}
+  }
+}
 
 function findWatchIdx(name, dong, guCode) {
   return watchedApts.findIndex(w => w.name===name && w.dong===dong && w.guCode===guCode);
@@ -3182,7 +3309,7 @@ async function openWatchedAptDetail(idx) {
     const d = new Date(now.getFullYear(), now.getMonth()+offset, 1);
     return `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}`;
   });
-  const trades = (await fetchGuMonthsTrades(w.guCode, months, workerUrl))
+  const trades = (await fetchGuMonthsTrades(w.guCode, months))
     .filter(t => t.aptNm === w.name && t.dong === w.dong);
   showAptDetail({
     name: w.name, dong: w.dong, built: trades[0]?.built || '',
@@ -3190,35 +3317,40 @@ async function openWatchedAptDetail(idx) {
   }, {code: w.guCode, name: w.guName});
 }
 
-async function checkWatchedApts() {
-  if (!watchedApts.length) return;
-  const workerUrl = localStorage.getItem('ns_worker_url') || '';
-  if (!workerUrl) return;
-  const now = new Date();
-  const ym  = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}`;
-  const byGu = {};
-  watchedApts.forEach((w,i) => { (byGu[w.guCode] = byGu[w.guCode] || []).push(i); });
+// 신고는 계약 후 30일까지 늦어질 수 있어 두 달치를 보고, 이미 본 거래(known)와 비교한다
+const tradeKey = t => [t.dealDate, t.amount, t.floor, t.area].join('|');
 
+function applyWatchTrades(w, trades) {
+  const hits = trades.filter(t => t.aptNm === w.name && t.dong === w.dong).sort((a,b) => b.dealDate.localeCompare(a.dealDate));
+  const live = liveTrades(hits), msgs = [];
+  const fresh = w.known ? live.filter(t => !w.known.includes(tradeKey(t))) : live.filter(t => t.dealDate > (w.lastDealDate || ''));
+  fresh.forEach(t => msgs.push(`${w.name} 신규 거래 ${fmtPrice(t.amount)} (${fmtYmd(t.dealDate)}, ${t.floor}층)`));
+  hits.filter(t => t.cancelled && w.known?.includes(tradeKey(t)))
+    .forEach(t => msgs.push(`${w.name} 거래 해제 ${fmtPrice(t.amount)} (${fmtYmd(t.dealDate)}, ${t.floor}층)`));
+  const known = live.map(tradeKey).sort();
+  const lastVoid = hits.some(t => t.cancelled && t.dealDate === w.lastDealDate && t.amount === w.lastAmount);
+  if (live[0] && (lastVoid || live[0].dealDate >= (w.lastDealDate || ''))) { w.lastDealDate = live[0].dealDate; w.lastAmount = live[0].amount; }
+  const changed = JSON.stringify(known) !== JSON.stringify(w.known);
+  w.known = known;
+  return {msgs, changed};
+}
+
+async function checkWatchedApts() {
+  if (!watchedApts.length || !getWorkerUrl()) return;
+  await syncStore('watched_apts');
   let changed = false;
-  for (const guCode of Object.keys(byGu)) {
-    const trades = await fetchGuMonthsTrades(guCode, [ym], workerUrl);
-    byGu[guCode].forEach(i => {
-      const w = watchedApts[i];
-      const hits = trades.filter(t => t.aptNm === w.name && t.dong === w.dong);
-      if (!hits.length) return;
-      const latest = [...hits].sort((a,b)=>b.dealDate.localeCompare(a.dealDate))[0];
-      if (!w.lastDealDate || latest.dealDate > w.lastDealDate) {
-        changed = true;
-        w.lastDealDate = latest.dealDate;
-        w.lastAmount   = latest.amount;
-        const msg = `${w.name} 신규 거래 ${fmtPrice(latest.amount)} (${latest.dealDate.slice(0,4)}.${latest.dealDate.slice(4,6)}.${latest.dealDate.slice(6,8)})`;
-        showToast(`${msg}`);
-        if ('Notification' in window && Notification.permission === 'granted') {
-          new Notification('관심 아파트 신규 거래', {body: msg, icon: '/favicon.ico'});
-        }
-      }
+  const msgs = [];
+  for (const guCode of new Set(watchedApts.map(w => w.guCode))) {
+    let trades;
+    try { trades = (await Promise.all(recentYmList(2).map(ym => fetchTradeMonth(guCode, ym, true)))).flat(); }
+    catch(e) { console.warn('[관심 아파트 확인]', guCode, e.message); continue; }
+    watchedApts.filter(w => w.guCode === guCode).forEach(w => {
+      const res = applyWatchTrades(w, trades);
+      msgs.push(...res.msgs);
+      changed ||= res.changed;
     });
   }
+  if (msgs.length) notify('관심 아파트', msgs);
   if (changed) { saveWatchedApts(); renderWatchList(); }
 }
 
@@ -3498,6 +3630,7 @@ function toggleLawFavorite() {
     showToast(`${l.name} 즐겨찾기에 넣었습니다`);
   }
   lsSetJSON(LAW_FAV_KEY, lawFavorites);
+  syncSoon('law_favorites');
   document.getElementById('law-fav-btn').outerHTML = lawFavButton(l);
   renderLawFavList();
 }
@@ -4470,6 +4603,7 @@ function loadAlerts() {
 
 function saveAlerts() {
   lsSetJSON(ALERT_KEY, priceAlerts);
+  syncSoon('price_alerts');
   updateAlertBadge();
 }
 
@@ -5243,6 +5377,7 @@ function loadJournal() {
 
 function saveJournal() {
   lsSetJSON(JOURNAL_KEY, journalEntries);
+  syncSoon('journal');
 }
 
 function setJournalFilter(type) {
@@ -5490,40 +5625,13 @@ async function selectGu(code, name) {
 async function loadAptList(code, guName, year, month) {
   const panel = document.getElementById('re-apt-list');
   document.getElementById('re-panel-title').textContent = `${guName} ${year}년 ${parseInt(month)}월 거래`;
-  panel.innerHTML = loadingBox('거래를 불러오는 중…');
   document.getElementById('re-dong-tabs').innerHTML = '';
-
-  const cacheKey = `re_${code}_${year}${month}`;
-  const cached   = getTTLCache(cacheKey, RE_CACHE_TTL_MS);
-  if (cached) {
-    reAllTrades = cached;
-    reCurrentDong = 'all';
-    buildDongTabs();
-    groupAndRender();
-    return;
-  }
-
-  const workerUrl = localStorage.getItem('ns_worker_url') || '';
-  if (!workerUrl) {
-    panel.innerHTML = setupBox('Worker URL');
-    return;
-  }
-  // JSON 형식으로 요청
-  const rawUrl = `${RE_API_BASE}/getRTMSDataSvcAptTrade?serviceKey=${reApiKey()}&pageNo=1&numOfRows=1000&LAWD_CD=${code}&DEAL_YMD=${year}${month}&_type=json`;
-  const url = `${workerUrl}?url=${encodeURIComponent(rawUrl)}`;
+  if (!getWorkerUrl()) { panel.innerHTML = setupBox('Worker URL'); return; }
+  panel.innerHTML = loadingBox('거래를 불러오는 중…');
   try {
-    const res  = await fetch(url);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const json = await res.json();
-    const rc   = json?.response?.header?.resultCode;
-    if (rc !== '000' && rc !== '00') throw new Error(`API 오류: ${json?.response?.header?.resultMsg}`);
-    const rawItems = json?.response?.body?.items?.item;
-    if (!rawItems) { panel.innerHTML = stateBox('이 달에 신고된 거래가 없습니다', '다른 달을 골라 보세요.'); return; }
-    const items = Array.isArray(rawItems) ? rawItems : [rawItems];
-    reAllTrades = parseTradeItems(items);
-    setTTLCache(cacheKey, reAllTrades);
+    reAllTrades = liveTrades(await fetchTradeMonth(code, `${year}${month}`));
     reCurrentDong = 'all';
-    buildDongTabs();
+    if (reAllTrades.length) buildDongTabs();
     groupAndRender();
   } catch(e) {
     console.error('[loadAptList]', e);
@@ -5639,27 +5747,13 @@ function renderPyeongBar(pyeongs, current) {
 async function loadPriceTrend(aptName, guCode, period) {
   const req  = ++reTrendReq;
   const dong = reCurrentApt?.dong;
-  const workerUrl = localStorage.getItem('ns_worker_url') || '';
   const ymList = recentYmList(RE_PERIOD_MONTHS[period] || 12);
   const pick = list => list.filter(t => t.aptNm === aptName && (!dong || t.dong === dong));
   const allTrades = [];
   let failed = 0;
   const batchSize = 4;
   for (let i=0; i<ymList.length; i+=batchSize) {
-    const results = await Promise.allSettled(ymList.slice(i, i+batchSize).map(async ym => {
-      const cacheKey = `re_trend3_${guCode}_${ym}`;
-      const cached = getTTLCache(cacheKey, RE_CACHE_TTL_MS);
-      if (cached) return pick(cached);
-      const rawUrl = `${RE_API_BASE}/getRTMSDataSvcAptTrade?serviceKey=${reApiKey()}&pageNo=1&numOfRows=1000&LAWD_CD=${guCode}&DEAL_YMD=${ym}&_type=json`;
-      const res  = await fetch(workerUrl ? `${workerUrl}?url=${encodeURIComponent(rawUrl)}` : rawUrl);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = await res.json();
-      const rawItems = json?.response?.body?.items?.item;
-      if (!rawItems) return [];
-      const all = parseTradeItems(Array.isArray(rawItems) ? rawItems : [rawItems]);
-      setTTLCache(cacheKey, all);
-      return pick(all);
-    }));
+    const results = await Promise.allSettled(ymList.slice(i, i+batchSize).map(async ym => pick(await fetchTradeMonth(guCode, ym))));
     if (req !== reTrendReq) return;
     results.forEach(r => { if (r.status==='fulfilled') allTrades.push(...r.value); else failed++; });
   }
@@ -5680,21 +5774,21 @@ async function loadPriceTrend(aptName, guCode, period) {
   if (rePyeong !== 'all' && !pyeongs.includes(rePyeong)) rePyeong = 'all';
   renderPyeongBar(pyeongs, rePyeong);
 
-  const trades = (rePyeong==='all' ? allTrades : allTrades.filter(t => pyeongOf(t.area)===rePyeong))
+  const reported = (rePyeong==='all' ? allTrades : allTrades.filter(t => pyeongOf(t.area)===rePyeong))
     .sort((a,b) => b.dealDate.localeCompare(a.dealDate));
+  const trades = liveTrades(reported), cancelled = reported.length - trades.length;
   rePeriodTrades = trades;
-  tableDesc.textContent = `매매 내역, 최근 ${RE_PERIODS[period]} ${trades.length}건`;
+  tableDesc.textContent = `매매 내역, 최근 ${RE_PERIODS[period]} ${trades.length}건${cancelled ? ` (해제 ${cancelled}건 별도)` : ''}`;
   if (reRents) renderRentSection(reRents);
 
+  tableWrap.innerHTML = !reported.length ? '' : `<table class="tbl"><thead><tr><th>거래일</th><th>평형</th><th class="num opt">전용면적</th><th class="num">층</th><th class="num">거래가</th></tr></thead><tbody>
+    ${reported.map(t => `<tr${t.cancelled ? ' class="void"' : ''}><td>${fmtYmd(t.dealDate)}</td><td>${pyeongWithSupplyText(t.area)||'–'}</td><td class="num opt">${t.area?.toFixed(1)||'–'}㎡</td><td class="num">${t.floor||'–'}층</td><td class="num strong">${t.cancelled ? `<span class="void-tag" title="계약이 해제돼 시세 계산에서 뺐습니다${t.cancelDay ? ` (해제일 ${escapeHtml(t.cancelDay)})` : ''}">해제</span>` : ''}<span class="amt">${fmtPrice(t.amount)}</span></td></tr>`).join('')}
+  </tbody></table>`;
   if (!trades.length) {
-    chartArea.innerHTML = stateBox(`최근 ${RE_PERIODS[period]} 동안 거래가 없습니다`, '기간을 더 길게 골라 보세요.', 'sm');
-    tableWrap.innerHTML = '';
+    chartArea.innerHTML = stateBox(`최근 ${RE_PERIODS[period]} 동안 ${cancelled ? '유효한 거래가' : '거래가'} 없습니다`, '기간을 더 길게 골라 보세요.', 'sm');
     return;
   }
   renderAptStats(trades);
-  tableWrap.innerHTML = `<table class="tbl"><thead><tr><th>거래일</th><th>평형</th><th class="num opt">전용면적</th><th class="num">층</th><th class="num">거래가</th></tr></thead><tbody>
-    ${trades.map(t => `<tr><td>${fmtYmd(t.dealDate)}</td><td>${pyeongWithSupplyText(t.area)||'–'}</td><td class="num opt">${t.area?.toFixed(1)||'–'}㎡</td><td class="num">${t.floor||'–'}층</td><td class="num strong">${fmtPrice(t.amount)}</td></tr>`).join('')}
-  </tbody></table>`;
   drawPriceChart(trades, pyeongColors(allTrades));
 }
 
