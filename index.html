@@ -390,7 +390,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .mm-top h2{font-size:16px;} .mm-index{display:flex;flex-wrap:wrap;gap:2px 14px;color:var(--fg-2);font-size:13px;}
 .mm-index b{color:var(--fg);font-size:15px;} .mm-index em,.mb-row em{font-style:normal;}
 .mm-time{margin-left:auto;font-size:12px;color:var(--fg-3);}
-.mm-map{position:relative;height:460px;}
+.mm-map{position:relative;height:580px;}
 .mm-sec{position:absolute;display:flex;gap:6px;font-size:11px;line-height:18px;height:18px;overflow:hidden;white-space:nowrap;color:var(--fg-2);padding-left:1px;}
 .mm-sec b{font-weight:650;}
 .mm-cell{position:absolute;overflow:hidden;border-radius:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.2;white-space:nowrap;}
@@ -554,7 +554,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
   .pf-row>.pnl{font-size:12.5px;} .pf-row>.pnl small{display:inline;margin-left:4px;} .pf-row .btn.icon{width:32px;}
   .law-cols{grid-template-columns:minmax(0,1fr);} .law-diff{padding:16px;}
   .td-mk,.mb-row.td-mk{grid-template-columns:minmax(0,1fr) 76px 62px 62px;} .td-mk svg,.td-mk>span:nth-child(2):empty{display:none;}
-  .mm-map{height:480px;} .mm-board{grid-template-columns:minmax(0,1fr);gap:18px;} .mm-time{margin-left:0;} .mb-row{grid-template-columns:minmax(0,1fr) 64px 84px 66px;} .mb-row svg{width:64px;}
+  .mm-map{height:600px;} .mm-board{grid-template-columns:minmax(0,1fr);gap:18px;} .mm-time{margin-left:0;} .mb-row{grid-template-columns:minmax(0,1fr) 64px 84px 66px;} .mb-row svg{width:64px;}
   /* 종목 표 → 두 줄짜리 행 */
   .stock-tbl,.stock-tbl tbody{display:block;} .stock-tbl thead{display:none;} .stock-tbl tbody[hidden]{display:none!important;}
   .stock-tbl tr{display:grid;grid-template-columns:1fr auto 72px;gap:0 12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:baseline;}
@@ -1545,7 +1545,7 @@ function yahooChartUrl(code) {
 
 function fmtStockPrice(d) {
   if (d?.price == null) return '–';
-  return d.currency === 'KRW' ? d.price.toLocaleString('ko-KR') + '원' : '$' + d.price.toFixed(2);
+  return d.currency === 'KRW' ? d.price.toLocaleString('ko-KR') + '원' : '$' + d.price.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 }
 
 // 뉴스에서 종목을 눌러 넘어온 경우, 시세가 다 그려진 뒤 해당 행으로 이동
@@ -6016,18 +6016,27 @@ function squarify(items, x, y, w, h) {
   return out;
 }
 
-const textEm = s => [...s].reduce((n, c) => n + (c > '\u1100' ? .92 : /[A-Z&%+]/.test(c) ? .74 : .6), 0);
+const textEm = s => [...s].reduce((n, c) => n + (c > '\u1100' || /[MW]/.test(c) ? .92 : /[A-Z&%+]/.test(c) ? .74 : .6), 0);
 
 function marketCell({item: s, x, y, w, h}, watched) {
   const chg  = marketChg(s.sym), W = w - 2, H = h - 2;
   const code = s.sym.replace(/\.K[SQ]$/, '');
   const room = W - (W > 90 ? 16 : 6);
   const label = [s.name, MARKET_SHORT[s.name] || code].find(t => textEm(t) * 10 <= room && !/^\d+$/.test(t));
-  const fs = label ? Math.max(10, Math.min(room / textEm(label), H * .26, 22)) : 0;
-  const showPct = label && H >= fs * 1.25 + 17 && room >= 40;
+  const pct = chg == null ? '–' : chgText(chg), price = fmtStockPrice(marketCharts[s.sym]), num = price.replace('원', '');
+  let fs = label ? Math.max(10, Math.min(room / textEm(label), H * .26, 22)) : 0, lines = [];
+  if (label) {
+    // 넣을 수 있는 만큼: 세 줄(이름, 현재가, 등락률) → 두 줄(현재가와 등락률을 한 줄로) → 이름과 등락률
+    const sub = f => Math.max(11, f * .62), one = `${num} ${pct}`;
+    const fit3 = Math.min(fs, (H - 28) / 1.2), fit2 = Math.min(fs, (H - 15) / 1.2);
+    if (fit3 >= 10 && textEm(num) * sub(fit3) <= room) { fs = fit3; lines = [num, pct]; }
+    else if (fit2 >= 10 && textEm(one) * 11 <= room)   { fs = fit2; lines = [one]; }
+    else if (H >= fs * 1.25 + 17 && room >= 40) lines = [pct];
+  }
+  const subSize = Math.min(Math.max(11, fs * .62), ...lines.map(t => Math.max(11, room / textEm(t))));
   return `<a class="mm-cell ${marketTone(chg)} ${watched.has(code) ? 'mm-watch' : ''}" data-sym="${s.sym}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${W.toFixed(1)}px;height:${H.toFixed(1)}px"
-    href="${yahooChartUrl(s.sym)}" target="_blank" rel="noopener" aria-label="${escapeHtml(s.name)} ${chg == null ? '시세 없음' : chgText(chg)}">
-    ${label && H >= 17 ? `<b style="font-size:${fs.toFixed(1)}px">${escapeHtml(label)}</b>` : ''}${showPct ? `<span style="font-size:${Math.max(11, fs * .62).toFixed(1)}px">${chg == null ? '–' : chgText(chg)}</span>` : ''}
+    href="${yahooChartUrl(s.sym)}" target="_blank" rel="noopener" aria-label="${escapeHtml(s.name)} ${price}, ${chg == null ? '등락률 없음' : pct}">
+    ${label && H >= 17 ? `<b style="font-size:${fs.toFixed(1)}px">${escapeHtml(label)}</b>` : ''}${lines.map(t => `<span style="font-size:${subSize.toFixed(1)}px">${t}</span>`).join('')}
     </a>`;
 }
 
