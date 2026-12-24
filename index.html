@@ -240,6 +240,12 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .src-list button.active{color:var(--brand);font-weight:700;background:var(--brand-soft);}
 .news-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px;border-top:2px solid var(--fg);}
 .news-grid>.state{grid-column:1/-1;}
+.cloud{padding:4px 0 16px;} .cloud summary{display:flex;align-items:center;gap:12px;cursor:pointer;font-size:14px;font-weight:650;min-height:32px;list-style:none;} .cloud summary::-webkit-details-marker{display:none;}
+.cloud summary::before{content:'';width:7px;height:7px;border-right:2px solid var(--fg-3);border-bottom:2px solid var(--fg-3);transform:rotate(-45deg);} .cloud[open] summary::before{transform:rotate(45deg) translate(-2px,-2px);}
+.cloud summary small{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:400;color:var(--fg-3);} .cloud summary i,.cloud .up::before{content:'';border:4px solid transparent;border-top:0;border-bottom:6px solid var(--brand);}
+.cloud-words{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;margin:4px -8px 0;} .cloud-words button,.cloud-near button{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;min-height:34px;border-radius:7px;font-weight:600;line-height:1.2;color:var(--fg-2);}
+.cloud button small{font-size:12px;font-weight:400;color:var(--fg-3);} .cloud-words button:hover,.cloud-near button:hover{background:var(--sunken);color:var(--fg);} .cloud .up{color:var(--brand);} .cloud .cloud-words .active{background:var(--brand-soft);color:var(--brand);}
+.cloud-pick{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:10px;padding:8px 14px;background:var(--sunken);border-radius:8px;font-size:14px;color:var(--fg-2);} .cloud-pick b{color:var(--fg);} .cloud-near{display:flex;flex-wrap:wrap;} .cloud-pick .end{margin-left:auto;display:flex;gap:14px;}
 .story{padding:18px 0 14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px;min-width:0;}
 .story-by{font-size:13px;color:var(--fg-3);display:flex;gap:8px;}
 .story-by b{color:var(--fg-2);font-weight:600;}
@@ -595,7 +601,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
   #finance-items{gap:18px;} #finance-updated{display:none;}
   .news-grid{grid-template-columns:1fr;}
   .story.lead h3{font-size:24px;line-height:1.35;} .story.lead p{font-size:15px;}
-  .story{padding:16px 0 10px;} .eng-story{grid-template-columns:minmax(0,1fr);}
+  .cloud-words button:nth-child(n+17):not(.active){display:none;} .story{padding:16px 0 10px;} .eng-story{grid-template-columns:minmax(0,1fr);}
   .card-save-btn{min-height:38px;}
   .insight-grid{grid-template-columns:1fr;}
   .journal-entry{grid-template-columns:1fr auto;} .journal-when{grid-column:1/-1;display:flex;gap:8px;}
@@ -760,6 +766,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
           <button class="btn" id="news-refresh-btn" onclick="newsLang === 'en' ? loadEnglish(true) : loadAllNews(true)" title="15분마다 자동으로 새로고침합니다"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>새로고침 <span id="countdown">15:00</span></button>
         </div>
       </div>
+      <details class="cloud" id="news-cloud" hidden></details>
       <div class="news-grid" id="news-grid">
         <div class="state"><div class="spinner"></div><p>뉴스를 불러오는 중…</p></div>
       </div>
@@ -2258,6 +2265,7 @@ const renderNewsList = () => newsLang === 'en' ? renderEnglish() : renderNews();
 function setNewsLang(lang) {
   if (lang === newsLang) return;
   window.speechSynthesis?.cancel();
+  newsWord = ''; document.getElementById('news-cloud').hidden = lang === 'en';
   newsLang = lang; currentSource = 'all'; newsLimit = NEWS_PAGE;
   document.getElementById('tab-news').classList.toggle('eng', lang === 'en');
   document.querySelectorAll('#news-lang button').forEach(b => { b.classList.toggle('active', b.dataset.lang === lang); b.setAttribute('aria-pressed', b.dataset.lang === lang); });
@@ -2575,6 +2583,83 @@ const NEWS_PAGE = 36;
 let newsLimit = NEWS_PAGE;
 function moreNews() { newsLimit += NEWS_PAGE; renderNewsList(); }
 
+/* ── 키워드 구름 ─────────────────────────────────────────── */
+let newsWord = '';
+const CLOUD_KEY = 'ns_cloud_closed', CLOUD_WORDS = 26, HOUR_MS = 3600000;
+// 어느 기사에나 나와 화제를 알려 주지 못하는 말
+const WORD_STOP = new Set(`이전 만에 정부 상승 하락 의혹 혐의 지원 종합 최대 최고 최저 최초 최다 확정 올해 내년 작년 지난해 확대 축소 사건 사고 연속 연말 연초 연장 속보 단독 출발 마감 역대 점검 강화 완화 지급 오늘 오늘의 내일 어제 종료 시작 조사 대표 이어 가담 요구 추진 국내 해외 유지 공급 전망 활용 서비스 직원 논란 한국 기관 정보 아냐 제품 책과 기대 소통 여부 우려 추가 선임 요청 하루 자체 위반 성과 공동행동 까지 과제 늘어 없어 합격자 부인 마련 목표 지역 아닌 출시 사업 관리 시장 미래 사람 시대 대통령 세계 사진 반등 대응 수준 공개 가격 신청 발행 획득 앞두고 충분히 개최 전액 현금 같은 사설 품으로 단위로 송년회 수사 공격 추적 각양각색 설렘 가능성 나온 출장 수석 추격 넘어 재검토 전면 주장 된다 숨진 대비 신호 사장 충격 인정 곳곳 전국 있는 책임 응답 안돼 뭐냐 이름 의원 반발 아이 상대 송치 발표 회장 명예회장 장관 위원장 부회장 임원 구속 사망 징역 무죄 유죄 선고 벌금 심서 심서도 항소심 항소심서 재심 재심서 여성 남성 남녀 관련 위해 위한 통해 대한 대해 따라 따른 이번 지난 다시 또다시 여전히 결국 모두 우리 당신 그는 그녀 이유 문제 방안 계획 결과 영향 효과 필요 가능 진행 예정 검토 결정 논의 협의 체결 협약 업무협약 참여 운영 도입 구축 개선 개발 제공 선정 수상 기록 달성 돌파 증가 감소 급증 급감 급등 급락 인상 인하 평균 규모 이상 이하 미만 가장 처음 첫날 매년 매일 주요 주요일정 일정 인사 부고 기자 칼럼 기고 인터뷰 포토 영상 그래픽 뉴스 기사 관계자 전문가 국민 시민 주민 하는 한다 했다 하고 하며 되는 않는 않다 없다 없는 있다 많은 새로운 새해 어떻게 무엇 왜 누가 언제 어디 얼마나 이제 아직 벌써 바로 직접 함께 제대로 사실상 사실 진짜 정말 오전 오후 월요일 화요일 수요일 목요일 금요일 토요일 일요일 서울 경기 인천 the and for with new 올댓차이나 라며 에서 에도 으로 에게 부터 보다 처럼 만원 억원 조원 달러 센터 그룹 본격 맞손 나선다 나서 나서야 밝혀 말했다 별도 각각 일부 대폭 소폭 연내 내달 이달 당일 현장 현재 경우 기준 대상 분야 방식 단계 추정 받아 받은 받는 만든 만드는 보니 보는 두고 놓고 앞서 이후 직후 도중 가운데 사이 때문 때문에 라이브 세종 제주 부산 대구 대전 광주 울산 강원 전남 전북 경남 경북 충남 충북`.split(' '));
+const JOSA_LONG  = /(?:에서는|에서도|으로는|이라고|이라며|에서|에게|에는|에도|으로|까지|부터|이란|라며|라고|에만|처럼|보다|에|를)$/;
+const JOSA_SHORT = /(?:은|는|이|가|을|의|와|과|도|로|만|서|들)$/;
+
+const rawWords = title => (title || '').match(/[가-힣A-Za-z0-9]{2,}/g) || [];
+
+// 기사마다 제목의 낱말을 뽑는다. "노조가"는 "노조"라는 말이 다른 제목에 있을 때만 줄인다
+function titleWords(items) {
+  const seen = new Set(items.flatMap(n => rawWords(n.title)));
+  return new Map(items.map(n => [n, new Set(rawWords(n.title).map(w => {
+    if (!/[가-힣]$/.test(w)) return w;
+    const long = w.replace(JOSA_LONG, ''), short = w.replace(JOSA_SHORT, '');
+    if (long !== w && long.length >= 2) return long;
+    return short !== w && short.length >= 2 && seen.has(short) ? short : w;
+  }).filter(w => !/^\d/.test(w) && !WORD_STOP.has(w.toLowerCase()) && !/^[A-Za-z]{1,2}$/.test(w.replace(/^(?:AI|LH|SK|LG|KT|EU|UN|US)$/, 'xxx'))))]));
+}
+
+function cloudWords(items) {
+  const now = Date.now(), at = n => newsAge(n)?.getTime() || 0;
+  const day = items.filter(n => now - at(n) < 24 * HOUR_MS), pool = day.length >= 40 ? day : items;
+  const words = titleWords(pool), many = new Set(pool.map(n => n.source)).size >= 3, map = new Map();
+  words.forEach((set, n) => set.forEach(w => { if (!map.has(w)) map.set(w, []); map.get(w).push(n); }));
+  const recent = pool.filter(n => now - at(n) < 3 * HOUR_MS).length, older = pool.length - recent;
+  const ranked = [...map].map(([word, list]) => {
+    const lately = list.filter(n => now - at(n) < 3 * HOUR_MS).length;
+    return {word, list, press: new Set(list.map(n => n.source)).size,
+      up: recent >= 20 && older >= 20 && lately >= 3 && lately / recent >= 2 * (list.length - lately) / older};
+  }).filter(x => x.list.length >= (many ? 3 : 2) && (!many || x.press >= 2)).sort((a, b) => b.list.length + b.press - a.list.length - a.press);
+  // 같은 기사에만 함께 나오는 말은 하나만 남겨 여러 화제가 보이게 한다
+  const kept = [];
+  for (const x of ranked) {
+    if (kept.length >= CLOUD_WORDS) break;
+    if (!kept.some(k => { const both = x.list.filter(n => k.list.includes(n)).length; return both / (x.list.length + k.list.length - both) >= .5 || both >= x.list.length * .8; })) kept.push(x);
+  }
+  return {words, kept, size: pool.length};
+}
+
+function renderCloud(items) {
+  const box = document.getElementById('news-cloud'), {words, kept} = cloudWords(items);
+  const hits = newsWord ? [...words].filter(([, set]) => set.has(newsWord)).map(([n]) => n) : [];
+  if (!hits.length) newsWord = '';
+  box.hidden = newsLang === 'en' || (kept.length < 5 && !newsWord);
+  if (box.hidden) return hits;
+  if (!box.dataset.ready) {
+    box.dataset.ready = 1;
+    box.open = !localStorage.getItem(CLOUD_KEY);
+    box.addEventListener('toggle', () => box.open ? localStorage.removeItem(CLOUD_KEY) : localStorage.setItem(CLOUD_KEY, '1'));
+  }
+  const max = Math.sqrt(kept[0]?.list.length || 1), min = Math.sqrt(kept[kept.length - 1]?.list.length || 1);
+  const size = n => (14 + 14 * (max > min ? (Math.sqrt(n) - min) / (max - min) : 0)).toFixed(1);
+  const button = (w, n, up, style = '') => `<button class="${up ? 'up ' : ''}${w === newsWord ? 'active' : ''}" aria-pressed="${w === newsWord}" data-word="${escapeHtml(w)}"${style} title="기사 ${n}건${up ? ', 최근 3시간에 늘어난 말' : ''}">${escapeHtml(w)}<small>${n}</small></button>`;
+  let near = '';
+  if (newsWord) {
+    const co = new Map();
+    hits.forEach(n => words.get(n).forEach(w => { if (w !== newsWord) co.set(w, (co.get(w) || 0) + 1); }));
+    const list = [...co].filter(x => x[1] >= 2).sort((a, b) => b[1] - a[1]).slice(0, 8);
+    near = `<div class="cloud-pick"><b>${escapeHtml(newsWord)}</b><span>기사 ${hits.length}건</span>${list.length ? `<span>함께 나온 말</span><span class="cloud-near">${list.map(([w, n]) => button(w, n)).join('')}</span>` : ''}
+      <span class="end">${newsKeywords.includes(newsWord) ? '' : '<button class="link" data-keep>내 키워드에 추가</button>'}<button class="link" data-word="">전체 보기</button></span></div>`;
+  }
+  box.innerHTML = `<summary>많이 나오는 말${kept.some(x => x.up) ? '<small><i></i>최근 3시간에 늘어난 말</small>' : ''}</summary>
+    <div class="cloud-words">${kept.map(x => button(x.word, x.list.length, x.up, ` style="font-size:${size(x.list.length)}px"`)).join('')}</div>${near}`;
+  return hits;
+}
+
+document.getElementById('news-cloud').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if ('keep' in b.dataset) { newsKeywords = [...newsKeywords, newsWord]; saveNewsKeywords(); renderNewsKeywords(); renderNews(); showToast(`'${newsWord}'을(를) 내 키워드에 추가했습니다`); return; }
+  newsWord = b.dataset.word === newsWord ? '' : b.dataset.word;
+  newsLimit = NEWS_PAGE;
+  renderNews();
+});
+
 function renderNews() {
   if (newsLang === 'en') return;
   let filtered = allNews;
@@ -2583,6 +2668,8 @@ function renderNews() {
   if (newsSearchQuery) {
     filtered = filtered.filter(n => ((n.title||'') + ' ' + (n.snippet||'')).toLowerCase().includes(newsSearchQuery));
   }
+  const hits = renderCloud(filtered);
+  if (newsWord) filtered = hits;
   const groups = groupNews(filtered.slice(0, 400)), topN = groups.slice(0, newsLimit);
   const grid = document.getElementById('news-grid');
   document.getElementById('news-count').textContent = groups.length;
@@ -2598,7 +2685,7 @@ function renderNews() {
     return;
   }
 
-  grid.innerHTML = topN.map((g, i) => storyHtml(g, i === 0, currentKeyword)).join('');
+  grid.innerHTML = topN.map((g, i) => storyHtml(g, i === 0, newsWord || currentKeyword)).join('');
 }
 
 /* ── 같은 사건 기사 묶기 ─────────────────────────────────── */
