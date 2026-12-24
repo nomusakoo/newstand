@@ -228,6 +228,15 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .src-list button{text-align:left;padding:5px 10px;margin-left:-10px;border-radius:6px;font-size:14px;color:var(--fg-2);}
 .src-list button:hover{color:var(--fg);background:var(--sunken);}
 .src-list button{display:flex;justify-content:space-between;gap:8px;align-items:center;} .src-list small{font-size:12px;font-weight:400;color:var(--fg-3);font-variant-numeric:tabular-nums;} .news-more{display:block;margin:20px auto 0;}
+#tab-news.eng :is(#keyword-filters,.kw-box,h2:has(+#keyword-filters),h2:has(+.kw-box)){display:none;} #tab-news.eng .news-grid{display:block;} .eng-help{margin:14px 0 0;}
+.eng-story{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px 36px;padding:22px 0;border-bottom:1px solid var(--line);}
+.eng-story h3{font-size:20px;line-height:1.35;font-weight:700;margin:6px 0 8px;} .eng-text{font-size:16px;line-height:1.7;color:var(--fg-2);}
+.eng-text .w{cursor:pointer;border-radius:3px;} .eng-text .w:hover{background:var(--sunken);} .eng-text .key{color:var(--fg);text-decoration:underline dotted var(--brand);text-underline-offset:4px;} .eng-text .on{background:var(--brand-soft);color:var(--brand);}
+.eng-do{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;} .eng-look{margin-top:12px;padding:12px 14px;background:var(--sunken);border-radius:8px;font-size:14px;line-height:1.6;} .eng-look p{margin-top:6px;} .eng-look .ex{color:var(--fg-2);}
+.eng-head{display:flex;align-items:center;gap:8px;} .eng-head b{font-size:17px;} .eng-head .link{margin-left:auto;font-size:13px;}
+.eng-words{margin:0;align-self:start;} .eng-words>div{padding:9px 0;border-bottom:1px solid var(--line);} .eng-words>div:first-child{padding-top:0;} .eng-words>div:last-child{border-bottom:0;}
+.eng-words dt{display:flex;align-items:center;gap:6px;font-size:15px;} .eng-words dt span{color:var(--fg);} .eng-words dd{margin:2px 0 0;font-size:14px;line-height:1.55;color:var(--fg-2);} .eng-words dd span{display:block;}
+.eng-say{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:6px;color:var(--fg-3);flex-shrink:0;} .eng-say:hover{color:var(--brand);background:var(--sunken);} .eng-say .i{width:16px;height:16px;}
 .src-list button.active{color:var(--brand);font-weight:700;background:var(--brand-soft);}
 .news-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px;border-top:2px solid var(--fg);}
 .news-grid>.state{grid-column:1/-1;}
@@ -586,7 +595,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
   #finance-items{gap:18px;} #finance-updated{display:none;}
   .news-grid{grid-template-columns:1fr;}
   .story.lead h3{font-size:24px;line-height:1.35;} .story.lead p{font-size:15px;}
-  .story{padding:16px 0 10px;}
+  .story{padding:16px 0 10px;} .eng-story{grid-template-columns:minmax(0,1fr);}
   .card-save-btn{min-height:38px;}
   .insight-grid{grid-template-columns:1fr;}
   .journal-entry{grid-template-columns:1fr auto;} .journal-when{grid-column:1/-1;display:flex;gap:8px;}
@@ -637,6 +646,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
   <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9M15.5 4.500a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Zm-7 10a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm5 12 4.5 4.5"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.900L3.5 9.700l5.9-.8L12 3.500Z"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l1-4.500L16.5 4 20 7.5 8.5 19 4 20Zm10-13.500L17.5 10"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5m4-5v5"/></symbol>
@@ -743,10 +753,11 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
     <div>
       <div class="hd">
         <h1>최신 뉴스</h1>
+        <div class="seg" id="news-lang"><button class="active" aria-pressed="true" data-lang="ko" onclick="setNewsLang('ko')">국내</button><button aria-pressed="false" data-lang="en" onclick="setNewsLang('en')">영어</button></div>
         <span class="sub"><span id="news-count">0</span>건</span>
         <div class="end">
           <span class="sub" id="news-updated"></span>
-          <button class="btn" id="news-refresh-btn" onclick="loadAllNews(true)" title="15분마다 자동으로 새로고침합니다"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>새로고침 <span id="countdown">15:00</span></button>
+          <button class="btn" id="news-refresh-btn" onclick="newsLang === 'en' ? loadEnglish(true) : loadAllNews(true)" title="15분마다 자동으로 새로고침합니다"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>새로고침 <span id="countdown">15:00</span></button>
         </div>
       </div>
       <div class="news-grid" id="news-grid">
@@ -1271,10 +1282,26 @@ const RSS_FEEDS = [
   {name:'조선일보',   url:'https://www.chosun.com/arc/outboundfeeds/rss/?outputType=xml',     topic:'종합', extra:true},
   {name:'조선비즈',   url:'https://biz.chosun.com/arc/outboundfeeds/rss/?outputType=xml',     topic:'경제', extra:true},
   {name:'이데일리',   url:'http://rss.edaily.co.kr/edaily_news.xml',              topic:'경제', extra:true},
-  {name:'전자신문',   url:'https://rss.etnews.com/Section901.xml',                topic:'기술', extra:true},
+  {name:'전자신문',   url:'https://rss.etnews.com/Section901.xml',                topic:'종합', extra:true},
   {name:'블로터',     url:'https://www.bloter.net/rss/allArticle.xml',            topic:'기술', extra:true},
-  {name:'오마이뉴스', url:'http://rss.ohmynews.com/rss/ohmynews.xml',             topic:'종합', extra:true},
+  {name:'오마이뉴스', url:'https://rss.ohmynews.com/rss/ohmynews.xml',            topic:'종합', extra:true},
   {name:'연합뉴스TV', url:'http://www.yonhapnewstv.co.kr/browse/feed/',           topic:'종합', extra:true},
+  // direct: 언론사가 브라우저 접속을 허용해 Worker 없이 받는다
+  {name:'뉴시스',     url:'https://www.newsis.com/RSS/economy.xml',               topic:'경제', extra:true, direct:true},
+  {name:'뉴시스',     url:'https://www.newsis.com/RSS/society.xml',               topic:'사회', extra:true, direct:true},
+  {name:'SBS',        url:'https://news.sbs.co.kr/news/SectionRssFeed.do?sectionId=02&plink=RSSREADER', topic:'경제', extra:true},
+  {name:'SBS',        url:'https://news.sbs.co.kr/news/SectionRssFeed.do?sectionId=03&plink=RSSREADER', topic:'사회', extra:true},
+  {name:'ZDNet',      url:'https://feeds.feedburner.com/zdkorea',                 topic:'기술', extra:true},
+];
+
+const ENG_FEEDS = [
+  {name:'BBC',            url:'https://feeds.bbci.co.uk/news/rss.xml',            topic:'World',    en:true},
+  {name:'BBC',            url:'https://feeds.bbci.co.uk/news/business/rss.xml',   topic:'Business', en:true},
+  {name:'NPR',            url:'https://feeds.npr.org/1001/rss.xml',               topic:'News',     en:true},
+  {name:'NPR',            url:'https://feeds.npr.org/1006/rss.xml',               topic:'Business', en:true},
+  {name:'New York Times', url:'https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml', topic:'News',     en:true, direct:true},
+  {name:'New York Times', url:'https://rss.nytimes.com/services/xml/rss/nyt/Business.xml', topic:'Business', en:true, direct:true},
+  {name:'Yonhap',         url:'https://en.yna.co.kr/RSS/news.xml',                topic:'Korea',    en:true},
 ];
 
 /* 키워드 → 관련 동의어/확장어 매핑 */
@@ -1463,6 +1490,7 @@ const KEYWORD_MAP = {
 
 const LS_KEY           = 'newsstand_gh';
 const AUTO_INTERVAL_MS = 15 * 60 * 1000; // 15분 자동 새로고침
+try { Object.keys(localStorage).filter(k => /^ns_feed_[\w+/=]{32}$/.test(k)).forEach(k => localStorage.removeItem(k)); } catch(e) {}
 const FEED_CACHE_TTL   = 25 * 60 * 1000; // 25분 로컬 캐시
 
 let allNews          = [];
@@ -1956,12 +1984,13 @@ function plainText(html) {
 }
 
 // 부고·인사 발령·동정처럼 읽을거리가 아닌 글. '[인사이드]'나 '별세'가 들어간 일반 기사는 남긴다
-const NEWS_NOISE_TAG = '(?:부고|부음|인사|승진|전보|동정|화촉|결혼|게시판|알림|운세|오늘의 ?운세|띠별 ?운세|포토|사진|화보|표|그래픽)';
+const NEWS_NOISE_TAG = '(?:부고|부음|인사|승진|전보|동정|화촉|결혼|게시판|알림|운세|오늘의 ?운세|띠별 ?운세|\\S{0,3}포토(?:뉴스)?|사진|화보|표|그래픽)';
 const NEWS_NOISE = [
   new RegExp(`^\\s*[\\[<(【〈]\\s*${NEWS_NOISE_TAG}(?:\\s*[·ㆍ,/&]\\s*${NEWS_NOISE_TAG})*\\s*[\\]>)】〉]`),
   /^\s*(?:\d+월 ?\d+일 ?)?(?:인사|부고|부음)\s*[·ㆍ]\s*(?:인사|부고|부음|동정)/,
   /(?:부친|모친|시부|시모|장인|장모|빙부|빙모|조부|조모|배우자)상(?:\s*(?:外|외(?:\s.*)?))?\s*$/,
   /(?:오늘의|띠별|이번 ?주) ?운세/,
+  /^클로징$|뉴스 예고/,
 ];
 const isNoiseNews = title => NEWS_NOISE.some(re => re.test(title));
 
@@ -1973,9 +2002,12 @@ const FUN_TITLE = new RegExp([
   '프로야구|프로축구|프로농구|프로배구|KBO|KBL|WKBL|K리그|V리그|프리미어리그|\\bEPL\\b|챔피언스리그|\\bUCL\\b|분데스리가|라리가|메이저리그|\\bMLB\\b|\\bNBA\\b|K?LPGA|\\bPGA\\b|KPGA',
   '홈런|끝내기|결승골|멀티골|해트트릭|선제골|(?:\\d|멀티|적시|결승)\\s?안타|선발승|완봉승|평균자책|포스트시즌|한국시리즈|월드시리즈|스토브리그|태극전사|금메달|은메달|동메달',
   '손흥민|이강인|김민재|황희찬|오타니|이정후|김하성|류현진|안세영',
-  '아이돌|걸그룹|보이그룹|팬미팅|신곡|미니앨범|정규앨범|정규 ?\\d+집|뮤직비디오|빌보드|음원차트|시청률|예능|박스오피스|열애|결별설|레드카펫|드라마(?!틱)|배우 [가-힣]{2,4}|가수 [가-힣]{2,4}|개그맨|개그우먼|BTS|방탄소년단|블랙핑크|뉴진스|에스파',
+  '아이돌|걸그룹|보이그룹|팬미팅|신곡|미니앨범|정규앨범|정규 ?\\d+집|뮤직비디오|빌보드|음원차트|시청률|예능|박스오피스|열애|결별설|레드카펫|드라마(?!틱)|배우 [가-힣]{2,4}|가수 [가-힣]{2,4}|개그맨|개그우먼|BTS|방탄소년단|블랙핑크|뉴진스|에스파|스트레이 키즈|에이티즈|세븐틴|트와이스|르세라핌|스포티파이|발라드',
 ].join('|'), 'i');
 const FUN_KEEP  = /주가|주식|증시|코스피|코스닥|실적|매출|영업익|영업이익|상장|시총|투자|인수|합병|수출|관세|금리|물가|부동산|아파트|노조|노동|근로|임금|최저임금|파업|해고|산재|퇴직금|프리랜서|고용|갑질|괴롭힘|공정위|과징금|세무조사|탈세|국세청|예산|법안|개정안|대법|헌재/;
+
+const ENG_SKIP_TITLE = /^(?:Watch|Video|Listen|In pictures|Quiz)\b/i;
+const ENG_SKIP_PATH  = /\/(?:arts|movies|music|theater|style|dining|television|crosswords|sounds|culture)\//i;
 
 function isFunNews(title, link, cats = []) {
   let u = null;
@@ -1985,7 +2017,7 @@ function isFunNews(title, link, cats = []) {
   return FUN_TITLE.test(title) && !FUN_KEEP.test(title);
 }
 
-function parseXmlItems(xml) {
+function parseXmlItems(xml, en) {
   const doc   = new DOMParser().parseFromString(xml, 'text/xml');
   // RSS 2.0: <item>, Atom: <entry>
   let items = [...doc.querySelectorAll('item')];
@@ -1994,6 +2026,7 @@ function parseXmlItems(xml) {
   return items.filter(it => {
     const title = plainText(it.querySelector('title')?.textContent || '');
     const linkEl = it.querySelector('link'), link = linkEl?.getAttribute('href') || linkEl?.textContent.trim() || '';
+    if (en ? ENG_SKIP_TITLE.test(title) || ENG_SKIP_PATH.test(link) : !/[가-힣]/.test(title)) return false;   // 일본어·중국어판 기사는 한글 제목이 없다
     return title && !title.includes('\ufffd') && !isNoiseNews(title)
       && !isFunNews(title, link, [...it.querySelectorAll('category')].map(c => c.textContent));
   }).slice(0, 36).map(it => {
@@ -2003,11 +2036,11 @@ function parseXmlItems(xml) {
     const linkEl = it.querySelector('link');
     const link   = linkEl?.getAttribute('href') || g('link') || g('guid') || '';
     // Atom은 <updated> or <published>
-    const pubDate = g('pubDate') || g('updated') || g('published') || '';
+    const pubDate = g('pubDate') || g('updated') || g('published') || g('date') || '';
     return {
       title:   plainText(g('title')),
       link,
-      snippet: plainText(cd?.textContent || g('description') || g('summary') || g('content')).slice(0, 120),
+      snippet: plainText(cd?.textContent || g('description') || g('summary') || g('content')).replace(/\s*\(Image credit:.*$/s, '').slice(0, en ? 400 : 120),
       pubDate,
     };
   });
@@ -2022,7 +2055,7 @@ function fetchWithTimeout(url, options = {}, ms = 6000) {
 }
 
 /* 1순위: 내 Cloudflare Worker (무제한 + 엣지 캐시) */
-async function fetchViaWorker(url) {
+async function fetchViaWorker(url, en) {
   const WORKER_URL = getWorkerUrl();
   if (!WORKER_URL) throw new Error('Worker URL 미설정');
   // Worker는 엣지에서 응답하므로 타임아웃을 넉넉하게
@@ -2032,31 +2065,31 @@ async function fetchViaWorker(url) {
   }, 8000);
   if (!res.ok) throw new Error(`Worker ${res.status}`);
   const xml = await res.text();
-  const items = parseXmlItems(xml);
+  const items = parseXmlItems(xml, en);
   if (!items.length) throw new Error('Worker: 파싱 결과 없음');
   return items;
 }
 
 /* 2순위: AllOrigins — 타임아웃 5초 */
-async function fetchViaAllOrigins(url) {
+async function fetchViaAllOrigins(url, en) {
   const endpoint = `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`;
   const res  = await fetchWithTimeout(endpoint, { cache: 'no-store' }, 5000);
   const data = await res.json();
   if (!data.contents) throw new Error('allorigins: empty');
-  return parseXmlItems(data.contents);
+  return parseXmlItems(data.contents, en);
 }
 
 /* 3순위: corsproxy.io — 타임아웃 5초 */
-async function fetchViaCorsProxy(url) {
+async function fetchViaCorsProxy(url, en) {
   const endpoint = `https://corsproxy.io/?${encodeURIComponent(url)}`;
   const res = await fetchWithTimeout(endpoint, { cache: 'no-store' }, 5000);
   if (!res.ok) throw new Error(`corsproxy: ${res.status}`);
-  return parseXmlItems(await res.text());
+  return parseXmlItems(await res.text(), en);
 }
 
 /* ── RSS FETCH (Worker 우선 → 폴백 병렬 경쟁) ─────────────── */
 async function fetchFeed(feed, forceRefresh = false) {
-  const cacheKey = `ns_feed_${btoa(encodeURIComponent(feed.url)).slice(0, 32)}`;
+  const cacheKey = `ns_feed2_${syncHash(feed.url)}`;
 
   // localStorage 캐시 (forceRefresh 시 건너뜀)
   if (!forceRefresh) {
@@ -2069,10 +2102,19 @@ async function fetchFeed(feed, forceRefresh = false) {
     return items.map(item => ({ ...item, source: feed.name, topic: feed.topic }));
   };
 
+  if (feed.direct) {
+    try {
+      const res = await fetchWithTimeout(feed.url, {}, 8000), items = res.ok ? parseXmlItems(await res.text(), feed.en) : [];
+      if (items.length) return save(items);
+    } catch (e) {
+      console.warn(`[${feed.name}] 직접 연결 실패:`, e.message);
+    }
+  }
+
   // Worker 설정 시 → Worker 먼저, 실패 시 병렬 폴백
   if (getWorkerUrl()) {
     try {
-      const items = await fetchViaWorker(feed.url);
+      const items = await fetchViaWorker(feed.url, feed.en);
       if (items.length) return save(items);
     } catch (e) {
       console.warn(`[${feed.name}] Worker 실패:`, e.message);
@@ -2082,8 +2124,8 @@ async function fetchFeed(feed, forceRefresh = false) {
   // Worker 없거나 실패 → AllOrigins + corsproxy 병렬 경쟁
   // 둘 중 먼저 성공한 결과를 사용
   const items = await Promise.any([
-    fetchViaAllOrigins(feed.url),
-    fetchViaCorsProxy(feed.url),
+    fetchViaAllOrigins(feed.url, feed.en),
+    fetchViaCorsProxy(feed.url, feed.en),
   ]).catch(() => []);
 
   if (items.length) return save(items);
@@ -2171,22 +2213,11 @@ async function loadAllNews(forceRefresh = false) {
 const FEED_DOWN_KEY = 'ns_feed_down', FEED_DOWN_TTL = 6 * 3600000;   // 응답 없는 매체는 6시간 뒤 다시 시도한다
 
 function renderSources() {
-  const count = {}, down = lsGetJSON(FEED_DOWN_KEY, {});
-  allNews.forEach(n => count[n.source] = (count[n.source] || 0) + 1);
-  const off = name => !count[name] && RSS_FEEDS.filter(f => f.name === name).every(f => down[f.url]);
-  const names = [...new Set(RSS_FEEDS.map(f => f.name))];
-  document.getElementById('source-filters').innerHTML = [['all', '전체 매체'], ...names.filter(n => !off(n)).map(n => [n, n.replace('-', ' ')])].map(([k, l]) =>
-    `<button class="filter-btn ${k === currentSource ? 'active' : ''}" data-source="${k}">${l}<small>${k === 'all' ? allNews.length || '' : count[k] || ''}</small></button>`).join('')
-    + names.filter(off).map(n => `<button data-retry="${n}" title="누르면 다시 연결합니다">${n}<small>응답 없음</small></button>`).join('');
-}
-
-async function retrySource(name) {
-  const down = lsGetJSON(FEED_DOWN_KEY, {});
-  RSS_FEEDS.filter(f => f.name === name).forEach(f => delete down[f.url]);
-  lsSetJSON(FEED_DOWN_KEY, down);
-  showToast(`${name}에 다시 연결하는 중입니다`);
-  await _fetchAndUpdate(false);
-  showToast(allNews.some(n => n.source === name) ? `${name} 기사를 불러왔습니다` : `${name}: 아직 응답이 없습니다`);
+  const en = newsLang === 'en', feeds = en ? ENG_FEEDS : RSS_FEEDS, list = en ? engNews : allNews, count = {};
+  list.forEach(n => count[n.source] = (count[n.source] || 0) + 1);
+  const names = [...new Set(feeds.map(f => f.name))].filter(n => !list.length || count[n]);
+  document.getElementById('source-filters').innerHTML = [['all', '전체 매체'], ...names.map(n => [n, n.replace('-', ' ')])].map(([k, l]) =>
+    `<button class="filter-btn ${k === currentSource ? 'active' : ''}" data-source="${k}">${l}<small>${k === 'all' ? list.length || '' : count[k] || ''}</small></button>`).join('');
 }
 
 async function _fetchAndUpdate(forceRefresh = false) {
@@ -2218,6 +2249,153 @@ async function _fetchAndUpdate(forceRefresh = false) {
   const el  = document.getElementById('news-updated');
   if (el) el.textContent = `업데이트 ${now.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`;
 }
+
+/* ── 영어 뉴스 ───────────────────────────────────────────── */
+let newsLang = 'ko', engNews = [], engReq = 0, vocabMap = null, engShown = [];
+const ENG_PAGE = 12, ENG_WORDS = 4, dictCache = new Map();
+const renderNewsList = () => newsLang === 'en' ? renderEnglish() : renderNews();
+
+function setNewsLang(lang) {
+  if (lang === newsLang) return;
+  newsLang = lang; currentSource = 'all'; newsLimit = NEWS_PAGE;
+  document.getElementById('tab-news').classList.toggle('eng', lang === 'en');
+  document.querySelectorAll('#news-lang button').forEach(b => { b.classList.toggle('active', b.dataset.lang === lang); b.setAttribute('aria-pressed', b.dataset.lang === lang); });
+  renderSources();
+  if (lang === 'en') loadEnglish(); else renderNews();
+}
+
+const loadVocab = () => vocabMap ? Promise.resolve() : new Promise(done => {
+  const el = document.createElement('script');
+  el.src = 'vocab.js';
+  el.onload = () => { vocabMap = new Map(window.NEWS_VOCAB.map(v => [v[0], v])); done(); };
+  el.onerror = () => done();
+  document.head.append(el);
+});
+
+async function loadEnglish(force = false) {
+  const req = ++engReq, btn = document.getElementById('news-refresh-btn');
+  if (!engNews.length) { document.getElementById('news-grid').innerHTML = loadingBox('영어 뉴스를 모으는 중…'); document.getElementById('news-more').hidden = true; document.getElementById('news-count').textContent = 0; }
+  btn.classList.add('spinning');
+  const lists = [], draw = () => {
+    if (req !== engReq) return;
+    engNews = sortNews(dedup(lists.flat()));
+    if (newsLang === 'en') { renderSources(); renderEnglish(); }
+  };
+  await loadVocab();
+  // 빠른 매체부터 보여주고, 나머지는 다 모인 뒤 한 번에 더한다
+  let first = !engNews.length;
+  await Promise.all(ENG_FEEDS.map(f => fetchFeed(f, force).catch(() => []).then(x => { lists.push(x); if (first && x.length) { first = false; draw(); } })));
+  btn.classList.remove('spinning');
+  if (lists.flat().length || !engNews.length) draw();
+}
+
+const ENG_IRREGULAR = {rose: 'rise', risen: 'rise', upheld: 'uphold', sought: 'seek', withdrew: 'withdraw', withdrawn: 'withdraw', labour: 'labor'};
+
+// 신문에 나온 꼴에서 사전에 실린 꼴을 짐작한다
+function wordStems(word) {
+  const w = word.toLowerCase().replace(/[’']s?$/, ''), out = [w];
+  if (ENG_IRREGULAR[w]) out.push(ENG_IRREGULAR[w]);
+  if (/ies$|ied$/.test(w)) out.push(w.slice(0, -3) + 'y');
+  if (/s$/.test(w) && !/ss$/.test(w)) out.push(w.slice(0, -1));
+  if (/(?:[sxz]|ch|sh)es$/.test(w)) out.push(w.slice(0, -2));
+  for (const [end, n] of [['ed', 2], ['ing', 3]]) {
+    if (!w.endsWith(end) || w.length < n + 3) continue;
+    const base = w.slice(0, -n);
+    out.push(base + 'e', base);
+    if (/([bdglmnprt])\1$/.test(base)) out.push(base.slice(0, -1));
+  }
+  out.slice().forEach(x => { if (/is(?:e|ation)$/.test(x)) out.push(x.replace(/is(e|ation)$/, 'iz$1')); });
+  return [...new Set(out)];
+}
+
+const vocabOf = word => vocabMap && wordStems(word).map(w => vocabMap.get(w)).find(Boolean);
+
+// 기사마다 배울 만한 말을 고른다. 긴 낱말일수록 어렵다고 보고 먼저 뽑되 나온 순서대로 보여준다
+function keyWords(item) {
+  if (!vocabMap) return [];
+  const text = `${item.title} ${item.snippet}`, low = text.toLowerCase(), hit = new Map();
+  vocabMap.forEach((v, k) => { if (k.includes(' ') && low.includes(k)) hit.set(k, [low.indexOf(k), v]); });
+  for (const m of text.matchAll(/[A-Za-z][A-Za-z’']{2,}/g)) { const v = vocabOf(m[0]); if (v && !hit.has(v[0])) hit.set(v[0], [m.index, v]); }
+  return [...hit.values()].sort((a, b) => b[1][0].length - a[1][0].length).slice(0, ENG_WORDS).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+}
+
+const engText = text => escapeHtml(text).replace(/&[a-z#0-9]+;|[A-Za-z][A-Za-z’]{2,}/g, w => w[0] === '&' ? w : `<span class="w${vocabOf(w) ? ' key' : ''}" data-w="${w}">${w}</span>`);
+
+function renderEnglish() {
+  const list = engNews.filter(n => (currentSource === 'all' || n.source === currentSource) && (!newsSearchQuery || `${n.title} ${n.snippet}`.toLowerCase().includes(newsSearchQuery)));
+  engShown = list.slice(0, newsLimit / NEWS_PAGE * ENG_PAGE);
+  document.getElementById('news-count').textContent = list.length;
+  document.getElementById('news-more').hidden = list.length <= engShown.length;
+  document.getElementById('news-grid').innerHTML = engShown.length ? `<p class="note eng-help">본문의 낱말을 누르면 뜻이 나옵니다.</p>` + engShown.map((n, i) => {
+    const d = newsAge(n), words = keyWords(n);
+    return `<article class="eng-story" data-i="${i}"><div>
+        <div class="story-by"><b>${escapeHtml(n.source)}</b><span>${d ? relativeTime(d) : ''}</span></div>
+        <h3 lang="en"><a href="${escapeHtml(n.link)}" target="_blank" rel="noopener">${escapeHtml(n.title)}</a></h3>
+        ${n.snippet ? `<p class="eng-text" lang="en">${engText(n.snippet)}</p>` : ''}
+        <div class="eng-look" aria-live="polite" hidden></div>
+        <div class="eng-do"><button class="btn" onclick="speakEng(engShown[${i}].title + '. ' + engShown[${i}].snippet)">${icon('sound')}듣기</button><a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener" onclick="openClaude(this, studyPrompt(engShown[${i}]))">Claude로 공부하기</a></div>
+      </div>
+      ${words.length ? `<dl class="eng-words" aria-label="주요 단어">${words.map(engWord).join('')}</dl>` : ''}</article>`;
+  }).join('') : engNews.length ? stateBox('찾는 영어 기사가 없습니다', '검색어나 매체 선택을 바꿔 보세요.') : stateBox('영어 뉴스를 불러오지 못했습니다', '잠시 뒤 새로고침을 눌러 주세요.', 'err');
+}
+
+const engWord = ([w, ko, ex, exKo]) => `<div><dt><b lang="en">${w}</b><button class="eng-say" onclick="speakEng('${w}')" aria-label="${w} 발음 듣기" title="발음 듣기">${icon('sound')}</button><span>${escapeHtml(ko)}</span></dt><dd><span lang="en">${escapeHtml(ex)}</span><span>${escapeHtml(exKo)}</span></dd></div>`;
+
+function speakEng(text) {
+  if (!window.speechSynthesis) { showToast('이 브라우저는 읽어 주기를 지원하지 않습니다'); return; }
+  const on = speechSynthesis.speaking && speakEng.last === text;
+  speechSynthesis.cancel();
+  speakEng.last = text;
+  if (on) return;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US'; u.rate = .9;
+  speechSynthesis.speak(u);
+}
+
+async function engDict(word) {
+  if (dictCache.has(word)) return dictCache.get(word);
+  let found = null;
+  for (const w of [vocabOf(word)?.[0], ...wordStems(word).reverse()].filter((x, i, a) => x && a.indexOf(x) === i).slice(0, 4)) {
+    const res = await fetchWithTimeout(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(w)}`, {}, 6000);
+    if (res.status === 404) continue;
+    if (!res.ok) throw new Error(res.status);
+    const e = (await res.json())[0];
+    found = {word: e.word, sound: e.phonetic || e.phonetics?.find(p => p.text)?.text || '', defs: e.meanings.slice(0, 2).map(m => ({part: m.partOfSpeech, ...(m.definitions.find(d => d.example) || m.definitions[0])}))};
+    break;
+  }
+  dictCache.set(word, found);
+  return found;
+}
+
+async function lookEng(el) {
+  const box = el.closest('.eng-story').querySelector('.eng-look'), word = el.dataset.w, v = vocabOf(word), base = v?.[0] || word.toLowerCase();
+  document.querySelectorAll('.eng-text .on').forEach(x => x.classList.remove('on'));
+  el.classList.add('on');
+  const draw = (e, note = '') => {
+    if (!el.classList.contains('on')) return;
+    const w = v?.[0] || e?.word || base;
+    box.hidden = false;
+    box.innerHTML = `<div class="eng-head"><b lang="en">${escapeHtml(w)}</b>${e?.sound ? `<span>${escapeHtml(e.sound)}</span>` : ''}<button class="eng-say" onclick="speakEng(this.parentNode.firstChild.textContent)" aria-label="발음 듣기" title="발음 듣기">${icon('sound')}</button>
+      <a class="link" href="https://en.dict.naver.com/#/search?query=${encodeURIComponent(w)}" target="_blank" rel="noopener">네이버 사전</a></div>
+      ${v ? `<p><b>${escapeHtml(v[1])}</b></p><p><span lang="en">${escapeHtml(v[2])}</span> ${escapeHtml(v[3])}</p>` : ''}
+      ${e ? e.defs.map(d => `<p lang="en"><i>${escapeHtml(d.part)}</i> ${escapeHtml(d.definition)}${d.example ? `<br><span class="ex">${escapeHtml(d.example)}</span>` : ''}</p>`).join('') : ''}${note ? `<p>${note}</p>` : ''}`;
+  };
+  draw(null, v ? '' : '뜻을 찾는 중…');
+  try { const e = await engDict(word); draw(e, e || v ? '' : '사전에 없는 말입니다. 이름이나 줄임말일 수 있습니다.'); }
+  catch(e) { draw(null, v ? '' : '사전에 연결하지 못했습니다. 네이버 사전에서 찾아보세요.'); }
+}
+
+document.getElementById('news-grid').addEventListener('click', e => { const w = e.target.closest('.eng-text .w'); if (w) lookEng(w); });
+
+const studyPrompt = n => `아래 영어 기사로 영어 공부를 하고 싶어.
+
+기사: ${n.title} (${n.source})
+링크: ${n.link}
+
+1. 링크를 열어 본문을 읽고 쉬운 한국어로 세 줄 요약해 줘. 열리지 않으면 추측하지 말고 본문을 붙여 달라고 해 줘.
+2. 중요한 문장 3개를 짧게 인용해 해석하고, 문장 구조를 설명해 줘.
+3. 핵심 단어와 표현 10개를 뜻, 발음, 새 예문과 함께 정리해 줘.
+4. 이해했는지 확인하는 문제 3개를 내고, 답은 내가 푼 다음에 알려 줘.`;
 
 /* ── KEYWORD MATCH ───────────────────────────────────────── */
 function matchesKeyword(item, keyword) {
@@ -2264,14 +2442,15 @@ function goToStock(code) {
 function setNewsSearch(v) {
   newsSearchQuery = (v || '').toLowerCase().trim();
   newsLimit = NEWS_PAGE;
-  renderNews();
+  renderNewsList();
 }
 
 const NEWS_PAGE = 36;
 let newsLimit = NEWS_PAGE;
-function moreNews() { newsLimit += NEWS_PAGE; renderNews(); }
+function moreNews() { newsLimit += NEWS_PAGE; renderNewsList(); }
 
 function renderNews() {
+  if (newsLang === 'en') return;
   let filtered = allNews;
   if (currentSource !== 'all')  filtered = filtered.filter(n => n.source === currentSource);
   if (currentKeyword !== 'all') filtered = filtered.filter(n => matchesKeyword(n, currentKeyword));
@@ -2430,15 +2609,13 @@ document.getElementById('news-grid').addEventListener('click', e => {
 
 /* ── FILTER EVENTS ───────────────────────────────────────── */
 document.getElementById('source-filters').addEventListener('click', e => {
-  const retry = e.target.closest('[data-retry]');
-  if (retry) { retrySource(retry.dataset.retry); return; }
   const btn = e.target.closest('.filter-btn');
   if (!btn) return;
   document.querySelectorAll('#source-filters .filter-btn').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
   currentSource = btn.dataset.source;
   newsLimit = NEWS_PAGE;
-  renderNews();
+  renderNewsList();
 });
 
 document.getElementById('keyword-filters').addEventListener('click', e => {
@@ -5536,10 +5713,14 @@ function copyNow(text) {
   return ok;
 }
 
-function goEssay(a) {
-  const text = essayPrompt(essayPick(essayKind)[essayOpen], document.getElementById('essay-opinion').value);
+function openClaude(a, text) {
   a.href = 'https://claude.ai/new?q=' + encodeURIComponent(text);
   showToast(copyNow(text) ? '요청문을 복사했습니다. Claude 입력창이 비어 있으면 붙여 넣어 주세요.' : '요청문을 복사하지 못했습니다. Claude 입력창에 채워졌는지 확인해 주세요.');
+}
+
+function goEssay(a) {
+  const text = essayPrompt(essayPick(essayKind)[essayOpen], document.getElementById('essay-opinion').value);
+  openClaude(a, text);
 }
 
 async function makeEssayCover() {
