@@ -228,7 +228,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .src-list button{text-align:left;padding:5px 10px;margin-left:-10px;border-radius:6px;font-size:14px;color:var(--fg-2);}
 .src-list button:hover{color:var(--fg);background:var(--sunken);}
 .src-list button{display:flex;justify-content:space-between;gap:8px;align-items:center;} .src-list small{font-size:12px;font-weight:400;color:var(--fg-3);font-variant-numeric:tabular-nums;} .news-more{display:block;margin:20px auto 0;}
-#tab-news.eng :is(#keyword-filters,.kw-box,h2:has(+#keyword-filters),h2:has(+.kw-box)){display:none;} #tab-news.eng .news-grid{display:block;} .eng-help{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:14px 0 0;} #eng-voice{display:flex;flex-wrap:wrap;gap:8px 14px;} #eng-voice label{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;} #eng-voice .field{width:auto;max-width:190px;}
+#tab-news.eng :is(#keyword-filters,.kw-box,h2:has(+#keyword-filters),h2:has(+.kw-box)){display:none;} #tab-news.eng .news-grid{display:block;} .eng-help{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:14px 0 0;} #eng-voice{display:flex;flex-wrap:wrap;gap:8px 14px;} #eng-voice label{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;} #eng-voice .field{width:auto;max-width:230px;}
 .eng-story{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px 36px;padding:22px 0;border-bottom:1px solid var(--line);}
 .eng-story h3{font-size:20px;line-height:1.35;font-weight:700;margin:6px 0 8px;} .eng-text{font-size:16px;line-height:1.7;color:var(--fg-2);}
 .eng-text p+p{margin-top:10px;} .eng-text .note{font-size:13px;} .eng-text .w{cursor:pointer;border-radius:3px;} .eng-text .w:hover{background:var(--sunken);} .eng-text .key{color:var(--fg);text-decoration:underline dotted var(--brand);text-underline-offset:4px;} .eng-text .on{background:var(--brand-soft);color:var(--brand);}
@@ -2340,7 +2340,7 @@ const LEAD_FROM = [
 ];
 const LEAD_SKIP = /^(?:Stay up to date|Subscribe|Good morning\. You're reading|Sign up|Follow |Listen to|https?:)|newsletter/i;
 let engLeads = lsGetJSON(LEAD_KEY, {}), leadQueue = [], leadBusy = 0;
-const leadMiss = new Set();
+const leadMiss = new Map();   // 기사 주소 → 가져오지 못한 이유
 const leadRule = n => LEAD_FROM.find(([re]) => re.test(n.link))?.[1];
 const engBody  = n => engLeads[n.link]?.p || (n.snippet ? [n.snippet] : []);
 
@@ -2359,25 +2359,30 @@ function pickLead(html, rule) {
 
 async function fetchPage(url) {
   const worker = getWorkerUrl();
+  let why = 'Worker 주소가 설정되어 있지 않습니다.';
   if (worker) {
     try {
       const res = await fetchWithTimeout(`${worker}?url=${encodeURIComponent(url)}`, {}, 8000);
       if (res.ok) return await res.text();
-    } catch(e) {}
+      why = /not allowed/.test(await res.text()) ? 'Worker가 이전 코드입니다. 최신 코드로 다시 배포해 주세요.' : `언론사가 Worker의 요청을 받지 않았습니다 (${res.status}).`;
+    } catch(e) { why = 'Worker가 제때 응답하지 않았습니다.'; }
   }
-  const res = await fetchWithTimeout(`https://api.allorigins.win/get?url=${encodeURIComponent(url)}`, {}, 8000);
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return (await res.json()).contents || '';
+  try {
+    const res = await fetchWithTimeout(`https://api.allorigins.win/get?url=${encodeURIComponent(url)}`, {}, 8000);
+    const html = res.ok && (await res.json()).contents;
+    if (html) return html;
+  } catch(e) {}
+  throw new Error(why);
 }
 
 async function loadLead(n) {
   try {
     const p = pickLead(await fetchPage(n.link), leadRule(n));
-    if (p.join(' ').length <= n.snippet.length) throw new Error('본문을 찾지 못함');
+    if (p.join(' ').length <= n.snippet.length) throw new Error('이 기사는 글로 된 본문이 짧거나 형식이 다릅니다.');
     engLeads[n.link] = {t: Date.now(), p};
     engLeads = Object.fromEntries(Object.entries(engLeads).sort((a, b) => b[1].t - a[1].t).slice(0, LEAD_MAX));
     lsSetJSON(LEAD_KEY, engLeads);
-  } catch(e) { leadMiss.add(n.link); console.warn('[영어 기사 앞부분]', n.source, e.message); }
+  } catch(e) { leadMiss.set(n.link, e.message); console.warn('[영어 기사 앞부분]', n.source, e.message); }
   document.querySelectorAll('.eng-story').forEach(el => { if (engShown[el.dataset.i]?.link === n.link) drawEngBody(el, n); });
 }
 
@@ -2399,7 +2404,8 @@ const leadWatch = new IntersectionObserver(list => {
 }, {rootMargin: '500px 0px'});
 
 const needLead = n => !!leadRule(n) && !engLeads[n.link] && !leadMiss.has(n.link);
-const engBodyHtml = n => engBody(n).map(x => `<p>${engText(x)}</p>`).join('') + (needLead(n) ? '<p class="note">앞부분을 더 가져오는 중…</p>' : '');
+const engBodyHtml = n => engBody(n).map(x => `<p>${engText(x)}</p>`).join('') + (needLead(n) ? '<p class="note">앞부분을 더 가져오는 중…</p>' :
+  leadMiss.has(n.link) ? `<p class="note" lang="ko">앞부분을 더 가져오지 못했습니다. ${escapeHtml(leadMiss.get(n.link))} <button class="link" data-lead>다시 시도</button></p>` : '');
 const engWordsHtml = n => keyWords(n).map(engWord).join('');
 
 function drawEngBody(el, n) {
@@ -2519,14 +2525,20 @@ async function lookEng(el) {
   catch(e) { draw(null, v ? '' : '사전에 연결하지 못했습니다. 네이버 사전에서 찾아보세요.'); }
 }
 
-document.getElementById('news-grid').addEventListener('click', e => { const w = e.target.closest('.eng-text .w'); if (w) lookEng(w); });
+document.getElementById('news-grid').addEventListener('click', e => { const w = e.target.closest('.eng-text .w'); if (w) lookEng(w);
+  if (!e.target.closest('[data-lead]')) return;
+  const el = e.target.closest('.eng-story'), n = engShown[el.dataset.i];
+  leadMiss.delete(n.link); drawEngBody(el, n); leadQueue.push(n); runLeads();
+});
 
 const studyPrompt = n => `아래 영어 기사로 영어 공부를 하고 싶어.
 
 기사: ${n.title} (${n.source})
 링크: ${n.link}
+앞부분:
+${engBody(n).join('\n')}
 
-1. 링크를 열어 본문을 읽고 쉬운 한국어로 세 줄 요약해 줘. 열리지 않으면 추측하지 말고 본문을 붙여 달라고 해 줘.
+1. 링크를 열어 본문을 읽고 쉬운 한국어로 세 줄 요약해 줘. 열리지 않으면 위 앞부분만으로 하고, 없는 내용은 추측하지 말아 줘.
 2. 중요한 문장 3개를 짧게 인용해 해석하고, 문장 구조를 설명해 줘.
 3. 핵심 단어와 표현 10개를 뜻, 발음, 새 예문과 함께 정리해 줘.
 4. 이해했는지 확인하는 문제 3개를 내고, 답은 내가 푼 다음에 알려 줘.`;

@@ -59,6 +59,9 @@ export default {
 function upstreamHeaders(hostname) {
   if (/(data\.go\.kr|krx\.co\.kr|ecos\.bok\.or\.kr|opendart\.fss\.or\.kr|kofia\.or\.kr)$/.test(hostname))
     return {'User-Agent': BROWSER_UA, 'Accept': 'application/json, application/xml, text/xml, */*', 'Referer': 'https://www.data.go.kr/'};
+  // NPR은 이름에 Bot이 든 요청의 연결을 끊는다
+  if (/(^|\.)(npr\.org|bbc\.co\.uk|bbc\.com)$/.test(hostname))
+    return {'User-Agent': 'Mozilla/5.0 (compatible; PersonalNewsReader/1.0)', 'Accept': 'text/html, application/rss+xml, application/xml, */*;q=0.8', 'Accept-Language': 'en'};
   if (hostname.endsWith('kotra.or.kr'))
     return {'User-Agent': 'Mozilla/5.0 (compatible; NewstandBot/1.0)', 'Accept': 'application/json, */*', 'Referer': 'https://dream.kotra.or.kr/'};
   return {
