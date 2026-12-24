@@ -26,6 +26,7 @@ if (localStorage.getItem('newsstand_theme') === 'light') document.documentElemen
   --warn:#e6b85a; --warn-soft:#362c15; --danger:#ff7b78; --marker:rgba(255,224,92,.24);
   --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263;
   --mm-0:#333e39; --mm-0t:#d5deda; --mm-t1:#fff; --mm-u1:#6d3234; --mm-u2:#a43235; --mm-u3:#d2393b; --mm-d1:#2c4468; --mm-d2:#2a5aa8; --mm-d3:#2f6fdc; --mm-watch:#ffd84a;
+  --g1:#22382f; --g2:#2a5545; --g3:#34775e; --g4:#55ab8a; --g5:#9be6c9; --gt-lo:#fff; --gt-hi:#06231a;
   --shadow:0 12px 40px rgba(0,0,0,.5);
   --font:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;
   --tick-h:30px; --mast-h:56px; --strip-h:38px; --head-h:calc(var(--tick-h) + var(--mast-h) + var(--strip-h)); --gutter:24px;
@@ -40,6 +41,7 @@ if (localStorage.getItem('newsstand_theme') === 'light') document.documentElemen
   --warn:#855300; --warn-soft:#faf0d9; --danger:#c92a2a; --marker:#ffe76b;
   --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#ee7fac; --s6:#008a17; --s7:#6a4ce2; --s8:#ec4647;
   --mm-0:#dfe6e2; --mm-0t:#36443d; --mm-t1:#1c2722; --mm-u1:#f2c4c1; --mm-u2:#c74341; --mm-u3:#a11d1f; --mm-d1:#c3d7f5; --mm-d2:#386ec6; --mm-d3:#174a9c; --mm-watch:#e5a100;
+  --g1:#ddefe7; --g2:#aed9c6; --g3:#72b99b; --g4:#2a7a5d; --g5:#0a4a36; --gt-lo:#15201b; --gt-hi:#fff;
   --shadow:0 12px 40px rgba(16,40,31,.18);
   color-scheme:light;
 }
@@ -196,6 +198,7 @@ select.field{width:auto;min-height:34px;padding:4px 8px;font-size:13px;}
 .row .m{font-size:13px;color:var(--fg-2);}
 .row .m.r{text-align:right;color:var(--fg-3);white-space:nowrap;}
 .row .full{grid-column:1/-1;}
+.row.wt{grid-template-columns:minmax(0,1fr) 84px auto;} .row.wt .spark{grid-area:1/2/3/3;align-self:center;width:84px;height:28px;} .row.wt .p{grid-column:3;} .row.wt .m.r{grid-column:3;}
 .row .m span+span::before,.facts span+span::before{content:"";display:inline-block;width:1px;height:10px;background:var(--line-2);margin:0 9px;vertical-align:-1px;}
 
 /* ── 데이터 표 ── */
@@ -246,14 +249,19 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 
 /* ── 부동산 ── */
 .re-layout{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:20px;align-items:start;}
-.re-list-grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px;align-items:start;}
+.re-list-grid{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:28px;align-items:start;}
 .re-map-container{position:relative;}
 .re-map-container svg{width:100%;height:auto;display:block;}
-.gu-path{fill:var(--brand-soft);stroke:var(--surface);stroke-width:2;stroke-linejoin:round;cursor:pointer;transition:fill .15s;}
-.gu-path:hover,.gu-path:focus-visible{fill:color-mix(in srgb,var(--brand) 35%,var(--surface));outline:0;}
-.gu-path.gu-active{fill:var(--brand);}
-.gu-label{font-size:12px;font-weight:600;fill:var(--fg-2);pointer-events:none;text-anchor:middle;dominant-baseline:central;}
-.gu-path.gu-active+.gu-label{fill:var(--on-brand);}
+.gu-path{fill:var(--sunken);stroke:var(--surface);stroke-width:2;stroke-linejoin:round;cursor:pointer;outline:0;}
+.gu-ring{fill:none;stroke:var(--mm-watch);stroke-width:3.5;stroke-linejoin:round;pointer-events:none;} .gu-ring.hover{stroke:var(--fg);stroke-width:1.5;}
+.gu-label{font-size:12px;font-weight:600;fill:var(--fg-2);pointer-events:none;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--sunken);stroke-width:2.5;stroke-linejoin:round;}
+.gu-label.val{font-size:12.5px;font-weight:700;}
+.gu-path.q1{fill:var(--g1);} .gu-path.q2{fill:var(--g2);} .gu-path.q3{fill:var(--g3);} .gu-path.q4{fill:var(--g4);} .gu-path.q5{fill:var(--g5);}
+.gu-label.q1{stroke:var(--g1);} .gu-label.q2{stroke:var(--g2);} .gu-label.q3{stroke:var(--g3);} .gu-label.q4{stroke:var(--g4);} .gu-label.q5{stroke:var(--g5);}
+.gu-label.q1,.gu-label.q2,.gu-label.q3{fill:var(--gt-lo);} .gu-label.q4,.gu-label.q5{fill:var(--gt-hi);}
+.gu-scale{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin-top:10px;font-size:12px;color:var(--fg-2);text-align:center;}
+.gu-scale i{display:block;height:8px;margin-bottom:4px;border-radius:2px;}
+.gu-info{margin-top:10px;font-size:14px;min-height:1.6em;} .gu-info b{font-weight:700;}
 #re-dong-tabs{margin-bottom:12px;}
 .apt{padding:14px 8px;margin:0 -8px;border-bottom:1px solid var(--line);cursor:pointer;}
 .apt:hover{background:var(--sunken);}
@@ -280,8 +288,9 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .chart{position:relative;}
 .chart svg{width:100%;height:auto;display:block;overflow:visible;}
 .chart text{font-size:12px;fill:var(--fg-3);}
-.chart-legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--fg-2);margin-bottom:6px;}
+.chart-legend{align-items:center;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--fg-2);margin-bottom:6px;}
 .chart-legend i,.pf-dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;}
+.chart-legend i.ring{background:none;border:2px solid var(--fg-2);border-radius:50%;} .chart-legend i.dot{background:var(--fg-2);border-radius:50%;} .chart-legend .chip{margin-left:auto;}
 #chart-tooltip{position:absolute;display:none;translate:-50% -100%;background:var(--fg);color:var(--bg);border-radius:6px;padding:4px 10px;font-size:13px;font-weight:600;white-space:nowrap;pointer-events:none;z-index:5;}
 
 /* ── 주식: 포트폴리오 ── */
@@ -289,7 +298,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .pf-bar span{min-width:3px;border-radius:2px;}
 .pf-bar span:first-child{border-radius:6px 2px 2px 6px;}
 .pf-bar span:last-child{border-radius:2px 6px 6px 2px;}
-.pf-row{display:grid;grid-template-columns:minmax(150px,1.5fr) .6fr 1fr 1fr 1.1fr 1.1fr 1.1fr .6fr 76px;gap:14px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);}
+.pf-row{display:grid;grid-template-columns:minmax(150px,1.5fr) .6fr 1fr 1fr 1.1fr 1.1fr 1.1fr 1.2fr .5fr 76px;gap:14px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);}
 .pf-row:last-child{border-bottom:0;}
 .pf-row>*{text-align:right;min-width:0;}
 .pf-row>:first-child{text-align:left;}
@@ -297,6 +306,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .pf-row .t{font-size:15px;font-weight:650;}
 .pf-row small{display:block;font-size:12px;color:var(--fg-3);}
 .pf-row small.up{color:var(--up);} .pf-row small.dn{color:var(--down);}
+.pf-row .pbar{position:relative;height:14px;} .pf-row>.pbar-h{text-align:left;} .pbar i{position:absolute;top:0;height:100%;min-width:2px;background:var(--up);border-radius:0 3px 3px 0;} .pbar i.dn{background:var(--down);border-radius:3px 0 0 3px;} .pbar u{position:absolute;top:-4px;bottom:-4px;width:1px;background:var(--line-2);}
 .pf-act{display:flex;justify-content:flex-end;}
 .pf-row .mob{display:none;}
 
@@ -340,6 +350,10 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .sig-tag{padding:2px 7px;border-radius:5px;background:var(--warn-soft);color:var(--warn);font-weight:650;}
 .score{font-weight:700;font-size:14px;}
 .score.hi{color:var(--up);} .score.lo{color:var(--down);}
+.spark{fill:none;overflow:visible;vertical-align:middle;} .spark polyline{stroke:var(--fg-3);stroke-width:1.6;stroke-linejoin:round;} .spark circle{fill:var(--fg);}
+.stock-tbl .spark{width:66px;height:22px;}
+.w52.rsi{width:52px;margin:0 8px 0 0;--z:color-mix(in srgb,var(--warn) 45%,var(--surface));background:linear-gradient(90deg,var(--z) 30%,var(--line) 30% 70%,var(--z) 70%);}
+.w52.rsi~.n{display:inline-block;min-width:1.3em;} .w52.rsi~.sig{display:inline-block;min-width:3em;}
 .w52{display:inline-block;width:72px;height:4px;border-radius:2px;background:var(--line-2);position:relative;vertical-align:middle;margin-left:8px;}
 .w52 i{position:absolute;top:-3px;width:4px;height:10px;border-radius:2px;background:var(--fg);translate:-50% 0;}
 .add-group{width:100%;margin-top:16px;border-style:dashed;}
@@ -493,11 +507,14 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 @media (max-width:1560px){
   #finance-updated{display:none;}
 }
+@media (max-width:1400px){
+  .w52.rsi{display:none;} .stock-tbl .w52.rsi~*{min-width:0;} .w52{width:52px;margin-left:6px;} .stock-tbl .spark{width:52px;} .stock-tbl td,.stock-tbl thead th{padding-inline:6px;}
+}
 @media (max-width:1240px){
   .stock-scroll{overflow-x:auto;}
   .stock-tbl thead th{position:static;}
   .re-list-grid{grid-template-columns:1fr;}
-  .re-map-container{max-width:380px;margin:0 auto;}
+  .re-map-wrap{width:100%;max-width:440px;margin:0 auto;}
 }
 @media (max-width:1080px){
   :root{--gutter:18px;}
@@ -519,7 +536,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
   .law-doc{grid-template-columns:1fr;gap:16px;}
   .law-toc{position:static;max-height:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;}
   .law-toc nav{max-height:50vh;overflow-y:auto;}
-  .pf-row{grid-template-columns:minmax(120px,1.4fr) .6fr 1.1fr 1.2fr 1.2fr 76px;}
+  .pf-row{grid-template-columns:minmax(110px,1.3fr) .5fr 1fr 1.1fr 1.1fr 1fr 76px;}
   .pf-row .x{display:none;}
 }
 @media (min-width:721px) and (max-width:1080px){
@@ -531,6 +548,8 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
   .tabs{display:none;}
   .bottom-nav{display:flex;}
   .tbl .opt{display:none;}
+  #re-detail-content .tbl th,#re-detail-content .tbl td{padding-inline:5px;white-space:nowrap;} #re-detail-content .tbl :is(th,td):first-child{padding-left:0;} #re-detail-content .tbl :is(th,td):last-child{padding-right:0;}
+  #re-trade-table-wrap td:nth-child(2){white-space:normal;font-size:13px;}
   #ns-toast{bottom:calc(72px + var(--safe-bottom));}
   main{padding-block:16px 32px;}
   .panel{padding:16px;}
@@ -550,19 +569,21 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
   .apt-trades div{grid-template-columns:78px 1fr 76px;} .apt-trades .fl{display:none;}
   .pf-row{grid-template-columns:minmax(0,1fr) auto auto;gap:0 10px;padding:12px 0;} .pf-row.head{display:none;}
   .pf-row .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .pf-row>.w,.pf-row>.cur{display:none;} .pf-row .mob{display:inline;}
-  .pf-row>.nm,.pf-row>.pf-act{grid-row:1/3;} .pf-row>.val{grid-area:1/2;font-weight:650;} .pf-row>.pnl{grid-area:2/2;font-size:13px;} .pf-row>.pf-act{grid-column:3;}
+  .pf-row>.nm,.pf-row>.pf-act{grid-row:1/3;} .pf-row>.val{grid-area:1/2;font-weight:650;} .pf-row>.pnl{grid-area:2/2;font-size:13px;} .pf-row>.pf-act{grid-column:3;} .pf-row>.pbar{grid-area:3/1/4/4;height:8px;margin-top:8px;}
+  .gu-label{font-size:13.5px;} .gu-label.val{font-size:13.5px;}
   .pf-row>.pnl{font-size:12.5px;} .pf-row>.pnl small{display:inline;margin-left:4px;} .pf-row .btn.icon{width:32px;}
   .law-cols{grid-template-columns:minmax(0,1fr);} .law-diff{padding:16px;}
   .td-mk,.mb-row.td-mk{grid-template-columns:minmax(0,1fr) 76px 62px 62px;} .td-mk svg,.td-mk>span:nth-child(2):empty{display:none;}
   .mm-map{height:600px;} .mm-board{grid-template-columns:minmax(0,1fr);gap:18px;} .mm-time{margin-left:0;} .mb-row{grid-template-columns:minmax(0,1fr) 64px 84px 66px;} .mb-row svg{width:64px;}
   /* 종목 표 → 두 줄짜리 행 */
   .stock-tbl,.stock-tbl tbody{display:block;} .stock-tbl thead{display:none;} .stock-tbl tbody[hidden]{display:none!important;}
-  .stock-tbl tr{display:grid;grid-template-columns:1fr auto 72px;gap:0 12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:baseline;}
+  .stock-tbl tr{display:grid;grid-template-columns:minmax(0,1fr) 46px auto 60px;gap:0 9px;padding:10px 0;border-bottom:1px solid var(--line);align-items:baseline;}
   .stock-tbl td{display:none;padding:0;border:0;}
   .stock-tbl .m1{display:block;} .stock-tbl .m2{display:block;font-size:13px;}
   .stock-tbl .m2::before{content:attr(data-l) " ";color:var(--fg-3);font-size:12px;font-weight:400;}
-  .stock-tbl .m2{order:1;} .stock-tbl .m2.lft{text-align:left;} .stock-tbl .m2.sc{order:2;} .stock-tbl .m2.lft::before{content:none;}
-  #tab-stock .stock-scroll{overflow:visible;} .stock-tbl .t{max-width:46vw;} .stock-tbl .code{display:none;}
+  .stock-tbl td.price{grid-area:1/3;} .stock-tbl td.price+.m1{grid-area:1/4;} .stock-tbl .m2{grid-area:2/3;} .stock-tbl .m2.lft{grid-area:2/1;text-align:left;white-space:normal;} .stock-tbl .m2.sc{grid-area:2/4;}
+  .stock-tbl td.sp{display:block;grid-area:1/2/3/3;align-self:center;} .stock-tbl .spark{width:46px;height:24px;} .w52.rsi{display:none;} .stock-tbl td.na{grid-column:2/-1;} .stock-tbl td.na:first-child{grid-column:1/-1;} .stock-tbl .m2.lft::before{content:none;}
+  #tab-stock .stock-scroll{overflow:visible;} .stock-tbl .t{max-width:100%;} .stock-tbl .code{display:none;}
   .stock-tbl tr.grp{display:block;padding:14px 0 0;border:0;} .stock-tbl tr.grp td{display:block;}
   .ticker-wrap,#finance-bar{position:static;} :root{--tick-h:0px;--strip-h:0px;} #finance-bar{height:38px;}
 }
@@ -773,7 +794,16 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
           </div>
         </div>
         <div class="re-list-grid">
-          <div class="re-map-container" id="re-map-container"></div>
+          <div class="re-map-wrap">
+            <div class="seg" id="gu-metric" role="group" aria-label="지도 색 기준" style="margin-bottom:10px">
+              <button class="active" data-metric="p" onclick="setGuMetric('p')">평당가</button>
+              <button data-metric="n" onclick="setGuMetric('n')">거래 건수</button>
+            </div>
+            <div class="re-map-container" id="re-map-container"></div>
+            <div class="gu-scale" id="gu-scale"></div>
+            <p class="gu-info" id="gu-info"></p>
+            <p class="note" id="gu-note"></p>
+          </div>
           <div id="re-list-body">
             <div class="chips" id="re-dong-tabs"></div>
             <div id="re-apt-list"><div class="state"><p>지도에서 자치구를 고르세요</p><p>그 달에 거래된 아파트가 여기에 나옵니다.</p></div></div>
@@ -1466,6 +1496,8 @@ function switchTab(tabName) {
   if (tabName === 'realestate') {
     setTimeout(() => {
       initSeoulMap();
+      loadGuMap();
+      renderWatchList();
       loadTodayTrades(); // 광진구 자동 로드
     }, 50);
   }
@@ -1514,6 +1546,7 @@ const RE_PERIOD_MONTHS = {'3m':3,'6m':6,'1y':12,'3y':36,'5y':60};
 let reRents = null;          // 현재 단지의 전월세 (기간 전체)
 let rePeriodTrades = null;   // 현재 단지의 매매 (기간·평형 적용 후)
 let reTrendReq = 0, reRentReq = 0;  // 늦게 도착한 이전 요청의 응답을 버리기 위한 번호
+let reShowRent = true;     // 차트에 전세를 함께 그릴지
 let reChart = null;  // {trades, colors, pts}
 
 function icon(name) { return `<svg class="i" aria-hidden="true"><use href="#i-${name}"/></svg>`; }
@@ -1600,7 +1633,9 @@ function avgPrice(list) {
 function areaText(area) { return area ? pyeongWithSupplyText(area) : '면적 미상'; }
 
 function markGu(code) {
-  document.querySelectorAll('.gu-path').forEach(p => p.classList.toggle('gu-active', p.dataset.code === code));
+  document.querySelectorAll('.gu-path').forEach(p => p.setAttribute('aria-pressed', p.dataset.code === code));
+  document.getElementById('gu-ring')?.setAttribute('d', GU_DATA.find(g => g.code === code)?.path || '');
+  showGuInfo();
 }
 
 // 요소 윗부분이 화면 밖이거나 아래쪽에 치우쳐 있으면 보이도록 스크롤
@@ -1665,13 +1700,16 @@ function pyeongColors(trades) {
 function drawPriceChart(trades, colors) {
   const area = document.getElementById('re-chart-area');
   if (!area) return;
-  const asc = [...trades].sort((a,b) => a.dealDate.localeCompare(b.dealDate));
+  const jeonse = (reRents || []).filter(r => r.monthlyRent === 0 && colors[pyeongOf(r.area)] && (rePyeong === 'all' || pyeongOf(r.area) === rePyeong));
+  const asc = [...trades.map(t => ({t, v: t.amount, dealDate: t.dealDate, p: pyeongOf(t.area)})),
+    ...(reShowRent ? jeonse : []).map(t => ({t, v: t.deposit, dealDate: t.dealDate, p: pyeongOf(t.area), rent: true}))]
+    .sort((a,b) => a.dealDate.localeCompare(b.dealDate));
   const W = Math.max(280, area.clientWidth), H = W < 480 ? 220 : 280;
   const L = 58, R = 12, T = 12, B = 28;
   const time = d => Date.UTC(+d.slice(0,4), +d.slice(4,6)-1, +d.slice(6,8));
   const t0 = time(asc[0].dealDate), t1 = time(asc.at(-1).dealDate), span = t1 - t0;
 
-  const prices = asc.map(t => t.amount);
+  const prices = asc.map(q => q.v);
   let lo = Math.min(...prices), hi = Math.max(...prices);
   if (lo === hi) { lo *= .95; hi *= 1.05; }
   const rough = (hi - lo) / 4, mag = 10 ** Math.floor(Math.log10(rough));
@@ -1682,7 +1720,7 @@ function drawPriceChart(trades, colors) {
   const Y = p => T + (hi - p) / (hi - lo) * (H - T - B);
   let svg = '';
   for (let v = lo; v <= hi + step / 2; v += step) {
-    svg += `<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${fmtPrice(v)}</text>`;
+    svg += `<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${v ? fmtPrice(v) : 0}</text>`;
   }
   const nx = span ? Math.min(W < 480 ? 3 : 5, Math.max(2, Math.floor(span / 86400000 / 20) + 1)) : 1;
   for (let i = 0; i < nx; i++) {
@@ -1690,22 +1728,51 @@ function drawPriceChart(trades, colors) {
     const x = nx > 1 ? L + (W - L - R) * i / (nx - 1) : (L + W - R) / 2;
     svg += `<text x="${x}" y="${H-6}" text-anchor="${nx === 1 ? 'middle' : i === 0 ? 'start' : i === nx-1 ? 'end' : 'middle'}">${d.getUTCFullYear()}.${String(d.getUTCMonth()+1).padStart(2,'0')}</text>`;
   }
-  const series = Object.keys(colors).filter(p => asc.some(t => pyeongOf(t.area) === p)).sort((a,b)=>parseInt(a)-parseInt(b));
-  series.forEach(p => {
-    const pts = asc.filter(t => pyeongOf(t.area) === p).map(t => [X(t.dealDate), Y(t.amount)]);
-    svg += `<polyline points="${pts.map(q => q.map(n=>n.toFixed(1)).join()).join(' ')}" fill="none" stroke="${colors[p]}" stroke-width="2" stroke-linejoin="round" opacity=".55"/>`;
-    svg += pts.map(([x,y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="${colors[p]}" stroke="var(--surface)" stroke-width="1.5"/>`).join('');
+  const series = Object.keys(colors).filter(p => trades.some(t => pyeongOf(t.area) === p)).sort((a,b)=>parseInt(a)-parseInt(b));
+  const dot = asc.length > 150 ? 2.5 : 4;
+  const line = (pts, color, extra) => `<polyline points="${pts.map(q => q.map(n=>n.toFixed(1)).join()).join(' ')}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" ${extra}/>`;
+  // 전세는 신규와 갱신이 섞여 들쭉날쭉하므로 선은 월별 중간값으로 긋는다
+  Object.keys(colors).forEach(p => {
+    const rents = asc.filter(q => q.rent && q.p === p), byMonth = {};
+    rents.forEach(q => (byMonth[q.dealDate.slice(0,6)] ??= []).push(q));
+    svg += line(Object.values(byMonth).map(m => [m.reduce((a,q) => a + X(q.dealDate), 0) / m.length, Y(median(m.map(q => q.v)))]), colors[p], 'stroke-dasharray="2 5" stroke-linecap="round"');
+    svg += rents.map(q => `<circle cx="${X(q.dealDate).toFixed(1)}" cy="${Y(q.v).toFixed(1)}" r="${dot - .5}" fill="var(--surface)" stroke="${colors[p]}" stroke-width="1.5"/>`).join('');
   });
-  reChart = {trades, colors, pts: asc.map(t => ({x: X(t.dealDate), y: Y(t.amount), t}))};
+  series.forEach(p => {
+    const pts = asc.filter(q => !q.rent && q.p === p).map(q => [X(q.dealDate), Y(q.v)]);
+    svg += line(pts, colors[p], 'opacity=".55"');
+    svg += pts.map(([x,y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${dot}" fill="${colors[p]}" stroke="var(--surface)" stroke-width="${dot > 3 ? 1.5 : .5}"/>`).join('');
+  });
+  reChart = {trades, colors, pts: asc.map(q => ({x: X(q.dealDate), y: Y(q.v), ...q}))};
+  const ratio = jeonseRatio(trades, jeonse);
   area.innerHTML = `
-    ${series.length > 1 ? `<div class="chart-legend">${series.map(p => `<span><i style="background:${colors[p]}"></i>전용 ${p}</span>`).join('')}</div>` : ''}
+    <div class="chart-legend">${series.length > 1 ? series.map(p => `<span><i style="background:${colors[p]}"></i>전용 ${p}</span>`).join('') : ''}
+      ${jeonse.length && reShowRent ? '<span><i class="dot"></i>매매</span><span><i class="ring"></i>전세 (점선은 월별 중간값)</span>' : ''}
+      ${ratio ? `<span>전세가율 <b>${ratio}%</b></span>` : ''}
+      ${jeonse.length ? `<button class="chip ${reShowRent ? 'active' : ''}" aria-pressed="${reShowRent}" onclick="toggleRentLine()">전세 함께 보기</button>` : ''}</div>
     <div class="chart">
-      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="실거래가 추이, ${asc.length}건" onpointermove="chartHover(event)" onpointerdown="chartHover(event)" onpointerleave="chartHover()">${svg}
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="실거래가 추이, 매매 ${trades.length}건${reShowRent && jeonse.length ? `, 전세 ${jeonse.length}건` : ''}" onpointermove="chartHover(event)" onpointerdown="chartHover(event)" onpointerleave="chartHover()">${svg}
         <circle id="chart-focus" r="7" fill="none" stroke="var(--fg)" stroke-width="2" visibility="hidden"/>
         <rect x="0" y="0" width="${W}" height="${H}" fill="transparent"/>
       </svg>
       <div id="chart-tooltip"></div>
     </div>`;
+}
+
+function toggleRentLine() {
+  reShowRent = !reShowRent;
+  drawPriceChart(reChart.trades, reChart.colors);
+}
+
+// 평형마다 평균 전세금 / 평균 매매가를 구해 전세 건수로 가중평균한다. 평형 구성이 달라도 비율이 틀어지지 않는다
+function jeonseRatio(sales, jeonse) {
+  let sum = 0, n = 0;
+  new Set(jeonse.map(r => pyeongOf(r.area))).forEach(p => {
+    const pick = list => list.filter(t => pyeongOf(t.area) === p), s = pick(sales), j = pick(jeonse);
+    if (!s.length) return;
+    sum += avgPrice(j.map(r => r.deposit)) / avgPrice(s.map(t => t.amount)) * j.length; n += j.length;
+  });
+  return n ? Math.round(sum / n * 100) : null;
 }
 
 function chartHover(e) {
@@ -1716,7 +1783,7 @@ function chartHover(e) {
   const mx = (e.clientX - box.left) * k, my = (e.clientY - box.top) * k;
   const p = reChart.pts.reduce((a,b) => Math.hypot(b.x-mx, b.y-my) < Math.hypot(a.x-mx, a.y-my) ? b : a);
   ring.setAttribute('cx', p.x); ring.setAttribute('cy', p.y); ring.setAttribute('visibility', 'visible');
-  tip.textContent = `${fmtPrice(p.t.amount)}  전용 ${pyeongOf(p.t.area)}, ${p.t.floor||'?'}층, ${fmtYmd(p.t.dealDate)}`;
+  tip.textContent = `${p.rent ? '전세' : '매매'} ${fmtPrice(p.v)}  전용 ${p.p}, ${p.t.floor||'?'}층, ${p.rent && p.t.contractType ? p.t.contractType + ', ' : ''}${fmtYmd(p.dealDate)}`;
   tip.style.display = 'block';
   const half = tip.offsetWidth / 2;
   tip.style.left = Math.min(box.width - half, Math.max(half, p.x / k)) + 'px';
@@ -1757,19 +1824,28 @@ function lawText(s) {
 
 function scoreCls(s) { return s >= 70 ? 'hi' : s >= 50 ? '' : 'lo'; }
 
+function trendCell(closes) {
+  if (!(closes?.length > 1)) return '<span class="na">–</span>';
+  const chg = (closes.at(-1) / closes[0] - 1) * 100;
+  return `<span title="최근 3개월 ${chgText(chg)}" role="img" aria-label="최근 3개월 ${chgText(chg)}">${sparkline(closes, closes.length)}</span>`;
+}
+
+function rsiTrack(v) { return `<span class="w52 rsi" title="RSI ${v}. 양 끝 색칠한 구간이 과매도(30 아래)와 과매수(70 위)"><i style="left:${Math.max(0, Math.min(100, v))}%"></i></span>`; }
+
 function stockRow({stock, data: d}) {
   const url  = yahooChartUrl(stock.code);
   const name = `<td class="m1"><a class="t" href="${url}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="${escapeHtml(d?.name || stock.name)}, Yahoo Finance 차트">${escapeHtml(d?.name || stock.name)}</a><span class="code">${stock.code}</span></td>`;
-  if (!d) return `<tr data-code="${stock.code}">${name}<td class="m1 na" colspan="12">시세를 받지 못했습니다</td></tr>`;
+  if (!d) return `<tr data-code="${stock.code}">${name}<td class="m1 na" colspan="13">시세를 받지 못했습니다</td></tr>`;
   const gc = getGoldenCrossSignal(d.goldenCross);
   return `<tr data-code="${stock.code}" onclick="window.open('${url}','_blank')">
     ${name}
     <td class="m1 price">${fmtStockPrice(d)}</td>
     <td class="m1 ${chgCls(d.chgPct)}">${chgText(d.chgPct)}</td>
+    <td class="sp">${trendCell(d.trend)}</td>
     <td class="m2 sc" data-l="점수">${scoreLabel(d.score)}</td>
     <td class="m2 lft" data-l="">${sig(getMaSignal(d.price, d.sma20, /^\d{6}$/.test(stock.code) ? d.sma60 : d.sma50))}${gc ? ` <span class="${gc.cls}">${gc.label}</span>` : ''}</td>
     <td>${sig(getDisparitySignal(d.disparity))}</td>
-    <td class="m2" data-l="RSI">${d.rsi != null ? sig(getRsiSignal(d.rsi), d.rsi) : '<span class="na">–</span>'}</td>
+    <td class="m2" data-l="RSI">${d.rsi != null ? rsiTrack(d.rsi) + sig(getRsiSignal(d.rsi), d.rsi) : '<span class="na">–</span>'}</td>
     <td>${sig(getBbSignal(d.bb), d.bb ? d.bb.pct + '%' : null)}</td>
     <td>${sig(getStochSignal(d.stoch), d.stoch?.k)}</td>
     <td>${sig(getMacdSignal(d.macd))}</td>
@@ -3216,6 +3292,7 @@ async function loadRentInfo(aptName, dong, guCode, period) {
     return;
   }
   renderRentSection(allRents.filter(t => t.aptNm === aptName && t.dong === dong));
+  if (reChart) drawPriceChart(reChart.trades, reChart.colors);
 }
 
 function renderRentSection(rents) {
@@ -3230,13 +3307,12 @@ function renderRentSection(rents) {
   }
   const jeonse    = list.filter(r => r.monthlyRent === 0);
   const avgJeonse = avgPrice(jeonse.map(r => r.deposit));
-  // 전세가율 = 평균 전세보증금 / 같은 기간·평형의 평균 매매가
-  const avgSale   = avgPrice((rePeriodTrades || reCurrentApt?.trades || []).map(t => t.amount).filter(Boolean));
+  const ratio     = jeonseRatio(rePeriodTrades || liveTrades(reCurrentApt?.trades || []), jeonse);
   wrap.innerHTML = `
     <div class="facts" style="margin-bottom:8px">
       <span>전세 ${jeonse.length}건, 월세 ${list.length - jeonse.length}건</span>
       ${avgJeonse ? `<span>평균 전세 <b>${fmtPrice(avgJeonse)}</b></span>` : ''}
-      ${avgJeonse && avgSale ? `<span>전세가율 <b>${Math.round(avgJeonse / avgSale * 100)}%</b></span>` : ''}
+      ${ratio ? `<span>전세가율 <b>${ratio}%</b></span>` : ''}
     </div>
     <div class="scroll-y tbl-wrap"><table class="tbl"><thead><tr><th>계약일</th><th class="num">전용면적</th><th class="num">층</th><th class="num">보증금</th><th class="num">월세</th><th>구분</th></tr></thead><tbody>
       ${list.map(r => `<tr><td>${fmtYmd(r.dealDate)}</td><td class="num">${r.area?.toFixed(1)||'–'}㎡</td><td class="num">${r.floor||'–'}층</td><td class="num strong">${fmtPrice(r.deposit)}</td><td class="num">${r.monthlyRent > 0 ? fmtPrice(r.monthlyRent) : '–'}</td><td>${r.contractType || '–'}</td></tr>`).join('')}
@@ -3293,10 +3369,22 @@ function parseTradeItems(items) {
 const liveTrades = list => list.filter(t => !t.cancelled);
 
 // 한 자치구의 한 달치 매매 신고 (해제 거래 포함). 실패하면 예외를 던진다
-async function fetchTradeMonth(guCode, ym, fresh = false) {
-  const cacheKey = `re4_${guCode}_${ym}`;
-  const cached = fresh ? null : getTTLCache(cacheKey, RE_CACHE_TTL_MS);
-  if (cached) return cached;
+const reMonthMem = new Map();
+function fetchTradeMonth(guCode, ym, fresh = false, store = true) {
+  const key = `re4_${guCode}_${ym}`, cached = fresh ? null : getTTLCache(key, RE_CACHE_TTL_MS);
+  if (cached) return Promise.resolve(cached);
+  const mem = reMonthMem.get(key);
+  if (!fresh && mem && Date.now() - mem.ts < RE_CACHE_TTL_MS) return mem.promise;
+  const promise = requestTradeMonth(guCode, ym).then(trades => {
+    if (store && trades.length) setTTLCache(key, trades);
+    return trades;
+  });
+  reMonthMem.set(key, {ts: Date.now(), promise});
+  promise.catch(() => { if (reMonthMem.get(key)?.promise === promise) reMonthMem.delete(key); });
+  return promise;
+}
+
+async function requestTradeMonth(guCode, ym) {
   const workerUrl = getWorkerUrl();
   const rawUrl = `${RE_API_BASE}/getRTMSDataSvcAptTrade?serviceKey=${reApiKey()}&pageNo=1&numOfRows=1000&LAWD_CD=${guCode}&DEAL_YMD=${ym}&_type=json`;
   const res = await fetch(workerUrl ? `${workerUrl}?url=${encodeURIComponent(rawUrl)}` : rawUrl);
@@ -3306,9 +3394,7 @@ async function fetchTradeMonth(guCode, ym, fresh = false) {
   if (rc !== '000' && rc !== '00') throw new Error(json?.response?.header?.resultMsg || `오류코드 ${rc}`);
   const items = json?.response?.body?.items?.item;
   if (!items) return [];
-  const trades = parseTradeItems(Array.isArray(items) ? items : [items]);
-  setTTLCache(cacheKey, trades);
-  return trades;
+  return parseTradeItems(Array.isArray(items) ? items : [items]);
 }
 
 // 지번/도로명 주소 조합 (도로명이 있으면 우선, 없으면 지번 주소로 대체)
@@ -3509,11 +3595,49 @@ function renderWatchList() {
   if (!watchedApts.length) { wrap.style.display = 'none'; return; }
   wrap.style.display = '';
   document.getElementById('re-watch-count').textContent = `${watchedApts.length}곳`;
-  document.getElementById('re-watch-list').innerHTML = watchedApts.map((w,i) => `
-    <div class="row" role="button" tabindex="0" onclick="openWatchedAptDetail(${i})">
-      <span class="t">${w.name}</span><span class="p">${w.lastAmount ? fmtPrice(w.lastAmount) : ''}</span>
+  document.getElementById('re-watch-list').innerHTML = watchedApts.map((w,i) => {
+    const tr = watchTrend[watchId(w)], pts = tr?.pts || [], chg = pts.length > 1 ? (pts.at(-1)[1] / pts[0][1] - 1) * 100 : null;
+    return `<div class="row wt" role="button" tabindex="0" onclick="openWatchedAptDetail(${i})">
+      <span class="t">${w.name}</span>${chg == null ? '' : sparkline(pts.map(p => p[1]), pts.length, pts.map(p => p[0]))}<span class="p">${w.lastAmount ? fmtPrice(w.lastAmount) : ''}</span>
       <span class="m">${w.guName} ${w.dong}</span><span class="m r">${w.lastDealDate ? fmtYmd(w.lastDealDate) : '아직 거래 없음'}</span>
-    </div>`).join('');
+      ${!tr ? '' : `<span class="m full">${chg == null ? `<span>최근 1년 거래 ${pts.length}건이라 흐름을 그리지 않았습니다</span>` : `<span>전용 ${tr.py} 1년간 <b class="${chgCls(chg)}">${chgText(chg)}</b></span><span>거래 ${pts.length}건</span>`}</span>`}
+    </div>`;
+  }).join('') + (watchedApts.some(w => watchTrend[watchId(w)]?.pts.length > 1) ? '<p class="note" style="margin-top:8px">등락률은 거래가 가장 많은 평형에서 1년 안의 첫 거래와 마지막 거래를 비교한 값입니다.</p>' : '');
+  if (document.getElementById('tab-realestate').classList.contains('active')) loadWatchTrends();
+}
+
+/* 관심 아파트의 1년 흐름. 평형이 섞이면 오르내림이 왜곡돼 거래가 가장 많은 평형만 쓴다 */
+const WATCH_TREND_KEY = 'ns_watch_trend';
+let watchTrend = lsGetJSON(WATCH_TREND_KEY, {}), watchTrendBusy = false;
+const watchId = w => `${w.guCode}|${w.dong}|${w.name}`;
+
+async function loadWatchTrends() {
+  const stale = watchedApts.filter(w => !(Date.now() - watchTrend[watchId(w)]?.ts < RE_CACHE_TTL_MS));
+  if (watchTrendBusy || !stale.length || !getWorkerUrl() || !reApiKey()) return;
+  watchTrendBusy = true;
+  let done = false;
+  for (const gu of new Set(stale.map(w => w.guCode))) {
+    const all = [];
+    let failed = 0;
+    await eachLimit(recentYmList(12), 4, async ym => {
+      try { all.push(...liveTrades(await fetchTradeMonth(gu, ym, false, false))); } catch(e) { failed++; }
+    });
+    if (failed) continue;
+    done = true;
+    stale.filter(w => w.guCode === gu).forEach(w => {
+      const byPy = {};
+      all.filter(t => t.aptNm === w.name && t.dong === w.dong && t.area).forEach(t => (byPy[pyeongOf(t.area)] ??= []).push(t));
+      const [py, list] = Object.entries(byPy).sort((a, b) => b[1].length - a[1].length)[0] || ['', []];
+      const day = d => Date.UTC(+d.slice(0,4), +d.slice(4,6) - 1, +d.slice(6,8)) / 864e5;
+      watchTrend[watchId(w)] = {ts: Date.now(), py, pts: list.sort((a, b) => a.dealDate.localeCompare(b.dealDate)).map(t => [day(t.dealDate), t.amount])};
+    });
+  }
+  watchTrendBusy = false;
+  if (!done) return;
+  const ids = watchedApts.map(watchId);
+  Object.keys(watchTrend).forEach(k => { if (!ids.includes(k)) delete watchTrend[k]; });
+  lsSetJSON(WATCH_TREND_KEY, watchTrend);
+  renderWatchList();
 }
 
 async function openWatchedAptDetail(idx) {
@@ -4618,6 +4742,7 @@ async function fetchStockQuote(stock) {
       vol20:  calcSMA(volumes, 20),
       isDividend: stock.isDividend,
       goldenCross: calcGoldenCross(closes),
+      trend: closes.slice(-63),
       w52High, w52Low,
       w52Pct: (w52High && w52Low && price)
         ? Math.round((price - w52Low) / (w52High - w52Low) * 100)
@@ -4876,7 +5001,7 @@ function renderStockGroups(tab, list, dataArr) {
   wrap.innerHTML = `
     <table class="stock-tbl">
       <thead><tr>
-        <th>종목</th>${thSort('price','현재가')}${thSort('chg','등락률')}${thSort('score','점수')}
+        <th>종목</th>${thSort('price','현재가')}${thSort('chg','등락률')}<th>3개월</th>${thSort('score','점수')}
         <th title="${ma} 이동평균 배열">이동평균</th>${thSort('disp','이격도')}${thSort('rsi','RSI')}<th>볼린저</th>
         ${thSort('stoch','스토캐스틱')}<th>MACD</th>${thSort('vol','거래량')}${thSort('w52','52주 위치')}${thSort('div','배당')}
       </tr></thead>
@@ -4884,12 +5009,12 @@ function renderStockGroups(tab, list, dataArr) {
         const key    = `${tab}_${name}`, folded = !!groupFoldState[key];
         const scores = items.map(i => i.data?.score).filter(s => s != null);
         const avg    = scores.length ? Math.round(scores.reduce((a,b)=>a+b,0)/scores.length) : null;
-        return `<tbody><tr class="grp"><td colspan="13"><div class="grp-in">
+        return `<tbody><tr class="grp"><td colspan="14"><div class="grp-in">
             <button class="grp-fold" data-key="${escapeHtml(key)}" onclick="toggleStockGroup(this.dataset.key)" aria-expanded="${!folded}">${icon('next')}${escapeHtml(name)}</button>
             <span class="sub">${items.length}종목${avg != null ? `, 평균 ${avg}점` : ''}</span>
             <button class="btn icon btn-quiet" data-group="${escapeHtml(name)}" onclick="openStockEditModal('${tab}',this.dataset.group)" title="그룹 편집" aria-label="${escapeHtml(name)} 그룹 편집">${icon('edit')}</button>
           </div></td></tr></tbody>
-          <tbody data-key="${escapeHtml(key)}" ${folded ? 'hidden' : ''}>${items.map(stockRow).join('') || '<tr><td class="m1 na" colspan="13">종목이 없습니다. 편집 버튼을 눌러 추가하세요.</td></tr>'}</tbody>`;
+          <tbody data-key="${escapeHtml(key)}" ${folded ? 'hidden' : ''}>${items.map(stockRow).join('') || '<tr><td class="m1 na" colspan="14">종목이 없습니다. 편집 버튼을 눌러 추가하세요.</td></tr>'}</tbody>`;
       }).join('')}
     </table>
     <button class="btn add-group" onclick="openAddGroupModal('${tab}')">${icon('plus')}그룹 추가</button>`;
@@ -5620,8 +5745,9 @@ function renderPortfolio() {
     barEl.innerHTML = known.map(x => `<span style="flex:${x.val};background:${PF_COLORS[x.i % PF_COLORS.length]}" title="${escapeHtml(x.p.name)} ${(x.val/totalVal*100).toFixed(1)}%"></span>`).join('');
   }
 
+  const lossMax = Math.min(0, ...known.map(x => x.pnl)), span = Math.max(0, ...known.map(x => x.pnl)) - lossMax || 1, zero = -lossMax / span * 100;
   cardsEl.innerHTML = `
-    <div class="pf-row head"><span>종목</span><span class="w">수량</span><span class="x">평균 단가</span><span class="cur">현재가</span><span class="x">매입 금액</span><span class="val">평가 금액</span><span class="pnl">평가 손익</span><span class="x">비중</span><span></span></div>
+    <div class="pf-row head"><span>종목</span><span class="w">수량</span><span class="x">평균 단가</span><span class="cur">현재가</span><span class="x">매입 금액</span><span class="val">평가 금액</span><span class="pnl">평가 손익</span><span class="pbar-h">손익 비교</span><span class="x">비중</span><span></span></div>
     ${items.map(({p, i, isKr, cost, val, known, pnl, pct}) => `
     <div class="pf-row">
       <span class="nm"><span class="t"><i class="pf-dot" style="background:${PF_COLORS[i % PF_COLORS.length]}"></i>${escapeHtml(p.name)}</span><small>${p.code}<span class="mob">, ${p.qty.toLocaleString()}주</span></small></span>
@@ -5631,6 +5757,7 @@ function renderPortfolio() {
       <span class="x">${won(cost)}</span>
       <span class="val">${won(val)}</span>
       <span class="pnl"><b class="${pnl == null ? 'na' : chgCls(pnl)}">${sign(pnl)}</b>${pct != null ? `<small class="${chgCls(pct)}">${chgText(pct)}</small>` : ''}</span>
+      <span class="pbar" aria-hidden="true">${pnl == null ? '' : `<u style="left:${zero}%"></u><i class="${pnl < 0 ? 'dn' : ''}" style="left:${pnl < 0 ? zero + pnl / span * 100 : zero}%;width:${Math.abs(pnl) / span * 100}%"></i>`}</span>
       <span class="x">${known ? (val / totalVal * 100).toFixed(1) + '%' : '–'}</span>
       <span class="pf-act">
         <button class="btn icon btn-quiet" onclick="openPfModal(${i})" title="수정" aria-label="${escapeHtml(p.name)} 수정">${icon('edit')}</button>
@@ -6084,11 +6211,12 @@ function renderMarketMap(key) {
     <p><span>대표 ${chgs.length}종목 중 상승 <b class="up">${up}</b>, 하락 <b class="dn">${dn}</b></span><span>강세 ${part(best)}</span><span>약세 ${part(worst)}</span></p>`;
 }
 
-function sparkline(closes) {
-  const c = closes.slice(-22), lo = Math.min(...c), range = Math.max(...c) - lo || 1;
-  const pts = c.map((v, i) => `${(i / (c.length - 1 || 1) * 62 + 1).toFixed(1)},${(19 - (v - lo) / range * 16).toFixed(1)}`);
+function sparkline(closes, keep = 22, xs = null) {
+  const c = closes.slice(-keep), lo = Math.min(...c), range = Math.max(...c) - lo || 1;
+  const at = i => xs ? (xs[i] - xs[0]) / (xs.at(-1) - xs[0] || 1) : i / (c.length - 1 || 1);
+  const pts = c.map((v, i) => `${(at(i) * 62 + 1).toFixed(1)},${(19 - (v - lo) / range * 16).toFixed(1)}`);
   const [x, y] = pts.at(-1).split(',');
-  return `<svg viewBox="0 0 66 22" aria-hidden="true"><polyline points="${pts.join(' ')}"/><circle cx="${x}" cy="${y}" r="2"/></svg>`;
+  return `<svg class="spark" viewBox="0 0 66 22" aria-hidden="true"><polyline points="${pts.join(' ')}"/><circle cx="${x}" cy="${y}" r="2"/></svg>`;
 }
 
 function renderMarketBoard() {
@@ -6418,9 +6546,11 @@ function showToast(msg) {
 
   yearSel.addEventListener('change', () => {
     updateMonths(yearSel.value);
+    loadGuMap();
     if (reSelectedGu) loadAptList(reSelectedGu.code, reSelectedGu.name, yearSel.value, document.getElementById('re-month').value);
   });
   document.getElementById('re-month').addEventListener('change', () => {
+    loadGuMap();
     if (reSelectedGu) loadAptList(reSelectedGu.code, reSelectedGu.name, document.getElementById('re-year').value, document.getElementById('re-month').value);
   });
   document.getElementById('re-sort').addEventListener('change', renderAptCards);
@@ -6443,31 +6573,31 @@ let watchCheckTimer = null;
 
 
 const GU_DATA = [
-  {code:"11110",name:"종로구",cx:230.9,cy:159.3,path:"M223.8,113.2L228.3,117.8L231.0,117.3L232.2,125.9L237.7,136.6L236.9,146.6L238.7,154.4L232.9,157.2L233.3,161.5L237.5,165.9L242.1,167.5L246.0,166.3L252.4,170.5L256.5,175.5L258.3,181.9L263.8,179.6L267.2,184.4L271.7,185.1L271.9,193.5L269.1,193.5L264.8,196.0L247.0,197.5L239.7,198.3L229.4,196.8L224.8,196.8L221.2,198.1L219.0,201.1L206.8,184.0L212.5,179.2L209.7,176.3L211.3,169.3L210.1,158.3L207.3,157.9L206.0,155.5L206.8,149.9L203.8,145.6L203.2,144.4L204.4,140.0L203.8,134.7L204.1,131.0L205.2,127.4L209.7,122.4L212.4,118.3L221.4,116.0L223.8,113.2Z"},
-  {code:"11140",name:"중구",cx:244.7,cy:211.6,path:"M271.9,193.5L272.1,202.2L275.0,202.4L272.2,207.5L271.4,211.8L268.4,212.3L265.8,217.8L261.0,224.2L259.1,224.8L258.1,230.2L256.9,230.4L254.6,227.3L252.6,222.8L245.7,225.9L238.7,220.3L231.9,217.7L228.8,215.7L218.1,216.8L215.0,220.3L214.4,215.2L215.7,213.7L214.2,210.5L216.1,209.9L221.7,206.3L219.0,201.1L224.8,196.8L239.7,198.3L247.0,197.5L264.8,196.0L269.1,193.5L271.9,193.5Z"},
-  {code:"11170",name:"용산구",cx:233.4,cy:239.2,path:"M258.1,230.2L258.9,236.1L269.6,242.0L261.2,251.6L257.7,255.6L253.6,262.4L248.2,266.4L240.2,271.6L233.8,270.4L231.6,272.4L217.1,271.6L203.8,262.0L201.5,257.2L197.5,249.5L204.7,240.4L210.1,233.1L213.0,227.1L216.5,222.7L215.0,220.3L218.1,216.8L228.8,215.7L231.9,217.7L238.7,220.3L245.7,225.9L252.6,222.8L254.6,227.3L256.9,230.4L258.1,230.2Z"},
-  {code:"11200",name:"성동구",cx:281.7,cy:217.1,path:"M271.9,193.5L277.8,195.9L280.6,195.3L285.5,191.9L294.8,195.3L305.5,206.1L316.1,208.2L317.4,208.9L318.8,209.7L312.5,226.0L302.9,249.9L293.9,243.2L277.9,237.0L273.3,238.6L269.6,242.0L258.9,236.1L259.1,224.8L261.0,224.2L265.8,217.8L268.4,212.3L271.4,211.8L272.2,207.5L275.0,202.4L272.1,202.2L271.9,193.5Z"},
-  {code:"11215",name:"광진구",cx:335.8,cy:219.9,path:"M323.4,193.3L327.9,194.0L335.1,196.3L342.9,192.4L344.3,191.0L347.3,194.5L345.2,205.8L353.3,209.2L355.6,208.6L356.4,210.9L356.3,217.8L354.6,225.5L352.3,230.9L345.9,243.4L336.2,253.0L322.5,257.3L312.6,255.3L302.9,249.9L312.5,226.0L318.8,209.7L317.4,208.9L323.4,193.3Z"},
-  {code:"11230",name:"동대문구",cx:301.2,cy:172.7,path:"M271.7,185.1L277.3,179.4L284.0,169.4L288.0,162.4L294.5,160.9L298.6,156.1L305.3,154.7L311.1,148.7L314.2,146.9L317.0,147.0L317.9,152.3L315.4,158.4L316.5,170.9L323.0,185.1L323.4,193.3L317.4,208.9L305.5,206.1L294.8,195.3L285.5,191.9L280.6,195.3L277.8,195.9L271.9,193.5L271.7,185.1Z"},
-  {code:"11260",name:"중랑구",cx:340.1,cy:158.0,path:"M316.7,135.3L325.8,130.8L333.3,129.8L339.8,133.4L344.8,129.8L348.7,128.4L354.0,128.7L359.3,132.5L359.8,140.5L360.5,145.9L356.3,156.1L360.5,162.6L355.9,164.9L353.2,170.3L352.1,176.3L344.7,177.5L344.3,191.0L342.9,192.4L335.1,196.3L327.9,194.0L323.4,193.3L323.0,185.1L316.5,170.9L314.9,161.0L317.7,154.5L317.0,147.0L316.7,135.3Z"},
-  {code:"11290",name:"성북구",cx:266.3,cy:145.3,path:"M226.8,114.4L232.8,110.0L236.7,109.1L242.0,113.6L244.5,116.3L250.1,121.9L257.4,124.3L258.0,131.5L263.9,135.4L268.1,137.8L274.7,139.2L278.3,139.7L278.5,143.9L284.4,139.4L287.3,135.3L293.7,126.2L300.7,129.3L308.0,137.0L313.5,135.4L316.7,135.3L317.0,147.0L314.2,146.9L311.1,148.7L305.3,154.7L298.6,156.1L294.5,160.9L288.0,162.4L284.0,169.4L277.3,179.4L271.7,185.1L271.9,193.5L269.1,193.5L264.8,196.0L247.0,197.5L239.7,198.3L237.9,142.0L234.1,133.9L230.7,123.5L231.0,117.3L228.3,117.8L226.8,114.4Z"},
-  {code:"11305",name:"강북구",cx:259.7,cy:95.6,path:"M257.8,43.8L258.1,50.4L263.0,56.2L265.6,59.8L267.4,63.3L264.7,67.7L263.1,77.8L269.0,91.0L272.9,93.1L280.6,100.9L282.3,105.9L288.8,114.6L294.8,120.4L293.7,126.2L287.3,135.3L278.5,143.9L278.3,139.7L270.8,141.1L263.9,135.4L257.1,128.2L250.1,121.9L244.5,116.3L236.7,109.1L237.2,102.8L234.5,98.3L231.4,81.1L239.1,71.5L244.6,60.4L243.5,53.2L248.1,45.0L253.4,43.3L257.8,43.8Z"},
-  {code:"11320",name:"도봉구",cx:279.2,cy:61.5,path:"M297.5,40.7L298.5,43.7L297.2,53.5L295.9,59.2L295.6,64.5L298.0,71.7L300.6,82.2L302.2,95.1L296.9,96.7L292.1,107.2L288.8,114.6L282.3,105.9L275.7,96.3L269.0,91.0L263.1,77.8L264.7,67.7L267.4,63.3L263.0,56.2L258.4,40.5L261.2,25.9L268.1,21.7L273.3,24.3L279.2,33.0L289.0,29.7L292.7,33.6L297.5,40.7Z"},
-  {code:"11350",name:"노원구",cx:323.4,cy:85.6,path:"M348.7,128.4L344.8,129.8L339.8,133.4L333.3,129.8L325.8,130.8L316.7,135.3L313.5,135.4L308.0,137.0L300.7,129.3L294.8,120.4L288.8,114.6L292.1,107.2L296.9,96.7L301.3,102.0L302.2,95.1L300.6,82.2L298.0,71.7L295.6,64.5L295.9,59.2L297.2,53.5L298.5,43.7L303.1,37.4L310.8,37.0L318.1,30.9L326.4,28.4L330.5,36.4L338.7,37.9L339.9,42.4L336.6,47.9L338.2,58.6L339.6,63.0L337.9,68.2L340.0,74.1L336.7,83.3L338.5,95.7L343.9,95.5L350.9,96.9L354.5,102.8L353.6,115.5L348.3,120.4L346.7,125.7L348.7,128.4Z"},
-  {code:"11380",name:"은평구",cx:180.2,cy:134.4,path:"M223.8,113.2L212.4,118.3L209.7,122.4L205.2,127.4L203.8,134.7L203.8,145.6L200.7,145.6L196.4,149.6L194.8,157.8L188.2,160.8L183.8,165.6L183.0,171.4L181.1,173.0L177.7,177.2L168.5,174.5L159.7,186.6L158.3,187.9L152.4,180.6L146.9,176.1L140.2,168.0L142.9,164.2L144.9,164.3L148.8,171.3L156.7,169.4L158.6,162.6L158.2,156.9L157.0,151.8L158.6,142.8L157.7,139.1L160.0,131.1L163.6,127.0L162.8,124.2L165.3,118.4L162.9,112.9L166.9,108.5L167.7,101.7L168.4,97.4L169.8,96.8L176.6,95.7L183.8,89.8L191.4,87.2L197.5,79.0L201.3,80.0L207.5,82.8L210.6,90.9L214.8,98.4L221.0,104.8L223.8,113.2Z"},
-  {code:"11410",name:"서대문구",cx:194.9,cy:179.0,path:"M203.8,145.6L206.8,149.9L207.3,157.9L210.1,158.3L211.2,167.3L209.7,176.3L212.5,179.2L208.9,181.5L206.8,184.0L219.0,201.1L221.7,206.3L219.2,207.3L214.2,210.5L210.0,212.3L195.1,213.7L191.2,215.5L181.6,210.6L183.2,204.6L180.8,202.0L175.3,200.1L161.3,191.3L158.3,187.9L159.7,186.6L168.5,174.5L177.7,177.2L181.1,173.0L183.0,171.4L183.8,165.6L188.2,160.8L194.8,157.8L196.4,149.6L200.7,145.6L203.8,145.6Z"},
-  {code:"11440",name:"마포구",cx:166.5,cy:203.9,path:"M159.7,186.6L161.3,191.3L175.3,200.1L180.8,202.0L183.2,204.6L181.7,207.7L191.2,215.5L195.1,213.7L210.0,212.3L214.2,210.5L215.7,213.7L215.0,220.3L216.5,222.7L214.6,224.0L213.0,227.1L210.1,233.1L204.7,240.4L197.5,249.5L189.2,240.5L184.1,239.5L162.6,232.8L157.5,230.0L147.2,222.0L136.2,211.8L125.3,201.2L118.0,196.3L117.4,189.6L121.1,188.0L126.9,186.0L134.3,183.0L137.2,173.8L140.2,168.0L146.9,176.1L152.4,180.6L158.3,187.9L159.7,186.6Z"},
-  {code:"11470",name:"양천구",cx:113.2,cy:255.7,path:"M84.2,234.6L88.5,233.0L89.7,228.3L91.3,229.8L91.9,233.2L95.7,240.2L101.3,253.3L109.1,251.5L123.2,249.0L122.7,240.0L123.0,234.2L121.5,229.5L123.5,220.4L132.6,226.3L138.8,225.1L144.9,231.0L148.7,241.0L148.9,244.6L147.5,248.2L144.6,250.5L138.6,255.1L138.0,259.1L137.7,266.3L136.7,269.6L132.1,277.2L127.9,282.1L122.4,281.5L119.6,279.6L117.8,275.3L112.9,274.5L109.0,276.8L105.3,281.0L97.5,285.2L93.5,281.6L86.6,277.5L87.3,262.4L87.1,258.2L90.1,253.1L84.2,234.6Z"},
-  {code:"11500",name:"강서구",cx:79.3,cy:208.3,path:"M117.4,189.6L125.3,201.2L136.2,211.8L147.2,222.0L143.1,227.1L143.9,230.7L138.8,225.1L132.6,226.3L123.5,220.4L121.5,229.5L123.0,234.2L122.7,240.0L123.2,249.0L109.1,251.5L101.3,253.3L95.7,240.2L91.9,233.2L89.7,228.3L88.5,233.0L84.2,234.6L77.2,234.6L66.6,231.7L63.3,234.9L58.7,241.0L57.7,236.2L55.9,233.1L52.9,229.6L44.8,227.2L40.6,223.7L33.4,217.9L34.9,212.8L41.8,206.4L39.8,199.3L45.3,198.2L47.5,190.9L53.8,185.8L57.1,182.0L62.4,171.6L64.3,170.6L65.2,149.9L68.6,151.1L78.5,163.5L88.5,171.4L111.0,188.3L117.4,189.6Z"},
-  {code:"11530",name:"구로구",cx:112.9,cy:296.1,path:"M86.6,277.5L93.5,281.6L97.5,285.2L105.3,281.0L109.0,276.8L112.9,274.5L117.8,275.3L119.6,279.6L122.4,281.5L127.9,282.1L132.1,277.2L136.7,269.6L137.7,266.3L147.9,273.2L151.1,278.6L150.6,284.3L150.9,292.8L153.6,303.0L157.3,307.5L159.8,308.4L156.3,314.5L155.8,316.4L152.0,316.9L146.6,315.5L143.7,311.6L136.9,306.2L133.2,307.8L131.5,303.9L126.7,296.7L120.7,302.0L113.6,311.2L107.4,312.2L106.0,322.6L96.6,321.2L90.8,319.9L84.1,320.6L81.9,317.6L82.2,307.3L84.7,301.8L77.0,297.4L75.7,291.1L81.0,290.1L84.9,280.8L86.6,277.5Z"},
-  {code:"11545",name:"금천구",cx:158.3,cy:340.6,path:"M156.3,314.5L157.4,315.9L165.9,313.7L165.7,317.4L168.0,319.0L166.8,323.4L164.5,324.7L167.7,332.8L169.6,334.5L168.8,336.2L170.2,339.5L172.5,344.4L177.7,345.8L178.4,348.8L183.6,354.5L178.7,359.2L175.4,366.3L167.4,371.2L165.0,376.1L159.4,375.8L156.2,370.4L155.1,361.8L152.7,360.4L151.3,351.2L147.0,351.1L143.9,346.3L143.9,342.2L138.0,324.5L135.0,318.2L132.0,308.8L136.9,306.2L143.7,311.6L146.6,315.5L152.0,316.9L155.8,316.4L156.3,314.5Z"},
-  {code:"11560",name:"영등포구",cx:163.0,cy:260.1,path:"M147.2,222.0L157.5,230.0L162.6,232.8L184.1,239.5L189.2,240.5L197.5,249.5L201.5,257.2L203.8,262.0L196.0,265.4L187.1,267.7L182.1,271.3L180.5,271.7L176.5,285.7L175.2,291.5L168.5,293.3L159.8,308.4L153.6,303.0L150.9,292.8L150.6,284.3L151.1,278.6L147.9,273.2L137.7,266.3L138.0,259.1L138.6,255.1L144.6,250.5L147.5,248.2L148.9,244.6L148.7,241.0L144.9,231.0L143.1,227.1L147.2,222.0Z"},
-  {code:"11590",name:"동작구",cx:200.4,cy:291.4,path:"M231.6,272.4L231.7,283.2L232.5,285.4L236.2,288.5L234.1,293.3L232.9,319.4L228.6,319.5L222.6,321.1L214.0,310.4L215.0,305.4L213.5,300.6L213.9,297.2L209.7,299.7L205.2,298.6L200.8,296.4L195.6,298.8L189.1,297.7L186.1,297.4L181.6,296.3L179.5,301.8L172.7,302.5L169.2,305.4L162.4,308.4L159.8,308.4L168.5,293.3L175.2,291.5L176.5,285.7L180.5,271.7L182.1,271.3L187.1,267.7L196.0,265.4L203.8,262.0L210.4,268.2L217.1,271.6L231.6,272.4Z"},
-  {code:"11620",name:"관악구",cx:197.7,cy:331.4,path:"M232.9,319.4L233.8,324.6L235.7,328.6L237.8,331.1L239.1,334.2L238.4,340.9L239.5,343.9L232.2,350.7L227.9,354.1L225.8,357.9L216.9,360.6L215.7,366.6L211.3,368.6L199.0,371.2L193.6,373.3L192.5,371.4L190.0,363.7L185.8,360.4L183.6,354.5L178.4,348.8L172.5,344.4L170.2,339.5L168.8,336.2L164.5,324.7L166.8,323.4L168.0,319.0L165.7,317.4L157.4,315.9L156.3,314.5L159.8,308.4L162.4,308.4L169.2,305.4L172.7,302.5L179.5,301.8L181.6,296.3L186.1,297.4L195.6,298.8L200.8,296.4L205.2,298.6L209.7,299.7L213.9,297.2L213.5,300.6L215.0,305.4L214.0,310.4L222.6,321.1L228.6,319.5L232.9,319.4Z"},
-  {code:"11650",name:"서초구",cx:284.7,cy:332.4,path:"M261.2,251.6L266.0,258.2L267.2,261.3L269.3,271.6L279.6,302.3L281.9,308.9L288.7,307.6L292.1,318.6L300.3,329.9L303.0,330.3L307.6,329.6L308.4,324.5L314.7,323.1L315.6,321.4L317.9,321.9L319.0,324.4L323.0,321.9L328.7,320.9L328.9,324.4L332.5,330.4L338.7,336.6L340.0,339.6L338.4,343.1L336.5,349.8L332.5,355.8L332.5,360.3L328.6,362.7L326.9,366.4L319.8,364.8L317.2,368.0L319.7,369.5L316.8,373.3L316.6,379.9L311.4,382.5L307.1,381.1L298.7,383.1L294.4,380.1L287.2,369.9L283.6,369.1L285.7,361.7L285.4,355.5L284.7,348.6L282.6,343.9L281.5,339.5L279.3,333.8L269.3,346.5L260.4,347.6L255.9,338.6L253.3,331.9L247.1,338.6L239.5,343.9L238.4,340.9L239.1,334.2L235.7,328.6L232.9,319.4L234.1,293.3L231.7,283.2L231.6,272.4L233.8,270.4L240.2,271.6L248.2,266.4L253.6,262.4L257.7,255.6L261.2,251.6Z"},
-  {code:"11680",name:"강남구",cx:318.1,cy:300.8,path:"M302.9,249.9L312.6,255.3L312.1,260.8L312.7,262.0L315.2,281.8L319.5,286.6L323.2,287.6L340.3,294.0L345.5,297.0L348.7,299.9L351.8,303.7L354.8,310.3L354.3,311.7L362.5,327.7L364.2,331.9L364.2,334.6L359.7,338.6L359.0,343.3L355.7,341.4L354.6,339.4L349.3,338.1L346.7,342.0L341.7,343.1L340.0,339.6L338.7,336.6L332.5,330.4L328.9,324.4L328.7,320.9L323.0,321.9L319.0,324.4L317.9,321.9L315.6,321.4L314.7,323.1L308.4,324.5L307.6,329.6L303.0,330.3L300.3,329.9L292.1,318.6L288.7,307.6L281.9,308.9L279.6,302.3L269.3,271.6L267.2,261.3L266.0,258.2L261.2,251.6L269.6,242.0L273.3,238.6L277.9,237.0L293.0,245.4L293.9,243.2L295.9,245.4L302.9,249.9Z"},
-  {code:"11710",name:"송파구",cx:364.0,cy:288.7,path:"M312.6,255.3L318.1,257.1L322.5,257.3L328.7,256.1L336.2,253.0L342.2,251.9L345.9,243.4L352.3,230.9L360.6,234.3L365.0,237.4L362.4,248.3L361.2,251.3L383.7,265.4L385.0,266.0L385.0,267.8L383.0,269.5L381.8,272.2L380.7,277.1L381.8,281.3L385.6,283.8L387.9,284.2L390.1,282.5L391.8,284.3L398.2,286.3L400.6,288.2L399.3,292.7L399.4,295.8L397.8,301.0L396.4,303.1L391.7,304.8L389.4,314.6L389.5,317.0L386.7,319.5L382.6,319.6L379.8,323.7L375.3,321.7L372.0,321.1L372.3,326.0L376.4,329.2L373.9,331.0L370.2,331.0L366.9,328.8L366.9,332.2L364.2,334.6L364.2,331.9L362.5,327.7L354.3,311.7L354.8,310.3L351.8,303.7L348.7,299.9L345.5,297.0L340.3,294.0L323.2,287.6L319.5,286.6L315.2,281.8L312.7,262.0L312.1,260.8L312.6,255.3Z"},
-  {code:"11740",name:"강동구",cx:391.2,cy:220.5,path:"M355.6,208.6L359.0,209.0L361.4,205.5L364.1,203.4L374.9,197.8L387.4,193.5L392.8,190.8L403.8,183.1L407.1,183.5L412.4,183.1L415.2,181.6L413.7,186.1L414.3,190.1L416.0,193.0L417.2,196.9L417.6,201.5L419.9,207.8L419.3,218.5L421.0,220.0L420.5,224.8L421.1,228.3L419.4,228.6L417.1,226.7L413.9,228.6L410.9,228.1L405.1,229.9L402.3,228.8L393.3,243.5L393.1,249.6L389.5,254.5L387.9,259.2L386.1,259.4L385.1,262.8L385.0,266.0L383.7,265.4L361.2,251.3L362.4,248.3L365.0,237.4L360.6,234.3L352.3,230.9L354.6,225.5L356.3,217.8L356.4,210.9L355.6,208.6Z"},
+  {code:"11110",name:"종로구",cx:220.2,cy:142.2,path:"M223.8,113.2L228.3,117.8L231.0,117.3L232.2,125.9L237.7,136.6L236.9,146.6L238.7,154.4L232.9,157.2L233.3,161.5L237.5,165.9L242.1,167.5L246.0,166.3L252.4,170.5L256.5,175.5L258.3,181.9L263.8,179.6L267.2,184.4L271.7,185.1L271.9,193.5L269.1,193.5L264.8,196.0L247.0,197.5L239.7,198.3L229.4,196.8L224.8,196.8L221.2,198.1L219.0,201.1L206.8,184.0L212.5,179.2L209.7,176.3L211.3,169.3L210.1,158.3L207.3,157.9L206.0,155.5L206.8,149.9L203.8,145.6L203.2,144.4L204.4,140.0L203.8,134.7L204.1,131.0L205.2,127.4L209.7,122.4L212.4,118.3L221.4,116.0L223.8,113.2Z"},
+  {code:"11140",name:"중구",cx:250.2,cy:209.5,path:"M271.9,193.5L272.1,202.2L275.0,202.4L272.2,207.5L271.4,211.8L268.4,212.3L265.8,217.8L261.0,224.2L259.1,224.8L258.1,230.2L256.9,230.4L254.6,227.3L252.6,222.8L245.7,225.9L238.7,220.3L231.9,217.7L228.8,215.7L218.1,216.8L215.0,220.3L214.4,215.2L215.7,213.7L214.2,210.5L216.1,209.9L221.7,206.3L219.0,201.1L224.8,196.8L239.7,198.3L247.0,197.5L264.8,196.0L269.1,193.5L271.9,193.5Z"},
+  {code:"11170",name:"용산구",cx:235.5,cy:243.7,path:"M258.1,230.2L258.9,236.1L269.6,242.0L261.2,251.6L257.7,255.6L253.6,262.4L248.2,266.4L240.2,271.6L233.8,270.4L231.6,272.4L217.1,271.6L203.8,262.0L201.5,257.2L197.5,249.5L204.7,240.4L210.1,233.1L213.0,227.1L216.5,222.7L215.0,220.3L218.1,216.8L228.8,215.7L231.9,217.7L238.7,220.3L245.7,225.9L252.6,222.8L254.6,227.3L256.9,230.4L258.1,230.2Z"},
+  {code:"11200",name:"성동구",cx:288.9,cy:220.9,path:"M271.9,193.5L277.8,195.9L280.6,195.3L285.5,191.9L294.8,195.3L305.5,206.1L316.1,208.2L317.4,208.9L318.8,209.7L312.5,226.0L302.9,249.9L293.9,243.2L277.9,237.0L273.3,238.6L269.6,242.0L258.9,236.1L259.1,224.8L261.0,224.2L265.8,217.8L268.4,212.3L271.4,211.8L272.2,207.5L275.0,202.4L272.1,202.2L271.9,193.5Z"},
+  {code:"11215",name:"광진구",cx:333.9,cy:223.0,path:"M323.4,193.3L327.9,194.0L335.1,196.3L342.9,192.4L344.3,191.0L347.3,194.5L345.2,205.8L353.3,209.2L355.6,208.6L356.4,210.9L356.3,217.8L354.6,225.5L352.3,230.9L345.9,243.4L336.2,253.0L322.5,257.3L312.6,255.3L302.9,249.9L312.5,226.0L318.8,209.7L317.4,208.9L323.4,193.3Z"},
+  {code:"11230",name:"동대문구",cx:300.7,cy:177.9,path:"M271.7,185.1L277.3,179.4L284.0,169.4L288.0,162.4L294.5,160.9L298.6,156.1L305.3,154.7L311.1,148.7L314.2,146.9L317.0,147.0L317.9,152.3L315.4,158.4L316.5,170.9L323.0,185.1L323.4,193.3L317.4,208.9L305.5,206.1L294.8,195.3L285.5,191.9L280.6,195.3L277.8,195.9L271.9,193.5L271.7,185.1Z"},
+  {code:"11260",name:"중랑구",cx:334.9,cy:155.4,path:"M316.7,135.3L325.8,130.8L333.3,129.8L339.8,133.4L344.8,129.8L348.7,128.4L354.0,128.7L359.3,132.5L359.8,140.5L360.5,145.9L356.3,156.1L360.5,162.6L355.9,164.9L353.2,170.3L352.1,176.3L344.7,177.5L344.3,191.0L342.9,192.4L335.1,196.3L327.9,194.0L323.4,193.3L323.0,185.1L316.5,170.9L314.9,161.0L317.7,154.5L317.0,147.0L316.7,135.3Z"},
+  {code:"11290",name:"성북구",cx:259.8,cy:159.1,path:"M226.8,114.4L232.8,110.0L236.7,109.1L242.0,113.6L244.5,116.3L250.1,121.9L257.4,124.3L258.0,131.5L263.9,135.4L268.1,137.8L274.7,139.2L278.3,139.7L278.5,143.9L284.4,139.4L287.3,135.3L293.7,126.2L300.7,129.3L308.0,137.0L313.5,135.4L316.7,135.3L317.0,147.0L314.2,146.9L311.1,148.7L305.3,154.7L298.6,156.1L294.5,160.9L288.0,162.4L284.0,169.4L277.3,179.4L271.7,185.1L271.9,193.5L269.1,193.5L264.8,196.0L247.0,197.5L239.7,198.3L237.9,142.0L234.1,133.9L230.7,123.5L231.0,117.3L228.3,117.8L226.8,114.4Z"},
+  {code:"11305",name:"강북구",cx:252.4,cy:97.3,path:"M257.8,43.8L258.1,50.4L263.0,56.2L265.6,59.8L267.4,63.3L264.7,67.7L263.1,77.8L269.0,91.0L272.9,93.1L280.6,100.9L282.3,105.9L288.8,114.6L294.8,120.4L293.7,126.2L287.3,135.3L278.5,143.9L278.3,139.7L270.8,141.1L263.9,135.4L257.1,128.2L250.1,121.9L244.5,116.3L236.7,109.1L237.2,102.8L234.5,98.3L231.4,81.1L239.1,71.5L244.6,60.4L243.5,53.2L248.1,45.0L253.4,43.3L257.8,43.8Z"},
+  {code:"11320",name:"도봉구",cx:281.4,cy:61.7,path:"M297.5,40.7L298.5,43.7L297.2,53.5L295.9,59.2L295.6,64.5L298.0,71.7L300.6,82.2L302.2,95.1L296.9,96.7L292.1,107.2L288.8,114.6L282.3,105.9L275.7,96.3L269.0,91.0L263.1,77.8L264.7,67.7L267.4,63.3L263.0,56.2L258.4,40.5L261.2,25.9L268.1,21.7L273.3,24.3L279.2,33.0L289.0,29.7L292.7,33.6L297.5,40.7Z"},
+  {code:"11350",name:"노원구",cx:318.8,cy:68.4,path:"M348.7,128.4L344.8,129.8L339.8,133.4L333.3,129.8L325.8,130.8L316.7,135.3L313.5,135.4L308.0,137.0L300.7,129.3L294.8,120.4L288.8,114.6L292.1,107.2L296.9,96.7L301.3,102.0L302.2,95.1L300.6,82.2L298.0,71.7L295.6,64.5L295.9,59.2L297.2,53.5L298.5,43.7L303.1,37.4L310.8,37.0L318.1,30.9L326.4,28.4L330.5,36.4L338.7,37.9L339.9,42.4L336.6,47.9L338.2,58.6L339.6,63.0L337.9,68.2L340.0,74.1L336.7,83.3L338.5,95.7L343.9,95.5L350.9,96.9L354.5,102.8L353.6,115.5L348.3,120.4L346.7,125.7L348.7,128.4Z"},
+  {code:"11380",name:"은평구",cx:185.2,cy:126.0,path:"M223.8,113.2L212.4,118.3L209.7,122.4L205.2,127.4L203.8,134.7L203.8,145.6L200.7,145.6L196.4,149.6L194.8,157.8L188.2,160.8L183.8,165.6L183.0,171.4L181.1,173.0L177.7,177.2L168.5,174.5L159.7,186.6L158.3,187.9L152.4,180.6L146.9,176.1L140.2,168.0L142.9,164.2L144.9,164.3L148.8,171.3L156.7,169.4L158.6,162.6L158.2,156.9L157.0,151.8L158.6,142.8L157.7,139.1L160.0,131.1L163.6,127.0L162.8,124.2L165.3,118.4L162.9,112.9L166.9,108.5L167.7,101.7L168.4,97.4L169.8,96.8L176.6,95.7L183.8,89.8L191.4,87.2L197.5,79.0L201.3,80.0L207.5,82.8L210.6,90.9L214.8,98.4L221.0,104.8L223.8,113.2Z"},
+  {code:"11410",name:"서대문구",cx:192.3,cy:188.6,path:"M203.8,145.6L206.8,149.9L207.3,157.9L210.1,158.3L211.2,167.3L209.7,176.3L212.5,179.2L208.9,181.5L206.8,184.0L219.0,201.1L221.7,206.3L219.2,207.3L214.2,210.5L210.0,212.3L195.1,213.7L191.2,215.5L181.6,210.6L183.2,204.6L180.8,202.0L175.3,200.1L161.3,191.3L158.3,187.9L159.7,186.6L168.5,174.5L177.7,177.2L181.1,173.0L183.0,171.4L183.8,165.6L188.2,160.8L194.8,157.8L196.4,149.6L200.7,145.6L203.8,145.6Z"},
+  {code:"11440",name:"마포구",cx:162.4,cy:212.0,path:"M159.7,186.6L161.3,191.3L175.3,200.1L180.8,202.0L183.2,204.6L181.7,207.7L191.2,215.5L195.1,213.7L210.0,212.3L214.2,210.5L215.7,213.7L215.0,220.3L216.5,222.7L214.6,224.0L213.0,227.1L210.1,233.1L204.7,240.4L197.5,249.5L189.2,240.5L184.1,239.5L162.6,232.8L157.5,230.0L147.2,222.0L136.2,211.8L125.3,201.2L118.0,196.3L117.4,189.6L121.1,188.0L126.9,186.0L134.3,183.0L137.2,173.8L140.2,168.0L146.9,176.1L152.4,180.6L158.3,187.9L159.7,186.6Z"},
+  {code:"11470",name:"양천구",cx:117.2,cy:263.4,path:"M84.2,234.6L88.5,233.0L89.7,228.3L91.3,229.8L91.9,233.2L95.7,240.2L101.3,253.3L109.1,251.5L123.2,249.0L122.7,240.0L123.0,234.2L121.5,229.5L123.5,220.4L132.6,226.3L138.8,225.1L144.9,231.0L148.7,241.0L148.9,244.6L147.5,248.2L144.6,250.5L138.6,255.1L138.0,259.1L137.7,266.3L136.7,269.6L132.1,277.2L127.9,282.1L122.4,281.5L119.6,279.6L117.8,275.3L112.9,274.5L109.0,276.8L105.3,281.0L97.5,285.2L93.5,281.6L86.6,277.5L87.3,262.4L87.1,258.2L90.1,253.1L84.2,234.6Z"},
+  {code:"11500",name:"강서구",cx:79.4,cy:207.9,path:"M117.4,189.6L125.3,201.2L136.2,211.8L147.2,222.0L143.1,227.1L143.9,230.7L138.8,225.1L132.6,226.3L123.5,220.4L121.5,229.5L123.0,234.2L122.7,240.0L123.2,249.0L109.1,251.5L101.3,253.3L95.7,240.2L91.9,233.2L89.7,228.3L88.5,233.0L84.2,234.6L77.2,234.6L66.6,231.7L63.3,234.9L58.7,241.0L57.7,236.2L55.9,233.1L52.9,229.6L44.8,227.2L40.6,223.7L33.4,217.9L34.9,212.8L41.8,206.4L39.8,199.3L45.3,198.2L47.5,190.9L53.8,185.8L57.1,182.0L62.4,171.6L64.3,170.6L65.2,149.9L68.6,151.1L78.5,163.5L88.5,171.4L111.0,188.3L117.4,189.6Z"},
+  {code:"11530",name:"구로구",cx:98.7,cy:298.3,path:"M86.6,277.5L93.5,281.6L97.5,285.2L105.3,281.0L109.0,276.8L112.9,274.5L117.8,275.3L119.6,279.6L122.4,281.5L127.9,282.1L132.1,277.2L136.7,269.6L137.7,266.3L147.9,273.2L151.1,278.6L150.6,284.3L150.9,292.8L153.6,303.0L157.3,307.5L159.8,308.4L156.3,314.5L155.8,316.4L152.0,316.9L146.6,315.5L143.7,311.6L136.9,306.2L133.2,307.8L131.5,303.9L126.7,296.7L120.7,302.0L113.6,311.2L107.4,312.2L106.0,322.6L96.6,321.2L90.8,319.9L84.1,320.6L81.9,317.6L82.2,307.3L84.7,301.8L77.0,297.4L75.7,291.1L81.0,290.1L84.9,280.8L86.6,277.5Z"},
+  {code:"11545",name:"금천구",cx:154.0,cy:329.2,path:"M156.3,314.5L157.4,315.9L165.9,313.7L165.7,317.4L168.0,319.0L166.8,323.4L164.5,324.7L167.7,332.8L169.6,334.5L168.8,336.2L170.2,339.5L172.5,344.4L177.7,345.8L178.4,348.8L183.6,354.5L178.7,359.2L175.4,366.3L167.4,371.2L165.0,376.1L159.4,375.8L156.2,370.4L155.1,361.8L152.7,360.4L151.3,351.2L147.0,351.1L143.9,346.3L143.9,342.2L138.0,324.5L135.0,318.2L132.0,308.8L136.9,306.2L143.7,311.6L146.6,315.5L152.0,316.9L155.8,316.4L156.3,314.5Z"},
+  {code:"11560",name:"영등포구",cx:167.7,cy:254.0,path:"M147.2,222.0L157.5,230.0L162.6,232.8L184.1,239.5L189.2,240.5L197.5,249.5L201.5,257.2L203.8,262.0L196.0,265.4L187.1,267.7L182.1,271.3L180.5,271.7L176.5,285.7L175.2,291.5L168.5,293.3L159.8,308.4L153.6,303.0L150.9,292.8L150.6,284.3L151.1,278.6L147.9,273.2L137.7,266.3L138.0,259.1L138.6,255.1L144.6,250.5L147.5,248.2L148.9,244.6L148.7,241.0L144.9,231.0L143.1,227.1L147.2,222.0Z"},
+  {code:"11590",name:"동작구",cx:198.8,cy:283.0,path:"M231.6,272.4L231.7,283.2L232.5,285.4L236.2,288.5L234.1,293.3L232.9,319.4L228.6,319.5L222.6,321.1L214.0,310.4L215.0,305.4L213.5,300.6L213.9,297.2L209.7,299.7L205.2,298.6L200.8,296.4L195.6,298.8L189.1,297.7L186.1,297.4L181.6,296.3L179.5,301.8L172.7,302.5L169.2,305.4L162.4,308.4L159.8,308.4L168.5,293.3L175.2,291.5L176.5,285.7L180.5,271.7L182.1,271.3L187.1,267.7L196.0,265.4L203.8,262.0L210.4,268.2L217.1,271.6L231.6,272.4Z"},
+  {code:"11620",name:"관악구",cx:197.3,cy:331.3,path:"M232.9,319.4L233.8,324.6L235.7,328.6L237.8,331.1L239.1,334.2L238.4,340.9L239.5,343.9L232.2,350.7L227.9,354.1L225.8,357.9L216.9,360.6L215.7,366.6L211.3,368.6L199.0,371.2L193.6,373.3L192.5,371.4L190.0,363.7L185.8,360.4L183.6,354.5L178.4,348.8L172.5,344.4L170.2,339.5L168.8,336.2L164.5,324.7L166.8,323.4L168.0,319.0L165.7,317.4L157.4,315.9L156.3,314.5L159.8,308.4L162.4,308.4L169.2,305.4L172.7,302.5L179.5,301.8L181.6,296.3L186.1,297.4L195.6,298.8L200.8,296.4L205.2,298.6L209.7,299.7L213.9,297.2L213.5,300.6L215.0,305.4L214.0,310.4L222.6,321.1L228.6,319.5L232.9,319.4Z"},
+  {code:"11650",name:"서초구",cx:259.6,cy:315.6,path:"M261.2,251.6L266.0,258.2L267.2,261.3L269.3,271.6L279.6,302.3L281.9,308.9L288.7,307.6L292.1,318.6L300.3,329.9L303.0,330.3L307.6,329.6L308.4,324.5L314.7,323.1L315.6,321.4L317.9,321.9L319.0,324.4L323.0,321.9L328.7,320.9L328.9,324.4L332.5,330.4L338.7,336.6L340.0,339.6L338.4,343.1L336.5,349.8L332.5,355.8L332.5,360.3L328.6,362.7L326.9,366.4L319.8,364.8L317.2,368.0L319.7,369.5L316.8,373.3L316.6,379.9L311.4,382.5L307.1,381.1L298.7,383.1L294.4,380.1L287.2,369.9L283.6,369.1L285.7,361.7L285.4,355.5L284.7,348.6L282.6,343.9L281.5,339.5L279.3,333.8L269.3,346.5L260.4,347.6L255.9,338.6L253.3,331.9L247.1,338.6L239.5,343.9L238.4,340.9L239.1,334.2L235.7,328.6L232.9,319.4L234.1,293.3L231.7,283.2L231.6,272.4L233.8,270.4L240.2,271.6L248.2,266.4L253.6,262.4L257.7,255.6L261.2,251.6Z"},
+  {code:"11680",name:"강남구",cx:294.2,cy:274.0,path:"M302.9,249.9L312.6,255.3L312.1,260.8L312.7,262.0L315.2,281.8L319.5,286.6L323.2,287.6L340.3,294.0L345.5,297.0L348.7,299.9L351.8,303.7L354.8,310.3L354.3,311.7L362.5,327.7L364.2,331.9L364.2,334.6L359.7,338.6L359.0,343.3L355.7,341.4L354.6,339.4L349.3,338.1L346.7,342.0L341.7,343.1L340.0,339.6L338.7,336.6L332.5,330.4L328.9,324.4L328.7,320.9L323.0,321.9L319.0,324.4L317.9,321.9L315.6,321.4L314.7,323.1L308.4,324.5L307.6,329.6L303.0,330.3L300.3,329.9L292.1,318.6L288.7,307.6L281.9,308.9L279.6,302.3L269.3,271.6L267.2,261.3L266.0,258.2L261.2,251.6L269.6,242.0L273.3,238.6L277.9,237.0L293.0,245.4L293.9,243.2L295.9,245.4L302.9,249.9Z"},
+  {code:"11710",name:"송파구",cx:364.1,cy:280.9,path:"M312.6,255.3L318.1,257.1L322.5,257.3L328.7,256.1L336.2,253.0L342.2,251.9L345.9,243.4L352.3,230.9L360.6,234.3L365.0,237.4L362.4,248.3L361.2,251.3L383.7,265.4L385.0,266.0L385.0,267.8L383.0,269.5L381.8,272.2L380.7,277.1L381.8,281.3L385.6,283.8L387.9,284.2L390.1,282.5L391.8,284.3L398.2,286.3L400.6,288.2L399.3,292.7L399.4,295.8L397.8,301.0L396.4,303.1L391.7,304.8L389.4,314.6L389.5,317.0L386.7,319.5L382.6,319.6L379.8,323.7L375.3,321.7L372.0,321.1L372.3,326.0L376.4,329.2L373.9,331.0L370.2,331.0L366.9,328.8L366.9,332.2L364.2,334.6L364.2,331.9L362.5,327.7L354.3,311.7L354.8,310.3L351.8,303.7L348.7,299.9L345.5,297.0L340.3,294.0L323.2,287.6L319.5,286.6L315.2,281.8L312.7,262.0L312.1,260.8L312.6,255.3Z"},
+  {code:"11740",name:"강동구",cx:381.3,cy:220.6,path:"M355.6,208.6L359.0,209.0L361.4,205.5L364.1,203.4L374.9,197.8L387.4,193.5L392.8,190.8L403.8,183.1L407.1,183.5L412.4,183.1L415.2,181.6L413.7,186.1L414.3,190.1L416.0,193.0L417.2,196.9L417.6,201.5L419.9,207.8L419.3,218.5L421.0,220.0L420.5,224.8L421.1,228.3L419.4,228.6L417.1,226.7L413.9,228.6L410.9,228.1L405.1,229.9L402.3,228.8L393.3,243.5L393.1,249.6L389.5,254.5L387.9,259.2L386.1,259.4L385.1,262.8L385.0,266.0L383.7,265.4L361.2,251.3L362.4,248.3L365.0,237.4L360.6,234.3L352.3,230.9L354.6,225.5L356.3,217.8L356.4,210.9L355.6,208.6Z"},
 ];
 
 
@@ -6475,11 +6605,95 @@ const GU_DATA = [
 function initSeoulMap() {
   const container = document.getElementById('re-map-container');
   if (!container || container.querySelector('svg')) return;
-  // 글자가 이웃 구에 가리지 않도록 구역을 모두 그린 뒤 이름을 얹는다
-  container.innerHTML = `<svg viewBox="28 16 400 372" role="group" aria-label="서울 자치구 지도">${GU_DATA.map(g =>
-    `<path class="gu-path" d="${g.path}" data-code="${g.code}" data-name="${g.name}" tabindex="0" role="button" aria-label="${g.name}" onclick="selectGu(this.dataset.code,this.dataset.name)"/>`).join('')}${GU_DATA.map(g =>
-    `<text class="gu-label" x="${g.cx}" y="${g.cy}">${g.name === '중구' ? '중구' : g.name.replace(/구$/,'')}</text>`).join('')}</svg>`;
+  // 글자와 테두리가 이웃 구에 가리지 않도록 구역을 모두 그린 뒤 얹는다
+  container.innerHTML = `<svg viewBox="28 16 400 372" role="group" aria-label="서울 자치구 지도" onpointerover="showGuInfo(event.target.dataset.code)" onpointerleave="showGuInfo()" onfocusin="showGuInfo(event.target.dataset.code)">${GU_DATA.map(g =>
+    `<path class="gu-path" d="${g.path}" data-code="${g.code}" data-name="${g.name}" tabindex="0" role="button" aria-label="${g.name}" onclick="selectGu(this.dataset.code,this.dataset.name)"/>`).join('')}
+    <path class="gu-ring hover" id="gu-hover"/><path class="gu-ring" id="gu-ring"/>${GU_DATA.map(g =>
+    `<text class="gu-label" data-name-of="${g.code}" x="${g.cx}" y="${g.cy}">${g.name === '중구' ? '중구' : g.name.replace(/구$/,'')}</text><text class="gu-label val" data-val-of="${g.code}" x="${g.cx}" y="${g.cy + 7.5}"></text>`).join('')}</svg>`;
   if (reSelectedGu) markGu(reSelectedGu.code);
+}
+
+/* 자치구별 평당가·거래 건수. 원본 거래는 양이 많아 저장하지 않고 요약만 남긴다 */
+const GU_MIN_TRADES = 5;
+let guMap = {key: '', months: [], data: {}, failed: 0, busy: false}, guMetric = 'p', guReq = 0;
+
+function setGuMetric(m) {
+  guMetric = m;
+  document.querySelectorAll('#gu-metric button').forEach(b => b.classList.toggle('active', b.dataset.metric === m));
+  paintGuMap();
+}
+
+async function loadGuMap(force = false) {
+  const ym = document.getElementById('re-year').value + document.getElementById('re-month').value;
+  if (!getWorkerUrl() || !reApiKey()) return;
+  if (!force && guMap.key === ym && (guMap.busy || !guMap.failed)) return;
+  const req = ++guReq, recent = recentYmList(2);
+  // 이번 달은 신고가 덜 들어와 지난달과 합친다
+  const months = ym === recent[0] ? recent : [ym];
+  const saved = getTTLCache(`re_map_${ym}`, RE_CACHE_TTL_MS);
+  const map = guMap = {key: ym, months, data: saved || (guMap.key === ym ? guMap.data : {}), failed: 0, busy: !saved};
+  paintGuMap();
+  if (saved) return;
+  await eachLimit(GU_DATA.filter(g => !map.data[g.code]), 4, async g => {
+    if (req !== guReq) return;
+    // 연달아 막히면 나머지는 부르지 않는다
+    if (map.failed >= 4 && !Object.keys(map.data).length) { map.failed++; return; }
+    try {
+      const lists = await Promise.all(months.map(m => fetchTradeMonth(g.code, m, false, false)));
+      const per = liveTrades(lists.flat()).filter(t => t.area).map(t => t.amount / (t.area / 3.3));
+      map.data[g.code] = {p: Math.round(median(per)), n: per.length};
+    } catch(e) { map.failed++; console.warn('[자치구 지도]', g.name, e.message); }
+    if (req === guReq) paintGuMap();
+  });
+  if (req !== guReq) return;
+  map.busy = false;
+  if (!map.failed) setTTLCache(`re_map_${ym}`, map.data);
+  paintGuMap();
+}
+
+function median(list) {
+  if (!list.length) return 0;
+  const a = [...list].sort((x, y) => x - y), m = a.length >> 1;
+  return a.length % 2 ? a[m] : (a[m-1] + a[m]) / 2;
+}
+
+const guValue = d => !d || (guMetric === 'p' && d.n < GU_MIN_TRADES) ? null : d[guMetric];
+const guShort = v => guMetric === 'p' ? (v / 10000).toFixed(2) : v.toLocaleString('ko-KR');
+
+function paintGuMap() {
+  const vals = GU_DATA.map(g => guValue(guMap.data[g.code])).filter(v => v != null).sort((a, b) => a - b);
+  const cuts = [1, 2, 3, 4].map(i => vals[Math.ceil(vals.length * i / 5)]);
+  const level = v => 1 + cuts.filter(c => c != null && v >= c).length;
+  GU_DATA.forEach(g => {
+    const d = guMap.data[g.code], v = guValue(d), cls = v == null ? '' : ` q${level(v)}`;
+    const path = document.querySelector(`.gu-path[data-code="${g.code}"]`);
+    if (!path) return;
+    path.setAttribute('class', 'gu-path' + cls);
+    path.setAttribute('aria-label', !d ? g.name : `${g.name}, ${d.n < GU_MIN_TRADES ? '' : `전용 1평당 ${fmtPrice(d.p)}, `}거래 ${d.n}건`);
+    const name = document.querySelector(`[data-name-of="${g.code}"]`), val = document.querySelector(`[data-val-of="${g.code}"]`);
+    name.setAttribute('class', 'gu-label' + cls); name.setAttribute('y', d ? g.cy - 6.5 : g.cy);
+    val.setAttribute('class', 'gu-label val' + cls); val.textContent = !d ? '' : v == null ? `${d.n}건` : guShort(v);
+  });
+  const bins = [1, 2, 3, 4, 5].map(q => vals.filter(v => level(v) === q));
+  document.getElementById('gu-scale').innerHTML = vals.length < 5 ? '' : bins.map((b, i) =>
+    `<span><i style="background:var(--g${i+1})"></i>${!b.length ? '' : b[0] === b.at(-1) ? guShort(b[0]) : `${guShort(b[0])}~${guShort(b.at(-1))}`}</span>`).join('');
+  const [last, first] = guMap.months, y = m => `${m.slice(0,4)}년 ${+m.slice(4)}월`;
+  document.getElementById('gu-note').innerHTML = !guMap.key ? '' : `${first ? `${y(first)}~${first.slice(0,4) === last.slice(0,4) ? '' : last.slice(0,4) + '년 '}${+last.slice(4)}월` : y(last)} 거래 기준${guMetric === 'p'
+    ? `, 단위 억 원. 전용면적 1평 가격의 중간값이고 거래가 ${GU_MIN_TRADES}건보다 적은 구는 건수만 적었습니다.` : '입니다.'}${
+    !guMap.busy && guMap.failed ? ` <span class="warn">${guMap.failed}개 구를 불러오지 못했습니다.</span> <button class="link" onclick="loadGuMap(true)">다시 시도</button>` : ''}`;
+  showGuInfo();
+}
+
+function showGuInfo(code) {
+  const el = document.getElementById('gu-info'), hover = GU_DATA.find(g => g.code === code);
+  document.getElementById('gu-hover')?.setAttribute('d', hover?.path || '');
+  const g = hover || GU_DATA.find(g => g.code === reSelectedGu?.code), d = g && guMap.data[g.code];
+  const done = Object.keys(guMap.data).length;
+  if (!el) return;
+  if (d) {
+    const rank = 1 + Object.values(guMap.data).filter(x => x.n >= GU_MIN_TRADES && x.p > d.p).length;
+    el.innerHTML = `<b>${g.name}</b> ${d.n >= GU_MIN_TRADES ? `전용 1평 <b>${fmtPrice(d.p)}</b>${guMap.busy ? '' : ` (서울 ${rank}위)`}, ` : ''}거래 ${d.n.toLocaleString('ko-KR')}건`;
+  } else el.textContent = guMap.busy ? `자치구별 거래를 불러오는 중 (${done}/${GU_DATA.length})` : done ? '구를 누르면 거래된 아파트가 나옵니다' : '';
 }
 
 async function selectGu(code, name) {
@@ -6579,7 +6793,7 @@ function renderAptDetail() {
   const apt = reCurrentApt, built = parseInt(apt.built) || 0;
   const addr = apt.addr || formatAddress(apt.trades[0]);
   const watched = findWatchIdx(apt.name, apt.dong, reSelectedGu?.code) >= 0;
-  reRents = null; rePeriodTrades = null;
+  reRents = null; rePeriodTrades = null; reChart = null;
   document.getElementById('re-detail-content').innerHTML = `
     <div class="hd" style="margin-bottom:2px">
       <h2 class="detail-title">${apt.name}</h2>
@@ -6598,7 +6812,7 @@ function renderAptDetail() {
       <div class="chips" id="re-pyeong-bar" role="group" aria-label="평형"></div>
     </div>
     <p class="note">평형은 전용면적으로 묶었습니다. 공급면적은 전용률 77%로 어림한 값입니다.</p>
-    <div class="block"><h3>실거래가 추이</h3><div id="re-chart-area">${loadingBox()}</div></div>
+    <div class="block"><h3>매매·전세 추이</h3><div id="re-chart-area">${loadingBox()}</div></div>
     <div class="block"><h3 id="re-trade-table-desc">매매 내역</h3><div id="re-trade-table-wrap" class="scroll-y tbl-wrap">${loadingBox()}</div></div>
     <div class="block"><h3>전월세 내역</h3><div id="re-rent-wrap">${loadingBox()}</div></div>`;
   renderAptStats(apt.trades);
@@ -6668,7 +6882,7 @@ function setRePeriod(p) {
   if (!reCurrentApt) return;
   document.querySelectorAll('#re-period-tabs button').forEach(b => b.classList.toggle('active', b.dataset.period === p));
   ['re-chart-area','re-trade-table-wrap','re-rent-wrap'].forEach(id => { document.getElementById(id).innerHTML = loadingBox(); });
-  reRents = null; rePeriodTrades = null;
+  reRents = null; rePeriodTrades = null; reChart = null;
   loadPriceTrend(reCurrentApt.name, reSelectedGu?.code, p);
   loadRentInfo(reCurrentApt.name, reCurrentApt.dong, reSelectedGu?.code, p);
 }
