@@ -345,6 +345,16 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .add-group{width:100%;margin-top:16px;border-style:dashed;}
 
 /* ── 주식: 히트맵 ── */
+/* ── 법령 개정 비교 ── */
+.law-chg{font-size:12px;font-weight:650;color:var(--brand);background:var(--brand-soft);border-radius:5px;padding:1px 7px;margin-left:8px;white-space:nowrap;}
+.law-amended{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;margin:16px 0;padding:14px 18px;border-radius:8px;background:var(--brand-soft);}
+#law-compare{scroll-margin-top:calc(var(--head-h) + 16px);}
+.law-diff{margin:0 0 32px;padding:20px;border-radius:10px;background:var(--surface);border:1px solid var(--line-2);}
+.law-diff article{padding:18px 0;border-top:1px solid var(--line);} .law-diff h3{font-size:16px;margin-bottom:8px;}
+.law-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;} .law-cols h4{font-size:12px;font-weight:600;color:var(--fg-3);margin-bottom:4px;}
+.law-cols p{white-space:pre-line;line-height:1.75;overflow-wrap:anywhere;}
+.law-diff del{color:var(--fg-3);text-decoration-color:var(--danger);text-decoration-thickness:2px;} .law-diff ins{text-decoration:none;background:var(--marker);color:var(--on-marker,inherit);border-radius:3px;box-shadow:0 0 0 2px var(--marker);}
+
 /* ── 오늘 ── */
 .td-layout{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:40px;align-items:start;}
 .td-side{grid-column:2;} .td-main{grid-column:1;grid-row:1;}
@@ -490,6 +500,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
   .src-list button.active{border-color:var(--brand);}
   #keyword-filters .chip{flex-shrink:0;min-height:34px;}
   .re-layout,.law-home,.mm-grid,.td-layout{grid-template-columns:minmax(0,1fr);}
+  .law-cols{gap:16px;}
   .td-side,.td-main{grid-column:1;grid-row:auto;} .td-layout{gap:28px;}
   .kw-box{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;} #my-keywords:not(:empty){margin:0;} .kw-form .field{width:130px;}
   .mm-board{grid-template-columns:repeat(2,minmax(0,1fr));}
@@ -526,6 +537,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
   .pf-row .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .pf-row>.w,.pf-row>.cur{display:none;} .pf-row .mob{display:inline;}
   .pf-row>.nm,.pf-row>.pf-act{grid-row:1/3;} .pf-row>.val{grid-area:1/2;font-weight:650;} .pf-row>.pnl{grid-area:2/2;font-size:13px;} .pf-row>.pf-act{grid-column:3;}
   .pf-row>.pnl{font-size:12.5px;} .pf-row>.pnl small{display:inline;margin-left:4px;} .pf-row .btn.icon{width:32px;}
+  .law-cols{grid-template-columns:minmax(0,1fr);} .law-diff{padding:16px;}
   .td-mk,.mb-row.td-mk{grid-template-columns:minmax(0,1fr) 76px 62px 62px;} .td-mk svg,.td-mk>span:nth-child(2):empty{display:none;}
   .mm-map{height:480px;} .mm-board{grid-template-columns:minmax(0,1fr);gap:18px;} .mm-time{margin-left:0;} .mb-row{grid-template-columns:minmax(0,1fr) 64px 84px 66px;} .mb-row svg{width:64px;}
   /* 종목 표 → 두 줄짜리 행 */
@@ -1677,7 +1689,7 @@ function chartHover(e) {
 
 function lawRow(l, i, handler) {
   return `<div class="row" role="button" tabindex="0" onclick="${handler}(${i})">
-    <span class="t">${escapeHtml(l.name)}</span><span class="m r">${l.kind ? escapeHtml(l.kind) : ''}</span>
+    <span class="t">${escapeHtml(l.name)}</span><span class="m r">${l.amendedAt && !l.seen ? '<span class="law-chg">개정됨</span>' : l.kind ? escapeHtml(l.kind) : ''}</span>
     <span class="m full"><span>${escapeHtml(l.dept || '소관부처 미상')}</span><span>시행 ${fmtLawDate(l.effDate)}</span></span>
   </div>`;
 }
@@ -3532,7 +3544,7 @@ function msUntilNext9AM() {
 }
 
 async function runScheduledWatchCheck() {
-  await checkWatchedApts();
+  await Promise.allSettled([checkWatchedApts(), checkLawFavorites()]);
   localStorage.setItem(WATCH_LAST_CHECK_KEY, todayStr());
   scheduleWatchCheck();
 }
@@ -3560,6 +3572,7 @@ const LAW_FAV_KEY   = 'ns_law_favorites';
 let lawFavorites     = lsGetJSON(LAW_FAV_KEY, []); // [{mst,lawId,name,dept,effDate}]
 let lawSearchResults = [];
 let lawCurrentDetail = null;
+let lawVersions = [];
 
 function lawOC() { return localStorage.getItem('ns_law_oc') || ''; }
 
@@ -3577,6 +3590,143 @@ function fmtLawDate(d) {
   return s.length === 8 ? `${s.slice(0,4)}.${s.slice(4,6)}.${s.slice(6,8)}` : (s || '–');
 }
 
+async function lawApi(path, params) {
+  const rawUrl = `${LAW_API_BASE}/${path}.do?OC=${encodeURIComponent(lawOC())}&type=JSON&${new URLSearchParams(params)}`;
+  const res = await fetch(`${getWorkerUrl()}?url=${encodeURIComponent(rawUrl)}`);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+function lawListOf(json) {
+  const root = json?.LawSearch || json?.lawSearch || json;
+  const list = root?.law || root?.laws || [];
+  return (Array.isArray(list) ? list : [list]).map(it => ({
+    name:    pickField(it, ['법령명한글','법령명','법령약칭명']),
+    lawId:   String(pickField(it, ['법령ID','법령id'])),
+    mst:     String(pickField(it, ['법령일련번호','MST'])),
+    dept:    pickField(it, ['소관부처명','소관부처']),
+    promDate:String(pickField(it, ['공포일자'])),
+    effDate: String(pickField(it, ['시행일자'])),
+    kind:    pickField(it, ['제개정구분명','제개정구분']),
+  })).filter(l => l.name);
+}
+
+// 시행일을 지정한 조회(eflaw)가 막혀 있으면 일련번호만으로 다시 조회한다
+async function fetchLawBody({mst, lawId, effDate}, dated = false) {
+  const root = json => json?.법령 || json?.Law || json?.law || json;
+  const hasBody = r => !!(r?.조문?.조문단위 ?? r?.조문);
+  if (dated && mst && effDate) {
+    try {
+      const r = root(await lawApi('lawService', {target: 'eflaw', MST: mst, efYd: effDate}));
+      if (hasBody(r)) return r;
+    } catch(e) { console.warn('[법령 시행일 조회]', e.message); }
+  }
+  const json = await lawApi('lawService', {target: 'law', ...(mst ? {MST: mst} : {ID: lawId})});
+  console.log('[법령 API] 본문 조회 원본 응답:', json);
+  return root(json);
+}
+
+const lawJoList = root => { const j = root?.조문?.조문단위 ?? root?.조문 ?? []; return Array.isArray(j) ? j : [j]; };
+
+/* ── 개정 확인과 조문 비교 ───────────────────────────────── */
+// 즐겨찾는 법령의 일련번호가 바뀌면 개정된 것이다. 이전 번호는 비교용으로 남긴다
+async function checkLawFavorites() {
+  if (!lawFavorites.length || !lawOC() || !getWorkerUrl()) return;
+  await syncStore('law_favorites');
+  const msgs = [];
+  let changed = false;
+  for (const f of lawFavorites) {
+    try {
+      const list = lawListOf(await lawApi('lawSearch', {target: 'law', query: f.name, display: 100}));
+      const cur  = list.find(l => l.lawId && l.lawId === String(f.lawId)) || list.find(l => l.name === f.name);
+      if (!cur?.mst || !cur.effDate || (cur.mst === String(f.mst) && cur.effDate === String(f.effDate)) || cur.effDate < String(f.effDate || '')) continue;
+      Object.assign(f, {prev: {mst: f.mst, effDate: f.effDate}, mst: cur.mst, effDate: cur.effDate, name: cur.name, kind: cur.kind, amendedAt: Date.now(), seen: false});
+      msgs.push(`${f.name} 개정, ${fmtLawDate(f.effDate)} 시행`);
+      changed = true;
+    } catch(e) { console.warn('[법령 개정 확인]', f.name, e.message); }
+  }
+  if (changed) { saveLawFavorites(); notify('법령 개정', msgs); }
+}
+
+function saveLawFavorites() {
+  lsSetJSON(LAW_FAV_KEY, lawFavorites);
+  syncSoon('law_favorites');
+  renderLawFavList();
+}
+
+// 조문 하나를 줄 단위 글로 편다. 개정 연혁 표시(<개정 …>)는 내용 변화가 아니므로 뺀다
+function lawJoMap(root) {
+  const map = new Map();
+  lawJoList(root).forEach(a => {
+    const text = String(pickField(a, ['조문내용','조내용']) || '').trim();
+    if (!text || /^제\s*\d+\s*(편|장|절|관)/.test(text)) return;
+    const {heading, body} = splitArticleHeading(text), lines = [body];
+    collectSubUnits(a, '항', ['항내용']).forEach(({text: t, node: h}) => { lines.push(t);
+      collectSubUnits(h, '호', ['호내용']).forEach(({text: t2, node: ho}) => { lines.push(t2);
+        collectSubUnits(ho, '목', ['목내용']).forEach(({text: t3}) => lines.push(t3)); }); });
+    const no = (heading.match(/^제\s*\d+\s*조(?:의\s*\d+)?/) || [heading || text.slice(0, 20)])[0].replace(/\s/g, '');
+    map.set(no, {heading: heading || no, text: lines.flat(9).map(l => String(l).replace(/<[^>]*>|\[[^\]]*(?:개정|신설|시행일)[^\]]*\]/g, '').replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n')});
+  });
+  return map;
+}
+
+// 낱말 단위 최장 공통 부분열로 바뀐 곳만 표시한다
+function diffWords(a, b) {
+  const x = a.split(/(\s+)/).filter(Boolean), y = b.split(/(\s+)/).filter(Boolean);
+  if (x.length * y.length > 4e6) return [`<del>${escapeHtml(a)}</del>`, `<ins>${escapeHtml(b)}</ins>`];
+  const w = y.length + 1, dp = new Uint16Array((x.length + 1) * w);
+  for (let i = x.length - 1; i >= 0; i--) for (let j = y.length - 1; j >= 0; j--)
+    dp[i*w+j] = x[i] === y[j] ? dp[(i+1)*w+j+1] + 1 : Math.max(dp[(i+1)*w+j], dp[i*w+j+1]);
+  const L = [], R = [];
+  const put = (arr, tag, t) => { const last = arr.at(-1); if (last && last[0] === tag) last[1] += t; else arr.push([tag, t]); };
+  let i = 0, j = 0;
+  while (i < x.length || j < y.length) {
+    if (i < x.length && j < y.length && x[i] === y[j]) { put(L, '', x[i++]); put(R, '', y[j++]); }
+    else if (j >= y.length || (i < x.length && dp[(i+1)*w+j] >= dp[i*w+j+1])) put(L, 'del', x[i++]);
+    else put(R, 'ins', y[j++]);
+  }
+  const html = arr => arr.map(([tag, t]) => tag && t.trim() ? `<${tag}>${escapeHtml(t)}</${tag}>` : escapeHtml(t)).join('');
+  return [html(L), html(R)];
+}
+
+function lawChanges(oldRoot, newRoot) {
+  const a = lawJoMap(oldRoot), b = lawJoMap(newRoot), out = [];
+  b.forEach((n, no) => {
+    const o = a.get(no);
+    if (!o) out.push({type: '신설', heading: n.heading, before: '', after: escapeHtml(n.text)});
+    else if (o.text !== n.text || o.heading.replace(/\s/g, '') !== n.heading.replace(/\s/g, '')) {
+      const [before, after] = diffWords(o.text, n.text);
+      out.push({type: /^삭제/.test(n.text) ? '삭제' : '변경', heading: n.heading, before, after});
+    }
+  });
+  a.forEach((o, no) => { if (!b.has(no)) out.push({type: '삭제', heading: o.heading, before: `<del>${escapeHtml(o.text)}</del>`, after: ''}); });
+  return {list: out, ok: a.size > 0 && b.size > 0};
+}
+
+async function compareLaw(prev) {
+  const l = lawCurrentDetail, box = document.getElementById('law-compare');
+  if (!l || !box) return;
+  box.innerHTML = loadingBox('두 시행본을 비교하는 중…');
+  box.scrollIntoView({block: 'start'});
+  // 고른 시행본이 지금 보는 것보다 나중(시행 예정)이면 순서를 바꾼다
+  const [from, to] = String(prev.effDate) > String(l.effDate) ? [l, prev] : [prev, l];
+  try {
+    const [a, b] = await Promise.all([fetchLawBody(from, true), fetchLawBody(to, true)]);
+    if (lawCurrentDetail !== l) return;
+    const {list, ok} = lawChanges(a, b);
+    if (!ok) throw new Error('이전 시행본의 조문을 받지 못했습니다');
+    box.innerHTML = `<section class="law-diff">
+      <div class="hd"><h2>달라진 조문 ${list.length}개</h2><span class="sub">${fmtLawDate(from.effDate)} 시행본과 ${fmtLawDate(to.effDate)} 시행본</span><div class="end"><button class="btn" onclick="document.getElementById('law-compare').innerHTML=''">비교 닫기</button></div></div>
+      ${list.length ? list.map(c => `<article><h3>${escapeHtml(c.heading)}<span class="law-chg">${c.type}</span></h3>
+        <div class="law-cols"><div><h4>이전</h4><p>${c.before || '<span class="note">없음</span>'}</p></div><div><h4>이후</h4><p>${c.after || '<span class="note">없음</span>'}</p></div></div></article>`).join('')
+      : stateBox('조문 내용은 달라지지 않았습니다', '부칙이나 별표만 바뀌었을 수 있습니다. 개정 이유를 확인해 주세요.', 'sm')}
+    </section>`;
+  } catch(e) {
+    console.warn('[법령 비교]', e.message);
+    box.innerHTML = stateBox(`비교하지 못했습니다 (${escapeHtml(e.message)})`, '법제처 원문의 "신구법비교"에서 볼 수 있습니다.', 'err');
+  }
+}
+
 async function searchLaws() {
   const input     = document.getElementById('law-search-input');
   const query     = input.value.trim();
@@ -3592,17 +3742,8 @@ async function searchLaws() {
   statusEl.textContent = '검색 중…';
   resultsEl.innerHTML = '';
 
-  const rawUrl = `${LAW_API_BASE}/lawSearch.do?OC=${encodeURIComponent(oc)}&target=law&type=JSON&query=${encodeURIComponent(query)}&display=30`;
-  const url = `${workerUrl}?url=${encodeURIComponent(rawUrl)}`;
   try {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const json = await res.json();
-    console.log('[법령 API] 검색 원본 응답:', json);
-    const root = json?.LawSearch || json?.lawSearch || json;
-    const list = root?.law || root?.laws || [];
-    const items = Array.isArray(list) ? list : (list ? [list] : []);
-    renderLawSearchResults(items, query);
+    renderLawSearchResults(lawListOf(await lawApi('lawSearch', {target: 'law', query, display: 30})), query);
   } catch(e) {
     console.warn('[법령 검색]', e.message);
     statusEl.textContent = `검색 실패: ${e.message}`;
@@ -3610,15 +3751,7 @@ async function searchLaws() {
 }
 
 function renderLawSearchResults(items, query) {
-  lawSearchResults = items.map(it => ({
-    name:    pickField(it, ['법령명한글','법령명','법령약칭명']),
-    lawId:   pickField(it, ['법령ID','법령id']),
-    mst:     pickField(it, ['법령일련번호','MST','법령ID']),
-    dept:    pickField(it, ['소관부처명','소관부처']),
-    promDate:pickField(it, ['공포일자']),
-    effDate: pickField(it, ['시행일자']),
-    kind:    pickField(it, ['제개정구분명','제개정구분']),
-  })).filter(l => l.name);
+  lawSearchResults = items;
   const n = lawSearchResults.length;
   document.getElementById('law-search-status').textContent = n ? `'${query}' 검색 결과 ${n}건` : `'${query}' 법령을 찾지 못했습니다.`;
   document.getElementById('law-search-results').innerHTML = n
@@ -3633,7 +3766,9 @@ async function openLawDetail(idx) { if (lawSearchResults[idx]) await showLawDeta
 
 function openLawFavorite(idx) {
   const f = lawFavorites[idx];
-  if (f) showLawDetail({mst:f.mst, lawId:f.lawId, name:f.name, dept:f.dept, effDate:f.effDate, promDate:'', kind:''});
+  if (!f) return;
+  if (f.amendedAt && !f.seen) { f.seen = true; saveLawFavorites(); todaySoon(); }
+  showLawDetail({mst:f.mst, lawId:f.lawId, name:f.name, dept:f.dept, effDate:f.effDate, promDate:'', kind:f.kind || '', prev:f.prev});
 }
 
 function closeLawDetail() {
@@ -3652,17 +3787,10 @@ async function loadLawDetail(l) {
 
   let doc = {html: '', toc: ''}, reason = '', info = null;
   if (oc && workerUrl && (l.mst || l.lawId)) {
-    const idParam = l.mst ? `MST=${encodeURIComponent(l.mst)}` : `ID=${encodeURIComponent(l.lawId)}`;
-    const rawUrl = `${LAW_API_BASE}/lawService.do?OC=${encodeURIComponent(oc)}&target=law&type=JSON&${idParam}`;
     try {
-      const res = await fetch(`${workerUrl}?url=${encodeURIComponent(rawUrl)}`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = await res.json();
-      console.log('[법령 API] 본문 조회 원본 응답:', json);
       // 응답 구조: 법령.조문.조문단위[] / 법령.제개정이유.제개정이유내용 (실제 응답으로 확인)
-      const root  = json?.법령 || json?.Law || json?.law || json;
-      const joRaw = root?.조문?.조문단위 ?? root?.조문 ?? [];
-      doc    = renderLawArticles(Array.isArray(joRaw) ? joRaw : [joRaw]);
+      const root = await fetchLawBody(l);
+      doc    = renderLawArticles(lawJoList(root));
       reason = extractRevisionReason(root);
       info   = root?.기본정보;
     } catch(e) {
@@ -3685,8 +3813,10 @@ async function loadLawDetail(l) {
           ${promDate ? `<span>공포 ${fmtLawDate(promDate)}</span>` : ''}${l.kind ? `<span>${escapeHtml(l.kind)}</span>` : ''}
           <span><a class="link" href="${officialUrl}" target="_blank" rel="noopener">법제처 원문${icon('out')}</a></span>
         </div>
+        ${l.prev?.mst ? `<div class="law-amended"><p><b>${fmtLawDate(l.effDate)} 시행본으로 개정됐습니다.</b> 이전은 ${fmtLawDate(l.prev.effDate)} 시행본입니다.</p><button class="btn btn-primary" onclick="compareLaw(lawCurrentDetail.prev)">달라진 조문 보기</button></div>` : ''}
         ${reason ? `<details class="law-reason" open><summary>개정 이유</summary><div class="scroll-y" style="max-height:240px">${escapeHtml(reason)}</div></details>` : ''}
         <details class="law-reason" open><summary>개정 이력</summary><div id="law-history-list">조회 중…</div></details>
+        <div id="law-compare"></div>
         <div class="law-text">${doc.html}</div>
       </article>
     </div>`;
@@ -3754,31 +3884,26 @@ function extractRevisionReason(root) {
 
 async function loadLawHistory(l) {
   const listEl = document.getElementById('law-history-list');
-  if (!listEl) return;
-  const oc = lawOC();
-  const workerUrl = localStorage.getItem('ns_worker_url') || '';
-  if (!oc || !workerUrl || !l.name) { listEl.textContent = '이력을 조회할 수 없습니다.'; return; }
-  const rawUrl = `${LAW_API_BASE}/lawSearch.do?OC=${encodeURIComponent(oc)}&target=law&type=JSON&query=${encodeURIComponent(l.name)}&display=100`;
+  if (!lawOC() || !getWorkerUrl() || !l.name) { listEl.textContent = '이력을 조회할 수 없습니다.'; return; }
+  const load = async target => lawListOf(await lawApi('lawSearch', {target, query: l.name, display: 100}))
+    .filter(v => v.name === l.name && v.effDate);
+  let versions = [];
   try {
-    const res = await fetch(`${workerUrl}?url=${encodeURIComponent(rawUrl)}`);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const json = await res.json();
-    const root = json?.LawSearch || json?.lawSearch || json;
-    const list = root?.law || root?.laws || [];
-    const versions = (Array.isArray(list) ? list : [list]).map(it => ({
-      name:    pickField(it, ['법령명한글','법령명','법령약칭명']),
-      effDate: pickField(it, ['시행일자']),
-      promDate:pickField(it, ['공포일자']),
-      kind:    pickField(it, ['제개정구분명','제개정구분']),
-    })).filter(v => v.name === l.name && v.effDate)
-       .sort((a,b) => String(b.effDate).localeCompare(String(a.effDate)));
-    listEl.innerHTML = versions.length ? `<table class="tbl"><thead><tr><th>시행일</th><th>공포일</th><th>구분</th></tr></thead><tbody>${versions.map(v =>
-      `<tr><td>${fmtLawDate(v.effDate)}</td><td>${fmtLawDate(v.promDate)}</td><td>${escapeHtml(v.kind||'–')}</td></tr>`).join('')}</tbody></table>`
-      : '개정 이력 정보를 찾을 수 없습니다.';
+    // eflaw는 지난 시행본과 시행 예정까지, law는 현행만 준다
+    versions = await load('eflaw').catch(() => []);
+    if (!versions.length) versions = await load('law');
   } catch(e) {
     console.warn('[법령 이력 조회]', e.message);
-    listEl.textContent = `이력을 불러오지 못했습니다 (${e.message}).`;
+    if (listEl.isConnected) listEl.textContent = `이력을 불러오지 못했습니다 (${e.message}).`;
+    return;
   }
+  if (lawCurrentDetail !== l) return;
+  const today = todayStr().replace(/-/g, '');
+  lawVersions = [...new Map(versions.map(v => [v.mst + v.effDate, v])).values()].sort((a, b) => b.effDate.localeCompare(a.effDate)).slice(0, 30);
+  const isNow = v => v.mst === String(l.mst) && v.effDate === String(l.effDate);
+  listEl.innerHTML = lawVersions.length ? `<div class="scroll-y tbl-wrap" style="max-height:260px"><table class="tbl"><thead><tr><th>시행일</th><th class="opt">공포일</th><th>구분</th><th></th></tr></thead><tbody>${lawVersions.map((v, i) =>
+    `<tr><td>${fmtLawDate(v.effDate)}${v.effDate > today ? ' <span class="law-chg">시행 예정</span>' : ''}</td><td class="opt">${fmtLawDate(v.promDate)}</td><td>${escapeHtml(v.kind||'–')}</td><td class="num">${isNow(v) ? '<span class="note">보는 중</span>' : v.mst ? `<button class="link" onclick="compareLaw(lawVersions[${i}])">비교</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`
+    : '개정 이력 정보를 찾을 수 없습니다.';
 }
 
 function toggleLawFavorite() {
@@ -3792,13 +3917,12 @@ function toggleLawFavorite() {
     lawFavorites.push({mst:l.mst, lawId:l.lawId, name:l.name, dept:l.dept, effDate:l.effDate});
     showToast(`${l.name} 즐겨찾기에 넣었습니다`);
   }
-  lsSetJSON(LAW_FAV_KEY, lawFavorites);
-  syncSoon('law_favorites');
+  saveLawFavorites();
   document.getElementById('law-fav-btn').outerHTML = lawFavButton(l);
-  renderLawFavList();
 }
 
 function renderLawFavList() {
+  todaySoon();
   document.getElementById('law-fav-count').textContent = lawFavorites.length ? `${lawFavorites.length}건` : '';
   document.getElementById('law-fav-list').innerHTML = lawFavorites.length
     ? `<div class="rows">${lawFavorites.map((f,i) => lawRow(f, i, 'openLawFavorite')).join('')}</div>`
@@ -5686,6 +5810,7 @@ function topNews(limit) {
 function todayChecks() {
   const since = Date.now() - TODAY_NEW_DAYS * 86400000, out = [];
   watchedApts.forEach((w, i) => { if (w.newAt > since) out.push({t: `${w.name} 새 거래 ${fmtPrice(w.lastAmount)}`, m: `${w.guName} ${w.dong}, ${fmtYmd(w.lastDealDate)} 계약`, go: `switchTab('realestate');openWatchedAptDetail(${i})`}); });
+  lawFavorites.forEach((f, i) => { if (f.amendedAt && !f.seen) out.push({t: `${f.name} 개정`, m: `${fmtLawDate(f.effDate)} 시행${f.kind ? `, ${f.kind}` : ''}`, go: `switchTab('law');openLawFavorite(${i})`}); });
   return out;
 }
 
