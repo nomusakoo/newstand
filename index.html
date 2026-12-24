@@ -231,7 +231,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 #tab-news.eng :is(#keyword-filters,.kw-box,h2:has(+#keyword-filters),h2:has(+.kw-box)){display:none;} #tab-news.eng .news-grid{display:block;} .eng-help{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:14px 0 0;} #eng-voice{display:flex;flex-wrap:wrap;gap:8px 14px;} #eng-voice label{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;} #eng-voice .field{width:auto;max-width:190px;}
 .eng-story{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px 36px;padding:22px 0;border-bottom:1px solid var(--line);}
 .eng-story h3{font-size:20px;line-height:1.35;font-weight:700;margin:6px 0 8px;} .eng-text{font-size:16px;line-height:1.7;color:var(--fg-2);}
-.eng-text .w{cursor:pointer;border-radius:3px;} .eng-text .w:hover{background:var(--sunken);} .eng-text .key{color:var(--fg);text-decoration:underline dotted var(--brand);text-underline-offset:4px;} .eng-text .on{background:var(--brand-soft);color:var(--brand);}
+.eng-text p+p{margin-top:10px;} .eng-text .note{font-size:13px;} .eng-text .w{cursor:pointer;border-radius:3px;} .eng-text .w:hover{background:var(--sunken);} .eng-text .key{color:var(--fg);text-decoration:underline dotted var(--brand);text-underline-offset:4px;} .eng-text .on{background:var(--brand-soft);color:var(--brand);}
 .eng-do{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;} .eng-look{margin-top:12px;padding:12px 14px;background:var(--sunken);border-radius:8px;font-size:14px;line-height:1.6;} .eng-look p{margin-top:6px;} .eng-look .ex{color:var(--fg-2);}
 .eng-head{display:flex;align-items:center;gap:8px;} .eng-head b{font-size:17px;} .eng-head .link{margin-left:auto;font-size:13px;}
 .eng-words{margin:0;align-self:start;} .eng-words>div{padding:9px 0;border-bottom:1px solid var(--line);} .eng-words>div:first-child{padding-top:0;} .eng-words>div:last-child{border-bottom:0;}
@@ -2252,7 +2252,7 @@ async function _fetchAndUpdate(forceRefresh = false) {
 
 /* ── 영어 뉴스 ───────────────────────────────────────────── */
 let newsLang = 'ko', engNews = [], engReq = 0, vocabMap = null, engShown = [];
-const ENG_PAGE = 12, ENG_WORDS = 4, dictCache = new Map();
+const ENG_PAGE = 12, ENG_WORDS = 6, dictCache = new Map();
 const renderNewsList = () => newsLang === 'en' ? renderEnglish() : renderNews();
 
 function setNewsLang(lang) {
@@ -2274,6 +2274,7 @@ const loadVocab = () => vocabMap ? Promise.resolve() : new Promise(done => {
 });
 
 async function loadEnglish(force = false) {
+  if (force) leadMiss.clear();
   const req = ++engReq, btn = document.getElementById('news-refresh-btn');
   if (!engNews.length) { document.getElementById('news-grid').innerHTML = loadingBox('영어 뉴스를 모으는 중…'); document.getElementById('news-more').hidden = true; document.getElementById('news-count').textContent = 0; }
   btn.classList.add('spinning');
@@ -2314,7 +2315,7 @@ const vocabOf = word => vocabMap && wordStems(word).map(w => vocabMap.get(w)).fi
 // 기사마다 배울 만한 말을 고른다. 긴 낱말일수록 어렵다고 보고 먼저 뽑되 나온 순서대로 보여준다
 function keyWords(item) {
   if (!vocabMap) return [];
-  const text = `${item.title} ${item.snippet}`, low = text.toLowerCase(), hit = new Map();
+  const text = `${item.title} ${engBody(item).join(' ')}`, low = text.toLowerCase(), hit = new Map();
   vocabMap.forEach((v, k) => { if (k.includes(' ') && low.includes(k)) hit.set(k, [low.indexOf(k), v]); });
   for (const m of text.matchAll(/[A-Za-z][A-Za-z’']{2,}/g)) { const v = vocabOf(m[0]); if (v && !hit.has(v[0])) hit.set(v[0], [m.index, v]); }
   return [...hit.values()].sort((a, b) => b[1][0].length - a[1][0].length).slice(0, ENG_WORDS).sort((a, b) => a[0] - b[0]).map(x => x[1]);
@@ -2322,22 +2323,100 @@ function keyWords(item) {
 
 const engText = text => escapeHtml(text).replace(/&[a-z#0-9]+;|[A-Za-z][A-Za-z’]{2,}/g, w => w[0] === '&' ? w : `<span class="w${vocabOf(w) ? ' key' : ''}" data-w="${w}">${w}</span>`);
 
+// RSS 요약은 한두 문장뿐이라, 기사 페이지에서 핵심이 담긴 첫 몇 문단을 가져온다
+const LEAD_KEY = 'ns_eng_lead', LEAD_MAX = 80, LEAD_CHARS = 700;
+const LEAD_FROM = [
+  [/^https?:\/\/(?:www\.)?npr\.org\//,          '#storytext > p'],
+  [/^https?:\/\/en\.yna\.co\.kr\//,             'article.story-news > p'],
+  [/^https?:\/\/(?:www\.)?bbc\.(?:co\.uk|com)\//, 'article [data-component="text-block"] p'],
+];
+const LEAD_SKIP = /^(?:Stay up to date|Subscribe|Good morning\. You're reading|Sign up|Follow |Listen to|https?:)|newsletter/i;
+let engLeads = lsGetJSON(LEAD_KEY, {}), leadQueue = [], leadBusy = 0;
+const leadMiss = new Set();
+const leadRule = n => LEAD_FROM.find(([re]) => re.test(n.link))?.[1];
+const engBody  = n => engLeads[n.link]?.p || (n.snippet ? [n.snippet] : []);
+
+function pickLead(html, rule) {
+  const all = [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll(rule)]
+    .map(p => p.textContent.replace(/\s+/g, ' ').trim().replace(/^[A-Z][\w ,./]{2,40}\((?:Yonhap)\) -- /, ''))
+    .filter(x => x.length > 30 && !LEAD_SKIP.test(x));
+  const total = all.join('').length, out = [];
+  let size = 0;
+  for (const x of all) {
+    if (out.length >= 2 && (size >= LEAD_CHARS || size + x.length > total / 2 && size > 300)) break;
+    out.push(x); size += x.length;
+  }
+  return out;
+}
+
+async function fetchPage(url) {
+  const worker = getWorkerUrl();
+  if (worker) {
+    try {
+      const res = await fetchWithTimeout(`${worker}?url=${encodeURIComponent(url)}`, {}, 8000);
+      if (res.ok) return await res.text();
+    } catch(e) {}
+  }
+  const res = await fetchWithTimeout(`https://api.allorigins.win/get?url=${encodeURIComponent(url)}`, {}, 8000);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return (await res.json()).contents || '';
+}
+
+async function loadLead(n) {
+  try {
+    const p = pickLead(await fetchPage(n.link), leadRule(n));
+    if (p.join(' ').length <= n.snippet.length) throw new Error('본문을 찾지 못함');
+    engLeads[n.link] = {t: Date.now(), p};
+    engLeads = Object.fromEntries(Object.entries(engLeads).sort((a, b) => b[1].t - a[1].t).slice(0, LEAD_MAX));
+    lsSetJSON(LEAD_KEY, engLeads);
+  } catch(e) { leadMiss.add(n.link); console.warn('[영어 기사 앞부분]', n.source, e.message); }
+  document.querySelectorAll('.eng-story').forEach(el => { if (engShown[el.dataset.i]?.link === n.link) drawEngBody(el, n); });
+}
+
+function runLeads() {
+  while (leadBusy < 3 && leadQueue.length) {
+    leadBusy++;
+    loadLead(leadQueue.shift()).finally(() => { leadBusy--; runLeads(); });
+  }
+}
+
+// 화면 가까이 온 기사만 가져온다
+const leadWatch = new IntersectionObserver(list => {
+  list.filter(x => x.isIntersecting).forEach(x => {
+    leadWatch.unobserve(x.target);
+    const n = engShown[x.target.dataset.i];
+    if (n && !leadQueue.includes(n)) leadQueue.push(n);
+  });
+  runLeads();
+}, {rootMargin: '500px 0px'});
+
+const needLead = n => !!leadRule(n) && !engLeads[n.link] && !leadMiss.has(n.link);
+const engBodyHtml = n => engBody(n).map(x => `<p>${engText(x)}</p>`).join('') + (needLead(n) ? '<p class="note">앞부분을 더 가져오는 중…</p>' : '');
+const engWordsHtml = n => keyWords(n).map(engWord).join('');
+
+function drawEngBody(el, n) {
+  el.querySelector('.eng-text').innerHTML = engBodyHtml(n);
+  el.querySelector('.eng-words').innerHTML = engWordsHtml(n);
+}
+
 function renderEnglish() {
+  leadWatch.disconnect(); leadQueue = [];
   const list = engNews.filter(n => (currentSource === 'all' || n.source === currentSource) && (!newsSearchQuery || `${n.title} ${n.snippet}`.toLowerCase().includes(newsSearchQuery)));
   engShown = list.slice(0, newsLimit / NEWS_PAGE * ENG_PAGE);
   document.getElementById('news-count').textContent = list.length;
   document.getElementById('news-more').hidden = list.length <= engShown.length;
   document.getElementById('news-grid').innerHTML = engShown.length ? `<div class="note eng-help"><span>본문의 낱말을 누르면 뜻이 나옵니다.</span><span id="eng-voice">${voicePick()}</span></div>` + engShown.map((n, i) => {
-    const d = newsAge(n), words = keyWords(n);
+    const d = newsAge(n);
     return `<article class="eng-story" data-i="${i}"><div>
         <div class="story-by"><b>${escapeHtml(n.source)}</b><span>${d ? relativeTime(d) : ''}</span></div>
         <h3 lang="en"><a href="${escapeHtml(n.link)}" target="_blank" rel="noopener">${escapeHtml(n.title)}</a></h3>
-        ${n.snippet ? `<p class="eng-text" lang="en">${engText(n.snippet)}</p>` : ''}
+        <div class="eng-text" lang="en">${engBodyHtml(n)}</div>
         <div class="eng-look" aria-live="polite" hidden></div>
-        <div class="eng-do"><button class="btn" onclick="speakEng(engShown[${i}].title + '. ' + engShown[${i}].snippet)">${icon('sound')}듣기</button><a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener" onclick="openClaude(this, studyPrompt(engShown[${i}]))">Claude로 공부하기</a></div>
+        <div class="eng-do"><button class="btn" onclick="speakEng(engShown[${i}].title + '. ' + engBody(engShown[${i}]).join(' '))">${icon('sound')}듣기</button><a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener" onclick="openClaude(this, studyPrompt(engShown[${i}]))">Claude로 공부하기</a><a class="btn" href="${escapeHtml(n.link)}" target="_blank" rel="noopener">원문 보기</a></div>
       </div>
-      ${words.length ? `<dl class="eng-words" aria-label="주요 단어">${words.map(engWord).join('')}</dl>` : ''}</article>`;
+      <dl class="eng-words" aria-label="주요 단어">${engWordsHtml(n)}</dl></article>`;
   }).join('') : engNews.length ? stateBox('찾는 영어 기사가 없습니다', '검색어나 매체 선택을 바꿔 보세요.') : stateBox('영어 뉴스를 불러오지 못했습니다', '잠시 뒤 새로고침을 눌러 주세요.', 'err');
+  document.querySelectorAll('.eng-story').forEach(el => { if (needLead(engShown[el.dataset.i])) leadWatch.observe(el); });
 }
 
 const engWord = ([w, ko, ex, exKo]) => `<div><dt><b lang="en">${w}</b><button class="eng-say" onclick="speakEng('${w}')" aria-label="${w} 발음 듣기" title="발음 듣기">${icon('sound')}</button><span>${escapeHtml(ko)}</span></dt><dd><span lang="en">${escapeHtml(ex)}</span><span>${escapeHtml(exKo)}</span></dd></div>`;
