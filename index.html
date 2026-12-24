@@ -345,6 +345,18 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .add-group{width:100%;margin-top:16px;border-style:dashed;}
 
 /* ── 주식: 히트맵 ── */
+/* ── 노동 판례·해석 ── */
+.law-home[hidden]{display:none;}
+#labor-topics{margin-top:14px;} #labor-kinds{margin:14px 0 0;}
+.labor-sec{margin-top:28px;} .labor-sec>.hd{margin-bottom:0;padding-bottom:8px;border-bottom:1px solid var(--line-2);} .labor-sec h2{font-size:17px;}
+.labor-sec .rows{border-top:0;}
+#labor-list .btn.more{width:100%;margin-top:12px;min-height:40px;}
+.facts a{white-space:nowrap;}
+.labor-text{font-size:16px;line-height:1.8;}
+.labor-text section,.labor-text details{padding:20px 0;border-bottom:1px solid var(--line);scroll-margin-top:calc(var(--head-h) + 8px);}
+.labor-text h2,.labor-text summary{font-size:17px;font-weight:700;margin-bottom:6px;} .labor-text summary{cursor:pointer;}
+.labor-text p{white-space:pre-line;overflow-wrap:anywhere;}
+
 /* ── 법령 개정 비교 ── */
 .law-chg{font-size:12px;font-weight:650;color:var(--brand);background:var(--brand-soft);border-radius:5px;padding:1px 7px;margin-left:8px;white-space:nowrap;}
 .law-amended{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;margin:16px 0;padding:14px 18px;border-radius:8px;background:var(--brand-soft);}
@@ -942,8 +954,9 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 <!-- 법령 -->
 <section class="tab-panel" id="tab-law">
   <div id="law-list-panel">
-    <div class="hd"><h1>법령</h1><span class="sub">법제처 국가법령정보</span></div>
-    <div class="law-home">
+    <div class="hd"><h1>법령</h1><span class="sub">법제처 국가법령정보</span>
+      <div class="end"><div class="seg" id="law-modes" role="group" aria-label="자료 구분"><button data-mode="law" class="active" onclick="setLawMode('law')">법령</button><button data-mode="labor" onclick="setLawMode('labor')">노동 판례·해석</button></div></div></div>
+    <div class="law-home" id="law-home">
       <div class="panel">
         <form class="search-row" onsubmit="event.preventDefault();searchLaws()">
           <div class="search">
@@ -958,6 +971,24 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
       <div class="panel" id="law-fav-wrap">
         <div class="hd"><h2>즐겨찾기</h2><span class="sub" id="law-fav-count"></span></div>
         <div id="law-fav-list"></div>
+      </div>
+    </div>
+    <div class="law-home" id="labor-home" hidden>
+      <div class="panel">
+        <form class="search-row" onsubmit="event.preventDefault();searchLabor()">
+          <div class="search">
+            <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
+            <input type="search" id="labor-q" class="field" placeholder="검색어 또는 사건번호 (예: 통상임금)" aria-label="노동 판례·해석 검색" autocomplete="off">
+          </div>
+          <button class="btn btn-primary">검색</button>
+        </form>
+        <div class="chips" id="labor-topics" role="group" aria-label="주제"></div>
+        <div class="seg" id="labor-kinds" role="group" aria-label="자료 종류"></div>
+        <div id="labor-list"></div>
+      </div>
+      <div class="panel">
+        <div class="hd"><h2>저장한 자료</h2><span class="sub" id="labor-saved-count"></span></div>
+        <div id="labor-saved"></div>
       </div>
     </div>
   </div>
@@ -1428,6 +1459,7 @@ function switchTab(tabName) {
       await loadAllStockData();
     }, 50);
   }
+  if (tabName === 'law' && document.getElementById('labor-home').hidden && localStorage.getItem('ns_law_mode') === 'labor') setLawMode('labor');
   if (tabName === 'insight') {
     switchInsightTab(currentInsightTab || 'invest');
   }
@@ -1698,12 +1730,17 @@ function lawRow(l, i, handler) {
   </div>`;
 }
 
-function showLawDetail(l) {
+function openLawPanel(item, text) {
+  if (!lawCurrentDetail) lawListScroll = window.scrollY;
   document.getElementById('law-list-panel').style.display   = 'none';
   document.getElementById('law-detail-panel').style.display = 'block';
-  document.getElementById('law-detail-content').innerHTML = loadingBox('법령을 불러오는 중…');
+  document.getElementById('law-detail-content').innerHTML = loadingBox(text);
   window.scrollTo(0, 0);
-  lawCurrentDetail = l;
+  lawCurrentDetail = item;
+}
+
+function showLawDetail(l) {
+  openLawPanel(l, '법령을 불러오는 중…');
   return loadLawDetail(l);
 }
 
@@ -2267,6 +2304,8 @@ const SYNC_DEL_KEEP = 180 * 86400000;
 const SYNC_STORES = {
   watched_apts:  {label:'관심 아파트',   ls:'ns_watched_apts',  id: w => `${w.guCode}|${w.dong}|${w.name}`, get: () => watchedApts,    set: v => { watchedApts = v; },    render: () => renderWatchList()},
   law_favorites: {label:'법령 즐겨찾기', ls:'ns_law_favorites', id: f => String(f.lawId || f.name),         get: () => lawFavorites,   set: v => { lawFavorites = v; },   render: () => renderLawFavList()},
+  labor_saved:   {label:'저장한 노동 자료', ls:'ns_labor_saved', id: x => laborKey(x),                      get: () => laborSaved,     set: v => { laborSaved = v; },     render: () => renderLaborSaved()},
+  labor_seen:    {label:'노동 자료 확인 기록', ls:'ns_labor_seen', id: x => x.k,                             get: () => laborSeen,      set: v => { laborSeen = v; },      render: () => todaySoon()},
   price_alerts:  {label:'가격 알림',     ls:'ns_price_alerts',  id: a => `${a.code}|${a.cond}`,             get: () => priceAlerts,    set: v => { priceAlerts = v; },    render: () => { updateAlertBadge(); renderAlertList(); }},
   news_keywords: {label:'뉴스 키워드',   ls:'ns_news_keywords', id: k => k,                                  get: () => newsKeywords,   set: v => { newsKeywords = v; },   render: () => { renderNewsKeywords(); renderNews(); }},
   pf_history:    {label:'자산 기록',     ls:'ns_pf_history',    id: h => h.d,                                get: () => pfHistory,      set: v => { pfHistory = v.sort((a,b) => a.d.localeCompare(b.d)); }, render: () => renderPfTrend()},
@@ -3001,6 +3040,7 @@ function initApp() {
   renderWatchList();      // 관심 아파트 초기 렌더
   scheduleWatchCheck();   // 관심 아파트 신규 거래 체크
   renderLawFavList();     // 즐겨찾기 법령 초기 렌더
+  renderLaborSaved();
   // Supabase 설정 동기화 (비동기 — UI 블로킹 없이 백그라운드 실행)
   syncSettingsFromSb();
 }
@@ -3548,7 +3588,7 @@ function msUntilNext9AM() {
 }
 
 async function runScheduledWatchCheck() {
-  await Promise.allSettled([checkWatchedApts(), checkLawFavorites()]);
+  await Promise.allSettled([checkWatchedApts(), checkLawFavorites(), checkLaborNews()]);
   localStorage.setItem(WATCH_LAST_CHECK_KEY, todayStr());
   scheduleWatchCheck();
 }
@@ -3577,6 +3617,7 @@ let lawFavorites     = lsGetJSON(LAW_FAV_KEY, []); // [{mst,lawId,name,dept,effD
 let lawSearchResults = [];
 let lawCurrentDetail = null;
 let lawVersions = [];
+let lawListScroll = 0;
 
 function lawOC() { return localStorage.getItem('ns_law_oc') || ''; }
 
@@ -3598,8 +3639,14 @@ async function lawApi(path, params) {
   const rawUrl = `${LAW_API_BASE}/${path}.do?OC=${encodeURIComponent(lawOC())}&type=JSON&${new URLSearchParams(params)}`;
   const res = await fetch(`${getWorkerUrl()}?url=${encodeURIComponent(rawUrl)}`);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return res.json();
+  const text = await res.text();
+  let json;
+  try { json = JSON.parse(text); }
+  catch(e) { throw new Error(/미신청|신청을 해/.test(text) ? LAW_NOT_APPLIED : '법제처가 자료 대신 안내 페이지를 보냈습니다'); }
+  if (typeof json?.result === 'string' && json.msg) throw new Error(/미신청/.test(json.result + json.msg) ? LAW_NOT_APPLIED : json.result);
+  return json;
 }
+const LAW_NOT_APPLIED = '법제처에 신청하지 않은 자료입니다';
 
 function lawListOf(json) {
   const root = json?.LawSearch || json?.lawSearch || json;
@@ -3776,9 +3823,11 @@ function openLawFavorite(idx) {
 }
 
 function closeLawDetail() {
+  const back = lawCurrentDetail ? lawListScroll : null;
   lawCurrentDetail = null;
   document.getElementById('law-detail-panel').style.display = 'none';
   document.getElementById('law-list-panel').style.display   = 'block';
+  if (back != null) window.scrollTo(0, back);
 }
 
 async function loadLawDetail(l) {
@@ -3932,6 +3981,318 @@ function renderLawFavList() {
   document.getElementById('law-fav-list').innerHTML = lawFavorites.length
     ? `<div class="rows">${lawFavorites.map((f,i) => lawRow(f, i, 'openLawFavorite')).join('')}</div>`
     : stateBox('즐겨찾는 법령이 없습니다', '법령을 열고 즐겨찾기를 누르면 여기에 모입니다.', 'sm');
+}
+
+/* ── 노동 판례·해석 ─────────────────────────────────────────
+   종류마다 여러 조회(stream)를 날짜순으로 합쳐 보여준다.
+   판례는 참조 법령(JO)으로 거르고, 검색어와 JO는 함께 쓰면 결과가 틀어져 따로 쓴다.
+   기본 조회를 바꾸면 worker/index.js의 LABOR_STREAMS도 함께 바꾼다. */
+const LABOR_PAGE = 20;
+const LABOR_KINDS = [
+  {id:'prec', label:'판례'}, {id:'expc', label:'행정해석'}, {id:'nlrc', label:'노동위원회'},
+  {id:'comp', label:'산재·고용보험'}, {id:'decc', label:'행정심판'},
+];
+const LABOR_ORG = {moelCgmExpc:'고용노동부', expc:'법제처', nlrc:'중앙노동위원회', iaciac:'산업재해보상보험재심사위원회', eiac:'고용보험심사위원회'};
+const LAW_UNION = '노동조합 및 노동관계조정법', LAW_COMP = '산업재해보상보험법', LAW_TEMP = '기간제 및 단시간근로자 보호 등에 관한 법률';
+// prec: 판례 조회 조건, labor: 노동 전문 기관의 제목 검색어, gen: 모든 부처가 섞인 자료의 제목 검색어
+const LABOR_TOPICS = {
+  '해고·징계':     {prec:[{query:'해고'}], labor:['해고','징계'], gen:['해고']},
+  '임금·퇴직금':   {prec:[{query:'임금'},{query:'퇴직금'}], labor:['임금','퇴직금'], gen:['임금','퇴직급여','체당금']},
+  '근로시간·휴가': {prec:[{query:'근로시간', search:2}], labor:['근로시간','휴가','휴일'], gen:['근로시간','연차']},
+  '산재':          {prec:[{JO:LAW_COMP}], labor:['산재','업무상'], gen:['산업재해','산재보험'], comp:[['iaciac', {}]]},
+  '노동조합':      {prec:[{JO:LAW_UNION}], labor:['노동조합','단체협약','부당노동행위'], gen:['노동조합']},
+  '비정규직':      {prec:[{JO:LAW_TEMP},{JO:'파견근로자 보호 등에 관한 법률'}], labor:['기간제','파견'], gen:['기간제근로자','파견근로자']},
+  '괴롭힘·차별':   {prec:[{query:'직장 내 괴롭힘', search:2},{JO:'남녀고용평등과 일ㆍ가정 양립 지원에 관한 법률'}], labor:['괴롭힘','차별','성희롱'], gen:['괴롭힘','남녀고용평등']},
+};
+const LABOR_SAVED_KEY = 'ns_labor_saved', LABOR_SEEN_KEY = 'ns_labor_seen';
+let laborSaved = lsGetJSON(LABOR_SAVED_KEY, []); // [{t,id,title,no,org,date}]
+let laborSeen  = lsGetJSON(LABOR_SEEN_KEY, []);  // [{k,ids,min,news:[{id,title,date,at}],seen}]
+let laborView  = {kind:'', topic:'', q:''};
+const laborGroups = new Map(), laborItems = new Map();
+
+function laborStreams(kind, topic = '', q = '') {
+  const t = LABOR_TOPICS[topic], each = (target, words, more) => words.map(query => [target, {query, ...more}]);
+  if (q) {
+    const caseNo = q.replace(/\s/g, '').match(/^\d{2,4}[가-힣]{1,3}\d+$/)?.[0];
+    return {
+      prec: [['prec', caseNo ? {nb: caseNo} : {query: q, search: 2}]],
+      expc: [['moelCgmExpc', {query: q, search: 2}], ['expc', {query: q}]],
+      nlrc: [['nlrc', {query: q}]],
+      comp: [['iaciac', {query: q}], ['eiac', {query: q}]],
+      decc: [['decc', {query: q}]],
+    }[kind];
+  }
+  if (t) return {
+    prec: () => t.prec.map(x => ['prec', x]),
+    expc: () => [...each('moelCgmExpc', t.labor), ...each('expc', t.gen)],
+    nlrc: () => each('nlrc', t.labor),
+    comp: () => t.comp || [...each('iaciac', t.labor), ...each('eiac', t.labor)],
+    decc: () => each('decc', t.gen),
+  }[kind]();
+  return {
+    prec: ['근로기준법', LAW_UNION, LAW_COMP, '근로자퇴직급여 보장법', LAW_TEMP, '산업안전보건법'].map(JO => ['prec', {JO}]),
+    expc: [['moelCgmExpc', {}], ...each('expc', ['근로','고용보험','산업안전보건법'])],
+    nlrc: [['nlrc', {}]],
+    comp: [['iaciac', {}], ['eiac', {}]],
+    decc: each('decc', ['근로','고용','산업재해','산재보험']),
+  }[kind];
+}
+
+// 목록 응답은 {묶음: {totalCnt, 항목: [...]}} 꼴이고, 한 건이면 항목이 배열이 아니다
+function laborListOf(json, target) {
+  const root = Object.values(json || {}).find(v => v && typeof v === 'object');
+  const raw  = Object.values(root || {}).find(v => v && typeof v === 'object');
+  const items = (Array.isArray(raw) ? raw : raw ? [raw] : []).map(it => {
+    const date = String(pickField(it, ['선고일자','회신일자','해석일자','결정일자','의결일자','판정일자','의결일','등록일'])).replace(/\D/g, '');
+    return {
+      t: target,
+      id:    String(it[Object.keys(it).find(k => /일련번호$/.test(k))] || '').replace(/[^\w-]/g, ''),
+      title: plainText(String(pickField(it, ['사건명','안건명','제목','사건']))) || '제목 없음',
+      no:    plainText(String(pickField(it, ['사건번호','안건번호','의안번호']))),
+      org:   plainText(String(pickField(it, ['법원명','해석기관명','회신기관명','재결청','기관명']))) || LABOR_ORG[target] || '',
+      res:   plainText(String(pickField(it, ['재결구분명','판정결과']))),
+      date:  date.length === 8 && +date ? date : '',
+    };
+  }).filter(it => it.id);
+  return {items, total: +root?.totalCnt || items.length};
+}
+
+const laborKey = it => `${it.t}|${it.id}`;
+
+async function laborFetchPage(st) {
+  try {
+    const {items, total} = laborListOf(await lawApi('lawSearch', {target: st.target, sort: 'ddes', display: LABOR_PAGE, page: st.page + 1, ...st.params}), st.target);
+    st.page++;
+    st.err = '';
+    st.items.push(...items);
+    st.done = items.length < LABOR_PAGE || st.page * LABOR_PAGE >= total;
+    // 날짜순으로 오지 않은 조회는 합칠 때 경계로 쓰지 않는다
+    st.sorted = st.items.every((it, i, a) => it.date && (!i || a[i-1].date >= it.date));
+    items.forEach(it => laborItems.set(laborKey(it), it));
+  } catch(e) {
+    console.warn('[노동 자료 조회]', st.target, JSON.stringify(st.params), e.message);
+    st.err = e.message;
+  }
+}
+
+async function laborGroup(kind, topic, q) {
+  const key = [kind, topic, q].join('\n'), hit = laborGroups.get(key);
+  if (hit && Date.now() - hit.at < 10 * 60000) return hit.ready;
+  const g = {at: Date.now(), kind, streams: laborStreams(kind, topic, q).map(([target, params]) => ({target, params, page: 0, items: [], done: false, err: ''}))};
+  g.ready = eachLimit(g.streams, 2, laborFetchPage).then(() => {
+    if (g.streams.some(st => st.err)) laborGroups.delete(key);
+    return g;
+  });
+  laborGroups.set(key, g);
+  return g.ready;
+}
+
+// 아직 덜 받은 조회의 마지막 날짜보다 오래된 자료는, 사이에 빠진 것이 있을 수 있어 미뤄 둔다
+function laborMerge(g) {
+  const open = g.streams.filter(st => !st.done && !st.err), cut = open.filter(st => st.sorted).map(st => st.items.at(-1).date).sort().at(-1) || '';
+  const all = [...new Map(g.streams.flatMap(st => st.items).map(it => [laborKey(it), it])).values()].sort((a, b) => b.date.localeCompare(a.date));
+  return {cut, open, list: all.filter(it => !it.date || it.date >= cut), held: all.filter(it => it.date && it.date < cut).length};
+}
+
+function laborRow(it, newIds) {
+  return `<div class="row" role="button" tabindex="0" onclick="openLabor('${laborKey(it)}')">
+    <span class="t">${escapeHtml(it.title)}${newIds?.has(laborKey(it)) ? '<span class="law-chg">새 자료</span>' : ''}</span><span class="m r">${it.date ? fmtLawDate(it.date) : ''}</span>
+    <span class="m full">${[it.org, it.no, it.res].filter(Boolean).map(x => `<span>${escapeHtml(x)}</span>`).join('')}</span>
+  </div>`;
+}
+
+function laborSection(g, all) {
+  const {list, open, held} = laborMerge(g), {id, label} = LABOR_KINDS.find(k => k.id === g.kind);
+  const errs = g.streams.filter(st => st.err), show = all ? list : list.slice(0, 5);
+  const since = Date.now() - TODAY_NEW_DAYS * 86400000;
+  const newIds = new Set((laborSeen.find(x => x.k === g.kind)?.news || []).filter(n => n.at > since).map(n => n.id));
+  const body = show.length ? `<div class="rows">${show.map(it => laborRow(it, newIds)).join('')}</div>`
+    : errs.length ? stateBox(`불러오지 못했습니다 (${escapeHtml(errs[0].err)})`, errs[0].err === LAW_NOT_APPLIED
+        ? `<a class="link" href="https://open.law.go.kr" target="_blank" rel="noopener">국가법령정보 공동활용</a>의 OPEN API 신청에서 ${label} 자료를 추가하고, 30분쯤 뒤에 다시 열어 주세요.` : '잠시 뒤 다시 시도해 주세요.', 'err sm')
+    : stateBox('해당하는 자료가 없습니다', '', 'sm');
+  return `<section class="labor-sec"><div class="hd"><h2>${label}</h2>${!all && (list.length > 5 || open.length) ? `<div class="end"><button class="link" onclick="setLaborView({kind:'${id}'})">모두 보기</button></div>` : ''}</div>
+    ${body}${show.length && errs.length ? '<p class="note" style="margin-top:8px">일부 자료를 불러오지 못했습니다.</p>' : ''}
+    ${all && (open.length || held) && show.length ? `<button class="btn more" id="labor-more" onclick="moreLabor()">더 보기</button>` : ''}</section>`;
+}
+
+async function loadLabor() {
+  const box = document.getElementById('labor-list'), v = laborView;
+  document.getElementById('labor-topics').innerHTML = Object.keys(LABOR_TOPICS).map(t =>
+    `<button class="chip ${v.topic === t ? 'active' : ''}" aria-pressed="${v.topic === t}" onclick="setLaborView({topic:'${v.topic === t ? '' : t}',q:''})">${t}</button>`).join('');
+  document.getElementById('labor-kinds').innerHTML = [{id:'', label:'전체'}, ...LABOR_KINDS].map(k =>
+    `<button class="${v.kind === k.id ? 'active' : ''}" aria-pressed="${v.kind === k.id}" onclick="setLaborView({kind:'${k.id}'})">${k.label}</button>`).join('');
+  document.getElementById('labor-q').value = v.q;
+  if (!lawOC() || !getWorkerUrl()) { box.innerHTML = setupBox('법제처 인증키와 Worker URL'); return; }
+
+  const kinds = v.kind ? [v.kind] : LABOR_KINDS.map(k => k.id), done = {};
+  const draw = () => {
+    if (laborView !== v) return;
+    box.innerHTML = (v.q ? `<p class="note" style="margin-top:16px">'${escapeHtml(v.q)}' 검색 결과입니다. 판례와 행정심판에는 노동 사건이 아닌 것도 섞일 수 있습니다.</p>` : '')
+      + kinds.map(k => done[k] ? laborSection(done[k], !!v.kind) : `<section class="labor-sec"><div class="hd"><h2>${LABOR_KINDS.find(x => x.id === k).label}</h2></div>${loadingBox()}</section>`).join('');
+  };
+  draw();
+  await Promise.all(kinds.map(async k => { done[k] = await laborGroup(k, v.topic, v.q); draw(); }));
+  if (!v.topic && !v.q) markLaborSeen(kinds.map(k => done[k]));
+}
+
+function setLaborView(patch) {
+  laborView = {...laborView, ...patch};
+  return loadLabor();
+}
+
+function searchLabor() {
+  const q = document.getElementById('labor-q').value.trim();
+  if (q !== laborView.q) setLaborView({q, topic: ''});
+}
+
+async function moreLabor() {
+  const v = laborView, g = await laborGroup(v.kind, v.topic, v.q), btn = document.getElementById('labor-more');
+  if (btn) { btn.disabled = true; btn.textContent = '불러오는 중…'; }
+  const {open, cut} = laborMerge(g);
+  await eachLimit(open.filter(st => !st.sorted || st.items.at(-1).date === cut), 3, laborFetchPage);
+  if (laborView !== v) return;
+  document.getElementById('labor-list').innerHTML = laborSection(g, true);
+}
+
+function setLawMode(mode, view) {
+  localStorage.setItem('ns_law_mode', mode);
+  document.querySelectorAll('#law-modes button').forEach(b => { b.classList.toggle('active', b.dataset.mode === mode); b.setAttribute('aria-pressed', b.dataset.mode === mode); });
+  document.getElementById('law-home').hidden   = mode === 'labor';
+  document.getElementById('labor-home').hidden = mode !== 'labor';
+  if (mode === 'labor') { renderLaborSaved(); setLaborView(view || {}); }
+}
+
+function openLaborKind(kind) {
+  switchTab('law');
+  closeLawDetail();
+  setLawMode('labor', {kind, topic: '', q: ''});
+}
+
+/* 본문 */
+function laborText(v) {
+  if (v == null) return '';
+  if (Array.isArray(v)) return v.map(laborText).filter(Boolean).join('\n');
+  if (typeof v === 'object') return laborText(Object.values(v));
+  const doc = new DOMParser().parseFromString(String(v)
+    .replace(/<각주>\s*(\d+)\s*<\/각주>/g, '[각주$1]').replace(/<img\b[^>]*>/gi, '[이미지]').replace(/<br\s*\/?>|<\/p>/gi, '\n'), 'text/html');
+  doc.querySelectorAll('[style*="display:none"],[style*="display: none"]').forEach(x => x.remove());
+  return doc.body.textContent.replace(/[ \t\u00a0]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+const LABOR_PARTS = [
+  ['판정결과','판정결과'], ['판시사항','판시사항'], ['판결요지','판결요지'], ['판정사항','판정사항'], ['판정요지','판정요지','결정요지','요지'],
+  ['질의요지','질의요지'], ['회답','회답'], ['주문','주문'], ['재결요지','재결요지'], ['청구취지','청구취지'], ['쟁점','쟁점'], ['개요','개요'],
+  ['참조조문','참조조문'], ['참조판례','참조판례'], ['관련법령','관련법령'],
+  ['이유','이유'], ['전문','판례내용','결정내용','전문','내용','의결문','주요내용'],
+];
+const LABOR_GIST = ['판시사항','판결요지','판정사항','판정요지','회답','재결요지','쟁점','개요'];
+const LABOR_LINK = {prec:'precInfoP.do?precSeq=', expc:'expcInfoP.do?expcSeq=', decc:'deccInfoP.do?deccSeq='};
+
+async function openLabor(key) {
+  const it = laborItems.get(key) || laborSaved.find(x => laborKey(x) === key);
+  if (!it) return;
+  openLawPanel(it, '자료를 불러오는 중…');
+  let parts = [], fail = '';
+  try {
+    const json = await lawApi('lawService', {target: it.t, ID: it.id});
+    const root = Object.values(json || {}).find(v => v && typeof v === 'object'), rec = root?.의결서 || root;
+    parts = LABOR_PARTS.map(([label, ...keys]) => ({label, text: laborText(pickField(rec, keys))})).filter(x => x.text);
+    if (!parts.length) console.log('[노동 자료] 본문 원본 응답:', json);
+  } catch(e) {
+    console.warn('[노동 자료 본문]', e.message);
+    fail = e.message;
+  }
+  if (lawCurrentDetail !== it) return;
+  // 요지가 있으면 긴 이유와 전문은 접어 둔다
+  const gist = parts.some(x => LABOR_GIST.includes(x.label));
+  const html = t => escapeHtml(t).replace(/^(【[^】\n]{1,60}】)/gm, '<b>$1</b>');
+  const link = LABOR_LINK[it.t];
+  document.getElementById('law-detail-content').innerHTML = `
+    <div class="law-doc">
+      <aside class="law-toc">${parts.length > 2 ? `<details ${innerWidth > 1080 ? 'open' : ''}><summary>목차</summary><nav>${parts.map((x, i) => `<a href="#labor-p-${i}" onclick="openLaborPart(${i})">${x.label}</a>`).join('')}</nav></details>` : ''}</aside>
+      <article>
+        <div class="hd" style="margin-bottom:4px"><h1 class="detail-title">${escapeHtml(it.title)}</h1><div class="end">${laborSaveButton(it)}</div></div>
+        <div class="facts">${[it.org, it.no, it.date && fmtLawDate(it.date), it.res].filter(Boolean).map(x => `<span>${escapeHtml(x)}</span>`).join('')}
+          ${link ? `<span><a class="link" href="https://www.law.go.kr/LSW/${link}${it.id}" target="_blank" rel="noopener">법제처 원문${icon('out')}</a></span>` : ''}</div>
+        <div class="labor-text">${parts.map((x, i) => gist && ['이유','전문'].includes(x.label) && x.text.length > 600
+          ? `<details id="labor-p-${i}"><summary>${x.label} 펼치기</summary><p>${html(x.text)}</p></details>`
+          : `<section id="labor-p-${i}"><h2>${x.label}</h2><p>${html(x.text)}</p></section>`).join('')
+          || (fail ? stateBox(`본문을 불러오지 못했습니다 (${escapeHtml(fail)})`, '잠시 뒤 다시 열어 주세요.', 'err')
+                   : stateBox('본문이 제공되지 않는 자료입니다', link ? '위의 법제처 원문 링크에서 확인해 주세요.' : '법제처 국가법령정보센터에서 사건번호로 찾아 주세요.'))}</div>
+      </article>
+    </div>`;
+}
+
+function openLaborPart(i) { const d = document.getElementById(`labor-p-${i}`); if (d?.tagName === 'DETAILS') d.open = true; }
+
+/* 저장 */
+function laborSaveButton(it) {
+  const on = laborSaved.some(x => laborKey(x) === laborKey(it));
+  return `<button class="btn ${on ? 'on' : ''}" id="labor-save-btn" onclick="toggleLaborSaved()" aria-pressed="${on}">${icon('star')}${on ? '저장됨' : '저장'}</button>`;
+}
+
+function toggleLaborSaved() {
+  const it = lawCurrentDetail, i = laborSaved.findIndex(x => laborKey(x) === laborKey(it));
+  if (i >= 0) laborSaved.splice(i, 1); else laborSaved.unshift(it);
+  lsSetJSON(LABOR_SAVED_KEY, laborSaved);
+  syncSoon('labor_saved');
+  renderLaborSaved();
+  document.getElementById('labor-save-btn').outerHTML = laborSaveButton(it);
+  showToast(i >= 0 ? '저장을 해제했습니다' : '저장한 자료에 넣었습니다');
+}
+
+function renderLaborSaved() {
+  document.getElementById('labor-saved-count').textContent = laborSaved.length ? `${laborSaved.length}건` : '';
+  document.getElementById('labor-saved').innerHTML = laborSaved.length ? `<div class="rows">${laborSaved.map(it => laborRow(it)).join('')}</div>`
+    : stateBox('저장한 자료가 없습니다', '자료를 열고 저장을 누르면 여기에 모입니다.', 'sm');
+}
+
+/* 새 자료 확인: 등록이 늦어 날짜로는 알 수 없으므로, 본 적 없는 번호를 새 자료로 본다 */
+function saveLaborSeen() {
+  lsSetJSON(LABOR_SEEN_KEY, laborSeen);
+  syncSoon('labor_seen');
+  todaySoon();
+}
+
+function laborBase(kind, items) {
+  const dates = items.map(it => it.date).filter(Boolean).sort();
+  return {k: kind, ids: items.map(laborKey), min: dates[0] || '', news: [], seen: true};
+}
+
+// 기본 목록을 처음 열 때 기준을 잡고, 다시 열면 알림을 본 것으로 한다
+function markLaborSeen(groups) {
+  let changed = false;
+  groups.forEach(g => {
+    const cur = laborSeen.find(x => x.k === g.kind), items = laborMerge({...g, streams: g.streams.map(st => ({...st, items: st.items.slice(0, LABOR_PAGE), done: true}))}).list;
+    if (!cur && items.length && !g.streams.some(st => st.err)) { laborSeen.push(laborBase(g.kind, items)); changed = true; }
+    else if (cur && !cur.seen) { cur.seen = true; changed = true; }
+  });
+  if (changed) saveLaborSeen();
+}
+
+function applyLaborSeen(cur, items, now) {
+  const known = new Set(cur.ids), fresh = items.filter(it => !known.has(laborKey(it)) && (!it.date || it.date >= cur.min));
+  if (!fresh.length) return {fresh};
+  const news = [...fresh.map(it => ({id: laborKey(it), title: it.title, date: it.date, at: now})), ...cur.news].filter(n => now - n.at < TODAY_NEW_DAYS * 86400000).slice(0, 60);
+  return {fresh, next: {...cur, ids: [...fresh.map(laborKey), ...cur.ids].slice(0, 600), news, seen: false}};
+}
+
+async function checkLaborNews() {
+  if (!lawOC() || !getWorkerUrl()) return;
+  await syncStore('labor_seen');
+  if (!laborSeen.length) return;
+  const msgs = [];
+  for (const {k} of [...laborSeen]) {
+    const g = await laborGroup(k, '', '');
+    if (g.streams.some(st => st.err)) continue;
+    const i = laborSeen.findIndex(x => x.k === k), items = [...new Map(g.streams.flatMap(st => st.items).map(it => [laborKey(it), it])).values()];
+    if (i < 0) continue;
+    const {fresh, next} = applyLaborSeen(laborSeen[i], items, Date.now());
+    if (!next) continue;
+    laborSeen[i] = next;
+    msgs.push(`${LABOR_KINDS.find(x => x.id === k).label} ${fresh.length}건: ${fresh[0].title}${fresh.length > 1 ? ' 등' : ''}`);
+  }
+  if (msgs.length) { saveLaborSeen(); notify('새 노동 자료', msgs); }
 }
 
 /* ══════════════════════════════════════════════════════════
@@ -5816,6 +6177,10 @@ function todayChecks() {
   const since = Date.now() - TODAY_NEW_DAYS * 86400000, out = [];
   watchedApts.forEach((w, i) => { if (w.newAt > since) out.push({t: `${w.name} 새 거래 ${fmtPrice(w.lastAmount)}`, m: `${w.guName} ${w.dong}, ${fmtYmd(w.lastDealDate)} 계약`, go: `switchTab('realestate');openWatchedAptDetail(${i})`}); });
   lawFavorites.forEach((f, i) => { if (f.amendedAt && !f.seen) out.push({t: `${f.name} 개정`, m: `${fmtLawDate(f.effDate)} 시행${f.kind ? `, ${f.kind}` : ''}`, go: `switchTab('law');openLawFavorite(${i})`}); });
+  laborSeen.forEach(x => {
+    const news = x.seen ? [] : x.news.filter(n => n.at > since), kind = LABOR_KINDS.find(k => k.id === x.k);
+    if (news.length && kind) out.push({t: `새 ${kind.label} 자료 ${news.length}건`, m: news[0].title + (news.length > 1 ? ` 외 ${news.length - 1}건` : ''), go: `openLaborKind('${x.k}')`});
+  });
   return out;
 }
 
