@@ -510,6 +510,9 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
   .pf-row{grid-template-columns:minmax(120px,1.4fr) .6fr 1.1fr 1.2fr 1.2fr 76px;}
   .pf-row .x{display:none;}
 }
+@media (min-width:721px) and (max-width:1080px){
+  .td-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start;} .td-side>*+*{margin-top:0;}
+}
 @media (max-width:720px){
   :root{--mast-h:50px;--gutter:16px;}
   body{padding-bottom:calc(57px + var(--safe-bottom));}
@@ -1066,6 +1069,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
       <h3>Cloudflare Worker <small>뉴스·시세·부동산·법령 조회에 필요</small></h3>
       <div class="fg"><label for="worker-url-input">Worker URL</label><input class="field" type="text" id="worker-url-input" placeholder="https://rss-proxy.이름.workers.dev"></div>
       <span class="set-status" id="worker-status"></span>
+      <p class="note" style="margin-top:6px">앱을 닫아도 알림을 받으려면 Worker에 예약 실행을 켜세요. <a class="link" href="https://github.com/nomusakoo/newstand/blob/main/worker/README.md" target="_blank" rel="noopener">설정 방법</a></p>
     </section>
     <section>
       <h3>공공데이터포털 <small>부동산 실거래가 조회용</small></h3>
