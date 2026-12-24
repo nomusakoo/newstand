@@ -228,7 +228,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .src-list button{text-align:left;padding:5px 10px;margin-left:-10px;border-radius:6px;font-size:14px;color:var(--fg-2);}
 .src-list button:hover{color:var(--fg);background:var(--sunken);}
 .src-list button{display:flex;justify-content:space-between;gap:8px;align-items:center;} .src-list small{font-size:12px;font-weight:400;color:var(--fg-3);font-variant-numeric:tabular-nums;} .news-more{display:block;margin:20px auto 0;}
-#tab-news.eng :is(#keyword-filters,.kw-box,h2:has(+#keyword-filters),h2:has(+.kw-box)){display:none;} #tab-news.eng .news-grid{display:block;} .eng-help{margin:14px 0 0;}
+#tab-news.eng :is(#keyword-filters,.kw-box,h2:has(+#keyword-filters),h2:has(+.kw-box)){display:none;} #tab-news.eng .news-grid{display:block;} .eng-help{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:14px 0 0;} #eng-voice{display:flex;flex-wrap:wrap;gap:8px 14px;} #eng-voice label{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;} #eng-voice .field{width:auto;max-width:190px;}
 .eng-story{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px 36px;padding:22px 0;border-bottom:1px solid var(--line);}
 .eng-story h3{font-size:20px;line-height:1.35;font-weight:700;margin:6px 0 8px;} .eng-text{font-size:16px;line-height:1.7;color:var(--fg-2);}
 .eng-text .w{cursor:pointer;border-radius:3px;} .eng-text .w:hover{background:var(--sunken);} .eng-text .key{color:var(--fg);text-decoration:underline dotted var(--brand);text-underline-offset:4px;} .eng-text .on{background:var(--brand-soft);color:var(--brand);}
@@ -2257,6 +2257,7 @@ const renderNewsList = () => newsLang === 'en' ? renderEnglish() : renderNews();
 
 function setNewsLang(lang) {
   if (lang === newsLang) return;
+  window.speechSynthesis?.cancel();
   newsLang = lang; currentSource = 'all'; newsLimit = NEWS_PAGE;
   document.getElementById('tab-news').classList.toggle('eng', lang === 'en');
   document.querySelectorAll('#news-lang button').forEach(b => { b.classList.toggle('active', b.dataset.lang === lang); b.setAttribute('aria-pressed', b.dataset.lang === lang); });
@@ -2326,7 +2327,7 @@ function renderEnglish() {
   engShown = list.slice(0, newsLimit / NEWS_PAGE * ENG_PAGE);
   document.getElementById('news-count').textContent = list.length;
   document.getElementById('news-more').hidden = list.length <= engShown.length;
-  document.getElementById('news-grid').innerHTML = engShown.length ? `<p class="note eng-help">본문의 낱말을 누르면 뜻이 나옵니다.</p>` + engShown.map((n, i) => {
+  document.getElementById('news-grid').innerHTML = engShown.length ? `<div class="note eng-help"><span>본문의 낱말을 누르면 뜻이 나옵니다.</span><span id="eng-voice">${voicePick()}</span></div>` + engShown.map((n, i) => {
     const d = newsAge(n), words = keyWords(n);
     return `<article class="eng-story" data-i="${i}"><div>
         <div class="story-by"><b>${escapeHtml(n.source)}</b><span>${d ? relativeTime(d) : ''}</span></div>
@@ -2341,15 +2342,61 @@ function renderEnglish() {
 
 const engWord = ([w, ko, ex, exKo]) => `<div><dt><b lang="en">${w}</b><button class="eng-say" onclick="speakEng('${w}')" aria-label="${w} 발음 듣기" title="발음 듣기">${icon('sound')}</button><span>${escapeHtml(ko)}</span></dt><dd><span lang="en">${escapeHtml(ex)}</span><span>${escapeHtml(exKo)}</span></dd></div>`;
 
+// 맥·아이폰의 영어 목소리에는 효과음 같은 장난용과 기계음이 섞여 있어 뺀다
+const VOICE_BAD  = /^(?:Albert|Agnes|Bad News|Bahh|Bells|Boing|Bruce|Bubbles|Cellos|Deranged|Eddy|Flo|Fred|Good News|Grandma|Grandpa|Hysterical|Jester|Junior|Kathy|Organ|Pipe Organ|Princess|Ralph|Reed|Rocko|Sandy|Shelley|Superstar|Trinoids|Vicki|Victoria|Whisper|Wobble|Zarvox)\b|eSpeak/i;
+const VOICE_BEST = /premium|enhanced|natural|neural|siri|고급|향상/i;
+const VOICE_GOOD = /^(?:Google|Ava|Allison|Samantha|Zoe|Evan|Nathan|Joelle|Noelle|Susan|Tom|Daniel|Kate|Serena|Karen|Moira)\b/i;
+
+function engVoices() {
+  const score = v => (VOICE_BEST.test(v.name + v.voiceURI) ? 4 : 0) + (VOICE_GOOD.test(v.name) ? 2 : 0) + (/^Google/.test(v.name) ? 1 : 0) + (/US/i.test(v.lang) ? 1 : 0);
+  return (window.speechSynthesis?.getVoices() || []).filter(v => /^en\b|^en_/i.test(v.lang) && !VOICE_BAD.test(v.name)).sort((a, b) => score(b) - score(a));
+}
+
+const engVoice = () => { const list = engVoices(), name = localStorage.getItem('ns_eng_voice'); return list.find(v => v.name === name) || list[0]; };
+const engRate  = () => +localStorage.getItem('ns_eng_rate') || 1;
+
+function voicePick() {
+  const list = engVoices(), now = engVoice(), place = {US: '미국', GB: '영국', AU: '호주', IN: '인도', IE: '아일랜드', ZA: '남아공', CA: '캐나다'};
+  return (list.length ? `<label>목소리 <select class="field" onchange="setVoice('voice', this.value)">${list.map(v => {
+    const at = place[v.lang.slice(-2).toUpperCase()];
+    return `<option value="${escapeHtml(v.name)}"${v === now ? ' selected' : ''}>${escapeHtml(v.name.replace(/^Microsoft | Online| - English.*$| \(English.*$/g, ''))}${at ? ` · ${at}` : ''}</option>`;
+  }).join('')}</select></label>` : '') +
+    `<label>속도 <select class="field" onchange="setVoice('rate', this.value)">${[[.75, '느리게'], [1, '보통']].map(([k, l]) => `<option value="${k}"${k === engRate() ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`;
+}
+
+function setVoice(what, value) {
+  localStorage.setItem('ns_eng_' + what, value);
+  speakEng.last = '';
+  speakEng('This is how the news will sound.');
+}
+
+window.speechSynthesis?.addEventListener?.('voiceschanged', () => { const box = document.getElementById('eng-voice'); if (box) box.innerHTML = voicePick(); });
+
+// 긴 글은 도중에 끊기는 브라우저가 있어 문장 단위로 나눠 읽는다
+const speechParts = text => text.replace(/\b(Mr|Mrs|Ms|Dr|St|Gov|Sen|Rep|Gen|Lt|Jr|Sr)\./g, '$1')
+  .replace(/([a-z0-9%)][.!?]["”’]?)\s+(?=["“A-Z])/g, '$1\n').split('\n')
+  .flatMap(x => x.length > 160 ? x.replace(/([,;:]|\s[–—-])\s+/g, '$1\n').split('\n').reduce((a, y) => { if (a.length && (a[a.length - 1] + y).length < 140) a[a.length - 1] += ' ' + y; else a.push(y); return a; }, []) : [x])
+  .map(x => x.replace(/\bUS\b/g, 'U.S.').trim()).filter(Boolean);
+
 function speakEng(text) {
-  if (!window.speechSynthesis) { showToast('이 브라우저는 읽어 주기를 지원하지 않습니다'); return; }
-  const on = speechSynthesis.speaking && speakEng.last === text;
-  speechSynthesis.cancel();
+  const synth = window.speechSynthesis;
+  if (!synth) { showToast('이 브라우저는 읽어 주기를 지원하지 않습니다'); return; }
+  const busy = synth.speaking || synth.pending, stop = busy && speakEng.last === text, voice = engVoice();
+  if (busy) synth.cancel();
   speakEng.last = text;
-  if (on) return;
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'en-US'; u.rate = .9;
-  speechSynthesis.speak(u);
+  if (stop) return;
+  if (!voice && synth.getVoices().length) { showToast('이 기기에 쓸 만한 영어 목소리가 없습니다. 기기 설정에서 영어 음성을 내려받아 주세요'); return; }
+  const parts = speechParts(text).map(x => {
+    const u = new SpeechSynthesisUtterance(x);
+    if (voice) u.voice = voice;
+    u.lang = voice ? voice.lang.replace('_', '-') : 'en-US';
+    u.rate = engRate();
+    return u;
+  });
+  speakEng.parts = parts;   // 참조가 사라지면 도중에 멈추는 브라우저가 있다
+  const go = () => { if (speakEng.parts === parts) parts.forEach(u => synth.speak(u)); };
+  // 멈춘 직후 바로 읽으면 소리가 깨지거나 빠질 수 있다
+  if (busy) setTimeout(go, 80); else go();
 }
 
 async function engDict(word) {
