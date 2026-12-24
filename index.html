@@ -27,7 +27,7 @@ if (localStorage.getItem('newsstand_theme') === 'light') document.documentElemen
   --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263;
   --shadow:0 12px 40px rgba(0,0,0,.5);
   --font:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;
-  --mast-h:56px; --strip-h:38px; --gutter:24px;
+  --tick-h:30px; --mast-h:56px; --strip-h:38px; --head-h:calc(var(--tick-h) + var(--mast-h) + var(--strip-h)); --gutter:24px;
   --safe-bottom:env(safe-area-inset-bottom,0px);
   color-scheme:dark;
 }
@@ -43,7 +43,7 @@ if (localStorage.getItem('newsstand_theme') === 'light') document.documentElemen
 }
 
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
-html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--mast-h) + var(--strip-h) + 16px);}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--head-h) + 16px);}
 body{
   background:var(--bg);color:var(--fg);font-family:var(--font);font-size:14px;line-height:1.55;
   font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere;min-height:100vh;
@@ -61,7 +61,7 @@ mark{background:var(--marker);color:inherit;padding:0 1px;}
 code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;}
 
 /* ── 티커 ── */
-.ticker-wrap{background:var(--mast-deep);color:var(--on-mast-2);font-size:13px;height:30px;overflow:hidden;}
+.ticker-wrap{position:sticky;top:0;z-index:100;background:var(--mast-deep);color:var(--on-mast-2);font-size:13px;height:30px;overflow:hidden;}
 .ticker-inner{display:inline-flex;align-items:center;height:100%;white-space:nowrap;animation:ticker 90s linear infinite;}
 .ticker-wrap:hover .ticker-inner,.ticker-wrap:focus-within .ticker-inner{animation-play-state:paused;}
 .ticker-inner>*{margin:0 24px;}
@@ -71,7 +71,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;}
 
 /* ── 가판대 헤더: 선택한 탭이 꽂힌 신문처럼 아래 종이면과 이어진다 ── */
 .mast{
-  position:sticky;top:0;z-index:100;height:var(--mast-h);background:var(--mast);color:var(--on-mast);
+  position:sticky;top:var(--tick-h);z-index:100;height:var(--mast-h);background:var(--mast);color:var(--on-mast);
   display:flex;align-items:stretch;gap:28px;padding:0 var(--gutter);
 }
 .logo{display:flex;align-items:center;gap:10px;color:#fff;}
@@ -95,7 +95,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;}
 
 /* ── 시세 띠 ── */
 #finance-bar{
-  position:sticky;top:var(--mast-h);z-index:90;height:var(--strip-h);background:var(--surface);border-bottom:1px solid var(--line);
+  position:sticky;top:calc(var(--tick-h) + var(--mast-h));z-index:90;height:var(--strip-h);background:var(--surface);border-bottom:1px solid var(--line);
   display:flex;align-items:center;padding:0 var(--gutter);overflow-x:auto;scrollbar-width:none;white-space:nowrap;font-size:13px;
 }
 #finance-bar::-webkit-scrollbar{display:none;}
@@ -113,7 +113,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;}
 .bnav-btn.active{color:var(--brand);font-weight:700;}
 
 /* ── 공통 레이아웃 ── */
-main{max-width:1440px;margin:0 auto;padding:24px var(--gutter) 64px;}
+main{max-width:1440px;margin:0 auto;padding:24px var(--gutter);}
 .tab-panel{display:none;}
 .tab-panel.active{display:block;}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;}
@@ -210,7 +210,12 @@ select.field{width:auto;min-height:34px;padding:4px 8px;font-size:13px;}
 
 /* ── 뉴스 ── */
 .news-layout{display:grid;grid-template-columns:208px minmax(0,1fr);gap:40px;align-items:start;}
-.news-rail{position:sticky;top:calc(var(--mast-h) + var(--strip-h) + 24px);}
+/* 왼쪽 열은 오른쪽 본문과 따로 스크롤한다 */
+.side-scroll{
+  position:sticky;top:calc(var(--head-h) + 24px);max-height:calc(100vh - var(--head-h) - 48px);overflow-y:auto;
+  overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent;
+}
+.news-rail{margin:-4px -8px 0 -14px;padding:4px 8px 0 14px;}
 .news-rail h2{font-size:13px;color:var(--fg-3);font-weight:600;margin:20px 0 6px;letter-spacing:0;}
 .src-list{display:grid;}
 .src-list button{text-align:left;padding:5px 10px;margin-left:-10px;border-radius:6px;font-size:14px;color:var(--fg-2);}
@@ -312,7 +317,7 @@ select.field{width:auto;min-height:34px;padding:4px 8px;font-size:13px;}
 /* ── 주식: 종목 표 ── */
 .stock-tbl{width:100%;border-collapse:collapse;font-size:13px;}
 .stock-tbl thead th{
-  position:sticky;top:calc(var(--mast-h) + var(--strip-h));z-index:5;background:var(--surface);box-shadow:inset 0 -1px var(--line-2);
+  position:sticky;top:var(--head-h);z-index:5;background:var(--surface);box-shadow:inset 0 -1px var(--line-2);
   font-size:12px;font-weight:600;color:var(--fg-3);padding:10px 8px;text-align:right;white-space:nowrap;
 }
 .stock-tbl th:first-child,.stock-tbl td:first-child{text-align:left;padding-left:0;}
@@ -377,7 +382,7 @@ select.field{width:auto;min-height:34px;padding:4px 8px;font-size:13px;}
 /* ── 법령 ── */
 .law-home{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start;}
 .law-doc{display:grid;grid-template-columns:260px minmax(0,46rem);gap:48px;align-items:start;}
-.law-toc{position:sticky;top:calc(var(--mast-h) + var(--strip-h) + 20px);max-height:calc(100vh - var(--mast-h) - var(--strip-h) - 40px);overflow-y:auto;font-size:13px;}
+.law-toc{position:sticky;top:calc(var(--head-h) + 20px);max-height:calc(100vh - var(--head-h) - 40px);overflow-y:auto;font-size:13px;}
 .law-toc summary{font-weight:700;font-size:14px;cursor:pointer;padding:4px 0;}
 .law-toc a{display:block;padding:4px 8px;border-radius:5px;color:var(--fg-2);}
 .law-toc a:hover{background:var(--sunken);color:var(--fg);}
@@ -443,7 +448,8 @@ select.field{width:auto;min-height:34px;padding:4px 8px;font-size:13px;}
   .logo small,#clock{display:none;}
   .tab-btn{padding:0 13px;}
   .news-layout{grid-template-columns:1fr;gap:16px;}
-  .news-rail{position:static;min-width:0;}
+  .side-scroll{position:static;max-height:none;overflow:visible;}
+  .news-rail{margin:0;padding:0;min-width:0;}
   .news-rail h2{display:none;}
   .src-list,#keyword-filters{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none;margin:10px calc(var(--gutter)*-1) 0;padding:0 var(--gutter);}
   .src-list button{margin:0;flex-shrink:0;padding:0 12px;min-height:34px;border:1px solid var(--line);background:var(--surface);font-size:13px;}
@@ -494,7 +500,7 @@ select.field{width:auto;min-height:34px;padding:4px 8px;font-size:13px;}
   .stock-tbl .m2{order:1;} .stock-tbl .m2.lft{text-align:left;} .stock-tbl .m2.sc{order:2;} .stock-tbl .m2.lft::before{content:none;}
   #tab-stock .stock-scroll{overflow:visible;} .stock-tbl .t{max-width:46vw;} .stock-tbl .code{display:none;}
   .stock-tbl tr.grp{display:block;padding:14px 0 0;border:0;} .stock-tbl tr.grp td{display:block;}
-  #finance-bar{position:static;} :root{--strip-h:0px;} #finance-bar{height:38px;}
+  .ticker-wrap,#finance-bar{position:static;} :root{--tick-h:0px;--strip-h:0px;} #finance-bar{height:38px;}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important;}
@@ -572,7 +578,7 @@ select.field{width:auto;min-height:34px;padding:4px 8px;font-size:13px;}
 <!-- 뉴스 -->
 <section class="tab-panel active" id="tab-news">
   <div class="news-layout">
-    <aside class="news-rail">
+    <aside class="news-rail side-scroll">
       <div class="search">
         <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
         <input class="field" type="search" id="news-search" placeholder="제목·내용 검색" aria-label="뉴스 검색" oninput="setNewsSearch(this.value)" autocomplete="off">
@@ -628,7 +634,7 @@ select.field{width:auto;min-height:34px;padding:4px 8px;font-size:13px;}
 <section class="tab-panel" id="tab-realestate">
   <div class="hd"><h1>아파트 실거래가</h1><span class="sub">국토교통부 신고 기준</span></div>
   <div class="re-layout">
-    <div class="stack">
+    <div class="stack side-scroll">
       <div class="panel">
         <form class="search-row" onsubmit="event.preventDefault();searchApts()">
           <div class="search">
@@ -1475,7 +1481,8 @@ function markGu(code) {
 // 요소 윗부분이 화면 밖이거나 아래쪽에 치우쳐 있으면 보이도록 스크롤
 function revealTop(el) {
   const top = el.getBoundingClientRect().top;
-  if (top < 0 || top > innerHeight * .5) el.scrollIntoView({behavior: 'smooth', block: 'start'});
+  const headBottom = Math.max(...['.mast','#finance-bar'].map(s => document.querySelector(s).getBoundingClientRect().bottom));
+  if (top < headBottom || top > innerHeight * .5) el.scrollIntoView({behavior: 'smooth', block: 'start'});
 }
 
 function showAptDetail(apt, gu) {
