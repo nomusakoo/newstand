@@ -227,6 +227,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .src-list{display:grid;}
 .src-list button{text-align:left;padding:5px 10px;margin-left:-10px;border-radius:6px;font-size:14px;color:var(--fg-2);}
 .src-list button:hover{color:var(--fg);background:var(--sunken);}
+.src-list button{display:flex;justify-content:space-between;gap:8px;align-items:center;} .src-list small{font-size:12px;font-weight:400;color:var(--fg-3);font-variant-numeric:tabular-nums;} .news-more{display:block;margin:20px auto 0;}
 .src-list button.active{color:var(--brand);font-weight:700;background:var(--brand-soft);}
 .news-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px;border-top:2px solid var(--fg);}
 .news-grid>.state{grid-column:1/-1;}
@@ -737,21 +738,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
         </form>
       </div>
       <h2>매체</h2>
-      <div class="src-list" id="source-filters">
-        <button class="filter-btn active" data-source="all">전체 매체</button>
-        <button class="filter-btn" data-source="연합-최신">연합 최신</button>
-        <button class="filter-btn" data-source="연합-정치">연합 정치</button>
-        <button class="filter-btn" data-source="연합-경제">연합 경제</button>
-        <button class="filter-btn" data-source="연합-마켓">연합 마켓</button>
-        <button class="filter-btn" data-source="연합-산업">연합 산업</button>
-        <button class="filter-btn" data-source="연합-사회">연합 사회</button>
-        <button class="filter-btn" data-source="연합-세계">연합 세계</button>
-        <button class="filter-btn" data-source="연합-문화">연합 문화</button>
-        <button class="filter-btn" data-source="연합-건강">연합 건강</button>
-        <button class="filter-btn" data-source="한국경제">한국경제</button>
-        <button class="filter-btn" data-source="매일경제">매일경제</button>
-        <button class="filter-btn" data-source="매일노동뉴스">매일노동뉴스</button>
-      </div>
+      <div class="src-list" id="source-filters"></div>
     </aside>
     <div>
       <div class="hd">
@@ -765,6 +752,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
       <div class="news-grid" id="news-grid">
         <div class="state"><div class="spinner"></div><p>뉴스를 불러오는 중…</p></div>
       </div>
+      <button class="btn news-more" id="news-more" onclick="moreNews()" hidden>더 보기</button>
     </div>
   </div>
 </section>
@@ -1271,6 +1259,22 @@ const RSS_FEEDS = [
   {name:'매일경제', url:'https://www.mk.co.kr/rss/50200011/',           topic:'주식'},
   // 매일노동뉴스
   {name:'매일노동뉴스', url:'https://www.labortoday.co.kr/rss/allArticle.xml', topic:'노동'},
+  // extra: 주소가 바뀌거나 막힐 수 있어 응답할 때만 쓴다. 도메인은 Worker의 ALLOWED_DOMAINS 안에서 고른다
+  {name:'한겨레',     url:'https://www.hani.co.kr/rss/economy/',                  topic:'경제', extra:true},
+  {name:'한겨레',     url:'https://www.hani.co.kr/rss/society/',                  topic:'사회', extra:true},
+  {name:'한겨레',     url:'https://www.hani.co.kr/rss/',                          topic:'종합', extra:true},
+  {name:'경향신문',   url:'https://www.khan.co.kr/rss/rssdata/economy_news.xml',  topic:'경제', extra:true},
+  {name:'경향신문',   url:'https://www.khan.co.kr/rss/rssdata/total_news.xml',    topic:'종합', extra:true},
+  {name:'동아일보',   url:'https://rss.donga.com/economy.xml',                    topic:'경제', extra:true},
+  {name:'동아일보',   url:'https://rss.donga.com/total.xml',                      topic:'종합', extra:true},
+  {name:'조선일보',   url:'https://www.chosun.com/arc/outboundfeeds/rss/category/economy/?outputType=xml', topic:'경제', extra:true},
+  {name:'조선일보',   url:'https://www.chosun.com/arc/outboundfeeds/rss/?outputType=xml',     topic:'종합', extra:true},
+  {name:'조선비즈',   url:'https://biz.chosun.com/arc/outboundfeeds/rss/?outputType=xml',     topic:'경제', extra:true},
+  {name:'이데일리',   url:'http://rss.edaily.co.kr/edaily_news.xml',              topic:'경제', extra:true},
+  {name:'전자신문',   url:'https://rss.etnews.com/Section901.xml',                topic:'기술', extra:true},
+  {name:'블로터',     url:'https://www.bloter.net/rss/allArticle.xml',            topic:'기술', extra:true},
+  {name:'오마이뉴스', url:'http://rss.ohmynews.com/rss/ohmynews.xml',             topic:'종합', extra:true},
+  {name:'연합뉴스TV', url:'http://www.yonhapnewstv.co.kr/browse/feed/',           topic:'종합', extra:true},
 ];
 
 /* 키워드 → 관련 동의어/확장어 매핑 */
@@ -1967,7 +1971,10 @@ function parseXmlItems(xml) {
   let items = [...doc.querySelectorAll('item')];
   if (!items.length) items = [...doc.querySelectorAll('entry')];
   // 거른 만큼 다음 기사가 올라오도록 자르기 전에 거른다
-  return items.filter(it => !isNoiseNews(plainText(it.querySelector('title')?.textContent || ''))).slice(0, 36).map(it => {
+  return items.filter(it => {
+    const title = plainText(it.querySelector('title')?.textContent || '');
+    return title && !title.includes('\ufffd') && !isNoiseNews(title);
+  }).slice(0, 36).map(it => {
     const g  = tag => it.querySelector(tag)?.textContent?.trim() || '';
     const cd = it.querySelector('encoded') || it.querySelector('*|encoded');
     // Atom은 <link href="..."> 구조
@@ -2139,19 +2146,51 @@ async function loadAllNews(forceRefresh = false) {
   scheduleAutoRefresh();
 }
 
+const FEED_DOWN_KEY = 'ns_feed_down', FEED_DOWN_TTL = 6 * 3600000;   // 응답 없는 매체는 6시간 뒤 다시 시도한다
+
+function renderSources() {
+  const count = {}, down = lsGetJSON(FEED_DOWN_KEY, {});
+  allNews.forEach(n => count[n.source] = (count[n.source] || 0) + 1);
+  const off = name => !count[name] && RSS_FEEDS.filter(f => f.name === name).every(f => down[f.url]);
+  const names = [...new Set(RSS_FEEDS.map(f => f.name))];
+  document.getElementById('source-filters').innerHTML = [['all', '전체 매체'], ...names.filter(n => !off(n)).map(n => [n, n.replace('-', ' ')])].map(([k, l]) =>
+    `<button class="filter-btn ${k === currentSource ? 'active' : ''}" data-source="${k}">${l}<small>${k === 'all' ? allNews.length || '' : count[k] || ''}</small></button>`).join('')
+    + names.filter(off).map(n => `<button data-retry="${n}" title="누르면 다시 연결합니다">${n}<small>응답 없음</small></button>`).join('');
+}
+
+async function retrySource(name) {
+  const down = lsGetJSON(FEED_DOWN_KEY, {});
+  RSS_FEEDS.filter(f => f.name === name).forEach(f => delete down[f.url]);
+  lsSetJSON(FEED_DOWN_KEY, down);
+  showToast(`${name}에 다시 연결하는 중입니다`);
+  await _fetchAndUpdate(false);
+  showToast(allNews.some(n => n.source === name) ? `${name} 기사를 불러왔습니다` : `${name}: 아직 응답이 없습니다`);
+}
+
 async function _fetchAndUpdate(forceRefresh = false) {
-  const results = await Promise.allSettled(RSS_FEEDS.map(f => fetchFeed(f, forceRefresh)));
-  let raw = dedup(results.flatMap(r => r.status === 'fulfilled' ? r.value : []));
-  raw = sortNews(raw);
-
-  newsCache     = raw;
-  newsCacheTime = Date.now();
-  allNews       = raw;
-
-  renderNews();
-  updateTicker();
+  const get  = feeds => Promise.all(feeds.map(f => fetchFeed(f, forceRefresh).catch(() => [])));
+  const show = lists => {
+    newsCache     = sortNews(dedup(lists.flat()));
+    newsCacheTime = Date.now();
+    allNews       = newsCache;
+    renderNews();
+    updateTicker();
+    todaySoon();
+  };
+  const down = lsGetJSON(FEED_DOWN_KEY, {}), now0 = Date.now();
+  const core = RSS_FEEDS.filter(f => !f.extra), extra = RSS_FEEDS.filter(f => f.extra && !(now0 - down[f.url] < FEED_DOWN_TTL));
+  const more = get(extra), base = await get(core);
+  // 화면이 비어 있으면 늦는 매체를 기다리지 않고 먼저 보여준다
+  if (!allNews.length && base.flat().length) show(base);
+  const rest = await more;
+  // 연결 자체가 끊긴 때는 매체 탓으로 적지 않는다
+  if (base.flat().length) {
+    extra.forEach((f, i) => { if (rest[i].length) delete down[f.url]; else down[f.url] = now0; });
+    lsSetJSON(FEED_DOWN_KEY, down);
+  }
+  show([...base, ...rest]);
+  renderSources();
   checkNewsKeywords();
-  todaySoon();
 
   const now = new Date();
   const el  = document.getElementById('news-updated');
@@ -2202,8 +2241,13 @@ function goToStock(code) {
 
 function setNewsSearch(v) {
   newsSearchQuery = (v || '').toLowerCase().trim();
+  newsLimit = NEWS_PAGE;
   renderNews();
 }
+
+const NEWS_PAGE = 36;
+let newsLimit = NEWS_PAGE;
+function moreNews() { newsLimit += NEWS_PAGE; renderNews(); }
 
 function renderNews() {
   let filtered = allNews;
@@ -2212,9 +2256,10 @@ function renderNews() {
   if (newsSearchQuery) {
     filtered = filtered.filter(n => ((n.title||'') + ' ' + (n.snippet||'')).toLowerCase().includes(newsSearchQuery));
   }
-  const topN = groupNews(filtered.slice(0, 200)).slice(0, 36);
+  const groups = groupNews(filtered.slice(0, 400)), topN = groups.slice(0, newsLimit);
   const grid = document.getElementById('news-grid');
-  document.getElementById('news-count').textContent = topN.length;
+  document.getElementById('news-count').textContent = groups.length;
+  document.getElementById('news-more').hidden = groups.length <= newsLimit;
 
   if (!topN.length) {
     grid.innerHTML =
@@ -2323,6 +2368,7 @@ function removeNewsKeyword(i) {
 
 function setNewsKeyword(k) {
   currentKeyword = k;
+  newsLimit = NEWS_PAGE;
   document.querySelectorAll('#keyword-filters .filter-btn').forEach(b => b.classList.toggle('active', b.dataset.keyword === k));
   renderNewsKeywords();
   renderNews();
@@ -2362,11 +2408,14 @@ document.getElementById('news-grid').addEventListener('click', e => {
 
 /* ── FILTER EVENTS ───────────────────────────────────────── */
 document.getElementById('source-filters').addEventListener('click', e => {
+  const retry = e.target.closest('[data-retry]');
+  if (retry) { retrySource(retry.dataset.retry); return; }
   const btn = e.target.closest('.filter-btn');
   if (!btn) return;
   document.querySelectorAll('#source-filters .filter-btn').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
   currentSource = btn.dataset.source;
+  newsLimit = NEWS_PAGE;
   renderNews();
 });
 
@@ -3160,6 +3209,7 @@ function initApp() {
   if (theme === 'light') document.documentElement.setAttribute('data-theme','light');
   syncThemeButton();
   scheduleFinance(); // 금융 대시보드
+  renderSources();
   loadAllNews();
   scheduleAlertCheck(); // 종목 알림 체크
   renderNewsKeywords();
@@ -6964,7 +7014,7 @@ function topNews(limit) {
     return (new Set(all.map(newsPress)).size - 1) * 4 + Math.min(g.others.length, 4)
       + (newsKeywords.some(k => all.some(n => matchesKeyword(n, k))) ? 5 : 0) - Math.min(hours, 48) / 4;
   };
-  return groupNews(allNews.slice(0, 200)).map(g => ({g, s: score(g)})).sort((a, b) => b.s - a.s).slice(0, limit).map(x => x.g);
+  return groupNews(allNews.slice(0, 400)).map(g => ({g, s: score(g)})).sort((a, b) => b.s - a.s).slice(0, limit).map(x => x.g);
 }
 
 function todayChecks() {
