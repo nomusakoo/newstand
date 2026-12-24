@@ -1951,12 +1951,23 @@ function plainText(html) {
   return new DOMParser().parseFromString(html, 'text/html').body.textContent.replace(/\s+/g, ' ').trim();
 }
 
+// 부고·인사 발령·동정처럼 읽을거리가 아닌 글. '[인사이드]'나 '별세'가 들어간 일반 기사는 남긴다
+const NEWS_NOISE_TAG = '(?:부고|부음|인사|승진|전보|동정|화촉|결혼|게시판|알림|운세|오늘의 ?운세|띠별 ?운세|포토|사진|화보|표|그래픽)';
+const NEWS_NOISE = [
+  new RegExp(`^\\s*[\\[<(【〈]\\s*${NEWS_NOISE_TAG}(?:\\s*[·ㆍ,/&]\\s*${NEWS_NOISE_TAG})*\\s*[\\]>)】〉]`),
+  /^\s*(?:\d+월 ?\d+일 ?)?(?:인사|부고|부음)\s*[·ㆍ]\s*(?:인사|부고|부음|동정)/,
+  /(?:부친|모친|시부|시모|장인|장모|빙부|빙모|조부|조모|배우자)상(?:\s*(?:外|외(?:\s.*)?))?\s*$/,
+  /(?:오늘의|띠별|이번 ?주) ?운세/,
+];
+const isNoiseNews = title => NEWS_NOISE.some(re => re.test(title));
+
 function parseXmlItems(xml) {
   const doc   = new DOMParser().parseFromString(xml, 'text/xml');
   // RSS 2.0: <item>, Atom: <entry>
   let items = [...doc.querySelectorAll('item')];
   if (!items.length) items = [...doc.querySelectorAll('entry')];
-  return items.slice(0, 36).map(it => {
+  // 거른 만큼 다음 기사가 올라오도록 자르기 전에 거른다
+  return items.filter(it => !isNoiseNews(plainText(it.querySelector('title')?.textContent || ''))).slice(0, 36).map(it => {
     const g  = tag => it.querySelector(tag)?.textContent?.trim() || '';
     const cd = it.querySelector('encoded') || it.querySelector('*|encoded');
     // Atom은 <link href="..."> 구조
@@ -2336,7 +2347,7 @@ function checkNewsKeywords() {
 }
 
 function updateTicker() {
-  document.getElementById('ticker').innerHTML = allNews.slice(0,18).map(n =>
+  document.getElementById('ticker').innerHTML = topNews(18).map(g => g.lead).map(n =>
     `<a href="${escapeHtml(n.link)}" target="_blank" rel="noopener"><b>${n.source.replace('-', ' ')}</b>${escapeHtml(n.title)}</a>`
   ).join('');
 }
@@ -5413,7 +5424,7 @@ async function makeEssay() {
     <section class="post-part"><div class="post-act"><h2>3. 대표 이미지</h2><div id="essay-cover-act"></div></div>
       <form class="essay-cover" onsubmit="event.preventDefault();makeEssayCover()"><input class="field" id="essay-title" maxlength="60" placeholder="Claude가 제안한 제목을 붙여 넣으세요" aria-label="대표 이미지 제목"><button class="btn">이미지 만들기</button></form>
       <div id="essay-cover"></div></section>`;
-  essayList = topNews(200).filter(g => !/^\s*[\[(<]?(포토|속보|부고|인사|영상|표|그래픽|화보|게시판)[\])>]/.test(g.lead.title));
+  essayList = topNews(200).filter(g => !/^\s*[\[(<]?(속보|영상)[\])>]/.test(g.lead.title));
   setEssayKind(essayKind);
 }
 
