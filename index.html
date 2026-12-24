@@ -306,7 +306,15 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .pf-row .t{font-size:15px;font-weight:650;}
 .pf-row small{display:block;font-size:12px;color:var(--fg-3);}
 .pf-row small.up{color:var(--up);} .pf-row small.dn{color:var(--down);}
-.pf-row .pbar{position:relative;height:14px;} .pf-row>.pbar-h{text-align:left;} .pbar i{position:absolute;top:0;height:100%;min-width:2px;background:var(--up);border-radius:0 3px 3px 0;} .pbar i.dn{background:var(--down);border-radius:3px 0 0 3px;} .pbar u{position:absolute;top:-4px;bottom:-4px;width:1px;background:var(--line-2);}
+.pbar{position:relative;height:14px;} .pf-row>.pbar-h{text-align:left;} .pbar i{position:absolute;top:0;height:100%;min-width:2px;background:var(--up);border-radius:0 3px 3px 0;} .pbar i.dn{background:var(--down);border-radius:3px 0 0 3px;} .pbar u{position:absolute;top:-4px;bottom:-4px;width:1px;background:var(--line-2);}
+.dv-months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;margin-top:14px;align-items:end;}
+.dv-months button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:122px;border-radius:6px;font-size:13px;color:var(--fg-2);}
+.dv-months b{font-size:14px;color:var(--fg);} .dv-months span{width:100%;white-space:nowrap;padding:4px 0;border-top:1px solid var(--line-2);}
+.dv-months i{width:min(28px,64%);background:color-mix(in srgb,var(--brand) 55%,var(--surface));border-radius:4px 4px 0 0;}
+.dv-months button:not(:disabled):hover{background:var(--sunken);} .dv-months button:disabled{cursor:default;color:var(--fg-3);}
+.dv-months [aria-pressed=true] i{background:var(--brand);} .dv-months [aria-pressed=true] span,.dv-months .now span{color:var(--fg);font-weight:700;}
+.dv-months .now span{border-top:2px solid var(--fg);padding-top:3px;}
+.dv-y{display:inline-block;width:80px;height:8px;margin-right:10px;text-align:left;} .dv-y i{display:block;height:100%;background:color-mix(in srgb,var(--brand) 55%,var(--surface));border-radius:0 3px 3px 0;}
 .pf-act{display:flex;justify-content:flex-end;}
 .pf-row .mob{display:none;}
 
@@ -385,8 +393,8 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .td-layout{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:40px;align-items:start;}
 .td-side{grid-column:2;} .td-main{grid-column:1;grid-row:1;}
 .td-big{font-size:28px;font-weight:750;letter-spacing:-.025em;line-height:1.25;} .td-big small{font-size:16px;font-weight:650;letter-spacing:0;}
-.td-lines{margin-top:12px;border-top:1px solid var(--line);} .td-lines div{display:grid;grid-template-columns:minmax(0,1fr) auto 110px;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;}
-.td-lines div:last-child{border-bottom:0;padding-bottom:0;} .td-lines span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .td-lines span:last-child{text-align:right;}
+.td-lines{margin-top:12px;border-top:1px solid var(--line);} .td-lines div{display:grid;grid-template-columns:minmax(0,1fr) minmax(56px,26%) 58px 88px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;}
+.td-lines div:last-child{border-bottom:0;padding-bottom:0;} .td-lines span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .td-lines b,.td-lines span:last-child{text-align:right;white-space:nowrap;} .td-lines .pbar{height:12px;}
 .td-mk,.mb-row.td-mk{grid-template-columns:minmax(0,1fr) 50px 76px 62px 62px;} .td-mk.head span:first-child{text-align:left;} .td-mk.head{display:grid;gap:8px;font-size:12px;color:var(--fg-3);padding-bottom:6px;text-align:right;}
 /* ── 뉴스 묶음·내 키워드 ── */
 .story-more{font-size:13px;} .story-more summary{color:var(--fg-3);cursor:pointer;width:fit-content;} .story-more summary:hover{color:var(--fg);}
@@ -478,6 +486,8 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .modal-hd{display:flex;align-items:center;justify-content:space-between;}
 .modal-hd h2{font-size:18px;}
 .modal-hd .btn{margin-right:-8px;}
+#alert-list{max-height:min(420px,50vh);} #alert-scale{margin-top:10px;} .rowitem.al{flex-wrap:wrap;} .al-bar{flex:1 0 100%;height:8px;border-radius:4px;background:var(--line);overflow:hidden;} .al-bar i{display:block;height:100%;background:var(--brand);border-radius:4px;} .al-bar i.near{background:var(--warn);}
+.al-txt{flex:1 0 100%;display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--fg-2);} .al-txt b{font-weight:650;color:var(--fg);} .al-txt b.warn{color:var(--warn);}
 .modal-ft{display:flex;gap:8px;justify-content:flex-end;align-items:center;}
 .modal-ft .start{margin-right:auto;}
 .modal .btn{min-height:38px;}
@@ -548,7 +558,9 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
   .tabs{display:none;}
   .bottom-nav{display:flex;}
   .tbl .opt{display:none;}
-  #re-detail-content .tbl th,#re-detail-content .tbl td{padding-inline:5px;white-space:nowrap;} #re-detail-content .tbl :is(th,td):first-child{padding-left:0;} #re-detail-content .tbl :is(th,td):last-child{padding-right:0;}
+  .dv-y{display:none;} .dv-months{gap:2px;} .dv-months button{font-size:11.5px;}
+  :is(#re-detail-content,#div-calendar-list) .tbl :is(th,td){padding-inline:5px;} :is(#re-detail-content,#div-calendar-list) .tbl :is(th,td):first-child{padding-left:0;} :is(#re-detail-content,#div-calendar-list) .tbl :is(th,td):last-child{padding-right:0;}
+  #div-calendar-list td:first-child{white-space:normal;}
   #re-trade-table-wrap td:nth-child(2){white-space:normal;font-size:13px;}
   #ns-toast{bottom:calc(72px + var(--safe-bottom));}
   main{padding-block:16px 32px;}
@@ -880,8 +892,10 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
     <div class="hd" style="margin-bottom:0">
       <h2>배당 캘린더</h2>
       <span class="sub" id="div-calendar-desc"></span>
-      <div class="end"><button class="btn btn-quiet" onclick="toggleDivCalendar()" id="div-calendar-toggle-btn">펼치기</button></div>
+      <div class="end"><button class="btn btn-quiet" onclick="toggleDivCalendar()" id="div-calendar-toggle-btn" aria-expanded="false">종목별로 보기</button></div>
     </div>
+    <div class="dv-months" id="div-months" role="group" aria-label="달별 배당락 종목 수"></div>
+    <p class="note" id="div-note"></p>
     <div class="tbl-wrap" id="div-calendar-list" style="display:none;"></div>
   </div>
 
@@ -1083,7 +1097,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
       </div>
       <div class="modal-ft" style="margin-top:14px"><button class="btn btn-primary" onclick="addPriceAlert()">알림 추가</button></div>
     </div>
-    <div class="fg"><span class="lbl">설정된 알림 <span id="alert-list-count"></span></span><div class="itemlist" id="alert-list"></div></div>
+    <div class="fg"><span class="lbl">설정된 알림 <span id="alert-list-count"></span></span><div class="itemlist" id="alert-list"></div><p class="note" id="alert-scale" hidden>막대는 목표가에 가까울수록 찹니다. 20% 넘게 벌어지면 비고, 3% 안으로 들어오면 색이 바뀝니다.</p></div>
     <p class="note">앱이 열려 있는 동안 5분마다 가격을 확인합니다. 브라우저 알림을 허용해야 알림이 뜹니다.</p>
   </div>
 </div>
@@ -4649,7 +4663,7 @@ async function resolveKrSymbol(code) {
 async function fetchDividendInfo(symbol) {
   const cacheKey = `ns_div_${symbol}`;
   const cached = getTTLCache(cacheKey, 24 * 60 * 60 * 1000);
-  if (cached) return cached;
+  if (cached?.events) return cached;
   try {
     const workerUrl = localStorage.getItem('ns_worker_url') || '';
     const base = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=1y&events=div`;
@@ -4668,6 +4682,7 @@ async function fetchDividendInfo(symbol) {
       lastExDate: last ? last.date * 1000 : null,
       lastAmount: last ? last.amount : null,
       payoutCount12m: trailing12m.length,
+      events: trailing12m.map(d => [d.date * 1000, d.amount]),
     };
     setTTLCache(cacheKey, info);
     return info;
@@ -4759,6 +4774,7 @@ async function fetchStockQuote(stock) {
         data.dividendYield  = (div.annualDividend && price) ? (div.annualDividend / price * 100) : null;
         data.lastExDate     = div.lastExDate;
         data.lastDividendAmount = div.lastAmount;
+        data.dividendEvents = div.events;
       }
     }
     stockDataCache[stock.code] = {ts:Date.now(), data};
@@ -4956,27 +4972,55 @@ async function loadAllStockData() {
 }
 
 /* ── 배당 캘린더 ─────────────────────────────────────────── */
-let divCalendarOpen = false;
+let divCalendarOpen = false, divMonth = null, divRows = [];
 
 function toggleDivCalendar() {
   divCalendarOpen = !divCalendarOpen;
-  document.getElementById('div-calendar-list').style.display = divCalendarOpen ? '' : 'none';
-  document.getElementById('div-calendar-toggle-btn').textContent = divCalendarOpen ? '접기' : '펼치기';
+  divMonth = null;
+  drawDividendCalendar();
+}
+
+function setDivMonth(m) {
+  divMonth = divMonth === m ? null : m;
+  divCalendarOpen = divMonth != null;
+  drawDividendCalendar();
 }
 
 function renderDividendCalendar(krList, krData, usList, usData) {
-  const rows = [];
+  divRows = [];
   [[krList, krData], [usList, usData]].forEach(([list, data]) => list.forEach((s, i) => {
-    if (s.code && s.isDividend && data[i]) rows.push({...data[i], name: data[i].name || s.name});
+    // 여러 그룹에 넣은 종목은 한 번만 센다
+    if (s.code && s.isDividend && data[i] && !divRows.some(r => r.code === s.code)) divRows.push({...data[i], code: s.code, name: data[i].name || s.name});
   }));
-  document.getElementById('div-calendar-wrap').style.display = rows.length ? '' : 'none';
-  rows.sort((a,b) => (b.lastExDate||0) - (a.lastExDate||0));
-  document.getElementById('div-calendar-desc').textContent = `배당주 ${rows.length}종목`;
-  document.getElementById('div-calendar-list').innerHTML = `<table class="tbl" style="margin-top:8px"><thead><tr><th>종목</th><th class="num">최근 배당락일</th><th class="num">주당 배당금</th><th class="num">배당수익률</th></tr></thead><tbody>
+  document.getElementById('div-calendar-wrap').style.display = divRows.length ? '' : 'none';
+  drawDividendCalendar();
+}
+
+function drawDividendCalendar() {
+  // 지난 1년 창이 같은 달에 두 번 걸치면 최근 것만 쓴다
+  const months = Array.from({length: 12}, (_, m) => divRows.flatMap(r => {
+    const hit = (r.dividendEvents || []).filter(([ts]) => new Date(ts).getMonth() === m).sort((a, b) => b[0] - a[0])[0];
+    return hit ? [{...r, exDate: hit[0], amount: hit[1]}] : [];
+  }));
+  const max = Math.max(1, ...months.map(l => l.length)), now = new Date().getMonth(), has = months.some(l => l.length);
+  document.getElementById('div-calendar-desc').textContent = `배당주 ${divRows.length}종목`;
+  document.getElementById('div-months').innerHTML = !has ? '' : months.map((l, m) => `
+    <button class="${m === now ? 'now' : ''}" onclick="setDivMonth(${m})" aria-pressed="${divMonth === m}" ${l.length ? '' : 'disabled'} aria-label="${m + 1}월 배당락 ${l.length}종목" title="${escapeHtml(l.map(r => r.name).join(', '))}">
+      <b>${l.length || ''}</b><i style="height:${l.length / max * 72}px"></i><span>${m + 1}월</span></button>`).join('');
+  document.getElementById('div-note').textContent = has ? '지난 1년의 배당락일을 달별로 모았습니다. 달을 누르면 그 달의 종목이 나옵니다. 다음 일정은 달라질 수 있습니다.' : '지난 1년의 배당 기록을 받지 못했습니다.';
+  const btn = document.getElementById('div-calendar-toggle-btn'), list = document.getElementById('div-calendar-list');
+  const open = divCalendarOpen;
+  btn.textContent = open ? '접기' : '종목별로 보기';
+  btn.setAttribute('aria-expanded', open);
+  list.style.display = open ? '' : 'none';
+  const rows = divMonth != null ? months[divMonth].sort((a, b) => new Date(a.exDate).getDate() - new Date(b.exDate).getDate())
+    : divRows.map(r => ({...r, exDate: r.lastExDate, amount: r.lastDividendAmount})).sort((a, b) => (b.exDate || 0) - (a.exDate || 0));
+  const top = Math.max(...divRows.map(r => r.dividendYield || 0)) || 1;
+  list.innerHTML = `<table class="tbl" style="margin-top:8px"><thead><tr><th>${divMonth != null ? `${divMonth + 1}월 배당락 종목` : '종목'}</th><th class="num">${divMonth != null ? '지난 배당락일' : '최근 배당락일'}</th><th class="num">주당 배당금</th><th class="num">배당수익률</th></tr></thead><tbody>
     ${rows.map(r => `<tr><td class="strong">${escapeHtml(r.name)}</td>
-      <td class="num">${r.lastExDate ? new Date(r.lastExDate).toLocaleDateString('sv-SE').replace(/-/g,'.') : '–'}</td>
-      <td class="num">${r.lastDividendAmount == null ? '–' : r.currency === 'KRW' ? r.lastDividendAmount.toLocaleString('ko-KR') + '원' : '$' + r.lastDividendAmount.toFixed(2)}</td>
-      <td class="num strong">${r.dividendYield != null ? r.dividendYield.toFixed(2) + '%' : '–'}</td></tr>`).join('')}
+      <td class="num">${r.exDate ? new Date(r.exDate).toLocaleDateString('sv-SE').replace(/-/g,'.') : '–'}</td>
+      <td class="num">${r.amount == null ? '–' : r.currency === 'KRW' ? r.amount.toLocaleString('ko-KR') + '원' : '$' + r.amount.toFixed(2)}</td>
+      <td class="num strong">${r.dividendYield != null ? `<span class="dv-y" aria-hidden="true"><i style="width:${r.dividendYield / top * 100}%"></i></span>${r.dividendYield.toFixed(2)}%` : '–'}</td></tr>`).join('')}
   </tbody></table>`;
 }
 
@@ -5399,6 +5443,7 @@ function updateAlertBadge() {
 function openAlertModal() {
   renderAlertList();
   showModal('alert-modal-bg');
+  loadAlertPrices();
   // 브라우저 알림 권한 요청
   if ('Notification' in window && Notification.permission === 'default') {
     Notification.requestPermission();
@@ -5412,12 +5457,36 @@ function closeAlertModal(e) {
 
 function renderAlertList() {
   document.getElementById('alert-list-count').textContent = priceAlerts.length ? `${priceAlerts.length}개` : '';
-  document.getElementById('alert-list').innerHTML = priceAlerts.map((a, i) => {
-    const price = /^\d{6}$/.test(a.code) ? a.price.toLocaleString('ko-KR') + '원' : '$' + a.price;
-    return `<div class="rowitem"><span class="t">${escapeHtml(a.name)}</span>
-      <span class="code">${price} ${a.cond === 'below' ? '이하' : '이상'}</span>
-      <button class="btn btn-quiet btn-danger" onclick="removeAlert(${i})">삭제</button></div>`;
+  const items = priceAlerts.map((a, i) => ({a, i, now: alertNow[a.code], gap: alertGap(a, alertNow[a.code])}));
+  items.sort((x, y) => (x.gap ?? Infinity) - (y.gap ?? Infinity));
+  document.getElementById('alert-scale').hidden = !items.some(x => x.gap != null);
+  document.getElementById('alert-list').innerHTML = items.map(({a, i, now, gap}) => {
+    const unit = v => /^\d{6}$/.test(a.code) ? v.toLocaleString('ko-KR') + '원' : '$' + v.toLocaleString('en-US', {maximumFractionDigits: 2});
+    const left = gap == null ? (now === null ? '현재가를 받지 못했습니다' : '현재가 확인 중') : gap <= 0 ? '목표가에 닿았습니다' : `${(gap * 100).toFixed(1)}% ${a.cond === 'below' ? '내리면' : '오르면'} 도달`;
+    return `<div class="rowitem al"><span class="t">${escapeHtml(a.name)}</span>
+      <span class="code">${unit(a.price)} ${a.cond === 'below' ? '이하' : '이상'}</span>
+      <button class="btn btn-quiet btn-danger" onclick="removeAlert(${i})" aria-label="${escapeHtml(a.name)} 알림 삭제">삭제</button>
+      <span class="al-bar" aria-hidden="true"><i class="${gap != null && gap <= .03 ? 'near' : ''}" style="width:${gap == null ? 0 : Math.max(0, Math.min(1, 1 - gap / ALERT_SCALE)) * 100}%"></i></span>
+      <span class="al-txt"><span>${now ? `현재 ${unit(now)}` : ''}</span><b class="${gap != null && gap <= .03 ? 'warn' : ''}">${left}</b></span></div>`;
   }).join('') || stateBox('설정된 알림이 없습니다', '', 'sm');
+}
+
+/* 목표가까지 현재가가 움직여야 하는 비율. 0 이하면 이미 닿은 것 */
+const ALERT_SCALE = .2;
+let alertNow = {};  // {code: 현재가, 실패하면 null}
+const alertGap = (a, now) => now ? (a.cond === 'below' ? now - a.price : a.price - now) / now : null;
+
+async function fetchAlertPrice(code) {
+  const symbol = /^\d{6}$/.test(code) ? (await resolveKrSymbol(code)).symbol : code;
+  return (await fetchYahooChart(symbol, '5d'))?.meta?.regularMarketPrice || null;
+}
+
+async function loadAlertPrices() {
+  await eachLimit([...new Set(priceAlerts.map(a => a.code))], 4, async code => {
+    try { alertNow[code] = await fetchAlertPrice(code); }
+    catch(e) { alertNow[code] ??= null; }
+  });
+  if (document.getElementById('alert-modal-bg').classList.contains('open')) renderAlertList();
 }
 
 function addPriceAlert() {
@@ -5437,6 +5506,7 @@ function addPriceAlert() {
   document.getElementById('alert-name').value = '';
   document.getElementById('alert-price').value = '';
   renderAlertList();
+  loadAlertPrices();
   showToast(`${name} 알림이 등록됐습니다.`);
 }
 
@@ -5451,17 +5521,9 @@ async function checkPriceAlerts() {
   const triggered = [];
   await Promise.allSettled(priceAlerts.map(async (a) => {
     try {
-      const isKr = /^\d{6}$/.test(a.code);
-      let symbol, result;
-      if (isKr) {
-        const probe = await resolveKrSymbol(a.code);
-        symbol = probe.symbol;
-        result = await fetchYahooChart(symbol, '5d');
-      } else {
-        result = await fetchYahooChart(a.code, '5d');
-      }
-      const price = result?.meta?.regularMarketPrice;
+      const price = await fetchAlertPrice(a.code);
       if (!price) return;
+      alertNow[a.code] = price;
       const hit = (a.cond === 'below' && price <= a.price) ||
                   (a.cond === 'above' && price >= a.price);
       if (hit) triggered.push({...a, currentPrice: price});
@@ -5703,6 +5765,14 @@ async function resetPortfolio() {
 }
 
 /* ── 렌더 ────────────────────────────────────────────────── */
+// 0을 기준으로 손실은 왼쪽, 수익은 오른쪽으로 뻗는 막대. 한 표 안에서는 같은 눈금을 쓴다
+const pnlEnds = list => [Math.min(0, ...list), Math.max(0, ...list)];
+function pnlBar(v, [lo, hi]) {
+  if (v == null) return '<span class="pbar"></span>';
+  const span = hi - lo || 1, zero = -lo / span * 100, w = Math.abs(v) / span * 100;
+  return `<span class="pbar" aria-hidden="true"><u style="left:${zero}%"></u>${v ? `<i class="${v < 0 ? 'dn' : ''}" style="left:${v < 0 ? zero - w : zero}%;width:${w}%"></i>` : ''}</span>`;
+}
+
 function renderPortfolio() {
   renderPfTrend();
   const cardsEl   = document.getElementById('pf-cards');
@@ -5745,7 +5815,7 @@ function renderPortfolio() {
     barEl.innerHTML = known.map(x => `<span style="flex:${x.val};background:${PF_COLORS[x.i % PF_COLORS.length]}" title="${escapeHtml(x.p.name)} ${(x.val/totalVal*100).toFixed(1)}%"></span>`).join('');
   }
 
-  const lossMax = Math.min(0, ...known.map(x => x.pnl)), span = Math.max(0, ...known.map(x => x.pnl)) - lossMax || 1, zero = -lossMax / span * 100;
+  const ends = pnlEnds(known.map(x => x.pnl));
   cardsEl.innerHTML = `
     <div class="pf-row head"><span>종목</span><span class="w">수량</span><span class="x">평균 단가</span><span class="cur">현재가</span><span class="x">매입 금액</span><span class="val">평가 금액</span><span class="pnl">평가 손익</span><span class="pbar-h">손익 비교</span><span class="x">비중</span><span></span></div>
     ${items.map(({p, i, isKr, cost, val, known, pnl, pct}) => `
@@ -5757,7 +5827,7 @@ function renderPortfolio() {
       <span class="x">${won(cost)}</span>
       <span class="val">${won(val)}</span>
       <span class="pnl"><b class="${pnl == null ? 'na' : chgCls(pnl)}">${sign(pnl)}</b>${pct != null ? `<small class="${chgCls(pct)}">${chgText(pct)}</small>` : ''}</span>
-      <span class="pbar" aria-hidden="true">${pnl == null ? '' : `<u style="left:${zero}%"></u><i class="${pnl < 0 ? 'dn' : ''}" style="left:${pnl < 0 ? zero + pnl / span * 100 : zero}%;width:${Math.abs(pnl) / span * 100}%"></i>`}</span>
+      ${pnlBar(pnl, ends)}
       <span class="x">${known ? (val / totalVal * 100).toFixed(1) + '%' : '–'}</span>
       <span class="pf-act">
         <button class="btn icon btn-quiet" onclick="openPfModal(${i})" title="수정" aria-label="${escapeHtml(p.name)} 수정">${icon('edit')}</button>
@@ -6333,7 +6403,9 @@ function renderToday() {
 
   // 보유 종목
   const t = pfTotals(), won = v => (v > 0 ? '+' : '') + Math.round(v).toLocaleString('ko-KR') + '원';
-  const movers = t.rows.filter(x => x.pct != null).sort((a, b) => Math.abs(b.day) - Math.abs(a.day)).slice(0, 4);
+  const movers = t.rows.filter(x => x.pct != null).sort((a, b) => Math.abs(b.day) - Math.abs(a.day));
+  const shown = movers.slice(0, movers.length === 7 ? 7 : 6), restDay = movers.slice(shown.length).reduce((sum, x) => sum + x.day, 0), rest = movers.length - shown.length;
+  const ends = pnlEnds([...shown.map(x => x.day), restDay]);
   document.getElementById('td-pf').innerHTML = !portfolio.length
     ? stateBox('보유 종목을 등록하면 오늘 손익이 나옵니다', '', 'sm', '<button class="btn" onclick="switchTab(\'stock\');openPfModal()">종목 추가</button>')
     : !getWorkerUrl() ? setupBox('Worker URL')
@@ -6341,7 +6413,8 @@ function renderToday() {
       <p class="td-big ${chgCls(t.day)}">${won(t.day)} <small>${t.dayBase ? chgText(t.day / t.dayBase * 100) : ''}</small></p>
       <div class="facts"><span>평가 금액 ${Math.round(t.val).toLocaleString('ko-KR')}원</span><span>전체 손익 <b class="${chgCls(t.val - t.cost)}">${chgText((t.val - t.cost) / t.cost * 100)}</b></span></div>
       ${t.missing ? `<p class="note">${t.missing}개 종목은 시세를 받지 못해 뺐습니다.</p>` : ''}
-      <div class="td-lines">${movers.map(x => `<div><span>${escapeHtml(x.p.name)}</span><b class="${chgCls(x.pct)}">${chgText(x.pct)}</b><span class="${chgCls(x.day)}">${won(x.day)}</span></div>`).join('')}</div>`;
+      <div class="td-lines">${shown.map(x => `<div><span>${escapeHtml(x.p.name)}</span>${pnlBar(x.day, ends)}<b class="${chgCls(x.pct)}">${chgText(x.pct)}</b><span class="${chgCls(x.day)}">${won(x.day)}</span></div>`).join('')}${
+        rest ? `<div><span class="na">그 외 ${rest}종목</span>${pnlBar(restDay, ends)}<b></b><span class="${chgCls(restDay)}">${won(restDay)}</span></div>` : ''}</div>`;
 
   // 시장
   document.getElementById('td-market').innerHTML = !getWorkerUrl() ? setupBox('Worker URL') : `
