@@ -445,6 +445,16 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .insight-body{color:var(--fg-2);white-space:pre-line;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;}
 .insight-foot{margin-top:auto;padding-top:6px;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--fg-3);align-items:center;}
 .insight-foot time{margin-left:auto;}
+.post-part{max-width:760px;margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px 18px;}
+.post-act{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;} .post-act h2{font-size:14px;color:var(--fg-2);} .post-act>div{display:flex;gap:8px;}
+.post-act .done{color:var(--brand);background:var(--brand-soft);border-color:transparent;}
+.post-part img{display:block;width:100%;border:1px solid var(--line);border-radius:6px;}
+.post-text{font-size:16px;line-height:1.75;border-radius:6px;outline-offset:6px;} .post-text:focus{outline:2px solid var(--brand);}
+#insight-post-panel>.hd{max-width:760px;} .post-title{font-size:20px;font-weight:700;line-height:1.45;}
+.post-text>*+*{margin-top:12px;} .post-text h3{font-size:18px;margin-top:24px;} .post-text h3:first-child{margin-top:0;} .post-text a{color:var(--brand);text-decoration:underline;}
+.post-text table{width:100%;border-collapse:collapse;font-size:14px;} .post-text :is(th,td){border:1px solid var(--line-2);padding:7px 10px;text-align:left;} .post-text th{background:var(--sunken);}
+.post-ask:empty{border:1px dashed var(--line-2);border-radius:6px;padding:10px 12px;} .post-ask:empty::before{content:attr(data-ask);color:var(--fg-3);font-size:14px;}
+#post-pick{display:block;width:100%;max-width:760px;margin-bottom:10px;} #post-pick[hidden]{display:none;}
 .insight-tools{display:flex;gap:8px;margin-bottom:12px;}
 .insight-tools select.field{min-height:40px;}
 .insight-tools+.chips{margin-bottom:16px;}
@@ -558,6 +568,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
   .tabs{display:none;}
   .bottom-nav{display:flex;}
   .tbl .opt{display:none;}
+  .post-part{padding-inline:14px;} .post-text table{font-size:12.5px;} .post-text :is(th,td){padding:6px 5px;}
   .dv-y{display:none;} .dv-months{gap:2px;} .dv-months button{font-size:11.5px;}
   :is(#re-detail-content,#div-calendar-list) .tbl :is(th,td){padding-inline:5px;} :is(#re-detail-content,#div-calendar-list) .tbl :is(th,td):first-child{padding-left:0;} :is(#re-detail-content,#div-calendar-list) .tbl :is(th,td):last-child{padding-right:0;}
   #div-calendar-list td:first-child{white-space:normal;}
@@ -932,6 +943,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
       <button id="insight-tab-invest" class="active" onclick="switchInsightTab('invest')">투자</button>
       <button id="insight-tab-blog" onclick="switchInsightTab('blog')">블로그</button>
       <button id="insight-tab-journal" onclick="switchInsightTab('journal')">투자일지</button>
+      <button id="insight-tab-post" onclick="switchInsightTab('post')">글 만들기</button>
     </div>
     <div class="end"><a class="btn btn-quiet" href="https://blog.naver.com/hrninfo" target="_blank" rel="noopener">네이버 블로그<svg class="i" aria-hidden="true"><use href="#i-out"/></svg></a></div>
   </div>
@@ -975,6 +987,16 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
     </div>
     <div class="chips" id="blog-tag-filters"></div>
     <div class="insight-grid" id="blog-grid"></div>
+  </div>
+
+  <div id="insight-post-panel" style="display:none;">
+    <div class="hd">
+      <div class="seg" id="post-topics" role="group" aria-label="글 주제"></div>
+      <div class="end"><button class="btn" onclick="remakePost()"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>새로 만들기</button></div>
+    </div>
+    <select class="field" id="post-pick" onchange="pickPost(+this.value)" aria-label="글로 만들 자료" hidden></select>
+    <p class="note">번호 순서대로 복사해 블로그에 붙여 넣으면 됩니다. 글은 눌러서 고칠 수 있습니다.</p>
+    <div id="post-body"></div>
   </div>
 
   <div id="insight-journal-panel" style="display:none;">
@@ -1520,11 +1542,12 @@ function switchTab(tabName) {
 let currentInsightTab = 'invest';
 function switchInsightTab(type) {
   currentInsightTab = type;
-  ['invest','blog','journal'].forEach(t => {
+  ['invest','blog','journal','post'].forEach(t => {
     document.getElementById(`insight-${t}-panel`).style.display = t === type ? '' : 'none';
     document.getElementById(`insight-tab-${t}`).classList.toggle('active', t === type);
   });
   if (type === 'journal') renderJournal();
+  else if (type === 'post') openPost();
   else autoLoadFromStorage(type);
 }
 document.querySelectorAll('.tab-btn,.bnav-btn').forEach(btn => {
@@ -3998,7 +4021,7 @@ async function loadLawDetail(l) {
     <div class="law-doc">
       <aside class="law-toc">${doc.toc}</aside>
       <article>
-        <div class="hd" style="margin-bottom:4px"><h1 class="detail-title">${escapeHtml(l.name)}</h1><div class="end">${lawFavButton(l)}</div></div>
+        <div class="hd" style="margin-bottom:4px"><h1 class="detail-title">${escapeHtml(l.name)}</h1><div class="end"><button class="btn" onclick="postFromDetail()">블로그 글로</button>${lawFavButton(l)}</div></div>
         <div class="facts">
           ${l.dept ? `<span>${escapeHtml(l.dept)}</span>` : ''}<span>시행 ${fmtLawDate(l.effDate)}</span>
           ${promDate ? `<span>공포 ${fmtLawDate(promDate)}</span>` : ''}${l.kind ? `<span>${escapeHtml(l.kind)}</span>` : ''}
@@ -4326,16 +4349,21 @@ const LABOR_PARTS = [
 const LABOR_GIST = ['판시사항','판결요지','판정사항','판정요지','회답','재결요지','쟁점','개요'];
 const LABOR_LINK = {prec:'precInfoP.do?precSeq=', expc:'expcInfoP.do?expcSeq=', decc:'deccInfoP.do?deccSeq='};
 
+async function fetchLaborParts(it) {
+  const json = await lawApi('lawService', {target: it.t, ID: it.id});
+  const root = Object.values(json || {}).find(v => v && typeof v === 'object'), rec = root?.의결서 || root;
+  const parts = LABOR_PARTS.map(([label, ...keys]) => ({label, text: laborText(pickField(rec, keys))})).filter(x => x.text);
+  if (!parts.length) console.log('[노동 자료] 본문 원본 응답:', json);
+  return parts;
+}
+
 async function openLabor(key) {
   const it = laborItems.get(key) || laborSaved.find(x => laborKey(x) === key);
   if (!it) return;
   openLawPanel(it, '자료를 불러오는 중…');
   let parts = [], fail = '';
   try {
-    const json = await lawApi('lawService', {target: it.t, ID: it.id});
-    const root = Object.values(json || {}).find(v => v && typeof v === 'object'), rec = root?.의결서 || root;
-    parts = LABOR_PARTS.map(([label, ...keys]) => ({label, text: laborText(pickField(rec, keys))})).filter(x => x.text);
-    if (!parts.length) console.log('[노동 자료] 본문 원본 응답:', json);
+    parts = await fetchLaborParts(it);
   } catch(e) {
     console.warn('[노동 자료 본문]', e.message);
     fail = e.message;
@@ -4349,7 +4377,7 @@ async function openLabor(key) {
     <div class="law-doc">
       <aside class="law-toc">${parts.length > 2 ? `<details ${innerWidth > 1080 ? 'open' : ''}><summary>목차</summary><nav>${parts.map((x, i) => `<a href="#labor-p-${i}" onclick="openLaborPart(${i})">${x.label}</a>`).join('')}</nav></details>` : ''}</aside>
       <article>
-        <div class="hd" style="margin-bottom:4px"><h1 class="detail-title">${escapeHtml(it.title)}</h1><div class="end">${laborSaveButton(it)}</div></div>
+        <div class="hd" style="margin-bottom:4px"><h1 class="detail-title">${escapeHtml(it.title)}</h1><div class="end"><button class="btn" onclick="postFromDetail()">블로그 글로</button>${laborSaveButton(it)}</div></div>
         <div class="facts">${[it.org, it.no, it.date && fmtLawDate(it.date), it.res].filter(Boolean).map(x => `<span>${escapeHtml(x)}</span>`).join('')}
           ${link ? `<span><a class="link" href="https://www.law.go.kr/LSW/${link}${it.id}" target="_blank" rel="noopener">법제처 원문${icon('out')}</a></span>` : ''}</div>
         <div class="labor-text">${parts.map((x, i) => gist && ['이유','전문'].includes(x.label) && x.text.length > 600
@@ -5022,6 +5050,421 @@ function drawDividendCalendar() {
       <td class="num">${r.amount == null ? '–' : r.currency === 'KRW' ? r.amount.toLocaleString('ko-KR') + '원' : '$' + r.amount.toFixed(2)}</td>
       <td class="num strong">${r.dividendYield != null ? `<span class="dv-y" aria-hidden="true"><i style="width:${r.dividendYield / top * 100}%"></i></span>${r.dividendYield.toFixed(2)}%` : '–'}</td></tr>`).join('')}
   </tbody></table>`;
+}
+
+/* ── 블로그 글 만들기 ────────────────────────────────────── */
+// 글은 화면의 숫자를 문장과 표로 옮긴 초안이고, 이미지는 캔버스에 따로 그린다
+const POST_TOPICS = {market: '증시 시황', apt: '서울 아파트', law: '노동·법령', news: '주요 뉴스'};
+const POST_W = 1080, POST_PAD = 56;
+let postTopic = 'market', postPick = null, postChoices = [], postReq = 0;
+const posts = {};   // 주제 → {title, tags, parts:[{img, name} | {html}], edited}
+
+const postUntil = async (ok, ms = 90000) => { const end = Date.now() + ms; while (!ok() && Date.now() < end) await new Promise(r => setTimeout(r, 200)); };
+const postTime  = sec => { const d = new Date(sec * 1000); return `${d.getMonth() + 1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+// 글과 이미지에서는 단위를 줄이지 않는다 (만원 단위 입력)
+const postWon   = v => { const m = Math.round(v), uk = Math.floor(m / 10000), rest = m % 10000; return [uk && `${uk}억`, (rest || !uk) && `${rest.toLocaleString('ko-KR')}만`].filter(Boolean).join(' '); };
+const postMove  = v => Math.abs(v) < .005 ? '보합' : `${Math.abs(v).toFixed(2)}% ${v > 0 ? '상승' : '하락'}`;
+const postTable = (head, rows) => `<table><thead><tr>${head.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${escapeHtml(String(c))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const postParas = text => text.split(/\n+/).map(t => t.trim()).filter(Boolean).map(t => `<p>${escapeHtml(t)}</p>`).join('');
+const POST_NOTE = '<p class="post-ask" data-ask="여기에 의견을 적어 주세요. 비워 두면 복사되지 않습니다."></p>';
+
+/* 이미지 */
+function postColors() {
+  const el = document.createElement('i');
+  el.dataset.theme = 'light';   // 이미지는 화면 테마와 상관없이 밝은 색으로 그린다
+  document.body.append(el);
+  const css = getComputedStyle(el), c = n => css.getPropertyValue(`--${n}`).trim();
+  const out = Object.fromEntries(['mast','on-mast','on-mast-2','surface','sunken','line','line-2','fg','fg-2','fg-3','brand','up','down','g1','g2','g3','g4','g5','gt-lo','gt-hi','mm-0','mm-0t','mm-t1','mm-u1','mm-u2','mm-u3','mm-d1','mm-d2','mm-d3'].map(n => [n, c(n)]));
+  el.remove();
+  return out;
+}
+
+const postFont = (size, weight = 400) => `${weight} ${size}px "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif`;
+
+function postText(x, text, px, py, {size = 30, weight = 400, color, align = 'left', max} = {}) {
+  x.font = postFont(size, weight); x.fillStyle = color; x.textAlign = align; x.textBaseline = 'middle';
+  if (max && x.measureText(text).width > max) {
+    while (text && x.measureText(text + '…').width > max) text = text.slice(0, -1);
+    text += '…';
+  }
+  x.fillText(text, px, py);
+}
+
+function postWrap(x, text, size, weight, width) {
+  x.font = postFont(size, weight);
+  const lines = [], fits = t => x.measureText(t).width <= width;
+  text.split('\n').forEach(para => {
+    let line = '';
+    para.split(' ').forEach(word => {
+      if (line && fits(`${line} ${word}`)) { line += ` ${word}`; return; }
+      if (line) lines.push(line);
+      line = '';
+      for (const c of word) { if (line && !fits(line + c)) { lines.push(line); line = ''; } line += c; }
+    });
+    lines.push(line);
+  });
+  return lines;
+}
+
+// body: {height(x), paint(x, top, c)}. 처음 한 번은 쓰이는 글자를 모으려고 그리고, 글꼴을 받은 뒤 다시 그린다
+async function postImage({title, sub, foot, height, paint}) {
+  const cv = document.createElement('canvas'), x = cv.getContext('2d'), c = postColors(), used = new Set();
+  const draw = () => {
+    const lines = postWrap(x, title, 46, 700, POST_W - POST_PAD * 2), top = 76 + lines.length * 58 + (sub ? 44 : 0), h = top + height(x) + 84;
+    cv.width = POST_W * 2; cv.height = h * 2;
+    x.scale(2, 2);
+    x.fillStyle = c.surface; x.fillRect(0, 0, POST_W, h);
+    x.fillStyle = c.mast; x.fillRect(0, 0, POST_W, top);
+    lines.forEach((t, i) => postText(x, t, POST_PAD, 38 + 29 + i * 58, {size: 46, weight: 700, color: c['on-mast']}));
+    if (sub) postText(x, sub, POST_PAD, top - 56, {size: 28, color: c['on-mast-2'], max: POST_W - POST_PAD * 2});
+    paint(x, top, c);
+    postText(x, foot, POST_PAD, h - 42, {size: 24, color: c['fg-3'], max: POST_W - POST_PAD * 2});
+  };
+  const raw = x.fillText, measure = x.measureText;
+  x.fillText = (t, ...a) => { for (const ch of t) used.add(ch); raw.call(x, t, ...a); };
+  x.measureText = t => { for (const ch of t) used.add(ch); return measure.call(x, t); };
+  draw();
+  const text = [...used].join('');
+  await Promise.race([Promise.all([400, 700].map(w => document.fonts.load(postFont(30, w), text))).catch(() => {}), new Promise(r => setTimeout(r, 5000))]);
+  draw();
+  const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+  if (!blob) throw new Error('이미지를 만들지 못했습니다');
+  return blob;
+}
+
+/* 증시 시황 */
+function postIndexImage(items, sub) {
+  const rowH = 124;
+  return postImage({title: '한눈에 보는 증시와 환율', sub, foot: '자료: Yahoo Finance, 등락률은 전 거래일 대비, 선은 최근 1개월', height: () => items.length * rowH + 30,
+    paint: (x, top, c) => items.forEach(({name, val, chg, closes}, i) => {
+      const y = top + 20 + i * rowH, mid = y + rowH / 2, color = chg > 0 ? c.up : chg < 0 ? c.down : c['fg-2'];
+      if (i) { x.fillStyle = c.line; x.fillRect(POST_PAD, y, POST_W - POST_PAD * 2, 1.5); }
+      postText(x, name, POST_PAD, mid, {size: 38, weight: 700, color: c.fg});
+      const s = closes.slice(-22), lo = Math.min(...s), span = Math.max(...s) - lo || 1;
+      x.beginPath();
+      s.forEach((v, k) => x[k ? 'lineTo' : 'moveTo'](360 + k / (s.length - 1 || 1) * 210, mid + 30 - (v - lo) / span * 60));
+      x.strokeStyle = c['fg-3']; x.lineWidth = 3.5; x.lineJoin = 'round'; x.stroke();
+      postText(x, val, 810, mid, {size: 40, weight: 700, color: c.fg, align: 'right'});
+      postText(x, chg == null ? '–' : chgText(chg), POST_W - POST_PAD, mid, {size: 38, weight: 700, color, align: 'right'});
+    })});
+}
+
+const POST_MAP_N = 40;
+function postMapImage(key, label, sub) {
+  // 작은 칸은 블로그에서 읽히지 않아 시가총액 상위만 그린다
+  const all = marketSectors(key, 1), top40 = new Set(all.flatMap(s => s.stocks).sort((a, b) => b.cap - a.cap).slice(0, POST_MAP_N).map(s => s.sym));
+  const secs = all.map(s => { const stocks = s.stocks.filter(t => top40.has(t.sym)); return {...s, stocks, v: stocks.reduce((t, k) => t + k.v, 0)}; }).filter(s => s.stocks.length).sort((a, b) => b.v - a.v);
+  const H = 1120, steps = MARKET_PERIODS[1].steps;
+  return postImage({title: `${label} 히트맵`, sub, foot: `자료: Yahoo Finance, 시가총액 상위 ${top40.size}종목, 칸이 클수록 시가총액이 큽니다`, height: () => H + 90,
+    paint: (x, y0, c) => {
+      const tone = v => { if (v == null) return ['mm-0', 'mm-0t']; const a = Math.abs(v); if (a < steps[0]) return ['mm-0', 'mm-0t']; const n = a >= steps[2] ? 3 : a >= steps[1] ? 2 : 1; return [`mm-${v > 0 ? 'u' : 'd'}${n}`, n > 1 ? 'on-mast' : 'mm-t1']; };
+      const width = (t, size, w) => { x.font = postFont(size, w); return x.measureText(t).width; };
+      squarify(secs, 24, y0 + 20, POST_W - 48, H).forEach(({item: sec, x: sx, y: sy, w: sw, h: sh}) => {
+        const head = 38;
+        if (sw > 90) postText(x, sec.name, sx + 4, sy + 21, {size: 24, weight: 700, color: c['fg-2'], max: sw - 10});
+        squarify(sec.stocks, sx, sy + head, sw - 4, sh - head - 4).forEach(({item: s, x: tx, y: ty, w, h}) => {
+          const v = marketChg(s.sym, 1), [bg, fg] = tone(v), pct = v == null ? '–' : chgText(v), room = w - 14;
+          x.fillStyle = c[bg]; x.fillRect(tx, ty, w - 3, h - 3);
+          const names = [s.name, MARKET_SHORT[s.name] || s.sym.replace(/\.K[SQ]$/, '')].filter(t => !/^\d+$/.test(t));
+          const name = names.find(t => width(t, 22, 700) <= room);
+          if (!name || h < 34) return;
+          const size = Math.min(48, h * .3, 22 * room / width(name, 22, 700)), fs = Math.max(22, size), sub = Math.max(18, Math.min(fs * .68, 20 * room / width(pct, 20, 400)));
+          const two = h > fs + sub + 14 && width(pct, sub, 400) <= room, cx = tx + (w - 3) / 2, cy = ty + (h - 3) / 2;
+          postText(x, name, cx, two ? cy - sub * .62 : cy, {size: fs, weight: 700, color: c[fg], align: 'center'});
+          if (two) postText(x, pct, cx, cy + fs * .62, {size: sub, color: c[fg], align: 'center'});
+        });
+      });
+      const keys = ['mm-d3','mm-d2','mm-d1','mm-0','mm-u1','mm-u2','mm-u3'], ly = y0 + 20 + H + 36;
+      postText(x, `-${steps[2]}% 이하`, 330, ly, {size: 24, color: c['fg-2'], align: 'right'});
+      keys.forEach((k, i) => { x.fillStyle = c[k]; x.fillRect(350 + i * 54, ly - 14, 50, 28); });
+      postText(x, `+${steps[2]}% 이상`, 350 + keys.length * 54 + 16, ly, {size: 24, color: c['fg-2']});
+    }});
+}
+
+async function buildMarketPost() {
+  if (!getWorkerUrl()) throw {setup: 'Worker URL'};
+  await postUntil(() => !marketLoading);
+  await loadMarket();
+  const num = (sym, dp) => marketCharts[sym].price.toLocaleString('ko-KR', {minimumFractionDigits: dp, maximumFractionDigits: dp});
+  const pick = [['코스피','^KS11',2], ['코스닥','^KQ11',2], ['S&P 500','^GSPC',2], ['나스닥','^IXIC',2], ['원/달러','KRW=X',1,'','원'], ['금(온스)','GC=F',1,'$'], ['WTI 원유','CL=F',2,'$']]
+    .filter(([, sym]) => marketCharts[sym]).map(([name, sym, dp, pre = '', suf = '']) => ({name, sym, val: pre + num(sym, dp) + suf, chg: marketChg(sym, 1), closes: marketCharts[sym].closes}));
+  if (!pick.length) throw new Error('시세를 불러오지 못했습니다');
+  const get = sym => pick.find(p => p.sym === sym && p.chg != null);
+  const at = sym => marketCharts[sym]?.time ? postTime(marketCharts[sym].time) : '';
+  const krAt = at('^KS11'), usAt = at('^GSPC'), base = [krAt && `국내 ${krAt}`, usAt && `미국 ${usAt}`].filter(Boolean).join(', ') + ' 기준';
+  const say = list => list.map(([sym, name]) => [get(sym), name]).filter(([p]) => p).map(([p, name]) => `${name} ${p.val}(${postMove(p.chg)})`).join(', ');
+  const parts = [{img: await postIndexImage(pick, `${base} (한국시간)`), name: '증시와 환율'}];
+  parts.push({html: `<p>${base}(한국시간) 시세를 정리했습니다.</p>` + postTable(['구분', '현재가', '전 거래일 대비'], pick.map(p => [p.name, p.val, p.chg == null ? '–' : chgText(p.chg)]))});
+  for (const [key, label, line] of [['kr', '국내 증시', say([['^KS11','코스피'], ['^KQ11','코스닥']])], ['us', '미국 증시', say([['^GSPC','S&P 500'], ['^IXIC','나스닥']])]]) {
+    const secs = marketSectors(key, 1).filter(s => s.chg != null).sort((a, b) => b.chg - a.chg);
+    const stocks = secs.flatMap(s => s.stocks).map(s => ({...s, chg: marketChg(s.sym, 1)})).filter(s => s.chg != null).sort((a, b) => b.chg - a.chg);
+    if (stocks.length < 10) continue;
+    const up = stocks.filter(s => s.chg > 0), dn = stocks.filter(s => s.chg < 0), item = s => `${s.name}(${chgText(s.chg)})`;
+    const secUp = secs.filter(s => s.chg > 0).slice(0, 3), secDn = secs.filter(s => s.chg < 0).slice(-3).reverse();
+    parts.push({img: await postMapImage(key, label, `${key === 'kr' ? krAt : usAt} 기준, 전 거래일 대비 등락률`), name: `${label} 히트맵`});
+    const rows = Array.from({length: Math.min(5, Math.max(up.length, dn.length))}, (_, i) => [up[i] ? item(up[i]) : '–', dn.at(-1 - i) ? item(dn.at(-1 - i)) : '–']);
+    parts.push({html: `<h3>${label}</h3>${line ? `<p>${escapeHtml(line)}</p>` : ''}
+      <p>주요 ${stocks.length}종목 가운데 ${up.length}종목이 오르고 ${dn.length}종목이 내렸습니다.</p>
+      ${secUp.length ? `<p>강세 업종: ${secUp.map(item).join(', ')}</p>` : ''}${secDn.length ? `<p>약세 업종: ${secDn.map(item).join(', ')}</p>` : ''}
+      ${rows.length ? postTable(['많이 오른 종목', '많이 내린 종목'], rows) : ''}`});
+  }
+  parts.push({html: `${POST_NOTE}<p>자료: Yahoo Finance. 시세는 지연되거나 실제와 다를 수 있습니다. 이 글은 시세를 정리한 것이며 투자 권유가 아닙니다.</p>`});
+  const head = [get('^KS11'), get('^IXIC')].filter(Boolean).map(p => `${p.name} ${postMove(p.chg)}`).join(', ');
+  return {title: `${(krAt || usAt).replace(/ \d+:\d+$/, '')} 증시 시황${head ? `: ${head}` : ''}`, tags: '증시시황 코스피 코스닥 나스닥 미국증시 환율', parts};
+}
+
+/* 서울 아파트 */
+async function buildAptPost() {
+  if (!getWorkerUrl() || !reApiKey()) throw {setup: '실거래가 인증키와 Worker URL'};
+  await loadGuMap();
+  await postUntil(() => !guMap.busy);
+  const m = guMap, known = GU_DATA.filter(g => m.data[g.code]), missing = GU_DATA.length - known.length;
+  const ranked = known.filter(g => m.data[g.code].n >= GU_MIN_TRADES).map(g => ({name: g.name, code: g.code, ...m.data[g.code]})).sort((a, b) => b.p - a.p);
+  if (!ranked.length) throw new Error('자치구별 실거래를 불러오지 못했습니다');
+  const label = ym => `${+ym.slice(0, 4)}년 ${+ym.slice(4)}월`, months = [...m.months].sort(), when = months.length > 1 ? `${label(months[0])}~${months[0].slice(0, 4) === months[1].slice(0, 4) ? '' : `${months[1].slice(0, 4)}년 `}${+months[1].slice(4)}월` : label(months[0]);
+  const total = known.reduce((t, g) => t + m.data[g.code].n, 0), busy = [...ranked].sort((a, b) => b.n - a.n);
+  const cuts = [1, 2, 3, 4].map(i => ranked[Math.max(0, ranked.length - 1 - Math.ceil(ranked.length * i / 5))].p), level = v => 1 + cuts.filter(k => v >= k).length;
+  const foot = '자료: 국토교통부 실거래가, 전용면적 1평(3.3㎡)당 중간값';
+  const map = await postImage({title: '서울 자치구별 아파트 평당가', sub: `${when} 계약, 단위 억원`, foot, height: () => 960,
+    paint: (x, top, c) => {
+      const k = 2.42, ox = 56 - 28 * k, oy = top + 28 - 16 * k;
+      GU_DATA.forEach(g => {
+        const d = ranked.find(r => r.code === g.code);
+        x.save(); x.translate(ox, oy); x.scale(k, k);
+        const p = new Path2D(g.path);
+        x.fillStyle = d ? c[`g${level(d.p)}`] : c.sunken; x.fill(p);
+        x.strokeStyle = c.surface; x.lineWidth = 1.4; x.stroke(p); x.restore();
+      });
+      GU_DATA.forEach(g => {
+        const d = ranked.find(r => r.code === g.code), px = ox + g.cx * k, py = oy + g.cy * k, color = d && level(d.p) > 3 ? c['gt-hi'] : c['gt-lo'];
+        postText(x, g.name === '중구' ? '중구' : g.name.replace(/구$/, ''), px, py - (d ? 14 : 0), {size: 23, color, align: 'center'});
+        if (d) postText(x, (d.p / 10000).toFixed(2), px, py + 14, {size: 27, weight: 700, color, align: 'center'});
+      });
+    }});
+  const show = ranked.slice(0, 10), peak = show[0].p;
+  const bars = await postImage({title: '아파트 평당가가 높은 자치구 10곳', sub: `${when} 계약`, foot, height: () => show.length * 82 + 40,
+    paint: (x, top, c) => show.forEach((g, i) => {
+      const y = top + 61 + i * 82, w = g.p / peak * 600;
+      postText(x, g.name, POST_PAD, y, {size: 34, weight: 700, color: c.fg});
+      x.fillStyle = c.g4; x.beginPath(); x.roundRect ? x.roundRect(220, y - 22, w, 44, [0, 6, 6, 0]) : x.rect(220, y - 22, w, 44); x.fill();
+      postText(x, postWon(g.p), 236 + w, y, {size: 32, weight: 700, color: c.fg});
+    })});
+  const deals = known.map(g => ({gu: g.name, t: m.data[g.code].t})).filter(d => d.t).sort((a, b) => b.t[3] - a.t[3]).slice(0, 10);
+  const parts = [
+    {img: map, name: '자치구별 평당가 지도'},
+    {html: `<p>${when}에 계약하고 신고한 서울 아파트 매매 ${total.toLocaleString('ko-KR')}건을 자치구별로 정리했습니다.${m.months.length > 1 ? ' 이번 달은 신고가 덜 들어와 지난달과 합쳤습니다.' : ''}</p>
+      <p>전용면적 1평(3.3㎡)당 가격의 중간값은 ${ranked[0].name}가 ${postWon(ranked[0].p)}원으로 가장 높고, ${ranked.at(-1).name}가 ${postWon(ranked.at(-1).p)}원으로 가장 낮습니다.</p>
+      <p>거래가 가장 많은 곳은 ${busy[0].name}(${busy[0].n}건)입니다.</p>`},
+    {img: bars, name: '평당가 상위 10곳'},
+    {html: `<h3>자치구별 평당가와 거래 건수</h3>${postTable(['순위', '자치구', '전용 1평당', '거래'], ranked.map((g, i) => [i + 1, g.name, postWon(g.p) + '원', `${g.n}건`]))}
+      ${deals.length ? `<h3>거래 금액이 큰 아파트</h3><p>자치구마다 가장 비싸게 거래된 아파트 가운데 금액이 큰 ${deals.length}곳입니다.</p>${postTable(['자치구', '아파트', '전용면적', '거래가', '계약'], deals.map(({gu, t}) => [gu, `${t[0]} (${t[1]})`, `${t[2]}㎡`, postWon(t[3]) + '원', fmtYmd(t[4]).slice(5)]))}` : ''}
+      ${POST_NOTE}<p>자료: 국토교통부 아파트 매매 실거래가. 해제된 거래는 뺐습니다. 공급면적이 아닌 전용면적 기준이라 흔히 말하는 평당가보다 높습니다.${known.length > ranked.length ? ` 거래가 ${GU_MIN_TRADES}건보다 적은 자치구는 순위에서 뺐습니다.` : ''}${missing ? ` 자료를 받지 못한 자치구 ${missing}곳은 빠져 있습니다.` : ''} 신고가 더 들어오면 값이 달라질 수 있습니다.</p>`},
+  ];
+  return {title: `서울 아파트 평당가 순위, ${when} 실거래 기준`, tags: '서울아파트 아파트실거래가 평당가 부동산 서울부동산', parts};
+}
+
+/* 노동·법령 */
+async function loadPostChoices() {
+  const groups = [];
+  const add = (label, list) => { if (list.length) groups.push([label, list]); };
+  if (postPick) add('방금 본 자료', [postPick]);
+  if (lawOC() && getWorkerUrl()) {
+    const kinds = await Promise.all(LABOR_KINDS.map(async k => [`최신 ${k.label}`, laborMerge(await laborGroup(k.id, '', '')).list.slice(0, 5)]));
+    kinds.forEach(([label, list]) => add(label, list));
+  }
+  add('저장한 노동 자료', laborSaved);
+  add('즐겨찾는 법령', lawFavorites);
+  postChoices = groups.flatMap(([, list]) => list);
+  let i = 0;
+  return groups.map(([label, list]) => `<optgroup label="${label}">${list.map(it => `<option value="${i++}">${escapeHtml(it.title || it.name)}${it.date || it.effDate ? ` (${fmtLawDate(it.date || it.effDate)})` : ''}</option>`).join('')}</optgroup>`).join('');
+}
+
+// 카드에 다 들어가지 않으면 문장이 끝나는 곳에서 자른다
+function postCut(text, max) {
+  const flat = text.replace(/\s*\n\s*/g, '\n').trim();
+  if (flat.length <= max) return flat;
+  const cut = flat.slice(0, max), end = Math.max(cut.lastIndexOf('다.'), cut.lastIndexOf('. '), cut.lastIndexOf('\n'));
+  return (end > max * .4 ? cut.slice(0, cut[end] === '다' ? end + 2 : end + 1).trim() : cut.trim()) + ' …';
+}
+
+function postQuoteImage(title, sub, label, text, foot) {
+  let lines = [];
+  return postImage({title, sub, foot, height: x => { lines = postWrap(x, postCut(text, 420), 36, 400, POST_W - POST_PAD * 2); return 120 + lines.length * 60; },
+    paint: (x, top, c) => {
+      postText(x, label, POST_PAD, top + 62, {size: 34, weight: 700, color: c.brand});
+      lines.forEach((t, i) => postText(x, t, POST_PAD, top + 134 + i * 60, {size: 36, color: c.fg}));
+    }});
+}
+
+async function buildLawPost() {
+  if (!lawOC() || !getWorkerUrl()) throw {setup: '법제처 인증키와 Worker URL'};
+  const it = postPick;
+  if (!it) throw new Error('고를 수 있는 자료가 없습니다');
+  if (!it.t) {
+    const root = await fetchLawBody(it), info = root?.기본정보, reason = extractRevisionReason(root);
+    const prom = it.promDate || pickField(info, ['공포일자']), dept = it.dept || '';
+    const facts = [['법령', it.name], ['시행일', fmtLawDate(it.effDate)], prom && ['공포일', fmtLawDate(prom)], it.kind && ['구분', it.kind], dept && ['소관 부처', dept]].filter(Boolean);
+    const parts = reason ? [{img: await postQuoteImage(it.name, `${fmtLawDate(it.effDate)} 시행`, '개정 이유', reason, '자료: 법제처 국가법령정보센터'), name: '개정 이유'}] : [];
+    parts.push({html: `<h3>${escapeHtml(it.name)}</h3>${postTable(['항목', '내용'], facts)}${reason ? `<h3>개정 이유</h3>${postParas(reason)}` : ''}${POST_NOTE}<p>자료: 법제처 국가법령정보센터. 정확한 내용은 법령 원문을 확인해 주세요.</p>`});
+    return {title: `${it.name} ${it.kind || '개정'} 내용 정리 (${fmtLawDate(it.effDate)} 시행)`, tags: `${it.name.replace(/\s/g, '')} 법령개정 노동법 인사노무`, parts};
+  }
+  const all = await fetchLaborParts(it), parts = all.filter(p => !['이유','전문','참조조문','참조판례','관련법령'].includes(p.label));
+  const refs = all.filter(p => ['참조조문','관련법령'].includes(p.label));
+  if (!all.length) throw new Error('본문이 제공되지 않는 자료입니다');
+  const kind = {prec: '판례', nlrc: '노동위원회 판정', decc: '행정심판 재결'}[it.t] || (/Cgm|expc/.test(it.t) ? '행정해석' : '심사 결정');
+  const facts = [['제목', it.title], it.no && ['번호', it.no], it.org && ['기관', it.org], it.date && ['날짜', fmtLawDate(it.date)], it.res && ['결과', it.res]].filter(Boolean);
+  const key = ['판결요지','판정요지','회답','재결요지','판정사항','판시사항'].map(l => parts.find(p => p.label === l)).find(Boolean) || parts[0];
+  const sub = [it.org, it.no, it.date && fmtLawDate(it.date)].filter(Boolean).join(', '), foot = `자료: 법제처 국가법령정보센터`;
+  const out = key ? [{img: await postQuoteImage(it.title, sub, key.label, key.text, foot), name: key.label}] : [];
+  out.push({html: `${postTable(['항목', '내용'], facts)}${parts.map(p => `<h3>${p.label}</h3>${postParas(p.text)}`).join('') || '<p>요지가 제공되지 않는 자료입니다. 원문을 읽고 핵심을 적어 주세요.</p>'}
+    ${refs.map(p => `<h3>${p.label}</h3>${postParas(p.text)}`).join('')}${POST_NOTE}<p>자료: 법제처 국가법령정보센터. 개별 사건의 결론은 사실관계에 따라 달라질 수 있습니다.</p>`});
+  return {title: `[${kind}] ${it.title}${it.no ? ` (${it.no})` : ''}`, tags: `노동법 ${kind.replace(/\s/g, '')} 인사노무 근로기준법`, parts: out};
+}
+
+/* 주요 뉴스 */
+async function buildNewsPost() {
+  if (!allNews.length) await loadAllNews();
+  await postUntil(() => allNews.length, 20000);
+  const list = topNews(7), now = new Date(), day = `${now.getMonth() + 1}월 ${now.getDate()}일`;
+  if (!list.length) throw new Error('뉴스를 불러오지 못했습니다');
+  const press = g => [...new Set([g.lead, ...g.others].map(newsPress))], width = POST_W - POST_PAD * 2 - 66;
+  let rows = [];
+  const img = await postImage({title: `${day} 주요 뉴스`, sub: '', foot: '제목과 매체는 각 언론사 기사 기준', height: x => { rows = list.map(g => postWrap(x, g.lead.title, 36, 700, width)); return rows.reduce((t, r) => t + r.length * 50 + 86, 24); },
+    paint: (x, top, c) => {
+      let y = top + 24;
+      list.forEach((g, i) => {
+        if (i) { x.fillStyle = c.line; x.fillRect(POST_PAD, y, POST_W - POST_PAD * 2, 1.5); }
+        postText(x, String(i + 1), POST_PAD, y + 48, {size: 40, weight: 700, color: c.brand});
+        rows[i].forEach((t, k) => postText(x, t, POST_PAD + 66, y + 48 + k * 50, {size: 36, weight: 700, color: c.fg}));
+        postText(x, press(g).slice(0, 3).join(', '), POST_PAD + 66, y + 46 + rows[i].length * 50, {size: 26, color: c['fg-3'], max: width});
+        y += rows[i].length * 50 + 86;
+      });
+    }});
+  return {title: `${day} 주요 뉴스 ${list.length}가지`, tags: '오늘의뉴스 주요뉴스 뉴스요약 경제뉴스', parts: [
+    {img, name: '주요 뉴스'},
+    {html: `<p>${day} 여러 매체가 다룬 소식을 골랐습니다.</p>${list.map((g, i) => `<h3>${i + 1}. ${escapeHtml(g.lead.title)}</h3><p>${escapeHtml(newsPress(g.lead))}, <a href="${escapeHtml(g.lead.link)}" target="_blank" rel="noopener">기사 보기</a></p>`).join('')}${POST_NOTE}`},
+  ]};
+}
+
+/* 화면 */
+function setPostTopic(t) { postReq++; postTopic = t; renderPostTopics(); posts[t] ? drawPost() : makePost(); }
+
+function renderPostTopics() {
+  document.getElementById('post-topics').innerHTML = Object.entries(POST_TOPICS).map(([k, l]) => `<button class="${k === postTopic ? 'active' : ''}" aria-pressed="${k === postTopic}" onclick="setPostTopic('${k}')">${l}</button>`).join('');
+  document.getElementById('post-pick').hidden = postTopic !== 'law';
+}
+
+function openPost() { renderPostTopics(); posts[postTopic] ? drawPost() : makePost(); }
+
+// 법령·노동 자료 본문에서 바로 넘어온다
+function postFromDetail() {
+  postPick = lawCurrentDetail;
+  postChoices = [];
+  postTopic = 'law';
+  delete posts.law;
+  currentInsightTab = 'post';
+  switchTab('insight');
+}
+
+function pickPost(i) {
+  if (posts.law?.edited && !confirm('고친 내용이 사라집니다. 다른 자료로 바꿀까요?')) { document.getElementById('post-pick').value = postChoices.indexOf(postPick); return; }
+  postPick = postChoices[i];
+  makePost();
+}
+
+function remakePost() {
+  if (posts[postTopic]?.edited && !confirm('고친 내용이 사라집니다. 새로 만들까요?')) return;
+  makePost();
+}
+
+async function makePost() {
+  const topic = postTopic, req = ++postReq, box = document.getElementById('post-body');
+  posts[topic]?.parts.forEach(p => p.url && URL.revokeObjectURL(p.url));
+  delete posts[topic];
+  box.innerHTML = loadingBox(topic === 'apt' ? '25개 자치구의 실거래를 모으는 중…' : '글과 이미지를 만드는 중…');
+  try {
+    if (topic === 'law') {
+      const sel = document.getElementById('post-pick');
+      if (!postChoices.length) {
+        const html = await loadPostChoices();
+        if (req !== postReq) return;
+        sel.innerHTML = html;
+      }
+      postPick ||= postChoices[0];
+      sel.value = postChoices.indexOf(postPick);
+    }
+    const post = await {market: buildMarketPost, apt: buildAptPost, law: buildLawPost, news: buildNewsPost}[topic]();
+    if (req !== postReq) return;
+    // 이어지는 글은 한 번에 복사하도록 합친다
+    post.parts = post.parts.reduce((out, p) => { if (p.html && out.at(-1)?.html) out.at(-1).html += p.html; else out.push(p); return out; }, []);
+    post.parts.forEach(p => { if (p.img) p.url = URL.createObjectURL(p.img); });
+    posts[topic] = post;
+    drawPost();
+  } catch(e) {
+    if (req !== postReq) return;
+    if (!e.setup) console.warn('[글 만들기]', e.message);
+    box.innerHTML = e.setup ? setupBox(e.setup) : stateBox(`글을 만들지 못했습니다 (${escapeHtml(e.message)})`, '잠시 뒤 새로 만들기를 눌러 주세요.', 'err');
+  }
+}
+
+function drawPost() {
+  const post = posts[postTopic], row = (i, label, body, btns) => `<section class="post-part" data-i="${i}"><div class="post-act"><h2>${label}</h2><div>${btns}</div></div>${body}</section>`;
+  const copy = (i, what) => `<button class="btn btn-primary" onclick="copyPost(this,${i})">${what} 복사</button>`;
+  let n = 1;
+  document.getElementById('post-body').innerHTML = row('title', `${n++}. 제목`, `<div class="post-text post-title" contenteditable="true" role="textbox" aria-label="제목" oninput="editPost('title',this)">${escapeHtml(post.title)}</div>`, copy("'title'", '제목'))
+    + post.parts.map((p, i) => p.img
+      ? row(i, `${n++}. 이미지`, `<img src="${p.url}" alt="${escapeHtml(p.name)}">`, `<button class="btn" onclick="savePostImage(${i})">저장</button>${copy(i, '이미지')}`)
+      : row(i, `${n++}. 글`, `<div class="post-text" contenteditable="true" role="textbox" aria-multiline="true" aria-label="글" oninput="editPost(${i},this)">${p.html}</div>`, copy(i, '글'))).join('')
+    + row('tags', `${n++}. 태그`, `<div class="post-text" contenteditable="true" role="textbox" aria-label="태그" oninput="editPost('tags',this)">${post.tags.split(' ').map(t => t.startsWith('#') ? t : '#' + t).join(' ')}</div>`, copy("'tags'", '태그'));
+}
+
+function editPost(i, el) {
+  const post = posts[postTopic];
+  post.edited = true;
+  if (typeof i === 'number') post.parts[i].html = el.innerHTML; else post[i] = el.innerText.trim();
+}
+
+// 블로그 편집기는 스타일시트를 가져가지 않으므로 표와 제목 모양을 태그에 직접 넣는다
+function postClip(el) {
+  const box = el.cloneNode(true);
+  box.querySelectorAll('.post-ask').forEach(p => { if (!p.textContent.trim()) p.remove(); else { p.removeAttribute('class'); p.removeAttribute('data-ask'); } });
+  const plain = [...box.children].map(n => n.tagName === 'TABLE' ? [...n.rows].map(r => [...r.cells].map(c => c.textContent.trim()).join('\t')).join('\n')
+    : (n.querySelector('a') ? `${n.textContent.trim()} ${n.querySelector('a').href}` : n.textContent.trim())).filter(Boolean).join('\n\n') || box.textContent.trim();
+  box.querySelectorAll('table').forEach(t => t.setAttribute('style', 'border-collapse:collapse;width:100%;'));
+  box.querySelectorAll('th,td').forEach(c => c.setAttribute('style', `border:1px solid #d5dcd8;padding:8px 10px;text-align:left;${c.tagName === 'TH' ? 'background:#f1f5f3;color:#15201b;font-weight:bold;' : ''}`));
+  box.querySelectorAll('h3').forEach(h => { const p = document.createElement('p'); p.innerHTML = `<b><span style="font-size:19px;">${h.innerHTML}</span></b>`; h.replaceWith(p); });
+  // 문단 사이 간격이 없는 편집기라 빈 줄을 넣는다
+  [...box.children].slice(0, -1).forEach(n => n.insertAdjacentHTML('afterend', '<p>&nbsp;</p>'));
+  return {html: box.innerHTML, plain};
+}
+
+async function copyPost(btn, i) {
+  const part = typeof i === 'number' ? posts[postTopic].parts[i] : null, el = btn.closest('.post-part').querySelector('.post-text');
+  try {
+    if (part?.img) await navigator.clipboard.write([new ClipboardItem({'image/png': part.img})]);
+    else if (part) {
+      const {html, plain} = postClip(el);
+      await navigator.clipboard.write([new ClipboardItem({'text/html': new Blob([html], {type: 'text/html'}), 'text/plain': new Blob([plain], {type: 'text/plain'})})]);
+    } else await navigator.clipboard.writeText(el.innerText.trim());
+    btn.classList.remove('btn-primary'); btn.classList.add('done');
+    btn.textContent = '복사됨';
+    showToast('복사했습니다. 블로그에 붙여 넣어 주세요.');
+  } catch(e) {
+    console.warn('[글 복사]', e.message);
+    showToast(part?.img ? '이 브라우저에서는 이미지를 복사할 수 없습니다. 저장을 눌러 주세요.' : '복사하지 못했습니다. 글을 직접 선택해 복사해 주세요.');
+  }
+}
+
+async function savePostImage(i) {
+  const p = posts[postTopic].parts[i], d = new Date().toLocaleDateString('sv-SE'), file = new File([p.img], `${d}_${p.name.replace(/\s/g, '_')}.png`, {type: 'image/png'});
+  // 휴대폰에서는 공유 창의 이미지 저장으로 사진첩에 넣는다
+  if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({files: [file]})) {
+    try { await navigator.share({files: [file]}); } catch(e) { if (e.name !== 'AbortError') showToast('이미지를 저장하지 못했습니다'); }
+    return;
+  }
+  const a = document.createElement('a');
+  a.href = p.url; a.download = file.name;
+  document.body.append(a); a.click(); a.remove();
 }
 
 /* ── 그룹별 렌더 ─────────────────────────────────────────── */
@@ -6237,18 +6680,22 @@ function marketCell({item: s, x, y, w, h}, watched) {
     </a>`;
 }
 
-function renderMarketMap(key) {
-  const m = MARKET_MAP[key], wrap = document.getElementById(`mm-${key}`);
-  const map = wrap.querySelector('.mm-map');
-  if (!map.clientWidth) return;
-  const all = Object.entries(m.sectors).map(([name, list]) => {
+function marketSectors(key, n = marketPeriod) {
+  return Object.entries(MARKET_MAP[key].sectors).map(([name, list]) => {
     const stocks = list.map(([sym, label, shares]) => ({sym, name: label, sector: name, cap: marketCharts[sym] ? marketCharts[sym].price * shares * 1e6 : 0}))
       .filter(s => s.cap)
       // 초대형주에 가려 나머지가 안 보이지 않도록 크기 차이를 줄인다
       .map(s => ({...s, v: s.cap ** .6})).sort((a, b) => b.v - a.v);
-    const known = stocks.filter(s => marketChg(s.sym) != null), cap = known.reduce((t, s) => t + s.cap, 0);
-    return {name, stocks, v: stocks.reduce((t, s) => t + s.v, 0), chg: cap ? known.reduce((t, s) => t + marketChg(s.sym) * s.cap, 0) / cap : null};
+    const known = stocks.filter(s => marketChg(s.sym, n) != null), cap = known.reduce((t, s) => t + s.cap, 0);
+    return {name, stocks, v: stocks.reduce((t, s) => t + s.v, 0), chg: cap ? known.reduce((t, s) => t + marketChg(s.sym, n) * s.cap, 0) / cap : null};
   }).filter(s => s.stocks.length).sort((a, b) => b.v - a.v);
+}
+
+function renderMarketMap(key) {
+  const m = MARKET_MAP[key], wrap = document.getElementById(`mm-${key}`);
+  const map = wrap.querySelector('.mm-map');
+  if (!map.clientWidth) return;
+  const all = marketSectors(key);
   const stocks = all.flatMap(s => s.stocks);
 
   wrap.querySelector('.mm-index').innerHTML = m.indices.map(([name, sym]) => {
@@ -6703,7 +7150,7 @@ async function loadGuMap(force = false) {
   const req = ++guReq, recent = recentYmList(2);
   // 이번 달은 신고가 덜 들어와 지난달과 합친다
   const months = ym === recent[0] ? recent : [ym];
-  const saved = getTTLCache(`re_map_${ym}`, RE_CACHE_TTL_MS);
+  const saved = getTTLCache(`re_map2_${ym}`, RE_CACHE_TTL_MS);
   const map = guMap = {key: ym, months, data: saved || (guMap.key === ym ? guMap.data : {}), failed: 0, busy: !saved};
   paintGuMap();
   if (saved) return;
@@ -6713,14 +7160,15 @@ async function loadGuMap(force = false) {
     if (map.failed >= 4 && !Object.keys(map.data).length) { map.failed++; return; }
     try {
       const lists = await Promise.all(months.map(m => fetchTradeMonth(g.code, m, false, false)));
-      const per = liveTrades(lists.flat()).filter(t => t.area).map(t => t.amount / (t.area / 3.3));
-      map.data[g.code] = {p: Math.round(median(per)), n: per.length};
+      const live = liveTrades(lists.flat()).filter(t => t.area), per = live.map(t => t.amount / (t.area / 3.3));
+      const top = live.reduce((a, t) => !a || t.amount > a.amount ? t : a, null);
+      map.data[g.code] = {p: Math.round(median(per)), n: per.length, t: top && [top.aptNm, top.dong, top.area, top.amount, top.dealDate]};
     } catch(e) { map.failed++; console.warn('[자치구 지도]', g.name, e.message); }
     if (req === guReq) paintGuMap();
   });
   if (req !== guReq) return;
   map.busy = false;
-  if (!map.failed) setTTLCache(`re_map_${ym}`, map.data);
+  if (!map.failed) setTTLCache(`re_map2_${ym}`, map.data);
   paintGuMap();
 }
 
