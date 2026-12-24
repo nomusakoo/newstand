@@ -259,7 +259,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .cloud-pick{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:10px;padding:8px 14px;background:var(--sunken);border-radius:8px;font-size:14px;color:var(--fg-2);} .cloud-pick b{color:var(--fg);} .cloud-near{display:flex;flex-wrap:wrap;} .cloud-pick .end{margin-left:auto;display:flex;gap:14px;}
 .story{padding:18px 0 14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px;min-width:0;}
 .story-by{font-size:13px;color:var(--fg-3);display:flex;align-items:center;gap:8px;min-height:24px;}
-.by-more{position:relative;color:var(--brand);font-weight:600;} .by-more:hover{text-decoration:underline;text-underline-offset:3px;} .story-keep{position:relative;margin-left:auto;display:grid;place-items:center;width:28px;height:24px;border-radius:6px;color:var(--fg-3);} .story-keep .i{width:17px;height:17px;} .story-keep:hover,.story-keep[aria-expanded=true]{color:var(--brand);background:var(--brand-soft);}
+.by-more{position:relative;color:var(--brand);font-weight:600;} .by-more:hover{text-decoration:underline;text-underline-offset:3px;} .story-keep{position:relative;margin-left:auto;display:grid;place-items:center;width:28px;height:24px;border-radius:6px;color:var(--fg-3);} .story-keep .i{width:17px;height:17px;} .story-keep:hover,.story-keep[aria-pressed=true]{color:var(--brand);background:var(--brand-soft);} .story-keep[aria-pressed=true] .i{fill:currentColor;}
 .by-more::after,.story-keep::after,.stock-tag::after,.grp-fold::after{content:'';position:absolute;inset:-10px -6px;}
 .story-by b{color:var(--fg-2);font-weight:600;}
 .story h3{font-size:17px;line-height:1.42;font-weight:650;}
@@ -270,7 +270,6 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .story-foot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:auto;}
 .stock-tag{position:relative;font-size:13px;font-weight:600;color:var(--brand);}
 .stock-tag:hover{text-decoration:underline;}
-.story-save:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;padding:4px 0;}
 .story.lead{grid-column:1/-1;padding:24px 0 20px;}
 .story.lead h3{font-size:32px;line-height:1.28;font-weight:750;letter-spacing:-.025em;max-width:26em;}
 .story.lead p{font-size:16px;line-height:1.65;max-width:46em;}
@@ -498,7 +497,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 #post-pick{display:block;width:100%;max-width:760px;margin-bottom:10px;} #post-pick[hidden]{display:none;}
 .insight-tools{display:flex;gap:8px;margin-bottom:12px;}
 .insight-tools select.field{min-height:40px;}
-.insight-tools+.chips{margin-bottom:16px;}
+.insight-tools+.chips{margin-bottom:12px;} #insight-count{margin-bottom:8px;font-size:13px;color:var(--fg-3);}
 .journal-entry{display:grid;grid-template-columns:110px 1fr auto;gap:4px 20px;padding:18px 0;border-bottom:1px solid var(--line);}
 .journal-entry:last-child{border-bottom:0;}
 .journal-when{color:var(--fg-3);font-size:13px;}
@@ -994,53 +993,29 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
   <div class="hd">
     <h1>인사이트</h1>
     <div class="seg">
-      <button id="insight-tab-invest" class="active" onclick="switchInsightTab('invest')">투자</button>
-      <button id="insight-tab-blog" onclick="switchInsightTab('blog')">블로그</button>
+      <button id="insight-tab-scrap" class="active" onclick="switchInsightTab('scrap')">스크랩</button>
       <button id="insight-tab-journal" onclick="switchInsightTab('journal')">투자일지</button>
       <button id="insight-tab-post" onclick="switchInsightTab('post')">글 만들기</button>
     </div>
     <div class="end"><a class="btn btn-quiet" href="https://blog.naver.com/hrninfo" target="_blank" rel="noopener">네이버 블로그<svg class="i" aria-hidden="true"><use href="#i-out"/></svg></a></div>
   </div>
 
-  <div id="insight-invest-panel">
-    <div class="hd">
-      <span class="sub"><span id="invest-count">0</span>건</span>
-      <span class="sub" id="invest-stats" style="display:none">관찰 <span id="stat-watch">–</span>, 아이디어 <span id="stat-idea">–</span>, 최근 저장 <span id="stat-latest">–</span></span>
-      <div class="end"><button class="btn btn-primary" onclick="openModal('investment')"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>인사이트 쓰기</button></div>
-    </div>
+  <div id="insight-scrap-panel">
     <div class="insight-tools">
       <div class="search">
         <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
-        <input class="field" type="search" id="invest-search" placeholder="제목·내용 검색" aria-label="투자 인사이트 검색" oninput="filterInsights('invest')" autocomplete="off">
+        <input class="field" type="search" id="insight-search" placeholder="제목·내용 검색" aria-label="스크랩 검색" oninput="drawInsights()" autocomplete="off">
       </div>
-      <select class="field" id="invest-sort" onchange="filterInsights('invest')" aria-label="정렬">
+      <select class="field" id="insight-sort" onchange="drawInsights()" aria-label="정렬">
         <option value="newest">최신순</option>
         <option value="oldest">오래된순</option>
         <option value="title">제목순</option>
       </select>
+      <button class="btn btn-primary" onclick="openModal()"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>직접 쓰기</button>
     </div>
-    <div class="chips" id="invest-tag-filters"></div>
-    <div class="insight-grid" id="invest-grid"></div>
-  </div>
-
-  <div id="insight-blog-panel" style="display:none;">
-    <div class="hd">
-      <span class="sub"><span id="blog-count">0</span>건</span>
-      <div class="end"><button class="btn btn-primary" onclick="openModal('blog')"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>아이디어 쓰기</button></div>
-    </div>
-    <div class="insight-tools">
-      <div class="search">
-        <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
-        <input class="field" type="search" id="blog-search" placeholder="제목·내용 검색" aria-label="블로그 아이디어 검색" oninput="filterInsights('blog')" autocomplete="off">
-      </div>
-      <select class="field" id="blog-sort" onchange="filterInsights('blog')" aria-label="정렬">
-        <option value="newest">최신순</option>
-        <option value="oldest">오래된순</option>
-        <option value="title">제목순</option>
-      </select>
-    </div>
-    <div class="chips" id="blog-tag-filters"></div>
-    <div class="insight-grid" id="blog-grid"></div>
+    <div class="chips" id="insight-tags"></div>
+    <p class="sub" id="insight-count"></p>
+    <div class="insight-grid" id="insight-grid"></div>
   </div>
 
   <div id="insight-post-panel" style="display:none;">
@@ -1298,10 +1273,7 @@ create policy "anon all" on user_settings for all using (true) with check (true)
     <div>
       <div class="fg"><label for="modal-input-title">제목</label><input class="field" type="text" id="modal-input-title"></div>
       <div class="fg"><label for="modal-input-body">내용</label><textarea class="field" id="modal-input-body"></textarea></div>
-      <div class="pair" style="margin-top:12px">
-        <div class="fg"><label for="modal-input-label">분류</label><select class="field" id="modal-input-label"><option value="investment">투자</option><option value="watch">관찰</option><option value="idea">아이디어</option><option value="blog">블로그</option></select></div>
-        <div class="fg"><label for="modal-input-tags">태그 (쉼표로 구분)</label><input class="field" type="text" id="modal-input-tags" placeholder="배터리, ETF"></div>
-      </div>
+      <div class="fg"><label for="modal-input-tags">태그 (쉼표로 구분, 선택)</label><input class="field" type="text" id="modal-input-tags" placeholder="블로그, 배터리"></div>
     </div>
     <div class="modal-ft"><span class="note start">Ctrl+Enter로 저장</span><button class="btn" onclick="closeModal()">취소</button><button class="btn btn-primary btn-submit" onclick="submitInsight()">저장</button></div>
   </div>
@@ -1562,7 +1534,6 @@ const FEED_CACHE_TTL   = 25 * 60 * 1000; // 25분 로컬 캐시
 let allNews          = [];
 let currentKeyword   = 'all';
 let newsSearchQuery  = '';
-let currentModalType = 'investment';
 let autoTimer        = null;
 let countdownTimer   = null;
 let nextRefreshAt    = null;
@@ -1703,7 +1674,7 @@ function switchTab(tabName) {
   }
   if (tabName === 'law' && document.getElementById('labor-home').hidden && localStorage.getItem('ns_law_mode') === 'labor') setLawMode('labor');
   if (tabName === 'insight') {
-    switchInsightTab(currentInsightTab || 'invest');
+    switchInsightTab(currentInsightTab);
   }
   if (tabName === 'realestate') {
     setTimeout(() => {
@@ -1715,16 +1686,16 @@ function switchTab(tabName) {
   }
 }
 
-let currentInsightTab = 'invest';
+let currentInsightTab = 'scrap';
 function switchInsightTab(type) {
   currentInsightTab = type;
-  ['invest','blog','journal','post'].forEach(t => {
+  ['scrap','journal','post'].forEach(t => {
     document.getElementById(`insight-${t}-panel`).style.display = t === type ? '' : 'none';
     document.getElementById(`insight-tab-${t}`).classList.toggle('active', t === type);
   });
   if (type === 'journal') renderJournal();
   else if (type === 'post') openPost();
-  else autoLoadFromStorage(type);
+  else loadInsights();
 }
 document.querySelectorAll('.tab-btn,.bnav-btn').forEach(btn => {
   btn.addEventListener('click', () => btn.dataset.tab === activeTab() ? window.scrollTo({top: 0, behavior: 'smooth'}) : switchTab(btn.dataset.tab));
@@ -1807,11 +1778,6 @@ function revealPendingStock() {
   setTimeout(() => row.classList.remove('flash'), 2500);
 }
 
-function insightEmptyBox(type) {
-  return stateBox(type === 'invest' ? '아직 저장한 투자 인사이트가 없습니다' : '아직 저장한 블로그 아이디어가 없습니다',
-    '뉴스에서 저장 버튼을 누르거나 직접 써서 모아 보세요.');
-}
-
 function renderInsightCardGh(issue) {
   return `
   <article class="insight-card" onclick="window.open('${escapeHtml(issue.html_url)}','_blank')">
@@ -1822,11 +1788,6 @@ function renderInsightCardGh(issue) {
       <time>${new Date(issue.created_at).toLocaleDateString('ko-KR',{month:'2-digit',day:'2-digit'})}</time>
     </div>
   </article>`;
-}
-
-function editInsight(id, type) {
-  const r = insightRowsCache[type].find(x => x.id === id);
-  if (r) openEditModal(r.id, type, r.title, r.body, r.tags, r.source_url);
 }
 
 function syncThemeButton() {
@@ -3056,16 +3017,12 @@ function storyHtml({lead: item, others}, big, keyword = 'all') {
   const mine    = newsKeywords.filter(k => [item, ...others].some(n => matchesKeyword(n, k)));
   return `
     <article class="story ${big ? 'lead' : ''}">
-      <div class="story-by"><b>${escapeHtml(item.source)}</b>${others.length ? `<button class="by-more" data-show="more" aria-expanded="false" title="같은 소식을 다룬 기사 보기">${also ? `외 ${also}곳` : `관련 ${others.length}건`}</button>` : ''}<span title="${exact}">${pd ? relativeTime(pd) : ''}</span>${mine.length ? `<span class="kw-hit">${mine.map(escapeHtml).join(', ')}</span>` : ''}
-        <button class="story-keep" data-show="save" aria-expanded="false" aria-label="이 기사 저장" title="인사이트로 저장">${icon('keep')}</button></div>
+      <div class="story-by"><b>${escapeHtml(item.source)}</b>${others.length ? `<button class="by-more" aria-expanded="false" title="같은 소식을 다룬 기사 보기">${also ? `외 ${also}곳` : `관련 ${others.length}건`}</button>` : ''}<span title="${exact}">${pd ? relativeTime(pd) : ''}</span>${mine.length ? `<span class="kw-hit">${mine.map(escapeHtml).join(', ')}</span>` : ''}
+        <button class="story-keep" aria-pressed="${keptLinks.has(item.link)}" ${attr} aria-label="스크랩" title="인사이트에 스크랩">${icon('keep')}</button></div>
       <h3><a href="${escapeHtml(item.link)}" target="_blank" rel="noopener">${highlightKeyword(item.title, keyword)}</a></h3>
       ${snippet ? `<p>${snippet}</p>` : ''}
       ${others.length ? `<div class="story-more" hidden>${others.map(n =>
         `<a href="${escapeHtml(n.link)}" target="_blank" rel="noopener"><b>${escapeHtml(n.source)}</b>${escapeHtml(n.title)}</a>`).join('')}</div>` : ''}
-      <div class="story-save" hidden>
-        <button class="btn card-save-btn" data-type="investment" ${attr}>투자 인사이트에 저장</button>
-        <button class="btn card-save-btn" data-type="blog" ${attr}>블로그 아이디어에 저장</button>
-      </div>
       ${stocks.length ? `<div class="story-foot">${stocks.map(s => `<button class="stock-tag" onclick="goToStock('${s.code}')" title="관심 종목에서 보기">${s.name}</button>`).join('')}</div>` : ''}
     </article>`;
 }
@@ -3133,17 +3090,14 @@ function updateTicker() {
   ).join('');
 }
 
-/* ── 뉴스카드 저장버튼 이벤트 위임 ──────────────────────── */
+/* ── 기사 스크랩·관련 기사 펼치기 ──────────────────────── */
 ['news-grid', 'td-news'].forEach(id => document.getElementById(id).addEventListener('click', e => {
-  const btn = e.target.closest('.card-save-btn'), show = e.target.closest('[data-show]'), story = e.target.closest('.story');
-  const flip = (name, open) => {
-    story.querySelector(`.story-${name}`).hidden = !open;
-    story.querySelector(`[data-show="${name}"]`).setAttribute('aria-expanded', open);
-  };
-  if (show) flip(show.dataset.show, show.getAttribute('aria-expanded') !== 'true');
-  if (!btn) return;
-  saveFromCard(btn.dataset.type, btn.dataset.title, btn.dataset.link);
-  flip('save', false);
+  const keep = e.target.closest('.story-keep'), show = e.target.closest('.by-more');
+  if (keep) return toggleKeep(keep);
+  if (!show) return;
+  const open = show.getAttribute('aria-expanded') !== 'true';
+  show.closest('.story').querySelector('.story-more').hidden = !open;
+  show.setAttribute('aria-expanded', open);
 }));
 
 /* ── FILTER EVENTS ───────────────────────────────────────── */
@@ -3347,225 +3301,176 @@ function saveGitHubConfig(owner, repo) {
   lsSetJSON(LS_KEY, cfg);
 }
 
-function autoLoadFromStorage(type) {
-  const c = lsGetJSON(LS_KEY, {})[type];
-  if (getSbCfg()) loadInsightsSb(type);
-  else if (c)     loadInsightsGh(type, c.owner, c.repo);
-  else            document.getElementById(`${type}-grid`).innerHTML = setupBox('Supabase 또는 GitHub 저장소');
+/* ── 스크랩 ──────────────────────────────────────────────── */
+const INSIGHT_KINDS = {blog: '블로그', watch: '관찰', idea: '아이디어'};
+let insightRows = [], insightTag = '', insightsReady = false, editingInsight = null;
+let keptLinks = new Set();
+
+const splitTags = str => [...new Set((str || '').split(',').map(t => t.trim()).filter(Boolean))];
+// 투자·블로그로 나눠 저장하던 때의 분류는 태그로 보여 준다
+const insightTags = r => [...new Set([...(r.type === 'blog' ? ['블로그'] : []), ...(INSIGHT_KINDS[r.label] ? [INSIGHT_KINDS[r.label]] : []), ...splitTags(r.tags)])];
+function insightFields(tags) {
+  const label = Object.keys(INSIGHT_KINDS).find(k => tags.includes(INSIGHT_KINDS[k])) || 'investment';
+  return {type: label === 'blog' ? 'blog' : 'investment', label, tags: tags.join(', ')};
 }
 
-/* ── SUPABASE — 인사이트 불러오기 ────────────────────────── */
-/* ── 인사이트 캐시 & 검색/필터 ──────────────────────────── */
-const insightRowsCache = {invest: [], blog: []};
-const insightTagFilter  = {invest: '', blog: ''};
-
-function renderInsightTagFilters(type, rows) {
-  const tagCount = {};
-  rows.forEach(r => (r.tags || '').split(',').forEach(t => {
-    const tag = t.trim();
-    if (tag) tagCount[tag] = (tagCount[tag] || 0) + 1;
-  }));
-  const tags = Object.entries(tagCount).sort((a,b) => b[1]-a[1]).slice(0, 15).map(([t]) => t);
-  const cur  = insightTagFilter[type];
-  document.getElementById(`${type}-tag-filters`).innerHTML = tags.length ? ['', ...tags].map(t =>
-    `<button class="chip ${t === cur ? 'active' : ''}" data-tag="${escapeHtml(t)}" onclick="setInsightTagFilter('${type}',this.dataset.tag)">${t ? escapeHtml(t) : '전체'}</button>`
-  ).join('') : '';
+function markKept() {
+  keptLinks = new Set(insightRows.map(r => r.source_url).filter(Boolean));
+  document.querySelectorAll('.story-keep').forEach(b => b.setAttribute('aria-pressed', keptLinks.has(decodeURIComponent(b.dataset.link))));
 }
 
-function setInsightTagFilter(type, tag) {
-  insightTagFilter[type] = tag;
-  document.querySelectorAll(`#${type}-tag-filters .chip`).forEach(b => b.classList.toggle('active', b.dataset.tag === tag));
-  filterInsights(type);
+async function insightApi(query = '', opt = {}) {
+  const res = await fetch(`${getSbCfg().url}/rest/v1/insights${query}`, {headers: sbHeaders(), ...opt});
+  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).message || `Supabase ${res.status}`);
+  return res;
 }
 
-function filterInsights(type) {
-  const query   = (document.getElementById(`${type}-search`)?.value || '').toLowerCase().trim();
-  const tagF    = insightTagFilter[type];
-  const sortVal = document.getElementById(`${type}-sort`)?.value || 'newest';
-  const filtered = insightRowsCache[type].filter(r => {
-    const text = ((r.title || '') + ' ' + (r.body || '')).toLowerCase();
-    return (!query || text.includes(query)) &&
-           (!tagF || (r.tags || '').split(',').map(t => t.trim()).includes(tagF));
-  }).sort((a, b) => {
-    if (sortVal === 'oldest') return new Date(a.created_at) - new Date(b.created_at);
-    if (sortVal === 'title')  return (a.title||'').localeCompare(b.title||'', 'ko');
-    return new Date(b.created_at) - new Date(a.created_at);
-  });
-  document.getElementById(`${type}-count`).textContent = filtered.length;
-  document.getElementById(`${type}-grid`).innerHTML = filtered.length
-    ? filtered.map(r => renderInsightCardSb(r, type)).join('')
-    : stateBox(`'${escapeHtml(query || tagF)}'에 해당하는 인사이트가 없습니다`, '검색어나 태그를 바꿔 보세요.');
-}
-
-async function loadInsightsSb(type) {
-  const c = getSbCfg();
-  if (!c) return;
-  const grid = document.getElementById(`${type}-grid`);
-  if (!insightRowsCache[type].length) grid.innerHTML = loadingBox('인사이트를 불러오는 중…');
+async function loadInsights() {
+  const grid = document.getElementById('insight-grid'), gh = lsGetJSON(LS_KEY, {}).invest;
+  if (!getSbCfg()) {
+    if (gh) return loadInsightsGh(gh.owner, gh.repo);
+    grid.innerHTML = setupBox('Supabase 또는 GitHub 저장소');
+    return;
+  }
+  if (!insightRows.length) grid.innerHTML = loadingBox('스크랩을 불러오는 중…');
   try {
-    const res = await fetch(
-      `${c.url}/rest/v1/insights?type=eq.${type === 'invest' ? 'investment' : 'blog'}&order=created_at.desc&limit=50`,
-      { headers: sbHeaders() }
-    );
-    if (!res.ok) throw new Error(`Supabase ${res.status}`);
-    const rows = await res.json();
-    insightRowsCache[type] = rows;
-    if (insightTagFilter[type] && !rows.some(r => (r.tags||'').split(',').map(t=>t.trim()).includes(insightTagFilter[type]))) insightTagFilter[type] = '';
-    document.getElementById(`${type}-count`).textContent = rows.length;
-    if (type === 'invest') renderInvestStatsSb(rows);
-    renderInsightTagFilters(type, rows);
-    if (rows.length) filterInsights(type);
-    else grid.innerHTML = insightEmptyBox(type);
+    insightRows = await (await insightApi('?select=*&order=created_at.desc&limit=500')).json();
+    insightsReady = true;
+    markKept();
+    drawInsights();
   } catch(e) {
-    grid.innerHTML = stateBox(`인사이트를 불러오지 못했습니다 (${escapeHtml(e.message)})`, '설정에서 Supabase URL과 키를 확인해 주세요.', 'err');
+    grid.innerHTML = stateBox(`스크랩을 불러오지 못했습니다 (${escapeHtml(e.message)})`, '설정에서 Supabase URL과 키를 확인해 주세요.', 'err');
   }
 }
 
-function renderInsightCardSb(row, type) {
-  const body = (row.body||'').trim().slice(0, 280);
-  const tags = (row.tags||'').split(',').map(t => t.trim()).filter(Boolean);
+function setInsightTag(tag) {
+  insightTag = tag;
+  drawInsights();
+}
+
+function drawInsights() {
+  const count = {};
+  insightRows.forEach(r => insightTags(r).forEach(t => { count[t] = (count[t] || 0) + 1; }));
+  if (!count[insightTag]) insightTag = '';
+  const top = Object.entries(count).sort((a, b) => b[1] - a[1]).slice(0, 15).map(([t]) => t);
+  if (insightTag && !top.includes(insightTag)) top.push(insightTag);
+  document.getElementById('insight-tags').innerHTML = top.length ? ['', ...top].map(t =>
+    `<button class="chip ${t === insightTag ? 'active' : ''}" data-tag="${escapeHtml(t)}" onclick="setInsightTag(this.dataset.tag)">${t ? escapeHtml(t) : '전체'}</button>`).join('') : '';
+
+  const query = document.getElementById('insight-search').value.toLowerCase().trim(), sort = document.getElementById('insight-sort').value;
+  const rows = insightRows.filter(r => (!query || `${r.title || ''} ${r.body || ''}`.toLowerCase().includes(query)) && (!insightTag || insightTags(r).includes(insightTag)))
+    .sort((a, b) => sort === 'title' ? (a.title || '').localeCompare(b.title || '', 'ko')
+      : (new Date(b.created_at) - new Date(a.created_at)) * (sort === 'oldest' ? -1 : 1));
+  document.getElementById('insight-count').textContent = insightRows.length ? `${rows.length}건` : '';
+  document.getElementById('insight-grid').innerHTML = rows.length ? rows.map(insightCard).join('')
+    : insightRows.length ? stateBox(`'${escapeHtml(query || insightTag)}'에 해당하는 스크랩이 없습니다`, '검색어나 태그를 바꿔 보세요.') : insightEmpty();
+}
+
+const insightEmpty = () => stateBox('아직 스크랩한 글이 없습니다', '뉴스에서 책갈피를 누르거나 직접 써서 모아 보세요.');
+
+function insightCard(row) {
+  const body = (row.body || '').trim().slice(0, 280);
   return `
-  <article class="insight-card" id="ic-${row.id}" onclick="editInsight(${row.id},'${type}')">
+  <article class="insight-card" onclick="openModal(${row.id})">
     <div class="insight-head">
       <h3>${escapeHtml(row.title)}</h3>
-      <button class="btn icon btn-quiet" onclick="event.stopPropagation();editInsight(${row.id},'${type}')" title="편집" aria-label="편집">${icon('edit')}</button>
-      <button class="btn icon btn-quiet btn-danger" onclick="event.stopPropagation();deleteInsight(${row.id},'${type}')" title="삭제" aria-label="삭제">${icon('trash')}</button>
+      <button class="btn icon btn-quiet" onclick="event.stopPropagation();openModal(${row.id})" title="편집" aria-label="편집">${icon('edit')}</button>
+      <button class="btn icon btn-quiet btn-danger" onclick="event.stopPropagation();deleteInsight(${row.id})" title="삭제" aria-label="삭제">${icon('trash')}</button>
     </div>
     ${body ? `<div class="insight-body">${escapeHtml(body)}</div>` : ''}
     <div class="insight-foot">
       ${row.source_url ? `<a class="link" href="${escapeHtml(row.source_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">원문 보기${icon('out')}</a>` : ''}
-      ${tags.map(t => `<span>${escapeHtml(t)}</span>`).join('')}
+      ${insightTags(row).map(t => `<span>${escapeHtml(t)}</span>`).join('')}
       <time>${new Date(row.created_at).toLocaleDateString('ko-KR',{month:'2-digit',day:'2-digit'})}</time>
     </div>
   </article>`;
 }
 
-function renderInvestStatsSb(rows) {
-  document.getElementById('invest-stats').style.display = rows.length ? '' : 'none';
-  document.getElementById('stat-watch').textContent = rows.filter(r => r.label === 'watch').length;
-  document.getElementById('stat-idea').textContent  = rows.filter(r => r.label === 'idea').length;
-  document.getElementById('stat-latest').textContent = rows[0]
-    ? new Date(rows[0].created_at).toLocaleDateString('ko-KR',{month:'2-digit',day:'2-digit'}) : '–';
+async function addInsight(row) {
+  const [saved] = await (await insightApi('', {method: 'POST', body: JSON.stringify(row)})).json();
+  insightRows.unshift(saved);
+  markKept();
+  drawInsights();
 }
 
-/* ── SUPABASE — 인사이트 저장 ────────────────────────────── */
-async function saveInsightSb(payload) {
-  const c = getSbCfg();
-  const res = await fetch(`${c.url}/rest/v1/insights`, {
-    method: 'POST',
-    headers: sbHeaders(),
-    body: JSON.stringify(payload),
-  });
-  if (!res.ok) { const e = await res.json(); throw new Error(e.message || res.status); }
-  return await res.json();
+async function removeInsight(id) {
+  await insightApi(`?id=eq.${id}`, {method: 'DELETE'});
+  insightRows = insightRows.filter(r => r.id !== id);
+  markKept();
+  drawInsights();
 }
 
-/* ── SUPABASE — 인사이트 삭제 ────────────────────────────── */
-async function deleteInsight(id, type) {
-  if (!confirm('이 인사이트를 삭제할까요?')) return;
-  const c = getSbCfg();
+async function deleteInsight(id) {
+  if (!confirm('이 스크랩을 삭제할까요?')) return;
+  try { await removeInsight(id); } catch(e) { showToast('삭제 실패: ' + e.message); }
+}
+
+// 책갈피: 한 번 누르면 저장, 다시 누르면 취소
+async function toggleKeep(btn) {
+  const title = btn.dataset.title, link = decodeURIComponent(btn.dataset.link);
+  if (!getSbCfg()) return openGhIssue(title, `> 원문: ${link}`, 'investment');
+  if (btn.disabled) return;
+  btn.disabled = true;
   try {
-    const res = await fetch(`${c.url}/rest/v1/insights?id=eq.${id}`, {
-      method: 'DELETE',
-      headers: sbHeaders(),
-    });
-    if (!res.ok) throw new Error(res.status);
-    document.getElementById(`ic-${id}`)?.remove();
-    const countId = type === 'invest' ? 'invest-count' : 'blog-count';
-    const cur = parseInt(document.getElementById(countId).textContent || '0');
-    document.getElementById(countId).textContent = Math.max(0, cur - 1);
-  } catch(e) { showToast('삭제 실패: ' + e.message); }
+    if (!insightsReady) await loadInsights();
+    const row = insightRows.find(r => r.source_url === link);
+    if (!row) {
+      btn.setAttribute('aria-pressed', 'true');
+      await addInsight({...insightFields([]), title, body: '', source_url: link});
+      showToast('인사이트에 스크랩했습니다');
+    } else if ((row.body || '').trim() || insightTags(row).length) {
+      showToast('메모나 태그가 있는 스크랩은 인사이트에서 지울 수 있습니다');
+    } else {
+      await removeInsight(row.id);
+      showToast('스크랩을 취소했습니다');
+    }
+  } catch(e) {
+    markKept();
+    showToast('저장 실패: ' + e.message);
+  } finally { btn.disabled = false; }
 }
 
 /* ── GITHUB ISSUES (폴백) ────────────────────────────────── */
-async function loadInsightsGh(type, owner, repo) {
-  const grid = document.getElementById(`${type}-grid`);
+async function loadInsightsGh(owner, repo) {
+  const grid = document.getElementById('insight-grid');
   grid.innerHTML = loadingBox('GitHub Issues를 불러오는 중…');
   try {
-    const label = type === 'invest' ? 'investment' : 'blog';
-    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/issues?labels=${label}&state=open&per_page=50&sort=updated`,
-      {headers:{Accept:'application/vnd.github.v3+json'}});
-    if (!res.ok) { const e = await res.json(); throw new Error(e.message || res.status); }
-    const issues = await res.json();
-    document.getElementById(`${type}-count`).textContent = issues.length;
-    grid.innerHTML = issues.length ? issues.map(renderInsightCardGh).join('') : insightEmptyBox(type);
+    const lists = await Promise.all(['investment', 'blog', 'watch', 'idea'].map(async label => {
+      const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/issues?labels=${label}&state=open&per_page=50&sort=updated`, {headers: {Accept: 'application/vnd.github.v3+json'}});
+      if (!res.ok) { const e = await res.json(); throw new Error(e.message || res.status); }
+      return res.json();
+    }));
+    const issues = [...new Map(lists.flat().map(i => [i.id, i])).values()].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    document.getElementById('insight-count').textContent = issues.length ? `${issues.length}건` : '';
+    grid.innerHTML = issues.length ? issues.map(renderInsightCardGh).join('') : insightEmpty();
   } catch(e) {
     grid.innerHTML = stateBox(`GitHub Issues를 불러오지 못했습니다 (${escapeHtml(e.message)})`, '', 'err');
   }
 }
 
-/* ── 뉴스카드 → 바로 저장 (모달 없이) ───────────────────── */
-async function saveFromCard(type, rawTitle, rawLink) {
-  const title = (rawTitle || '')
-    .replace(/&quot;/g,'"').replace(/&amp;/g,'&')
-    .replace(/&lt;/g,'<').replace(/&gt;/g,'>');
-  const link  = rawLink ? decodeURIComponent(rawLink) : '';
-  const label = type === 'investment' ? 'investment' : 'blog';
-
-  if (!getSbCfg()) {
-    // Supabase 미설정 시 GitHub 폴백
-    const cfg = lsGetJSON(LS_KEY, {});
-    const c   = cfg[type === 'investment' ? 'invest' : 'blog'];
-    if (!c) return showToast('설정에서 Supabase 또는 GitHub를 먼저 연결해 주세요');
-    const body = link ? `> 원문: ${link}` : '';
-    window.open(`https://github.com/${c.owner}/${c.repo}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}&labels=${encodeURIComponent(label)}`, '_blank');
-    return;
-  }
-
-  try {
-    await saveInsightSb({type: label, label, title, body: '', tags: '', source_url: link});
-    // 버튼 피드백
-    showSaveToast(type);
-  } catch(e) { showToast('저장 실패: ' + e.message); }
+function openGhIssue(title, body, label) {
+  const c = lsGetJSON(LS_KEY, {}).invest;
+  if (!c) { showToast('설정에서 Supabase 또는 GitHub를 먼저 연결해 주세요'); return false; }
+  window.open(`https://github.com/${c.owner}/${c.repo}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}&labels=${encodeURIComponent(label)}`, '_blank');
+  return true;
 }
 
-function showSaveToast(type) {
-  showToast(type === 'investment' ? '투자 인사이트에 저장했습니다' : '블로그 인사이트에 저장했습니다');
-}
-
-/* ── 인사이트 카드 편집 모달 ─────────────────────────────── */
-let editingInsightId = null;
-let editingInsightType = null;
-
-function openEditModal(id, type, title, body, tags, sourceUrl) {
-  editingInsightId   = id;
-  editingInsightType = type;
-  document.getElementById('modal-title').textContent = type === 'invest' ? '투자 인사이트 편집' : '블로그 아이디어 편집';
-  document.getElementById('modal-input-label').value = type === 'invest' ? 'investment' : 'blog';
-  document.getElementById('modal-input-title').value = title || '';
-  document.getElementById('modal-input-body').value  = body  || '';
-  document.getElementById('modal-input-tags').value  = tags  || '';
-  document.getElementById('modal-overlay').dataset.sourceUrl  = sourceUrl || '';
-  document.getElementById('modal-overlay').dataset.editMode   = '1';
+/* ── 스크랩 쓰기·편집 ────────────────────────────────────── */
+function openModal(id) {
+  editingInsight = insightRows.find(r => r.id === id) || null;
+  const r = editingInsight, field = name => document.getElementById(`modal-input-${name}`);
+  document.getElementById('modal-title').textContent = r ? '스크랩 편집' : '직접 쓰기';
+  field('title').value = r?.title || '';
+  field('body').value  = r?.body || '';
+  field('tags').value  = r ? insightTags(r).join(', ') : '';
+  document.querySelector('#modal-overlay .btn-submit').textContent = r ? '수정 저장' : '저장';
   showModal('modal-overlay');
-  // 저장 버튼 텍스트 변경
-  document.querySelector('#modal-overlay .btn-submit').textContent = '수정 저장';
-  setTimeout(() => document.getElementById('modal-input-body').focus(), 80);
-}
-
-/* ── MODAL ───────────────────────────────────────────────── */
-function openModal(type) {
-  editingInsightId   = null;
-  editingInsightType = null;
-  currentModalType   = type;
-  delete document.getElementById('modal-overlay').dataset.editMode;
-  document.getElementById('modal-title').textContent = type === 'investment' ? '투자 인사이트 쓰기' : '블로그 아이디어 쓰기';
-  document.getElementById('modal-input-label').value = type === 'investment' ? 'investment' : 'blog';
-  document.getElementById('modal-input-title').value = '';
-  document.getElementById('modal-input-body').value  = '';
-  document.getElementById('modal-input-tags').value  = '';
-  document.querySelector('#modal-overlay .btn-submit').textContent = '저장';
-  showModal('modal-overlay');
-  setTimeout(() => document.getElementById('modal-input-title').focus(), 80);
+  setTimeout(() => field(r ? 'body' : 'title').focus(), 80);
 }
 
 function closeModal() {
   hideModal('modal-overlay');
-  delete document.getElementById('modal-overlay').dataset.sourceUrl;
-  delete document.getElementById('modal-overlay').dataset.editMode;
-  editingInsightId   = null;
-  editingInsightType = null;
-  document.querySelector('#modal-overlay .btn-submit').textContent = '저장';
+  editingInsight = null;
 }
 document.getElementById('modal-overlay').addEventListener('click', e => {
   if (e.target === e.currentTarget) closeModal();
@@ -3576,48 +3481,29 @@ document.getElementById('modal-overlay').addEventListener('keydown', e => {
 });
 
 async function submitInsight() {
-  const title     = document.getElementById('modal-input-title').value.trim();
-  const body      = document.getElementById('modal-input-body').value.trim();
-  const label     = document.getElementById('modal-input-label').value;
-  const tags      = document.getElementById('modal-input-tags').value.trim();
-  const sourceUrl = document.getElementById('modal-overlay').dataset.sourceUrl || '';
-  const isEdit    = document.getElementById('modal-overlay').dataset.editMode === '1';
+  const val = name => document.getElementById(`modal-input-${name}`).value.trim();
+  const title = val('title'), body = val('body'), fields = insightFields(splitTags(val('tags'))), row = editingInsight;
   if (!title) return showToast('제목을 입력하세요.');
 
   const btn = document.querySelector('#modal-overlay .btn-submit');
+  if (btn.disabled) return;
   btn.textContent = '저장 중…'; btn.disabled = true;
-
   try {
-    if (isEdit && editingInsightId && getSbCfg()) {
-      // 수정 — PATCH
-      const c   = getSbCfg();
-      const res = await fetch(`${c.url}/rest/v1/insights?id=eq.${editingInsightId}`, {
-        method: 'PATCH',
-        headers: sbHeaders(),
-        body: JSON.stringify({title, body, tags, source_url: sourceUrl}),
-      });
-      if (!res.ok) throw new Error(res.status);
+    if (!getSbCfg()) {
+      if (openGhIssue(title, body + (fields.tags ? `\n\n**태그:** ${fields.tags}` : ''), fields.label)) closeModal();
+    } else if (row) {
+      await insightApi(`?id=eq.${row.id}`, {method: 'PATCH', body: JSON.stringify({title, body, ...fields})});
+      insightRows = insightRows.map(r => r.id === row.id ? {...r, title, body, ...fields} : r);
+      drawInsights();
       closeModal();
-      autoLoadFromStorage(editingInsightType);
-    } else if (getSbCfg()) {
-      // 신규 저장
-      const type = currentModalType === 'investment' ? 'investment' : 'blog';
-      await saveInsightSb({type, label, title, body, tags, source_url: sourceUrl});
-      closeModal();
-      autoLoadFromStorage(type === 'investment' ? 'invest' : 'blog');
     } else {
-      // GitHub 폴백
-      const cfg = lsGetJSON(LS_KEY, {});
-      const c   = cfg[currentModalType === 'investment' ? 'invest' : 'blog'];
-      if (!c) return showToast('설정에서 Supabase 또는 GitHub 정보를 먼저 저장하세요.');
-      const fullBody = body + (sourceUrl ? `\n\n**원문:** ${sourceUrl}` : '') + (tags ? `\n\n**태그:** ${tags}` : '');
-      window.open(`https://github.com/${c.owner}/${c.repo}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(fullBody)}&labels=${encodeURIComponent(label)}`, '_blank');
+      await addInsight({...fields, title, body, source_url: ''});
       closeModal();
     }
   } catch(e) {
     showToast('저장 실패: ' + e.message);
   } finally {
-    btn.textContent = isEdit ? '수정 저장' : '저장';
+    btn.textContent = row ? '수정 저장' : '저장';
     btn.disabled = false;
   }
 }
@@ -3755,8 +3641,7 @@ function saveAllSettings() {
 
   // 인사이트 탭 열려있으면 갱신
   if (document.getElementById('tab-insight').classList.contains('active')) {
-    autoLoadFromStorage('invest');
-    autoLoadFromStorage('blog');
+    loadInsights();
   }
 
   syncLast = {at: 0, err: ''};
@@ -3964,6 +3849,7 @@ function initApp() {
   scheduleAlertCheck(); // 종목 알림 체크
   renderNewsKeywords();
   loadToday();
+  if (getSbCfg()) loadInsights();   // 스크랩한 기사 표시
   startNav();
   renderPortfolio();     // 포트폴리오 초기 렌더
   renderWatchList();      // 관심 아파트 초기 렌더
