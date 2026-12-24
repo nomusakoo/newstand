@@ -290,9 +290,9 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .gu-scale i{display:block;height:8px;margin-bottom:4px;border-radius:2px;}
 .gu-info{margin-top:10px;font-size:14px;min-height:1.6em;} .gu-info b{font-weight:700;}
 #re-dong-tabs{margin-bottom:12px;}
-.apt{padding:14px 8px;margin:0 -8px;border-bottom:1px solid var(--line);cursor:pointer;}
-.apt:hover{background:var(--sunken);}
-.apt:last-child{border-bottom:0;}
+.apt{padding:14px 8px;margin:0 -8px;border-bottom:1px solid transparent;cursor:pointer;background:linear-gradient(var(--line),var(--line)) 8px 100%/calc(100% - 16px) 1px no-repeat border-box;}
+.apt:hover{background-color:var(--sunken);}
+.apt:last-child{border-bottom:0;background-image:none;}
 .apt-top{display:flex;justify-content:space-between;gap:16px;align-items:baseline;}
 .apt-top .t{font-size:16px;font-weight:700;}
 .apt-top .p{font-weight:700;white-space:nowrap;}
@@ -416,6 +416,10 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .law-chg{font-size:12px;font-weight:650;color:var(--brand);background:var(--brand-soft);border-radius:5px;padding:1px 7px;margin-left:8px;white-space:nowrap;}
 .law-amended{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;margin:16px 0;padding:14px 18px;border-radius:8px;background:var(--brand-soft);}
 #law-compare{scroll-margin-top:0;}
+#law-home{grid-template-rows:auto 1fr;} .law-side{grid-column:2;grid-row:1/3;}
+#law-quick h3{font-size:14px;color:var(--fg-2);margin:20px 0 8px;} #law-quick h3:first-child{margin-top:0;} .law-quick{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;}
+.law-quick button{display:flex;flex-direction:column;gap:2px;min-height:58px;padding:9px 12px;text-align:left;border:1px solid var(--line);border-radius:8px;} .law-quick button:hover{border-color:var(--brand);} .law-quick button:active{opacity:.65;}
+.law-quick b{font-size:15px;font-weight:650;} .law-quick span{font-size:12px;color:var(--fg-3);min-height:18px;} .law-quick i{font-style:normal;margin-left:6px;}
 .law-diff{margin:0 0 32px;padding:20px;border-radius:10px;background:var(--surface);border:1px solid var(--line-2);}
 .law-diff article{padding:18px 0;border-top:1px solid var(--line);} .law-diff h3{font-size:16px;margin-bottom:8px;}
 .law-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;} .law-cols h4{font-size:12px;font-weight:600;color:var(--fg-3);margin-bottom:4px;}
@@ -595,7 +599,8 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
   .td-side,.td-main{grid-column:1;grid-row:auto;} .td-layout{gap:28px;}
   .kw-box{display:flex;flex-wrap:wrap;gap:6px;} #my-keywords:not(:empty){margin:0;} .kw-form .field{width:130px;}
   .mm-board{grid-template-columns:repeat(2,minmax(0,1fr));}
-  .law-doc{grid-template-columns:1fr;gap:16px;}
+  #law-home{grid-template-rows:none;} .law-side{grid-column:1;grid-row:auto;}
+  .law-doc{grid-template-columns:1fr;gap:16px;} .law-quick{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));}
   .law-toc{position:static;max-height:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;}
   .law-toc nav{max-height:50vh;overflow-y:auto;}
   .pf-row{grid-template-columns:minmax(110px,1.3fr) .5fr 1fr 1.1fr 1.1fr 1fr 76px;}
@@ -1063,10 +1068,17 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
         <div class="status" id="law-search-status" role="status"></div>
         <div id="law-search-results"></div>
       </div>
-      <div class="panel" id="law-fav-wrap">
-        <div class="hd"><h2>즐겨찾기</h2><span class="sub" id="law-fav-count"></span></div>
-        <div id="law-fav-list"></div>
+      <div class="stack law-side">
+        <div class="panel" id="law-fav-wrap">
+          <div class="hd"><h2>즐겨찾기</h2><span class="sub" id="law-fav-count"></span></div>
+          <div id="law-fav-list"></div>
+        </div>
+        <div class="panel" id="law-recent-wrap" hidden>
+          <div class="hd"><h2>최근 본 법령</h2><div class="end"><button class="btn btn-quiet" onclick="clearLawRecent()">지우기</button></div></div>
+          <div class="rows" id="law-recent"></div>
+        </div>
       </div>
+      <div class="panel" id="law-quick"></div>
     </div>
     <div class="law-home" id="labor-home" hidden>
       <div class="panel">
@@ -1673,6 +1685,7 @@ function switchTab(tabName) {
     }, 50);
   }
   if (tabName === 'law' && document.getElementById('labor-home').hidden && localStorage.getItem('ns_law_mode') === 'labor') setLawMode('labor');
+  if (tabName === 'law') { renderLawQuick(); renderLawRecent(); loadLawQuick(); }
   if (tabName === 'insight') {
     switchInsightTab(currentInsightTab);
   }
@@ -1682,6 +1695,7 @@ function switchTab(tabName) {
       loadGuMap();
       renderWatchList();
       loadTodayTrades(); // 광진구 자동 로드
+      showHomeGu();
     }, 50);
   }
 }
@@ -4710,6 +4724,7 @@ async function loadLawDetail(l) {
       doc    = renderLawArticles(lawJoList(root));
       reason = extractRevisionReason(root);
       info   = root?.기본정보;
+      if (doc.html) keepLawRecent(l);
     } catch(e) {
       console.warn('[법령 본문 조회]', e.message);
       doc.html = stateBox(`본문을 불러오지 못했습니다 (${escapeHtml(e.message)})`, '위의 법제처 원문 링크에서 볼 수 있습니다.', 'err');
@@ -4845,6 +4860,95 @@ function renderLawFavList() {
   document.getElementById('law-fav-list').innerHTML = lawFavorites.length
     ? `<div class="rows">${lawFavorites.map((f,i) => lawRow(f, i, 'openLawFavorite')).join('')}</div>`
     : stateBox('즐겨찾는 법령이 없습니다', '법령을 열고 즐겨찾기를 누르면 여기에 모입니다.', 'sm');
+}
+
+/* ── 자주 찾는 법령·최근 본 법령 ─────────────────────────── */
+// [법제처 이름, 줄인 이름, 검색어]
+const LAW_QUICK = {
+  '노동': [
+    ['근로기준법'], ['근로기준법 시행령'], ['최저임금법'], ['근로자퇴직급여 보장법', '퇴직급여법'],
+    ['남녀고용평등과 일ㆍ가정 양립 지원에 관한 법률', '남녀고용평등법', '남녀고용평등과'], ['기간제 및 단시간근로자 보호 등에 관한 법률', '기간제법'],
+    ['파견근로자 보호 등에 관한 법률', '파견법'], ['노동조합 및 노동관계조정법', '노동조합법'], ['산업안전보건법'],
+    ['중대재해 처벌 등에 관한 법률', '중대재해처벌법'], ['산업재해보상보험법', '산재보험법'], ['고용보험법'],
+  ],
+  '생활': [['주택임대차보호법'], ['소득세법'], ['국민연금법'], ['국민건강보험법'], ['개인정보 보호법'], ['민법']],
+};
+const LAW_QUICK_KEY = 'law_quick_v1', LAW_RECENT_KEY = 'ns_law_recent', LAW_NEW_DAYS = 90;
+const lawKey = name => String(name || '').replace(/[\sㆍ·・‧]/g, '');
+let lawQuick = {}, lawQuickBusy = false;
+
+async function findLaw(name, query = name) {
+  const list = lawListOf(await lawApi('lawSearch', {target: 'law', query, display: 100}));
+  return list.find(l => lawKey(l.name) === lawKey(name)) || null;
+}
+
+function renderLawQuick() {
+  const since = ymdOf(Date.now() - LAW_NEW_DAYS * 86400000);
+  document.getElementById('law-quick').innerHTML = Object.entries(LAW_QUICK).map(([group, laws]) => `
+    <h3>자주 찾는 ${group} 법령</h3>
+    <div class="law-quick">${laws.map(([name, short]) => {
+      const l = lawQuick[name];
+      return `<button data-name="${name}" title="${name}" onclick="openLawByName(this.dataset.name)"><b>${short || name}</b><span>${l ? `시행 ${fmtLawDate(l.effDate)}` : ''}${l && l.effDate >= since ? '<i class="law-chg">최근</i>' : ''}</span></button>`;
+    }).join('')}</div>`).join('');
+}
+
+const ymdOf = ms => { const d = new Date(ms); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`; };
+
+// 시행일은 하루에 한 번만 확인한다
+async function loadLawQuick() {
+  if (lawQuickBusy || !lawOC() || !getWorkerUrl()) return;
+  const all = Object.values(LAW_QUICK).flat();
+  lawQuick = getTTLCache(LAW_QUICK_KEY, RE_CACHE_TTL_MS) || lawQuick;
+  renderLawQuick();
+  const todo = all.filter(([name]) => !(name in lawQuick));
+  if (!todo.length) return;
+  lawQuickBusy = true;
+  let failed = 0;
+  await eachLimit(todo, 3, async ([name, , query]) => {
+    if (failed >= 3) return;
+    try { lawQuick[name] = await findLaw(name, query); }
+    catch(e) { failed++; console.warn('[자주 찾는 법령]', name, e.message); }
+  });
+  lawQuickBusy = false;
+  if (!failed) setTTLCache(LAW_QUICK_KEY, lawQuick);
+  renderLawQuick();
+}
+
+// 저장해 둔 일련번호는 개정되면 옛 법령을 가리키므로 열 때 현행본을 다시 찾는다
+async function openLawByName(name) {
+  if (!lawOC() || !getWorkerUrl()) return showToast('설정에서 법제처 인증키와 Worker URL을 먼저 등록해 주세요');
+  const known = lawQuick[name], saved = lsGetJSON(LAW_RECENT_KEY, []).find(l => l.name === name);
+  if (known) return showLawDetail({...known});
+  const item = {name, dept: '', effDate: '', promDate: '', kind: '', ...saved};
+  openLawPanel(item, '법령을 불러오는 중…', () => openLawByName(name));
+  const query = Object.values(LAW_QUICK).flat().find(([n]) => n === name)?.[2];
+  let why = '법제처 검색 결과에 없습니다';
+  try {
+    const cur = await findLaw(name, query);
+    if (cur) Object.assign(item, cur);
+  } catch(e) { why = e.message; console.warn('[법령 찾기]', name, e.message); }
+  if (lawCurrentDetail !== item) return;
+  if (item.mst || item.lawId) return loadLawDetail(item);
+  document.getElementById('law-detail-content').innerHTML = stateBox(`법령을 열지 못했습니다 (${escapeHtml(why)})`, '잠시 뒤 다시 열거나 이름으로 검색해 주세요.', 'err');
+}
+
+function keepLawRecent(l) {
+  const {name, mst, lawId, dept, effDate, kind} = l;
+  lsSetJSON(LAW_RECENT_KEY, [{name, mst, lawId, dept, effDate, kind}, ...lsGetJSON(LAW_RECENT_KEY, []).filter(x => x.name !== name)].slice(0, 6));
+  renderLawRecent();
+}
+
+function renderLawRecent() {
+  const list = lsGetJSON(LAW_RECENT_KEY, []);
+  document.getElementById('law-recent-wrap').hidden = !list.length;
+  document.getElementById('law-recent').innerHTML = list.map((l, i) => lawRow(l, i, 'openLawRecent')).join('');
+}
+
+function openLawRecent(i) { openLawByName(lsGetJSON(LAW_RECENT_KEY, [])[i].name); }
+
+function clearLawRecent() {
+  localStorage.removeItem(LAW_RECENT_KEY);
+  renderLawRecent();
 }
 
 /* ── 노동 판례·해석 ─────────────────────────────────────────
@@ -7991,6 +8095,8 @@ function showToast(msg) {
   document.getElementById('re-sort').addEventListener('change', renderAptCards);
 })();
 
+const RE_GU_KEY = 'ns_re_gu', APT_LIST_ROWS = 12;
+let reListGu = null, reListReq = 0;   // 오른쪽 목록에 나온 구
 let reSelectedGu  = null;
 let reCurrentApts = [];
 let reCurrentApt  = null;
@@ -8132,8 +8238,29 @@ function showGuInfo(code) {
   } else el.textContent = guMap.busy ? `자치구별 거래를 불러오는 중 (${done}/${GU_DATA.length})` : done ? '구를 누르면 거래된 아파트가 나옵니다' : '';
 }
 
+// 넓은 화면의 빈 목록을 채운다: 마지막에 본 구 → 관심 아파트가 있는 구 → 최신 실거래의 구
+function showHomeGu() {
+  if (innerWidth <= 1080 || reListGu || !getWorkerUrl() || !reApiKey()) return;
+  const code = [localStorage.getItem(RE_GU_KEY), watchedApts[0]?.guCode, TODAY_GU[0]?.code].find(c => GU_DATA.some(g => g.code === c));
+  const gu = GU_DATA.find(g => g.code === code);
+  if (!gu) return;
+  if (document.getElementById('re-detail-panel').style.display === 'none') {
+    reSelectedGu = {code, name: gu.name};
+    markGu(code);
+  }
+  loadAptList(code, gu.name, document.getElementById('re-year').value, document.getElementById('re-month').value);
+}
+
+function showPrevMonth() {
+  const year = document.getElementById('re-year'), month = document.getElementById('re-month');
+  if (month.value === '01') { year.value = year.value - 1; year.dispatchEvent(new Event('change')); }
+  else month.value = String(month.value - 1).padStart(2, '0');
+  if (month.value) month.dispatchEvent(new Event('change'));
+}
+
 async function selectGu(code, name) {
   reSelectedGu = {code, name};
+  localStorage.setItem(RE_GU_KEY, code);
   markGu(code);
   document.getElementById('re-selected-gu').textContent = name;
   document.getElementById('re-detail-panel').style.display = 'none';
@@ -8145,18 +8272,22 @@ async function selectGu(code, name) {
 }
 
 async function loadAptList(code, guName, year, month) {
-  const panel = document.getElementById('re-apt-list');
+  const panel = document.getElementById('re-apt-list'), req = ++reListReq;
+  reListGu = {code, name: guName};
   document.getElementById('re-panel-title').textContent = `${guName} ${year}년 ${parseInt(month)}월 거래`;
   document.getElementById('re-dong-tabs').innerHTML = '';
   if (!getWorkerUrl()) { panel.innerHTML = setupBox('Worker URL'); return; }
   panel.innerHTML = loadingBox('거래를 불러오는 중…');
   try {
-    reAllTrades = liveTrades(await fetchTradeMonth(code, `${year}${month}`));
+    const trades = liveTrades(await fetchTradeMonth(code, `${year}${month}`));
+    if (req !== reListReq) return;
+    reAllTrades = trades;
     reCurrentDong = 'all';
     if (reAllTrades.length) buildDongTabs();
     groupAndRender();
   } catch(e) {
     console.error('[loadAptList]', e);
+    if (req !== reListReq) return;
     panel.innerHTML = stateBox(`거래를 불러오지 못했습니다 (${escapeHtml(e.message)})`, '잠시 뒤 다시 시도해 주세요.', 'err');
   }
 }
@@ -8195,11 +8326,12 @@ function renderAptCards() {
     if (sort==='name_asc')   return a.name.localeCompare(b.name,'ko');
     return top(b)-top(a);
   });
-  if (!reCurrentApts.length) { panel.innerHTML = stateBox('이 달에 신고된 거래가 없습니다', '다른 달을 골라 보세요.'); return; }
+  if (!reCurrentApts.length) { panel.innerHTML = stateBox('이 달에 신고된 거래가 없습니다', '신고는 계약 뒤 30일 안에 하므로 월초에는 비어 있을 수 있습니다.', '',
+    document.getElementById('re-year').value > '2020' ? '<button class="btn" onclick="showPrevMonth()">지난달 거래 보기</button>' : ''); return; }
   panel.innerHTML = reCurrentApts.map((apt,i) => {
     const prices = apt.trades.map(t=>t.amount), n = prices.length;
     const sorted = [...apt.trades].sort((a,b)=>b.dealDate.localeCompare(a.dealDate));
-    return `<div class="apt" role="button" tabindex="0" onclick="openAptDetail(${i})">
+    return `<div class="apt" role="button" tabindex="0" onclick="openAptDetail(${i})" ${i >= APT_LIST_ROWS ? 'hidden' : ''}>
       <div class="apt-top"><span class="t">${apt.name}</span><span class="p">${n > 1 ? '최고 ' : ''}${fmtPrice(Math.max(...prices))}</span></div>
       <div class="apt-meta facts"><span>${apt.addr || apt.dong}</span><span>${apt.built||'?'}년 준공</span>${n > 1 ? `<span>평균 ${fmtPrice(avgPrice(prices))}</span><span>최저 ${fmtPrice(Math.min(...prices))}</span>` : ''}</div>
       <div class="apt-trades">${sorted.slice(0, APT_CARD_TRADES).map(t => `
@@ -8207,7 +8339,12 @@ function renderAptCards() {
         ${n > APT_CARD_TRADES ? `<span class="note">외 ${n - APT_CARD_TRADES}건</span>` : ''}
       </div>
     </div>`;
-  }).join('');
+  }).join('') + (reCurrentApts.length > APT_LIST_ROWS ? `<button class="btn add-group" style="border-style:solid" onclick="showAllApts(this)">아파트 ${reCurrentApts.length}곳 모두 보기</button>` : '');
+}
+
+function showAllApts(btn) {
+  document.querySelectorAll('#re-apt-list .apt[hidden]').forEach(a => a.hidden = false);
+  btn.remove();
 }
 
 function fmtPrice(manwon) {
@@ -8223,6 +8360,10 @@ function openAptDetail(idx) { if (reCurrentApts[idx]) showAptDetail(reCurrentApt
 function closeReDetail() {
   document.getElementById('re-detail-panel').style.display = 'none';
   document.getElementById('re-list-panel').style.display   = 'block';
+  if (reListGu && reListGu.code !== reSelectedGu?.code) {   // 다른 구의 아파트를 보고 왔으면 목록의 구로 되돌린다
+    reSelectedGu = {...reListGu};
+    markGu(reListGu.code);
+  }
   if (reReturnScroll != null) window.scrollTo(0, reReturnScroll);
   reReturnScroll = null;
   navClose('realestate');
