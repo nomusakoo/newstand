@@ -244,7 +244,8 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .news-grid>.state{grid-column:1/-1;}
 .radio{padding:2px 0 16px;} .radio-shows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
 .radio-shows button{display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:58px;text-align:left;border:1px solid var(--line-2);border-radius:9px;background:var(--surface);} .radio-shows button:hover,.radio-shows .active{border-color:var(--brand);} .radio-shows .i{width:24px;height:24px;flex-shrink:0;color:var(--brand);}
-.radio-shows span{min-width:0;} .radio-shows b{display:block;font-size:15px;font-weight:650;} .radio-shows small{display:block;font-size:13px;color:var(--fg-3);}
+.td-radio-now{display:flex;justify-content:space-between;gap:16px;margin-top:10px;font-size:14px;color:var(--fg-2);} .td-radio-now b{color:var(--fg);margin-right:4px;} #td-radio-time{flex-shrink:0;color:var(--fg-3);font-variant-numeric:tabular-nums;} #td-radio{padding-bottom:28px;}
+.radio-shows span{min-width:0;} .radio-shows i{font-style:normal;} .radio-shows b{display:block;font-size:15px;font-weight:650;} .radio-shows small{display:block;font-size:13px;color:var(--fg-3);}
 .radio-now{display:flex;align-items:center;gap:10px 18px;margin-top:10px;font-size:14px;color:var(--fg-2);} .radio-now p{flex:1;min-width:0;} .radio-now b{color:var(--fg);margin-right:4px;} .radio-now audio{width:min(420px,50%);height:40px;} [data-theme="light"] .radio-now audio{color-scheme:light;}
 .cloud{padding:4px 0 16px;} .cloud summary{display:flex;align-items:center;gap:12px;cursor:pointer;font-size:14px;font-weight:650;min-height:32px;list-style:none;} .cloud summary::-webkit-details-marker{display:none;}
 .cloud summary::before{content:'';width:7px;height:7px;border-right:2px solid var(--fg-3);border-bottom:2px solid var(--fg-3);transform:rotate(-45deg);} .cloud[open] summary::before{transform:rotate(45deg) translate(-2px,-2px);}
@@ -609,7 +610,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
   #finance-items{gap:18px;} #finance-updated{display:none;}
   .news-grid{grid-template-columns:1fr;}
   .story.lead h3{font-size:24px;line-height:1.35;} .story.lead p{font-size:15px;}
-  .radio-shows{grid-template-columns:minmax(0,1fr);gap:8px;} .radio-now{flex-direction:column;align-items:stretch;} .radio-now audio{width:100%;}
+  .radio-shows{grid-template-columns:minmax(0,1fr);gap:8px;} #td-radio .radio-shows{grid-template-columns:repeat(3,minmax(0,1fr));} #td-radio .radio-shows button{flex-direction:column;align-items:flex-start;gap:6px;padding:10px;} #td-radio .radio-shows b{font-size:14px;} #td-radio .radio-shows small{font-size:12px;} #td-radio .radio-shows i{display:none;} #td-radio{padding-bottom:4px;} .radio-now{flex-direction:column;align-items:stretch;} .radio-now audio{width:100%;}
   .cloud-words button:nth-child(n+17):not(.active){display:none;} .story{padding:16px 0 10px;} .eng-story{grid-template-columns:minmax(0,1fr);}
   .card-save-btn{min-height:38px;}
   .insight-grid{grid-template-columns:1fr;}
@@ -720,6 +721,11 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 <!-- 오늘 -->
 <section class="tab-panel active" id="tab-today">
   <div class="hd"><h1 id="td-date">오늘</h1><div class="end"><button class="btn icon" id="td-refresh" onclick="loadToday(true)" title="새로고침" aria-label="오늘 화면 새로고침"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></button></div></div>
+  <section class="radio" id="td-radio" aria-label="영어 라디오" hidden>
+    <div class="hd"><h2>영어 라디오</h2><div class="end"><button class="link" onclick="switchTab('news');setNewsLang('en')">영어 뉴스</button></div></div>
+    <div class="radio-shows"></div>
+    <p class="td-radio-now" hidden><span class="radio-title" aria-live="polite"></span><span id="td-radio-time"></span></p>
+  </section>
   <div class="td-layout">
     <div class="td-side stack">
       <div class="panel" id="td-checks" hidden><div class="hd"><h2>새로 확인할 것</h2></div><div class="rows" id="td-checks-list"></div></div>
@@ -780,8 +786,8 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
       </div>
       <details class="cloud" id="news-cloud" hidden></details>
       <section class="radio" id="eng-radio" aria-label="영어 라디오" hidden>
-        <div class="radio-shows" id="radio-shows"></div>
-        <div class="radio-now" id="radio-now" hidden><p id="radio-title" aria-live="polite"></p><audio id="radio-audio" controls preload="none"></audio></div>
+        <div class="radio-shows"></div>
+        <div class="radio-now" id="radio-now" hidden><p class="radio-title" aria-live="polite"></p><audio id="radio-audio" controls preload="none"></audio></div>
       </section>
       <div class="news-grid" id="news-grid">
         <div class="state"><div class="spinner"></div><p>뉴스를 불러오는 중…</p></div>
@@ -2341,18 +2347,22 @@ async function _fetchAndUpdate(forceRefresh = false) {
 
 /* ── 영어 라디오 (NPR 공개 팟캐스트) ───────────────────────── */
 const RADIO_SHOWS = [
-  {id: 500005, name: 'NPR News Now',  about: '매시간 새 뉴스'},
-  {id: 510318, name: 'Up First',      about: '아침 주요 뉴스'},
-  {id: 510325, name: 'The Indicator', about: '짧은 경제 이야기'},
+  {id: 500005, name: 'NPR News Now',  about: '매시간 새 뉴스', ttl: 15},
+  {id: 510318, name: 'Up First',      about: '아침 주요 뉴스', ttl: 180},
+  {id: 510325, name: 'The Indicator', about: '짧은 경제 이야기', ttl: 180},
 ];
-const RADIO_KEY = 'ns_eng_radio', RADIO_TTL = 15 * 60000;
-let radioEps = lsGetJSON(RADIO_KEY, {}), radioOn = 0;
+const RADIO_KEY = 'ns_eng_radio';   // ttl(분): 뒤의 두 방송은 목록 파일이 커서 드물게 확인한다
+let radioEps = lsGetJSON(RADIO_KEY, {}), radioOn = 0, radioText = '', radioJob = null;
 const radioAudio = document.getElementById('radio-audio');
 
-async function loadRadio(force = false) {
+function loadRadio(force = false) {
   drawRadio();
-  await Promise.all(RADIO_SHOWS.map(async ({id}) => {
-    if (!force && Date.now() - (radioEps[id]?.t || 0) < RADIO_TTL) return;
+  return radioJob ||= fetchRadio(force).finally(() => { radioJob = null; });
+}
+
+async function fetchRadio(force) {
+  await Promise.all(RADIO_SHOWS.map(async ({id, ttl}) => {
+    if (!force && Date.now() - (radioEps[id]?.t || 0) < ttl * 60000) return;
     try {
       const xml = await fetchPage(`https://feeds.npr.org/${id}/podcast.xml`), end = xml.indexOf('</item>');
       if (end < 0) return;
@@ -2372,11 +2382,25 @@ async function loadRadio(force = false) {
 function drawRadio() {
   const list = RADIO_SHOWS.filter(x => radioEps[x.id]);
   document.getElementById('eng-radio').hidden = newsLang !== 'en' || !list.length;
-  document.getElementById('radio-shows').innerHTML = list.map(({id, name, about}) => {
+  document.getElementById('td-radio').hidden = !list.length;
+  document.getElementById('radio-now').hidden = document.querySelector('.td-radio-now').hidden = !radioOn;
+  document.querySelectorAll('.radio-title').forEach(el => { if (el.innerHTML !== radioText) el.innerHTML = radioText; });
+  const html = list.map(({id, name, about}) => {
     const e = radioEps[id], at = new Date(e.at), on = radioOn === id && !radioAudio.paused;
     return `<button class="${radioOn === id ? 'active' : ''}" onclick="playRadio(${id})" aria-label="${name} ${on ? '멈추기' : '듣기'}">${icon(on ? 'pause' : 'play')}
-      <span><b>${name}</b><small>${about}${e.sec ? ` · ${Math.round(e.sec / 60)}분` : ''}${isNaN(at) ? '' : ` · ${relativeTime(at)}`}</small></span></button>`;
+      <span><b>${name}</b><small><i>${about} · </i>${[e.sec && `${Math.round(e.sec / 60)}분`, !isNaN(at) && relativeTime(at)].filter(Boolean).join(' · ')}</small></span></button>`;
   }).join('');
+  document.querySelectorAll('.radio-shows').forEach(el => {
+    const at = [...el.children].indexOf(document.activeElement);
+    el.innerHTML = html;
+    el.children[at]?.focus();   // 다시 그려도 키보드 위치를 지킨다
+  });
+}
+
+const clock = sec => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
+function drawRadioTime() {
+  const {currentTime: t, duration: d} = radioAudio;
+  document.getElementById('td-radio-time').textContent = radioOn && !radioAudio.error ? clock(t) + (isFinite(d) ? ` / ${clock(d)}` : '') : '';
 }
 
 function playRadio(id) {
@@ -2386,11 +2410,11 @@ function playRadio(id) {
   if (radioOn !== id || radioAudio.error || radioAudio.src !== e.url) {
     radioOn = id;
     radioAudio.src = e.url;
-    document.getElementById('radio-now').hidden = false;
-    document.getElementById('radio-title').innerHTML = `<b>${show.name}</b> <span lang="en">${escapeHtml(e.title)}</span>`;
+    radioText = `<b>${show.name}</b> <span lang="en">${escapeHtml(e.title)}</span>`;
     if ('mediaSession' in navigator && window.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({title: e.title, artist: show.name});
   }
   radioAudio.defaultPlaybackRate = radioAudio.playbackRate = engRate();
+  drawRadio();
   radioAudio.play().catch(() => {});   // 실패는 error 이벤트에서 알린다
 }
 
@@ -2398,9 +2422,11 @@ function playRadio(id) {
 radioAudio.addEventListener('play', () => window.speechSynthesis?.cancel());
 radioAudio.addEventListener('error', () => {
   if (!radioOn) return;
+  radioText = `지금은 재생할 수 없습니다. <a class="link" href="https://www.npr.org/podcasts/${radioOn}" target="_blank" rel="noopener">NPR에서 듣기</a>`;
   drawRadio();
-  document.getElementById('radio-title').innerHTML = `지금은 재생할 수 없습니다. <a class="link" href="https://www.npr.org/podcasts/${radioOn}" target="_blank" rel="noopener">NPR에서 듣기</a>`;
+  drawRadioTime();
 });
+['timeupdate', 'loadedmetadata', 'emptied'].forEach(ev => radioAudio.addEventListener(ev, drawRadioTime));
 
 /* ── 영어 뉴스 ───────────────────────────────────────────── */
 let newsLang = 'ko', engNews = [], engAll = [], engReq = 0, vocabMap = null, engShown = [];
@@ -7598,6 +7624,7 @@ async function loadToday(force = false) {
   btn.classList.add('spinning');
   if (force) chart60Cache.clear();
   renderToday();
+  loadRadio();
   await Promise.allSettled([
     getWorkerUrl() && eachLimit(TODAY_MARKET.map(m => m.sym), 6, loadMarketSymbol).then(renderToday),
     fetchPortfolioPrices(),
