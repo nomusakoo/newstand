@@ -3889,13 +3889,14 @@ function extractRevisionReason(root) {
 async function loadLawHistory(l) {
   const listEl = document.getElementById('law-history-list');
   if (!lawOC() || !getWorkerUrl() || !l.name) { listEl.textContent = '이력을 조회할 수 없습니다.'; return; }
-  const load = async target => lawListOf(await lawApi('lawSearch', {target, query: l.name, display: 100}))
-    .filter(v => v.name === l.name && v.effDate);
+  const bare = id => String(id || '').replace(/^0+/, '');
+  const same = v => v.effDate && (l.lawId ? bare(v.lawId) === bare(l.lawId) : v.name === l.name);
+  const load = async params => lawListOf(await lawApi('lawSearch', {display: 100, ...params})).filter(same);
   let versions = [];
   try {
-    // eflaw는 지난 시행본과 시행 예정까지, law는 현행만 준다
-    versions = await load('eflaw').catch(() => []);
-    if (!versions.length) versions = await load('law');
+    // eflaw는 법령ID와 nw(1 연혁, 2 시행예정, 3 현행)로 전체 시행본을 준다. law는 현행만 준다
+    if (l.lawId) versions = await load({target: 'eflaw', LID: l.lawId, nw: '1,2,3', sort: 'ddes'}).catch(() => []);
+    if (!versions.length) versions = await load({target: 'law', query: l.name});
   } catch(e) {
     console.warn('[법령 이력 조회]', e.message);
     if (listEl.isConnected) listEl.textContent = `이력을 불러오지 못했습니다 (${e.message}).`;
