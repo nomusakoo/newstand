@@ -1965,6 +1965,26 @@ const NEWS_NOISE = [
 ];
 const isNoiseNews = title => NEWS_NOISE.some(re => re.test(title));
 
+// 스포츠·연예. 주소와 분류로 먼저 가리고, 둘 다 없으면 제목으로 본다. 제목으로 볼 때는 경제·노동 기사를 남긴다
+const FUN_HOST  = /^(?:www\.)?(?:sports?|star|starin|entertain|enter)[.\d-]/i;
+const FUN_PATH  = /\/(?:k?-?sports?|entertainments?|entertain|enter|star|baseball|soccer|golf)(?:[\/_-]|$)/i;
+const FUN_CAT   = /^(?:스포츠|연예|엔터테인먼트|방송.?연예|야구|축구|골프|농구|배구|sports?$|entertainments?$)/i;
+const FUN_TITLE = new RegExp([
+  '프로야구|프로축구|프로농구|프로배구|KBO|KBL|WKBL|K리그|V리그|프리미어리그|\\bEPL\\b|챔피언스리그|\\bUCL\\b|분데스리가|라리가|메이저리그|\\bMLB\\b|\\bNBA\\b|K?LPGA|\\bPGA\\b|KPGA',
+  '홈런|끝내기|결승골|멀티골|해트트릭|선제골|(?:\\d|멀티|적시|결승)\\s?안타|선발승|완봉승|평균자책|포스트시즌|한국시리즈|월드시리즈|스토브리그|태극전사|금메달|은메달|동메달',
+  '손흥민|이강인|김민재|황희찬|오타니|이정후|김하성|류현진|안세영',
+  '아이돌|걸그룹|보이그룹|팬미팅|신곡|미니앨범|정규앨범|정규 ?\\d+집|뮤직비디오|빌보드|음원차트|시청률|예능|박스오피스|열애|결별설|레드카펫|드라마(?!틱)|배우 [가-힣]{2,4}|가수 [가-힣]{2,4}|개그맨|개그우먼|BTS|방탄소년단|블랙핑크|뉴진스|에스파',
+].join('|'), 'i');
+const FUN_KEEP  = /주가|주식|증시|코스피|코스닥|실적|매출|영업익|영업이익|상장|시총|투자|인수|합병|수출|관세|금리|물가|부동산|아파트|노조|노동|근로|임금|최저임금|파업|해고|산재|퇴직금|프리랜서|고용|갑질|괴롭힘|공정위|과징금|세무조사|탈세|국세청|예산|법안|개정안|대법|헌재/;
+
+function isFunNews(title, link, cats = []) {
+  let u = null;
+  try { u = new URL(link); } catch(e) {}
+  if (u && (FUN_HOST.test(u.hostname) || FUN_PATH.test(u.pathname))) return true;
+  if (cats.some(c => FUN_CAT.test(c.trim()))) return true;
+  return FUN_TITLE.test(title) && !FUN_KEEP.test(title);
+}
+
 function parseXmlItems(xml) {
   const doc   = new DOMParser().parseFromString(xml, 'text/xml');
   // RSS 2.0: <item>, Atom: <entry>
@@ -1973,7 +1993,9 @@ function parseXmlItems(xml) {
   // 거른 만큼 다음 기사가 올라오도록 자르기 전에 거른다
   return items.filter(it => {
     const title = plainText(it.querySelector('title')?.textContent || '');
-    return title && !title.includes('\ufffd') && !isNoiseNews(title);
+    const linkEl = it.querySelector('link'), link = linkEl?.getAttribute('href') || linkEl?.textContent.trim() || '';
+    return title && !title.includes('\ufffd') && !isNoiseNews(title)
+      && !isFunNews(title, link, [...it.querySelectorAll('category')].map(c => c.textContent));
   }).slice(0, 36).map(it => {
     const g  = tag => it.querySelector(tag)?.textContent?.trim() || '';
     const cd = it.querySelector('encoded') || it.querySelector('*|encoded');
