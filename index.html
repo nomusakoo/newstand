@@ -47,6 +47,7 @@ if (localStorage.getItem('newsstand_theme') === 'light') document.documentElemen
 }
 
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{overflow-x:clip;}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--head-h) + 16px);}
 body{
   background:var(--bg);color:var(--fg);font-family:var(--font);font-size:14px;line-height:1.55;
@@ -141,11 +142,12 @@ main{max-width:1440px;margin:0 auto;padding:24px var(--gutter);}
 .btn-danger{color:var(--danger);}
 .btn-danger:hover{color:var(--danger);background:var(--up-soft);}
 .btn-quiet{border-color:transparent;background:transparent;}
-.btn:disabled{opacity:.45;cursor:default;}
+.btn:disabled{opacity:.45;cursor:not-allowed;}
+.btn:active:not(:disabled),.chip:active,.seg button:active,.jump button:active,.bnav-btn:active,.src-list button:active,.row:active{opacity:.65;}
 .btn.icon{width:34px;padding:0;}
 .btn.on{color:var(--warn);background:var(--warn-soft);border-color:transparent;}
 .btn.on .i{fill:currentColor;}
-.link{color:var(--brand);font-weight:600;}
+.link{color:var(--brand);font-weight:600;position:relative;} .link::after{content:'';position:absolute;inset:-9px -6px;}
 .link:hover{text-decoration:underline;}
 .link .i{width:14px;height:14px;vertical-align:-2px;margin-left:3px;}
 .field{
@@ -190,9 +192,10 @@ select.field{width:auto;min-height:34px;padding:4px 8px;font-size:13px;}
 
 /* ── 행 목록 (실거래·법령·검색 결과) ── */
 .rows{border-top:1px solid var(--line);}
-.row{display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:baseline;padding:12px 8px;margin:0 -8px;border-bottom:1px solid var(--line);cursor:pointer;}
-.row:hover{background:var(--sunken);}
-.row:last-child{border-bottom:0;}
+.row{display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:baseline;padding:12px 8px;margin:0 -8px;border-bottom:1px solid transparent;cursor:pointer;
+  background:linear-gradient(var(--line),var(--line)) 8px 100%/calc(100% - 16px) 1px no-repeat border-box;}   /* 선은 제목 줄과 맞추고, 눌리는 영역만 넓힌다 */
+.row:hover{background-color:var(--sunken);}
+.row:last-child{border-bottom:0;background-image:none;}
 .row .t{font-size:15px;font-weight:650;}
 .row .p{font-size:15px;font-weight:700;text-align:right;white-space:nowrap;}
 .row .m{font-size:13px;color:var(--fg-2);}
@@ -222,9 +225,10 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
   position:sticky;top:calc(var(--head-h) + 24px);max-height:calc(100vh - var(--head-h) - 48px);overflow-y:auto;
   overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent;
 }
+.news-layout>*{min-width:0;}
 .news-rail{margin:-4px -8px 0 -14px;padding:4px 8px 0 14px;}
 .news-rail h2{font-size:13px;color:var(--fg-3);font-weight:600;margin:20px 0 6px;letter-spacing:0;}
-.src-list{display:grid;} .press-toggle{display:none;} .by-more{color:var(--brand);font-weight:600;}
+.src-list{display:grid;} .filter-toggle,.filter-now{display:none;}
 .src-list .src-group{display:block;margin:12px 0 2px -10px;padding:2px 10px;font-size:12px;font-weight:600;color:var(--fg-3);} .src-list button.src-group:hover{color:var(--brand);background:none;}
 .src-list .src-manage{margin-top:12px;font-size:13px;color:var(--fg-3);} .src-list .off{color:var(--fg-3);text-decoration:line-through;} .src-list .off small{text-decoration:none;}
 .src-list button{text-align:left;padding:5px 10px;margin-left:-10px;border-radius:6px;font-size:14px;color:var(--fg-2);}
@@ -254,18 +258,19 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .cloud button small{font-size:12px;font-weight:400;color:var(--fg-3);} .cloud-words button:hover,.cloud-near button:hover{background:var(--sunken);color:var(--fg);} .cloud .up{color:var(--brand);} .cloud .cloud-words .active{background:var(--brand-soft);color:var(--brand);}
 .cloud-pick{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:10px;padding:8px 14px;background:var(--sunken);border-radius:8px;font-size:14px;color:var(--fg-2);} .cloud-pick b{color:var(--fg);} .cloud-near{display:flex;flex-wrap:wrap;} .cloud-pick .end{margin-left:auto;display:flex;gap:14px;}
 .story{padding:18px 0 14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px;min-width:0;}
-.story-by{font-size:13px;color:var(--fg-3);display:flex;gap:8px;}
+.story-by{font-size:13px;color:var(--fg-3);display:flex;align-items:center;gap:8px;min-height:24px;}
+.by-more{position:relative;color:var(--brand);font-weight:600;} .by-more:hover{text-decoration:underline;text-underline-offset:3px;} .story-keep{position:relative;margin-left:auto;display:grid;place-items:center;width:28px;height:24px;border-radius:6px;color:var(--fg-3);} .story-keep .i{width:17px;height:17px;} .story-keep:hover,.story-keep[aria-expanded=true]{color:var(--brand);background:var(--brand-soft);}
+.by-more::after,.story-keep::after,.stock-tag::after,.grp-fold::after{content:'';position:absolute;inset:-10px -6px;}
 .story-by b{color:var(--fg-2);font-weight:600;}
 .story h3{font-size:17px;line-height:1.42;font-weight:650;}
+.story h3 a{position:relative;} .story h3 a::after{content:'';position:absolute;inset:-6px 0;}
 .story h3 a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;}
 .story h3 a:visited{color:var(--fg-3);}
 .story p{color:var(--fg-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
 .story-foot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:auto;}
-.stock-tag{font-size:13px;font-weight:600;color:var(--brand);}
+.stock-tag{position:relative;font-size:13px;font-weight:600;color:var(--brand);}
 .stock-tag:hover{text-decoration:underline;}
-.story-save{margin-left:auto;display:flex;margin-right:-8px;}
-.card-save-btn{min-height:30px;padding:0 8px;border-radius:6px;font-size:13px;color:var(--fg-3);}
-.card-save-btn:hover{color:var(--brand);background:var(--brand-soft);}
+.story-save:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;padding:4px 0;}
 .story.lead{grid-column:1/-1;padding:24px 0 20px;}
 .story.lead h3{font-size:32px;line-height:1.28;font-weight:750;letter-spacing:-.025em;max-width:26em;}
 .story.lead p{font-size:16px;line-height:1.65;max-width:46em;}
@@ -352,10 +357,16 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .top3-line b{font-size:15px;}
 .top3-sig{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;}
 
+/* ── 주식: 바로가기 ── */
+#tab-stock{--jump-h:52px;} #tab-stock>.panel{scroll-margin-top:calc(var(--jump-h) - 12px);}
+.jump{position:sticky;top:var(--head-h);z-index:6;display:flex;gap:4px;height:var(--jump-h);align-items:center;margin:-20px calc(var(--gutter)*-1) 0;padding:0 var(--gutter);background:var(--bg);}
+.jump button{min-height:36px;padding:0 14px;border-radius:7px;font-size:14px;font-weight:600;color:var(--fg-2);} .jump button:hover{background:var(--sunken);color:var(--fg);} .jump .active{color:var(--brand);background:var(--brand-soft);}
+#tab-stock>.jump+*{margin-top:4px;}
+
 /* ── 주식: 종목 표 ── */
 .stock-tbl{width:100%;border-collapse:collapse;font-size:13px;}
 .stock-tbl thead th{
-  position:sticky;top:var(--head-h);z-index:5;background:var(--surface);box-shadow:inset 0 -1px var(--line-2);
+  position:sticky;top:calc(var(--head-h) + var(--jump-h));z-index:5;background:var(--surface);box-shadow:inset 0 -1px var(--line-2);
   font-size:12px;font-weight:600;color:var(--fg-3);padding:10px 8px;text-align:right;white-space:nowrap;
 }
 .stock-tbl th:first-child,.stock-tbl td:first-child{text-align:left;padding-left:0;}
@@ -372,7 +383,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .stock-tbl .n{color:var(--fg-2);margin-right:6px;}
 .grp td{padding:20px 0 8px!important;border-bottom:1px solid var(--line-2)!important;}
 .grp-in{display:flex;align-items:center;gap:8px;}
-.grp-fold{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:700;}
+.grp-fold{position:relative;display:flex;align-items:center;gap:6px;font-size:15px;font-weight:700;}
 .grp-fold .i{width:16px;height:16px;transition:rotate .15s;color:var(--fg-3);}
 .grp-fold[aria-expanded="true"] .i{rotate:90deg;}
 .grp-in .sub{font-size:13px;color:var(--fg-3);}
@@ -398,14 +409,14 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 #labor-list .btn.more{width:100%;margin-top:12px;min-height:40px;}
 .facts a{white-space:nowrap;}
 .labor-text{font-size:16px;line-height:1.8;}
-.labor-text section,.labor-text details{padding:20px 0;border-bottom:1px solid var(--line);scroll-margin-top:calc(var(--head-h) + 8px);}
+.labor-text section,.labor-text details{padding:20px 0;border-bottom:1px solid var(--line);scroll-margin-top:0;}
 .labor-text h2,.labor-text summary{font-size:17px;font-weight:700;margin-bottom:6px;} .labor-text summary{cursor:pointer;}
 .labor-text p{white-space:pre-line;overflow-wrap:anywhere;}
 
 /* ── 법령 개정 비교 ── */
 .law-chg{font-size:12px;font-weight:650;color:var(--brand);background:var(--brand-soft);border-radius:5px;padding:1px 7px;margin-left:8px;white-space:nowrap;}
 .law-amended{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;margin:16px 0;padding:14px 18px;border-radius:8px;background:var(--brand-soft);}
-#law-compare{scroll-margin-top:calc(var(--head-h) + 16px);}
+#law-compare{scroll-margin-top:0;}
 .law-diff{margin:0 0 32px;padding:20px;border-radius:10px;background:var(--surface);border:1px solid var(--line-2);}
 .law-diff article{padding:18px 0;border-top:1px solid var(--line);} .law-diff h3{font-size:16px;margin-bottom:8px;}
 .law-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;} .law-cols h4{font-size:12px;font-weight:600;color:var(--fg-3);margin-bottom:4px;}
@@ -420,11 +431,11 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .td-lines div:last-child{border-bottom:0;padding-bottom:0;} .td-lines span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .td-lines b,.td-lines span:last-child{text-align:right;white-space:nowrap;} .td-lines .pbar{height:12px;}
 .td-mk,.mb-row.td-mk{grid-template-columns:minmax(0,1fr) 50px 76px 62px 62px;} .td-mk.head span:first-child{text-align:left;} .td-mk.head{display:grid;gap:8px;font-size:12px;color:var(--fg-3);padding-bottom:6px;text-align:right;}
 /* ── 뉴스 묶음·내 키워드 ── */
-.story-more{font-size:13px;} .story-more summary{color:var(--fg-3);cursor:pointer;width:fit-content;} .story-more summary:hover{color:var(--fg);}
+.story-more{font-size:13px;}
 .story-more a{display:block;padding:5px 0;color:var(--fg-2);} .story-more a:hover{text-decoration:underline;text-underline-offset:3px;} .story-more b{font-weight:600;color:var(--fg-3);margin-right:8px;}
 .kw-hit{color:var(--brand);font-weight:600;}
 .kw{display:inline-flex;align-items:center;padding:0;} .kw button{min-height:28px;padding:0 4px 0 11px;color:inherit;font-weight:inherit;} .kw button+button{padding:0 8px 0 4px;color:var(--fg-3);} .kw .i{width:12px;height:12px;}
-.kw-form{display:flex;gap:6px;} .kw-form .field{min-height:32px;padding:4px 10px;font-size:13px;min-width:0;} .kw-form .btn{min-height:32px;} #my-keywords:not(:empty){margin-bottom:8px;}
+.kw-form{display:flex;gap:6px;} .kw-form .field{min-height:32px;padding:4px 10px;font-size:13px;min-width:0;} .kw-form .btn{min-height:32px;} #my-keywords:not(:empty){margin-bottom:8px;} #my-keywords:empty{display:none;}
 /* ── 자산 추이 ── */
 #pf-trend .hd{margin-bottom:8px;} #pf-trend h3{font-size:16px;} #pf-trend .end{margin-left:auto;} #pf-trend text.end{fill:var(--fg);font-weight:650;}
 .chart-tip{position:absolute;top:0;display:none;translate:-50% 0;background:var(--fg);color:var(--bg);border-radius:6px;padding:6px 10px;font-size:13px;white-space:nowrap;pointer-events:none;z-index:5;}
@@ -569,17 +580,17 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
   .news-layout{grid-template-columns:1fr;gap:16px;}
   .side-scroll{position:static;max-height:none;overflow:visible;}
   .news-rail{margin:0;padding:0;min-width:0;}
-  .news-rail h2{display:none;}
-  #keyword-filters{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none;margin:10px calc(var(--gutter)*-1) 0;padding:0 var(--gutter);}
+  .news-rail{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 8px;} .filter-toggle{display:inline-flex;}
+  .filter-now:not([hidden]){display:flex;justify-content:space-between;gap:12px;grid-column:1/-1;font-size:14px;color:var(--fg-2);}
+  #news-filters{display:none;grid-column:1/-1;} #news-filters.open{display:block;padding-bottom:6px;border-bottom:1px solid var(--line);} .news-rail h2{margin:12px 0 6px;}
   .src-list button{margin:0;flex-shrink:0;padding:0 12px;min-height:34px;border:1px solid var(--line);background:var(--surface);font-size:13px;}
   .src-list button.active{border-color:var(--brand);}
-  .press-toggle{display:inline-flex;align-items:center;gap:8px;margin-top:10px;} .press-toggle b{color:var(--brand);} .press-toggle::after{content:'';width:7px;height:7px;border-right:2px solid var(--fg-3);border-bottom:2px solid var(--fg-3);transform:translateY(-2px) rotate(45deg);} .press-toggle[aria-expanded=true]::after{transform:translateY(2px) rotate(-135deg);}
-  .src-list{display:none;} .src-list.open{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;} .src-list button:not(.src-group){min-height:38px;} .src-list .src-group{flex-basis:100%;margin:6px 0 0;padding:0;min-height:0;border:0;background:none;} .src-list .note{flex-basis:100%;} .src-list .src-manage{border:0;background:none;margin:4px 0 0;flex-basis:100%;padding:0;}
+  .src-list{display:flex;flex-wrap:wrap;gap:6px;} .src-list button:not(.src-group){min-height:38px;} .src-list .src-group{flex-basis:100%;margin:6px 0 0;padding:0;min-height:0;border:0;background:none;} .src-list .note{flex-basis:100%;} .src-list .src-manage{border:0;background:none;margin:4px 0 0;flex-basis:100%;padding:0;}
   #keyword-filters .chip{flex-shrink:0;min-height:34px;}
   .re-layout,.law-home,.mm-grid,.td-layout{grid-template-columns:minmax(0,1fr);}
   .law-cols{gap:16px;}
   .td-side,.td-main{grid-column:1;grid-row:auto;} .td-layout{gap:28px;}
-  .kw-box{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;} #my-keywords:not(:empty){margin:0;} .kw-form .field{width:130px;}
+  .kw-box{display:flex;flex-wrap:wrap;gap:6px;} #my-keywords:not(:empty){margin:0;} .kw-form .field{width:130px;}
   .mm-board{grid-template-columns:repeat(2,minmax(0,1fr));}
   .law-doc{grid-template-columns:1fr;gap:16px;}
   .law-toc{position:static;max-height:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;}
@@ -611,8 +622,8 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
   .news-grid{grid-template-columns:1fr;}
   .story.lead h3{font-size:24px;line-height:1.35;} .story.lead p{font-size:15px;}
   .radio-shows{grid-template-columns:minmax(0,1fr);gap:8px;} #td-radio .radio-shows{grid-template-columns:repeat(3,minmax(0,1fr));} #td-radio .radio-shows button{flex-direction:column;align-items:flex-start;gap:6px;padding:10px;} #td-radio .radio-shows b{font-size:14px;} #td-radio .radio-shows small{font-size:12px;} #td-radio .radio-shows i{display:none;} #td-radio{padding-bottom:4px;} .radio-now{flex-direction:column;align-items:stretch;} .radio-now audio{width:100%;}
-  .cloud-words button:nth-child(n+17):not(.active){display:none;} .story{padding:16px 0 10px;} .eng-story{grid-template-columns:minmax(0,1fr);}
-  .card-save-btn{min-height:38px;}
+  .news-hd{flex-wrap:nowrap;} .news-hd h1{white-space:nowrap;} .news-hd #news-updated,.news-hd .rt{display:none;} #news-refresh-btn{width:40px;padding:0;justify-content:center;}
+  .cloud{padding-bottom:10px;} .cloud-words{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--gutter)*-1);padding:0 calc(var(--gutter) - 8px);} .cloud-words button{flex-shrink:0;} .story{padding:16px 0 10px;} .eng-story{grid-template-columns:minmax(0,1fr);}
   .insight-grid{grid-template-columns:1fr;}
   .journal-entry{grid-template-columns:1fr auto;} .journal-when{grid-column:1/-1;display:flex;gap:8px;}
   .trio{grid-template-columns:1fr;} .trio>*{border-left:0;padding:12px 0;border-top:1px solid var(--line);} .trio>:first-child{border-top:0;padding-top:0;} .trio>:last-child{padding-bottom:0;}
@@ -661,6 +672,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.500Z"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9M15.5 4.500a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Zm-7 10a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm5 12 4.5 4.5"/></symbol>
+  <symbol id="i-keep" viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4.500L6 20V4Z"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.900L3.5 9.700l5.9-.8L12 3.500Z"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 5.5v13M15.5 5.5v13"/></symbol>
@@ -748,6 +760,9 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
         <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
         <input class="field" type="search" id="news-search" placeholder="제목·내용 검색" aria-label="뉴스 검색" oninput="setNewsSearch(this.value)" autocomplete="off">
       </div>
+      <button class="btn filter-toggle" id="filter-toggle" aria-expanded="false" aria-controls="news-filters">필터</button>
+      <p class="filter-now" id="filter-now" hidden></p>
+      <div id="news-filters">
       <h2>주제</h2>
       <div class="chips" id="keyword-filters">
         <button class="filter-btn chip active" data-keyword="all">전체</button>
@@ -771,17 +786,17 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
         </form>
       </div>
       <h2>매체</h2>
-      <button class="btn press-toggle" id="press-toggle" aria-expanded="false" aria-controls="source-filters">매체 <b id="press-toggle-label">전체</b></button>
       <div class="src-list" id="source-filters"></div>
+      </div>
     </aside>
     <div>
-      <div class="hd">
+      <div class="hd news-hd">
         <h1>최신 뉴스</h1>
         <div class="seg" id="news-lang"><button class="active" aria-pressed="true" data-lang="ko" onclick="setNewsLang('ko')">국내</button><button aria-pressed="false" data-lang="en" onclick="setNewsLang('en')">영어</button></div>
         <span class="sub"><span id="news-count">0</span>건</span>
         <div class="end">
           <span class="sub" id="news-updated"></span>
-          <button class="btn" id="news-refresh-btn" onclick="newsLang === 'en' ? loadEnglish(true) : loadAllNews(true)" title="15분마다 자동으로 새로고침합니다"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>새로고침 <span id="countdown">15:00</span></button>
+          <button class="btn" id="news-refresh-btn" onclick="newsLang === 'en' ? loadEnglish(true) : loadAllNews(true)" title="15분마다 자동으로 새로고침합니다" aria-label="뉴스 새로고침"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg><span class="rt">새로고침 <span id="countdown">15:00</span></span></button>
         </div>
       </div>
       <details class="cloud" id="news-cloud" hidden></details>
@@ -874,6 +889,9 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 
 <!-- 주식 -->
 <section class="tab-panel stack" id="tab-stock">
+  <nav class="jump" id="stock-jump" aria-label="주식 화면 안에서 이동">
+    <button data-to="market-wrap">시장</button><button data-to="watch-wrap">관심 종목</button><button data-to="div-calendar-wrap">배당</button><button data-to="portfolio-wrap">보유 종목</button>
+  </nav>
   <div class="panel" id="market-wrap">
     <div class="hd">
       <h1>시장 현황</h1>
@@ -909,7 +927,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
     </div>
   </div>
 
-  <div class="panel">
+  <div class="panel" id="watch-wrap">
     <div class="hd">
       <h2>관심 종목</h2>
       <div class="seg">
@@ -1573,9 +1591,81 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
+/* ── 뒤로 가기 ───────────────────────────────────────────────
+   탭 이동, 상세 화면, 창을 방문 기록에 남긴다. 화면 안에서 닫은 것은 기록을 고쳐 두고,
+   뒤로 갔을 때 달라지는 것이 없으면 한 번 더 간다. */
+const TAB_SCROLL_TTL = 30 * 60000, TAB_NAMES = ['today', 'news', 'realestate', 'stock', 'insight', 'law'];
+const tabScroll = {}, navDetails = new Map(), navShown = {};
+let navAt = 0, navBusy = false, navSeq = Date.now();
+const activeTab = () => document.querySelector('.tab-panel.active').id.slice(4);
+const hashTab   = () => TAB_NAMES.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'today';
+
+function navWrite(how, i, extra) {
+  const tab = activeTab();
+  navAt = i;
+  history[how]({i, tab, d: navShown[tab] || 0, ...extra}, '', tab === 'today' ? location.pathname + location.search : '#' + tab);
+}
+function navPush(extra) { if (!navBusy) navWrite('pushState', navAt + 1, extra); }
+function navFix()       { if (!navBusy) navWrite('replaceState', navAt); }
+
+// 상세 화면을 열 때 다시 여는 방법을 함께 적어 둔다
+function navOpen(tab, reopen) {
+  if (navBusy) return;
+  navDetails.set(navShown[tab] = ++navSeq, reopen);
+  if (activeTab() === tab) navPush();
+}
+function navClose(tab) {
+  if (navBusy || !navShown[tab]) return;
+  navShown[tab] = 0;
+  if (activeTab() === tab) navFix();
+}
+
+function closeTopModal() {
+  const open = document.querySelector('.modal-bg.open');
+  if (open) open.id === 'modal-overlay' ? closeModal() : hideModal(open.id);
+  return !!open;
+}
+
+function onNavMove(e) {
+  // 주소를 직접 고친 때
+  if (!e.state) { const tab = hashTab(); navAt++; if (tab !== activeTab()) { navBusy = true; switchTab(tab); navBusy = false; } navFix(); return; }
+  const s = e.state, back = s.i < navAt;
+  navAt = s.i;
+  navBusy = true;
+  let moved = closeTopModal();
+  if (s.tab !== activeTab()) { switchTab(s.tab); moved = true; }
+  const d = navDetails.has(s.d) ? s.d : 0;
+  if (d !== (navShown[s.tab] || 0)) {
+    navShown[s.tab] = d;
+    if (d) navDetails.get(d)(); else s.tab === 'law' ? closeLawDetail() : closeReDetail();
+    moved = true;
+  }
+  navBusy = false;
+  if (!moved && s.i > 0) back ? history.back() : history.forward();
+}
+
+function startNav() {
+  history.scrollRestoration = 'manual';
+  const tab = history.state?.tab || hashTab();
+  navAt = history.state?.i || 0;
+  navBusy = true;
+  if (tab !== 'today') switchTab(tab);
+  navBusy = false;
+  navFix();
+  window.addEventListener('popstate', onNavMove);
+  // 목차 링크가 방문 기록을 늘리지 않게 한다
+  document.addEventListener('click', e => {
+    const a = e.target.closest?.('a[href^="#"]');
+    if (!a) return;
+    e.preventDefault();
+    document.getElementById(a.getAttribute('href').slice(1))?.scrollIntoView();
+  });
+}
+
 /* ── TABS ────────────────────────────────────────────────── */
 function switchTab(tabName) {
-  const changed = !document.getElementById('tab-' + tabName).classList.contains('active');
+  const from = activeTab(), changed = from !== tabName;
+  if (changed) tabScroll[from] = {y: window.scrollY, t: Date.now()};
   document.querySelectorAll('.tab-btn,.bnav-btn').forEach(b => {
     const on = b.dataset.tab === tabName;
     b.classList.toggle('active', on);
@@ -1587,7 +1677,11 @@ function switchTab(tabName) {
   }
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
   document.getElementById('tab-' + tabName).classList.add('active');
-  if (changed) window.scrollTo(0, 0);
+  if (changed) {
+    const was = tabScroll[tabName];
+    window.scrollTo(0, was && Date.now() - was.t < TAB_SCROLL_TTL ? was.y : 0);
+    navPush();
+  }
   if (tabName === 'stock') {
     setTimeout(async () => {
       switchStockTab(currentStockTab || 'kr');
@@ -1621,7 +1715,7 @@ function switchInsightTab(type) {
   else autoLoadFromStorage(type);
 }
 document.querySelectorAll('.tab-btn,.bnav-btn').forEach(btn => {
-  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  btn.addEventListener('click', () => btn.dataset.tab === activeTab() ? window.scrollTo({top: 0, behavior: 'smooth'}) : switchTab(btn.dataset.tab));
 });
 
 /* ── Cloudflare Worker RSS 프록시 설정 ───────────────────────
@@ -1761,6 +1855,7 @@ function showAptDetail(apt, gu) {
   document.getElementById('re-selected-gu').textContent = reSelectedGu?.name || '';
   document.getElementById('re-list-panel').style.display   = 'none';
   document.getElementById('re-detail-panel').style.display = 'block';
+  navOpen('realestate', () => showAptDetail(apt, gu || reSelectedGu));
   renderAptDetail();
   revealTop(document.getElementById('re-main'));
 }
@@ -1904,17 +1999,18 @@ function lawRow(l, i, handler) {
   </div>`;
 }
 
-function openLawPanel(item, text) {
+function openLawPanel(item, text, reopen) {
   if (!lawCurrentDetail) lawListScroll = window.scrollY;
   document.getElementById('law-list-panel').style.display   = 'none';
   document.getElementById('law-detail-panel').style.display = 'block';
   document.getElementById('law-detail-content').innerHTML = loadingBox(text);
   window.scrollTo(0, 0);
   lawCurrentDetail = item;
+  navOpen('law', reopen);
 }
 
 function showLawDetail(l) {
-  openLawPanel(l, '법령을 불러오는 중…');
+  openLawPanel(l, '법령을 불러오는 중…', () => showLawDetail(l));
   return loadLawDetail(l);
 }
 
@@ -1973,6 +2069,7 @@ function showModal(id) {
   if (!el) return;
   modalReturnFocus = document.activeElement;
   el.classList.add('open');
+  navPush({modal: id});
   document.body.style.overflow = 'hidden';
   el.querySelector('.modal')?.scrollTo(0, 0);
   setTimeout(() => {
@@ -1983,6 +2080,7 @@ function hideModal(id) {
   const el = document.getElementById(id);
   if (!el?.classList.contains('open')) return;
   el.classList.remove('open');
+  if (history.state?.modal === id) navFix();
   document.body.style.overflow = '';
   modalReturnFocus?.focus?.();
   modalReturnFocus = null;
@@ -2282,8 +2380,20 @@ function renderSources() {
     (pressEdit ? '<p class="note">누르면 숨기거나 다시 보입니다.</p>' : `<button class="${on.size ? '' : 'active'}" aria-pressed="${!on.size}" data-source="all">전체 매체<small>${list.length || ''}</small></button>`) +
     groups.map(([g, ns]) => (!g ? '' : pressEdit || ns.length < 2 ? `<span class="src-group">${g}</span>` : `<button class="src-group" data-group="${g}" title="${g} 매체 모두 고르기">${g}</button>`) + ns.map(row).join('')).join('') +
     `<button class="link src-manage" data-manage>${pressEdit ? '완료' : hidden.length ? `숨긴 매체 ${hidden.length}곳` : '숨길 매체 고르기'}</button>`;
-  const first = names.find(n => on.has(n));
-  document.getElementById('press-toggle-label').textContent = on.size ? first + (on.size > 1 ? ` 외 ${on.size - 1}곳` : '') : '전체';
+  renderFilterNow(names.filter(n => on.has(n)));
+}
+
+// 접어 둔 필터에 무엇이 걸려 있는지 보여준다
+function renderFilterNow(press = [...pickedIn(newsLang === 'en' ? engNews : allNews)]) {
+  const list = [newsLang === 'ko' && currentKeyword !== 'all' && currentKeyword, press.length && press[0] + (press.length > 1 ? ` 외 ${press.length - 1}곳` : '')].filter(Boolean);
+  const el = document.getElementById('filter-now');
+  el.hidden = !list.length;
+  el.innerHTML = `<span>${list.map(escapeHtml).join(', ')}</span><button class="link" onclick="clearNewsFilters()">모두 풀기</button>`;
+  document.getElementById('filter-toggle').textContent = list.length ? `필터 ${list.length}` : '필터';
+}
+function clearNewsFilters() {
+  setPressPick([]);
+  if (newsLang === 'ko') setNewsKeyword('all');
 }
 
 function setPressPick(names) {
@@ -2934,18 +3044,17 @@ function storyHtml({lead: item, others}, big, keyword = 'all') {
   const mine    = newsKeywords.filter(k => [item, ...others].some(n => matchesKeyword(n, k)));
   return `
     <article class="story ${big ? 'lead' : ''}">
-      <div class="story-by"><b>${escapeHtml(item.source)}</b>${also ? `<span class="by-more" title="같은 소식을 다룬 다른 매체 수">외 ${also}곳</span>` : ''}<span title="${exact}">${pd ? relativeTime(pd) : ''}</span>${mine.length ? `<span class="kw-hit">${mine.map(escapeHtml).join(', ')}</span>` : ''}</div>
+      <div class="story-by"><b>${escapeHtml(item.source)}</b>${others.length ? `<button class="by-more" data-show="more" aria-expanded="false" title="같은 소식을 다룬 기사 보기">${also ? `외 ${also}곳` : `관련 ${others.length}건`}</button>` : ''}<span title="${exact}">${pd ? relativeTime(pd) : ''}</span>${mine.length ? `<span class="kw-hit">${mine.map(escapeHtml).join(', ')}</span>` : ''}
+        <button class="story-keep" data-show="save" aria-expanded="false" aria-label="이 기사 저장" title="인사이트로 저장">${icon('keep')}</button></div>
       <h3><a href="${escapeHtml(item.link)}" target="_blank" rel="noopener">${highlightKeyword(item.title, keyword)}</a></h3>
       ${snippet ? `<p>${snippet}</p>` : ''}
-      ${others.length ? `<details class="story-more"><summary>같은 소식 ${others.length}건</summary>${others.map(n =>
-        `<a href="${escapeHtml(n.link)}" target="_blank" rel="noopener"><b>${escapeHtml(n.source)}</b>${escapeHtml(n.title)}</a>`).join('')}</details>` : ''}
-      <div class="story-foot">
-        ${stocks.map(s => `<button class="stock-tag" onclick="goToStock('${s.code}')" title="관심 종목에서 보기">${s.name}</button>`).join('')}
-        <span class="story-save">
-          <button class="card-save-btn" data-type="investment" ${attr} title="투자 인사이트로 저장">투자 저장</button>
-          <button class="card-save-btn" data-type="blog" ${attr} title="블로그 인사이트로 저장">블로그 저장</button>
-        </span>
+      ${others.length ? `<div class="story-more" hidden>${others.map(n =>
+        `<a href="${escapeHtml(n.link)}" target="_blank" rel="noopener"><b>${escapeHtml(n.source)}</b>${escapeHtml(n.title)}</a>`).join('')}</div>` : ''}
+      <div class="story-save" hidden>
+        <button class="btn card-save-btn" data-type="investment" ${attr}>투자 인사이트에 저장</button>
+        <button class="btn card-save-btn" data-type="blog" ${attr}>블로그 아이디어에 저장</button>
       </div>
+      ${stocks.length ? `<div class="story-foot">${stocks.map(s => `<button class="stock-tag" onclick="goToStock('${s.code}')" title="관심 종목에서 보기">${s.name}</button>`).join('')}</div>` : ''}
     </article>`;
 }
 
@@ -2984,6 +3093,7 @@ function setNewsKeyword(k) {
   newsLimit = NEWS_PAGE;
   document.querySelectorAll('#keyword-filters .filter-btn').forEach(b => b.classList.toggle('active', b.dataset.keyword === k));
   renderNewsKeywords();
+  renderFilterNow();
   renderNews();
 }
 
@@ -3012,12 +3122,17 @@ function updateTicker() {
 }
 
 /* ── 뉴스카드 저장버튼 이벤트 위임 ──────────────────────── */
-document.getElementById('news-grid').addEventListener('click', e => {
-  const btn = e.target.closest('.card-save-btn');
+['news-grid', 'td-news'].forEach(id => document.getElementById(id).addEventListener('click', e => {
+  const btn = e.target.closest('.card-save-btn'), show = e.target.closest('[data-show]'), story = e.target.closest('.story');
+  const flip = (name, open) => {
+    story.querySelector(`.story-${name}`).hidden = !open;
+    story.querySelector(`[data-show="${name}"]`).setAttribute('aria-expanded', open);
+  };
+  if (show) flip(show.dataset.show, show.getAttribute('aria-expanded') !== 'true');
   if (!btn) return;
-  e.preventDefault(); e.stopPropagation();
   saveFromCard(btn.dataset.type, btn.dataset.title, btn.dataset.link);
-});
+  flip('save', false);
+}));
 
 /* ── FILTER EVENTS ───────────────────────────────────────── */
 document.getElementById('source-filters').addEventListener('click', e => {
@@ -3036,8 +3151,8 @@ document.getElementById('source-filters').addEventListener('click', e => {
   setPressPick(pressPick.has(source) ? [...pressPick].filter(n => n !== source) : [...pressPick, source]);
 });
 
-document.getElementById('press-toggle').addEventListener('click', e => {
-  const open = document.getElementById('source-filters').classList.toggle('open');
+document.getElementById('filter-toggle').addEventListener('click', e => {
+  const open = document.getElementById('news-filters').classList.toggle('open');
   e.currentTarget.setAttribute('aria-expanded', open);
 });
 
@@ -3837,6 +3952,7 @@ function initApp() {
   scheduleAlertCheck(); // 종목 알림 체크
   renderNewsKeywords();
   loadToday();
+  startNav();
   renderPortfolio();     // 포트폴리오 초기 렌더
   renderWatchList();      // 관심 아파트 초기 렌더
   scheduleWatchCheck();   // 관심 아파트 신규 거래 체크
@@ -4676,6 +4792,7 @@ function closeLawDetail() {
   lawCurrentDetail = null;
   document.getElementById('law-detail-panel').style.display = 'none';
   document.getElementById('law-list-panel').style.display   = 'block';
+  navClose('law');
   if (back != null) window.scrollTo(0, back);
 }
 
@@ -5048,7 +5165,7 @@ async function fetchLaborParts(it) {
 async function openLabor(key) {
   const it = laborItems.get(key) || laborSaved.find(x => laborKey(x) === key);
   if (!it) return;
-  openLawPanel(it, '자료를 불러오는 중…');
+  openLawPanel(it, '자료를 불러오는 중…', () => openLabor(key));
   let parts = [], fail = '';
   try {
     parts = await fetchLaborParts(it);
@@ -5301,7 +5418,8 @@ let currentStockTab  = 'kr';
 let stockDataCache   = {};
 let stockSortCol     = 'score';
 let stockSortDir     = 'desc';  // 'asc' | 'desc'
-let groupFoldState   = {};      // {groupKey: bool(folded)}
+const FOLD_KEY = 'ns_group_fold';
+let groupFoldState   = lsGetJSON(FOLD_KEY, {});      // {groupKey: bool(folded)}
 
 /* ── 탭 전환 ─────────────────────────────────────────────── */
 function switchStockTab(tab) {
@@ -6352,8 +6470,33 @@ function setStockSort(col) {
   ['kr','us'].forEach(t => renderStockGroups(t, STOCK_LIST[t], STOCK_LIST[t].map(s => stockDataCache[s.code]?.data||null)));
 }
 
+/* 주식 화면 바로가기: 지금 보는 칸을 표시한다 */
+const stockJump = document.getElementById('stock-jump');
+stockJump.addEventListener('click', e => {
+  const to = e.target.closest('button')?.dataset.to;
+  if (!to) return;
+  const box = document.getElementById(to), far = Math.abs(box.getBoundingClientRect().top) > innerHeight * 1.5;
+  box.scrollIntoView({behavior: far || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});   // 먼 곳은 바로 옮긴다
+});
+function markStockJump() {
+  if (activeTab() !== 'stock') return;
+  const line = stockJump.getBoundingClientRect().bottom + 60, end = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+  let on = null;
+  [...stockJump.children].forEach(b => {
+    const box = document.getElementById(b.dataset.to);
+    b.hidden = box.style.display === 'none';
+    if (!b.hidden && (!on || end || box.getBoundingClientRect().top <= line)) on = b;
+  });
+  [...stockJump.children].forEach(b => { b.classList.toggle('active', b === on); if (b === on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+}
+let jumpFrame = 0;
+const jumpSoon = () => { jumpFrame ||= requestAnimationFrame(() => { jumpFrame = 0; markStockJump(); }); };
+window.addEventListener('scroll', jumpSoon, {passive: true});
+new ResizeObserver(jumpSoon).observe(document.getElementById('tab-stock'));
+
 function toggleStockGroup(key) {
   const fold = groupFoldState[key] = !groupFoldState[key];
+  lsSetJSON(FOLD_KEY, groupFoldState);
   document.querySelectorAll('#tab-stock [data-key]').forEach(el => {
     if (el.dataset.key !== key) return;
     if (el.tagName === 'TBODY') el.hidden = fold;
@@ -8041,6 +8184,8 @@ async function selectGu(code, name) {
   document.getElementById('re-selected-gu').textContent = name;
   document.getElementById('re-detail-panel').style.display = 'none';
   document.getElementById('re-list-panel').style.display   = 'block';
+  reReturnScroll = null;
+  navClose('realestate');
   revealTop(document.getElementById('re-list-body'));
   await loadAptList(code, name, document.getElementById('re-year').value, document.getElementById('re-month').value);
 }
@@ -8126,6 +8271,7 @@ function closeReDetail() {
   document.getElementById('re-list-panel').style.display   = 'block';
   if (reReturnScroll != null) window.scrollTo(0, reReturnScroll);
   reReturnScroll = null;
+  navClose('realestate');
 }
 
 function renderAptDetail() {
@@ -8238,10 +8384,7 @@ document.addEventListener('keydown', e => {
     e.preventDefault();
     e.target.dispatchEvent(new MouseEvent('click', {bubbles: true}));
   }
-  if (e.key === 'Escape') {
-    const open = document.querySelector('.modal-bg.open');
-    if (open) open.id === 'modal-overlay' ? closeModal() : hideModal(open.id);
-  }
+  if (e.key === 'Escape') closeTopModal();
 });
 
 let resizeTimer = null;
