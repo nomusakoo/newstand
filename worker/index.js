@@ -14,6 +14,7 @@ const ALLOWED_DOMAINS = [
   'hani.co.kr', 'donga.com', 'khan.co.kr', 'ohmynews.com', 'etnews.com', 'zdnet.co.kr', 'bloter.net',
   'rss.daumcdn.com', 'daumcdn.com', 'labortoday.co.kr', 'edaily.co.kr',
   'news.sbs.co.kr', 'feeds.feedburner.com', 'newsis.com', 'feeds.bbci.co.uk', 'feeds.npr.org', 'rss.nytimes.com',
+  'npr.org', 'bbc.co.uk', 'bbc.com',
   // 주식
   'query1.finance.yahoo.com', 'query2.finance.yahoo.com', 'finance.yahoo.com',
   // 공공데이터·법령
