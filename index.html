@@ -491,14 +491,15 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .post-act .done{color:var(--brand);background:var(--brand-soft);border-color:transparent;}
 .post-part img{display:block;width:100%;border:1px solid var(--line);border-radius:6px;}
 .post-text{font-size:16px;line-height:1.75;border-radius:6px;outline-offset:6px;} .post-text:focus{outline:2px solid var(--brand);}
-#insight-post-panel>.hd{max-width:760px;} .post-title{font-size:20px;font-weight:700;line-height:1.45;}
+.post-title{font-size:20px;font-weight:700;line-height:1.45;}
 .post-text>*+*{margin-top:12px;} .post-text h3{font-size:18px;margin-top:24px;} .post-text h3:first-child{margin-top:0;} .post-text a{color:var(--brand);text-decoration:underline;}
 .post-text table{width:100%;border-collapse:collapse;font-size:14px;} .post-text :is(th,td){border:1px solid var(--line-2);padding:7px 10px;text-align:left;} .post-text th{background:var(--sunken);}
 .post-ask:empty{border:1px dashed var(--line-2);border-radius:6px;padding:10px 12px;} .post-ask:empty::before{content:attr(data-ask);color:var(--fg-3);font-size:14px;}
 .essay-view{width:100%;min-height:84px;} .post-part .note{margin-top:10px;} .post-part .post-act:has(.chips){flex-wrap:wrap;}
 .essay-do{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0;border-bottom:1px solid var(--line);} .essay-do .field{flex:1 1 100%;}  .essay-do .btn-primary{margin-left:auto;}
 .essay-cover{display:flex;gap:8px;} .essay-cover .field{flex:1;min-width:0;} #essay-cover img{max-width:360px;margin-top:14px;}
-#post-pick{display:block;width:100%;max-width:760px;margin-bottom:10px;} #post-pick[hidden]{display:none;}
+#post-pick{display:block;width:100%;max-width:760px;margin-bottom:10px;}
+.post-preview{display:none;} #post-pick[hidden]{display:none;}
 .insight-tools{display:flex;gap:8px;margin-bottom:12px;}
 .insight-tools select.field{min-height:40px;}
 .insight-tools+.chips{margin-bottom:12px;} #insight-count{margin-bottom:8px;font-size:13px;color:var(--fg-3);}
@@ -571,6 +572,18 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 @media (max-width:1560px){
   #finance-updated{display:none;}
 }
+@media (min-width:1081px){
+  .post-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start;margin-top:14px;} .post-cols .post-part:first-child{margin-top:0;}
+  .post-part{max-width:none;} .post-edit .post-part img{width:auto;max-width:100%;max-height:180px;}
+  .post-preview{display:block;position:sticky;top:calc(var(--head-h) + 14px);max-height:calc(100vh - var(--head-h) - 28px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;border:1px solid var(--line);border-radius:10px;background:var(--surface);}
+  .post-preview>.hd{position:sticky;top:0;z-index:1;margin:0;padding:14px 18px 12px;background:var(--surface);border-bottom:1px solid var(--line);} .post-preview>.hd h2{font-size:14px;color:var(--fg-2);}
+  .essay-req{padding:14px 18px 18px;font-size:14px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--fg-2);}
+  .essay-side .post-preview{position:static;max-height:380px;}
+}
+/* 블로그 편집기처럼 테마와 관계없이 흰 바탕에 보여 준다 */
+.post-paper{padding:22px 24px 32px;background:#fff;color:#15201b;font-size:16px;line-height:1.75;overflow-wrap:anywhere;cursor:default;}
+.post-paper>div{padding:8px 10px;margin:0 -10px 14px;border-radius:6px;} .post-paper>div:hover,.post-paper>.on{background:#f1f5f3;} .post-paper img{display:block;width:100%;}
+.post-paper .pv-title{font-size:24px;font-weight:700;line-height:1.4;padding-bottom:16px;} .post-paper table{font-size:14px;} .post-paper a{color:#0b5c43;text-decoration:underline;} .post-paper .pv-tags{color:#56635c;font-size:14px;}
 @media (max-width:1400px){
   .w52.rsi{display:none;} .stock-tbl .w52.rsi~*{min-width:0;} .w52{width:52px;margin-left:6px;} .stock-tbl .spark{width:52px;} .stock-tbl td,.stock-tbl thead th{padding-inline:6px;}
 }
@@ -6182,6 +6195,7 @@ const essayView = () => postView[0]?.text ?? POST_VIEW_BASE;
 function saveEssayView(text) {
   postView = [{text: text.slice(0, POST_VIEW_MAX)}];
   lsSetJSON(POST_VIEW_KEY, postView);
+  drawEssayReq();
   clearTimeout(essayViewTimer);
   essayViewTimer = setTimeout(() => syncSoon('post_view'), 800);
 }
@@ -6208,15 +6222,16 @@ async function makeEssay() {
   if (!allNews.length) { box.innerHTML = loadingBox('뉴스를 모으는 중…'); await loadAllNews(); await postUntil(() => allNews.length, 20000); }
   if (req !== postReq || postTopic !== 'essay') return;
   if (!allNews.length) { box.innerHTML = stateBox('뉴스를 불러오지 못했습니다', '잠시 뒤 새로 만들기를 눌러 주세요.', 'err'); return; }
-  box.innerHTML = `
+  box.innerHTML = `<div class="post-cols"><div>
     <section class="post-part"><div class="post-act"><h2>1. 내 관점과 말투</h2></div>
       <textarea class="field essay-view" id="essay-view" maxlength="${POST_VIEW_MAX}" aria-label="내 관점과 말투" oninput="saveEssayView(this.value)">${escapeHtml(essayView())}</textarea>
       <p class="note">한 번 적어 두면 모든 글에 들어갑니다. ${POST_VIEW_MAX}자까지 쓸 수 있습니다.</p></section>
     <section class="post-part"><div class="post-act"><h2>2. 기사 고르기</h2><div class="chips" id="essay-kinds"></div></div><div class="rows" id="essay-list"></div>
-      <p class="note">"Claude로 쓰기"를 누르면 요청문이 복사되고 Claude가 열립니다. 입력창이 비어 있으면 붙여 넣고 보내 주세요.</p></section>
+      <p class="note">"Claude로 쓰기"를 누르면 요청문이 복사되고 Claude가 열립니다. 입력창이 비어 있으면 붙여 넣고 보내 주세요.</p></section></div>
+    <div class="essay-side"><aside class="post-preview" tabindex="0" aria-label="Claude에 보낼 요청문"><div class="hd"><h2>Claude에 보낼 요청문</h2></div><div class="essay-req" id="essay-req"></div></aside>
     <section class="post-part"><div class="post-act"><h2>3. 대표 이미지</h2><div id="essay-cover-act"></div></div>
       <form class="essay-cover" onsubmit="event.preventDefault();makeEssayCover()"><input class="field" id="essay-title" maxlength="60" placeholder="Claude가 제안한 제목을 붙여 넣으세요" aria-label="대표 이미지 제목"><button class="btn">이미지 만들기</button></form>
-      <div id="essay-cover"></div></section>`;
+      <div id="essay-cover"></div></section></div></div>`;
   essayList = topNews(200).filter(g => !/^\s*[\[(<]?(속보|영상)[\])>]/.test(g.lead.title));
   setEssayKind(essayKind);
 }
@@ -6234,9 +6249,15 @@ function drawEssayList() {
     const d = newsAge(g.lead), on = i === essayOpen, press = [...new Set([g.lead, ...g.others].map(newsPress))];
     return `<div class="row" role="button" tabindex="0" aria-expanded="${on}" onclick="openEssay(${i})"><span class="t">${escapeHtml(g.lead.title)}</span>
       <span class="m full"><span>${escapeHtml(press.slice(0, 3).join(', '))}</span>${d ? `<span>${d.toLocaleString('ko-KR', {month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false})}</span>` : ''}</span></div>
-      ${on ? `<div class="essay-do"><input class="field" id="essay-opinion" maxlength="150" placeholder="한 줄 의견 (비워 두면 Claude가 제안합니다)" aria-label="한 줄 의견">
+      ${on ? `<div class="essay-do"><input class="field" id="essay-opinion" maxlength="150" placeholder="한 줄 의견 (비워 두면 Claude가 제안합니다)" aria-label="한 줄 의견" oninput="drawEssayReq()">
         <a class="btn" href="${escapeHtml(g.lead.link)}" target="_blank" rel="noopener">기사 보기</a><a class="btn btn-primary" id="essay-go" href="https://claude.ai/new" target="_blank" rel="noopener" onclick="goEssay(this)">Claude로 쓰기</a></div>` : ''}`;
   }).join('') || stateBox('이 분야의 새 기사가 없습니다', '다른 분야를 골라 주세요.', 'sm');
+  drawEssayReq();
+}
+
+function drawEssayReq() {
+  const el = document.getElementById('essay-req'), g = essayPick(essayKind)[essayOpen];
+  if (el) el.textContent = g ? essayPrompt(g, document.getElementById('essay-opinion').value) : '왼쪽에서 기사를 고르면 관점과 의견을 넣은 요청문이 여기에 나옵니다.';
 }
 
 function openEssay(i) {
@@ -6348,17 +6369,51 @@ function drawPost() {
   const post = posts[postTopic], row = (i, label, body, btns) => `<section class="post-part" data-i="${i}"><div class="post-act"><h2>${label}</h2><div>${btns}</div></div>${body}</section>`;
   const copy = (i, what) => `<button class="btn btn-primary" onclick="copyPost(this,${i})">${what} 복사</button>`;
   let n = 1;
-  document.getElementById('post-body').innerHTML = row('title', `${n++}. 제목`, `<div class="post-text post-title" contenteditable="true" role="textbox" aria-label="제목" oninput="editPost('title',this)">${escapeHtml(post.title)}</div>`, copy("'title'", '제목'))
+  document.getElementById('post-body').innerHTML = `<div class="post-cols"><div class="post-edit">` + row('title', `${n++}. 제목`, `<div class="post-text post-title" contenteditable="true" role="textbox" aria-label="제목" oninput="editPost('title',this)">${escapeHtml(post.title)}</div>`, copy("'title'", '제목'))
     + post.parts.map((p, i) => p.img
       ? row(i, `${n++}. 이미지`, `<img src="${p.url}" alt="${escapeHtml(p.name)}">`, `<button class="btn" onclick="savePostImage(${i})">저장</button>${copy(i, '이미지')}`)
       : row(i, `${n++}. 글`, `<div class="post-text" contenteditable="true" role="textbox" aria-multiline="true" aria-label="글" oninput="editPost(${i},this)">${p.html}</div>`, copy(i, '글'))).join('')
-    + row('tags', `${n++}. 태그`, `<div class="post-text" contenteditable="true" role="textbox" aria-label="태그" oninput="editPost('tags',this)">${post.tags.split(' ').map(t => t.startsWith('#') ? t : '#' + t).join(' ')}</div>`, copy("'tags'", '태그'));
+    + row('tags', `${n++}. 태그`, `<div class="post-text" contenteditable="true" role="textbox" aria-label="태그" oninput="editPost('tags',this)">${post.tags.split(' ').map(t => t.startsWith('#') ? t : '#' + t).join(' ')}</div>`, copy("'tags'", '태그'))
+    + `</div><aside class="post-preview" tabindex="0" aria-label="미리보기"><div class="hd"><h2>미리보기</h2><span class="sub">누르면 그 부분을 고칩니다</span></div>
+      <div class="post-paper" onclick="editFromPreview(event)">${['title', ...post.parts.keys(), 'tags'].map(i => `<div data-pv="${i}"></div>`).join('')}</div></aside></div>`;
+  ['title', ...post.parts.keys(), 'tags'].forEach(drawPreview);
+  document.querySelector('.post-edit').addEventListener('focusin', e => markPreview(e.target.closest('.post-part')?.dataset.i));
+}
+
+// 복사되는 내용을 그대로 써서 미리보기와 붙여 넣은 글이 같게 한다
+function drawPreview(i) {
+  const box = document.querySelector(`[data-pv="${i}"]`), part = document.querySelector(`.post-part[data-i="${i}"]`);
+  if (!box || !part) return;
+  const text = part.querySelector('.post-text');
+  if (!text) { box.innerHTML = part.querySelector('img').outerHTML; return; }
+  if (/^\d+$/.test(i)) { box.innerHTML = postClip(text).html; return; }
+  box.className = 'pv-' + i;
+  box.textContent = text.innerText.trim();
+}
+
+function markPreview(i) {
+  const view = document.querySelector('.post-preview'), box = document.querySelector(`[data-pv="${i}"]`);
+  if (!box) return;
+  document.querySelectorAll('.post-paper .on').forEach(d => d.classList.remove('on'));
+  box.classList.add('on');
+  const v = view.getBoundingClientRect(), b = box.getBoundingClientRect();
+  if (b.bottom < v.top + 90 || b.top > v.bottom - 60) view.scrollTop += b.top - v.top - 70;
+}
+
+function editFromPreview(e) {
+  e.preventDefault();
+  const i = e.target.closest('[data-pv]')?.dataset.pv;
+  if (i == null || getSelection().toString()) return;
+  const part = document.querySelector(`.post-part[data-i="${i}"]`);
+  part.scrollIntoView({block: 'nearest'});
+  (part.querySelector('.post-text') || part.querySelector('.btn-primary, .done')).focus({preventScroll: true});
 }
 
 function editPost(i, el) {
   const post = posts[postTopic];
   post.edited = true;
   if (typeof i === 'number') post.parts[i].html = el.innerHTML; else post[i] = el.innerText.trim();
+  drawPreview(i);
 }
 
 // 블로그 편집기는 스타일시트를 가져가지 않으므로 표와 제목 모양을 태그에 직접 넣는다
