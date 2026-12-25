@@ -6,12 +6,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#0b4a36">
-<title>우회의 가판대 | NEWSTAND</title>
+<title>우회로 | NEWSTAND</title>
 <script>
 // 테마 깜빡임 방지: head에서 즉시 적용
 if (localStorage.getItem('newsstand_theme') === 'light') document.documentElement.setAttribute('data-theme','light');
 </script>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230b4a36'/><path d='M7 9h18v15H7z' fill='%23fff'/><path d='M10 13h12M10 17h7M10 20.5h7' stroke='%230b4a36' stroke-width='2'/><path d='M19.500 16.500h2.500v4h-2.500z' fill='%230b4a36'/></svg>">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230b4a36'/><path d='M8 8h11.500a4 4 0 0 1 0 8H12.500a4 4 0 0 0 0 8H21' fill='none' stroke='%23fff' stroke-width='3.400' stroke-linecap='round'/><path d='M20 19.800 26 24l-6 4.200z' fill='%235fcfa3'/></svg>">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
 <style>
@@ -80,7 +80,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;}
   display:flex;align-items:stretch;gap:28px;padding:0 var(--gutter);
 }
 .logo{display:flex;align-items:center;gap:10px;color:#fff;}
-.logo svg{height:22px;width:auto;fill:currentColor;display:block;}
+.logo svg{height:24px;width:auto;fill:currentColor;display:block;}
 .logo small{font-size:12px;color:var(--on-mast-2);}
 .tabs{display:flex;align-items:flex-end;gap:2px;}
 .tab-btn{
@@ -725,8 +725,9 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 </div>
 
 <header class="mast">
-  <button class="logo" onclick="loadAllNews(true)" title="뉴스 새로고침" aria-label="우회의 가판대, 뉴스 새로고침">
-    <svg viewBox="0 -800 5086 820" aria-hidden="true"><path d="M578 -376Q664 -376 717 -428Q770 -479 770 -564Q770 -649 717 -700Q664 -752 578 -752H262Q176 -752 123 -700Q70 -649 70 -564Q70 -479 123 -428Q176 -376 262 -376ZM297 -527Q280 -527 269 -538Q258 -548 258 -565Q258 -581 269 -592Q280 -602 297 -602H543Q560 -602 571 -592Q582 -581 582 -565Q582 -548 571 -538Q560 -527 543 -527ZM780 -301H60V-150H326V0H514V-150H780ZM1362 -725V-595H892V-725H1033V-780H1221V-725ZM1394 -760H1582V0H1394ZM1185 -570Q1260 -570 1306 -528Q1352 -485 1352 -415Q1352 -345 1306 -302Q1260 -260 1185 -260H1069Q994 -260 948 -302Q902 -345 902 -415Q902 -485 948 -528Q994 -570 1069 -570ZM1155 -400Q1163 -400 1168 -404Q1174 -408 1174 -415Q1174 -422 1168 -426Q1163 -430 1155 -430H1099Q1091 -430 1086 -426Q1080 -422 1080 -415Q1080 -408 1086 -404Q1091 -400 1099 -400ZM1221 -235V-170H1364V-30H882V-170H1033V-235ZM2198 -760V0H2386V-760ZM1912 -752Q1694 -752 1694 -524V-458Q1694 -230 1912 -230Q2022 -230 2077 -288Q2132 -345 2132 -458V-524Q2132 -637 2077 -694Q2022 -752 1912 -752ZM1912 -602Q1949 -602 1949 -564V-418Q1949 -380 1912 -380Q1875 -380 1875 -418V-564Q1875 -602 1912 -602ZM1684 -180V-30H2168V-180ZM3368 -760H3180V0H3368V-321H3443V-471H3368ZM2678 -30Q2801 -30 2896 -100Q2990 -170 3042 -300Q3095 -429 3095 -602V-752H2668V-602H2907Q2907 -447 2867 -352Q2827 -258 2770 -219Q2713 -180 2658 -180ZM4187 -760H3999V-246H4187V-431H4262V-581H4187ZM3939 -601V-752H3485V-601ZM3485 -291H3939V-441H3906L3911 -564H3737L3732 -441H3692L3687 -564H3513L3518 -441H3485ZM3505 -246V0L4187 -1V-151H3693V-246ZM4866 -760H5044V0H4866V-310H4835V-10H4657V-760H4835V-460H4866ZM4491 -600V-190H4621V-40H4304V-750H4602V-600Z"/></svg>
+  <button class="logo" onclick="loadAllNews(true)" title="뉴스 새로고침" aria-label="우회로, 뉴스 새로고침">
+    <svg class="mark" viewBox="5 5 22 24" aria-hidden="true"><path d="M8 8h11.500a4 4 0 0 1 0 8H12.500a4 4 0 0 0 0 8H21" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round"/><path d="M20 19.800 26 24l-6 4.200z" fill="#5fcfa3"/></svg>
+    <svg viewBox="50 -780 2450 790" aria-hidden="true"><path d="M578 -376Q664 -376 717 -428Q770 -479 770 -564Q770 -649 717 -700Q664 -752 578 -752H262Q176 -752 123 -700Q70 -649 70 -564Q70 -479 123 -428Q176 -376 262 -376ZM297 -527Q280 -527 269 -538Q258 -548 258 -565Q258 -581 269 -592Q280 -602 297 -602H543Q560 -602 571 -592Q582 -581 582 -565Q582 -548 571 -538Q560 -527 543 -527ZM780 -301H60V-150H326V0H514V-150H780ZM1380 -725V-595H910V-725H1051V-780H1239V-725ZM1412 -760H1600V0H1412ZM1203 -570Q1278 -570 1324 -528Q1370 -485 1370 -415Q1370 -345 1324 -302Q1278 -260 1203 -260H1087Q1012 -260 966 -302Q920 -345 920 -415Q920 -485 966 -528Q1012 -570 1087 -570ZM1173 -400Q1181 -400 1186 -404Q1192 -408 1192 -415Q1192 -422 1186 -426Q1181 -430 1173 -430H1117Q1109 -430 1104 -426Q1098 -422 1098 -415Q1098 -408 1104 -404Q1109 -400 1117 -400ZM1239 -235V-170H1382V-30H900V-170H1051V-235ZM2440 -180H2174V-225H2430V-375H1917V-412H2420V-750H1740V-600H2242V-562H1740V-225H1986V-180H1720V-30H2440Z"/></svg>
     <small>NEWSTAND</small>
   </button>
   <nav class="tabs" aria-label="주 메뉴">
@@ -6462,7 +6463,7 @@ async function makeEssayCover() {
   } catch(e) { showToast(e.message); }
 }
 
-/* 인기 검색어: 크리에이터 어드바이저 화면의 글자를 받아, 가판대에 자료가 있는 검색어부터 보여 준다 */
+/* 인기 검색어: 크리에이터 어드바이저 화면의 글자를 받아, 앱에 자료가 있는 검색어부터 보여 준다 */
 const TREND_KEY = 'ns_post_trend', TREND_HOME = 'https://creator-advisor.naver.com/', TREND_MAX = 200;
 const TREND_UI = /^(홈|통계|트렌드|검색|로그인|로그아웃|전체|더보기|닫기|설정|도움말|공지사항|고객센터|이용약관|개인정보처리방침|순위|검색어|키워드|유입검색어|인기유입검색어|조회수|비율|일간|주간|월간|오늘|어제|이전|다음|남성|여성|신규|유지|상승|하락|new|creator ?advisor|크리에이터 ?어드바이저|네이버 ?블로그|(주제|성별|연령|성별,? ?연령|메인|비교).*(검색어|트렌드|유입).*|\d{2}(-|~)\d{2}세?|\d{2}대( ?(남성|여성))?)$/i;
 const TREND_MOVE = /^(?:[-–—▲▼△▽↑↓+]\s*[\d,.]*%?|[\d,.]+%?|[\d,]+\s*(?:단계|계단)?\s*(?:상승|하락)|\d{4}[.\-/년].*|\d{1,2}[.\-/월]\s*\d{1,2}[.일]?.*)$/;
@@ -6569,7 +6570,7 @@ async function makeTrend() {
       <p class="note" id="trend-at"></p>
       <details class="trend-more"${last ? '' : ' open'}><summary>한 번에 가져오는 북마크 버튼</summary>
         <p class="note">컴퓨터에서는 아래 버튼을 북마크 막대로 끌어다 놓습니다. 크리에이터 어드바이저의 트렌드 화면에서 그 북마크를 누르면 검색어가 여기로 넘어옵니다.</p>
-        <p class="trend-mark"><a class="btn" id="trend-mark" onclick="event.preventDefault();showToast('누르지 말고 북마크 막대로 끌어다 놓아 주세요')">가판대로 보내기</a><button class="btn" onclick="copyNow(trendMark());showToast('북마크 주소를 복사했습니다')">주소 복사</button></p>
+        <p class="trend-mark"><a class="btn" id="trend-mark" onclick="event.preventDefault();showToast('누르지 말고 북마크 막대로 끌어다 놓아 주세요')">우회로에 담기</a><button class="btn" onclick="copyNow(trendMark());showToast('북마크 주소를 복사했습니다')">주소 복사</button></p>
         <p class="note">아이폰은 사파리에서 아무 페이지나 북마크한 뒤, 그 북마크를 편집해 주소를 복사한 것으로 바꿉니다. 화면에 보이는 글자만 읽고 로그인 정보는 다루지 않습니다.</p></details>
       <details class="trend-more"><summary>직접 붙여 넣기</summary>
         <textarea class="field essay-view" id="trend-text" aria-label="검색어 목록" placeholder="화면 전체를 복사해 붙여 넣어도 검색어만 골라냅니다"></textarea><button class="btn" onclick="readTrendText()">검색어 읽기</button></details></section>
@@ -7342,7 +7343,7 @@ async function checkPriceAlerts() {
 현재가 ${cur} → 목표가 ${tgt} ${a.cond === 'below' ? '이하' : '이상'} 도달!`;
     // 브라우저 알림
     if ('Notification' in window && Notification.permission === 'granted') {
-      new Notification('NEWSTAND 종목 알림', {body: msg, icon: '/favicon.ico'});
+      new Notification('우회로 종목 알림', {body: msg, icon: '/favicon.ico'});
     }
     // 인앱 토스트
     showToast(`${a.name} 목표가 도달!`);
