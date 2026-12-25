@@ -2472,9 +2472,10 @@ async function _fetchAndUpdate(forceRefresh = false) {
 /* ── 영어 라디오 (NPR 공개 팟캐스트) ───────────────────────── */
 const RADIO_SHOWS = [
   {id: 500005, name: 'NPR News Now',  about: '매시간 새 뉴스', ttl: 15},
-  {id: 510318, name: 'Up First',      about: '아침 주요 뉴스', ttl: 180},
-  {id: 510325, name: 'The Indicator', about: '짧은 경제 이야기', ttl: 180},
+  {id: 510318, name: 'Up First',      about: '아침 주요 뉴스', ttl: 180, script: true},
+  {id: 510325, name: 'The Indicator', about: '짧은 경제 이야기', ttl: 180, script: true},
 ];
+const SCRIPT_TRY = 6;   // 대본은 방송보다 늦게 올라오므로 최근 여섯 회차에서 찾는다
 const RADIO_KEY = 'ns_eng_radio';   // ttl(분): 뒤의 두 방송은 목록 파일이 커서 드물게 확인한다
 let radioEps = lsGetJSON(RADIO_KEY, {}), radioOn = 0, radioEp = null, radioText = '', radioJob = null;
 const radioAudio = document.getElementById('radio-audio');
@@ -2485,20 +2486,40 @@ function loadRadio(force = false) {
 }
 
 async function fetchRadio(force) {
-  await Promise.all(RADIO_SHOWS.map(async ({id, ttl}) => {
-    if (!force && 'tid' in (radioEps[id] || {}) && Date.now() - radioEps[id].t < ttl * 60000) return;
+  await Promise.all(RADIO_SHOWS.map(async ({id, ttl, script}) => {
+    const last = radioEps[id];
+    // 대본 있는 회차를 찾지 못했으면 더 일찍 다시 찾는다
+    if (!force && last && 'ready' in last && Date.now() - last.t < (script && !last.ready ? 60 : ttl) * 60000) return;
     try {
-      const xml = await fetchPage(`https://feeds.npr.org/${id}/podcast.xml`), first = xml.indexOf('</item>');
-      if (first < 0) return;
-      // 지난 방송 수백 편이 함께 오므로 맨 앞의 두 편만 읽는다
-      const second = xml.indexOf('</item>', first + 7), end = second < 0 ? first : second;
-      const [now, old] = [...new DOMParser().parseFromString(xml.slice(0, end) + '</item></channel></rss>', 'text/xml').querySelectorAll('item')].map(readEpisode);
-      if (!now) return;
-      radioEps[id] = {...now, t: Date.now(), old: old?.tid ? old : null};
+      const xml = await fetchPage(`https://feeds.npr.org/${id}/podcast.xml`);
+      // 지난 방송 수백 편이 함께 오므로 앞부분만 읽는다
+      let end = -1;
+      for (let i = 0; i < (script ? SCRIPT_TRY : 1); i++) { const next = xml.indexOf('</item>', end + 1); if (next < 0) break; end = next; }
+      if (end < 0) return;
+      const eps = [...new DOMParser().parseFromString(xml.slice(0, end) + '</item></channel></rss>', 'text/xml').querySelectorAll('item')].map(readEpisode).filter(Boolean);
+      if (!eps.length) return;
+      if (script && !last?.ready) { radioEps[id] = {...eps[0], ready: false, finding: true, t: 0}; drawRadio(); }
+      const ep = script ? await findScripted(eps, last) : null;
+      radioEps[id] = {...(ep || eps[0]), ready: !!ep, t: Date.now()};
+      drawRadio();
     } catch(e) { console.warn('[영어 라디오]', id, e.message); }
   }));
   lsSetJSON(RADIO_KEY, radioEps);
   drawRadio();
+}
+
+// 대본이 올라온 가장 최신 회차
+async function findScripted(eps, last) {
+  for (const ep of eps) {
+    if (!ep.tid) continue;
+    if (last?.ready && last.tid === ep.tid) return ep;
+    try { await getScript(ep); return ep; }
+    catch(e) {
+      console.warn('[영어 라디오 대본]', ep.tid, e.message);
+      if (/이전 코드|설정되어|제때/.test(e.message)) break;
+    }
+  }
+  return last?.ready ? last : null;
 }
 
 function readEpisode(item) {
@@ -2507,7 +2528,8 @@ function readEpisode(item) {
   const sec = item.getElementsByTagName('itunes:duration')[0]?.textContent || '';
   // 대본 주소에 쓰는 회차 번호. 매시간 뉴스에는 없다
   const tid = item.querySelector('link')?.textContent.match(/npr\.org\/\d{4}\/\d\d\/\d\d\/([\w-]+)/)?.[1] || url.match(/[?&]e=((?:nx-s1|g-s1)-\d{5,7})(?:&|$)/)?.[1] || '';
-  return {url, tid, title: item.querySelector('title').textContent.trim(), at: item.querySelector('pubDate')?.textContent || '',
+  const page = item.querySelector('link')?.textContent.trim() || '';
+  return {url, tid, page: /^https:\/\/www\.npr\.org\//.test(page) ? page : '', title: item.querySelector('title').textContent.trim(), at: item.querySelector('pubDate')?.textContent || '',
     sec: sec.split(':').reduce((a, x) => a * 60 + (+x || 0), 0)};
 }
 
@@ -2523,7 +2545,7 @@ function drawRadio() {
   const html = list.map(({id, name, about}) => {
     const e = radioEps[id], at = new Date(e.at), on = radioOn === id && !radioAudio.paused;
     return `<button class="${radioOn === id ? 'active' : ''}" onclick="playRadio(${id})" aria-label="${name} ${on ? '멈추기' : '듣기'}">${icon(on ? 'pause' : 'play')}
-      <span><b>${name}</b><small><i>${about} · </i>${[e.sec && `${Math.round(e.sec / 60)}분`, !isNaN(at) && relativeTime(at)].filter(Boolean).join(' · ')}</small></span></button>`;
+      <span><b>${name}</b><small><i>${about} · </i>${[e.ready ? '대본' : e.finding && '대본 찾는 중', e.sec && `${Math.round(e.sec / 60)}분`, !isNaN(at) && relativeTime(at)].filter(Boolean).join(' · ')}</small></span></button>`;
   }).join('');
   document.querySelectorAll('.radio-shows').forEach(el => {
     const at = [...el.children].indexOf(document.activeElement);
@@ -2538,10 +2560,10 @@ function drawRadioTime() {
   document.getElementById('td-radio-time').textContent = document.getElementById('script-time').textContent = radioOn && !radioAudio.error ? clock(t) + (isFinite(d) ? ` / ${clock(d)}` : '') : '';
 }
 
-function playRadio(id, ep) {
-  // 지난 회차를 듣다 멈췄으면 그 회차를 이어서 튼다
-  const show = RADIO_SHOWS.find(x => x.id === id), last = radioEps[id], e = ep || (radioOn === id && last.old?.url === radioEp?.url ? radioEp : last);
-  if (!ep && radioOn === id && !radioAudio.paused) { radioAudio.pause(); return; }
+function playRadio(id) {
+  // 대본을 보며 듣다 멈춘 회차는 새 회차가 나와도 이어서 튼다
+  const show = RADIO_SHOWS.find(x => x.id === id), e = radioOn === id && radioEp.ready && !radioAudio.ended ? radioEp : radioEps[id];
+  if (radioOn === id && !radioAudio.paused) { radioAudio.pause(); return; }
   window.speechSynthesis?.cancel();
   if (radioOn !== id || radioAudio.error || radioAudio.src !== e.url) {
     radioOn = id; radioEp = e;
@@ -2555,6 +2577,7 @@ function playRadio(id, ep) {
 }
 
 /* 대본: 열 때마다 NPR에서 읽어 오고 기기에 저장하지 않는다 */
+const SCRIPT_NONE = '아직 대본이 올라오지 않았습니다';
 const scripts = new Map(), SPEAKER = /^([A-Z][A-Z .'’-]+(?:, [A-Z][A-Z .,'’-]*)?):(?:\s|$)/;
 
 function pickScript(html) {
@@ -2569,38 +2592,49 @@ function pickScript(html) {
   return other.filter(x => SPEAKER.test(x)).length > 1 ? other : [];
 }
 
+const scriptUrl = ep => `https://www.npr.org/transcripts/${ep.tid}`;
+
+// 대본 페이지가 없거나 막히면 회차 페이지에 실린 대본을 찾는다
+async function getScript(ep) {
+  if (scripts.has(ep.tid)) return scripts.get(ep.tid);
+  let why = '';
+  for (const url of [scriptUrl(ep), ep.page].filter(Boolean)) {
+    try {
+      const list = pickScript(await fetchPage(url, 15000, false));
+      if (list.length) { scripts.set(ep.tid, list); return list; }
+      why ||= SCRIPT_NONE;
+    } catch(e) {
+      why = /\((404|410)\)/.test(e.message) ? why || SCRIPT_NONE : e.message;
+      if (/이전 코드|설정되어/.test(why)) break;
+    }
+  }
+  throw new Error(why);
+}
+
 async function openScript() {
   const ep = radioEp, box = document.getElementById('script-body');
   if (!ep?.tid) return;
-  const link = `https://www.npr.org/transcripts/${ep.tid}`, from = text => `<a class="link" href="${link}" target="_blank" rel="noopener">${text}${icon('out')}</a>`;
+  const from = `<a class="link" href="${scriptUrl(ep)}" target="_blank" rel="noopener">NPR에서 보기${icon('out')}</a>`;
   document.getElementById('script-title').textContent = ep.title;
   document.getElementById('script-look').hidden = true;
   if (!document.getElementById('script-modal-bg').classList.contains('open')) showModal('script-modal-bg');
   drawRadio(); drawRadioTime();
   box.scrollTop = 0;
   box.innerHTML = loadingBox('대본을 불러오는 중…');
-  loadVocab().catch(() => {}).then(() => { if (scripts.has(ep.tid)) draw(); });
-  const draw = () => {
-    if (radioEp !== ep) return;
-    box.innerHTML = scripts.get(ep.tid).map(x => { const who = x.match(SPEAKER); return `<p>${who ? `<b>${escapeHtml(who[1])}</b> ` : ''}${engText(who ? x.slice(who[0].length) : x)}</p>`; }).join('')
-      + `<p class="note" lang="ko">낱말을 누르면 뜻이 나옵니다. 대본은 방송과 조금 다를 수 있습니다. © NPR ${from('NPR에서 보기')}</p>`;
-  };
   try {
-    if (!scripts.has(ep.tid)) {
-      const list = pickScript(await fetchPage(link));
-      if (!list.length) throw new Error('404');
-      scripts.set(ep.tid, list);
-    }
-    draw();
+    const [list] = await Promise.all([getScript(ep), loadVocab()]);
+    if (radioEp !== ep) return;
+    box.innerHTML = list.map(x => { const who = x.match(SPEAKER); return `<p>${who ? `<b>${escapeHtml(who[1])}</b> ` : ''}${engText(who ? x.slice(who[0].length) : x)}</p>`; }).join('')
+      + `<p class="note" lang="ko">낱말을 누르면 뜻이 나옵니다. 대본은 방송과 조금 다를 수 있습니다. © NPR ${from}</p>`;
   } catch(e) {
     if (radioEp !== ep) return;
-    const late = /404/.test(e.message), old = radioEps[radioOn]?.old;
-    box.innerHTML = `<div lang="ko">${stateBox(late ? '아직 대본이 올라오지 않았습니다' : '대본을 불러오지 못했습니다', late ? '방송보다 늦게 올라옵니다. 길면 이틀쯤 걸립니다.' : escapeHtml(e.message), late ? '' : 'err',
-      `${old && old.url !== ep.url ? '<button class="btn" onclick="playOldRadio()">지난 회차로 듣기</button> ' : ''}${from('NPR에서 보기')}`)}</div>`;
+    const none = e.message === SCRIPT_NONE, other = radioEps[radioOn].ready && radioEps[radioOn].tid !== ep.tid;
+    box.innerHTML = `<div lang="ko">${stateBox(none ? SCRIPT_NONE : '대본을 불러오지 못했습니다', none ? (other ? '대본이 있는 가장 최신 회차로 바꿔 들을 수 있습니다.' : '최근 회차에서 대본을 찾지 못했습니다. 올라오면 그 회차로 바뀝니다.') : escapeHtml(e.message), none ? '' : 'err',
+      `${other ? '<button class="btn btn-primary" onclick="playScripted()">대본 있는 회차 듣기</button>' : '<button class="btn" onclick="openScript()">다시 시도</button>'} ${from}`)}</div>`;
   }
 }
 
-function playOldRadio() { playRadio(radioOn, radioEps[radioOn].old); openScript(); }
+function playScripted() { radioAudio.pause(); playRadio(radioOn); openScript(); }
 
 function closeScript(e) { if (!e || e.target.id === 'script-modal-bg') hideModal('script-modal-bg'); }
 
@@ -2716,17 +2750,17 @@ function pickLead(html, rule) {
   return out;
 }
 
-async function fetchPage(url) {
+async function fetchPage(url, ms = 8000, relay = true) {
   const worker = getWorkerUrl();
   let why = 'Worker 주소가 설정되어 있지 않습니다.';
   if (worker) {
     try {
-      const res = await fetchWithTimeout(`${worker}?url=${encodeURIComponent(url)}`, {}, 8000);
+      const res = await fetchWithTimeout(`${worker}?url=${encodeURIComponent(url)}`, {}, ms);
       if (res.ok) return await res.text();
       why = /not allowed/.test(await res.text()) ? 'Worker가 이전 코드입니다. 최신 코드로 다시 배포해 주세요.' : `언론사가 Worker의 요청을 받지 않았습니다 (${res.status}).`;
     } catch(e) { why = 'Worker가 제때 응답하지 않았습니다.'; }
   }
-  try {
+  if (relay) try {
     const res = await fetchWithTimeout(`https://api.allorigins.win/get?url=${encodeURIComponent(url)}`, {}, 8000);
     const html = res.ok && (await res.json()).contents;
     if (html) return html;
