@@ -455,10 +455,11 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .mm-top h2{font-size:16px;} .mm-index{display:flex;flex-wrap:wrap;gap:2px 14px;color:var(--fg-2);font-size:13px;}
 .mm-index b{color:var(--fg);font-size:15px;} .mm-index em,.mb-row em{font-style:normal;}
 .mm-time{margin-left:auto;font-size:12px;color:var(--fg-3);}
-.mm-map{position:relative;height:580px;}
+.mm-map{position:relative;height:580px;content-visibility:auto;}
+#stock-table-kr,#stock-table-us{content-visibility:auto;contain-intrinsic-size:auto var(--rows-h,900px);}
 .mm-sec{position:absolute;display:flex;gap:6px;font-size:11px;line-height:18px;height:18px;overflow:hidden;white-space:nowrap;color:var(--fg-2);padding-left:1px;}
 .mm-sec b{font-weight:650;}
-.mm-cell{position:absolute;overflow:hidden;border-radius:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.2;white-space:nowrap;}
+.mm-cell{position:absolute;overflow:hidden;contain:strict;border-radius:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.2;white-space:nowrap;}
 .mm-cell b{font-weight:700;letter-spacing:-.02em;} .mm-cell:hover,.mm-cell:focus-visible{outline:2px solid var(--fg);outline-offset:-1px;z-index:2;border-radius:2px;}
 .mm-0,.mm-na{background:var(--mm-0);color:var(--mm-0t);} .mm-na{opacity:.6;}
 .mm-u1{background:var(--mm-u1);color:var(--mm-t1);} .mm-u2{background:var(--mm-u2);color:#fff;} .mm-u3{background:var(--mm-u3);color:#fff;}
@@ -2499,10 +2500,11 @@ async function fetchRadio(force) {
     // 대본 있는 회차를 찾지 못했으면 더 일찍 다시 찾는다
     if (!force && last?.v === SCRIPT_V && Date.now() - last.t < (script && !last.ready ? 60 : ttl) * 60000) return;
     try {
-      const xml = await fetchPage(`https://feeds.npr.org/${id}/podcast.xml`);
-      // 지난 방송 수백 편이 함께 오므로 앞부분만 읽는다
+      // 지난 방송 수백 편이 함께 오므로 앞부분만 받는다
+      const need = script ? SCRIPT_TRY : 1;
+      const xml = await fetchPage(`https://feeds.npr.org/${id}/podcast.xml`, 8000, true, res => readUntil(res, '</item>', need));
       let end = -1;
-      for (let i = 0; i < (script ? SCRIPT_TRY : 1); i++) { const next = xml.indexOf('</item>', end + 1); if (next < 0) break; end = next; }
+      for (let i = 0; i < need; i++) { const next = xml.indexOf('</item>', end + 1); if (next < 0) break; end = next; }
       if (end < 0) return;
       const eps = [...new DOMParser().parseFromString(xml.slice(0, end) + '</item></channel></rss>', 'text/xml').querySelectorAll('item')].map(readEpisode).filter(Boolean);
       if (!eps.length) return;
@@ -2781,13 +2783,28 @@ function pickLead(html, rule) {
   return out;
 }
 
-async function fetchPage(url, ms = 8000, relay = true) {
+// 끝까지 받지 않고 mark가 count번 나올 때까지만 읽는다
+async function readUntil(res, mark, count) {
+  if (!res.body?.getReader) return res.text();
+  const reader = res.body.getReader(), dec = new TextDecoder();
+  let text = '', from = 0, n = 0;
+  while (n < count) {
+    const {done, value} = await reader.read();
+    if (done) return text + dec.decode();
+    text += dec.decode(value, {stream: true});
+    for (let i; n < count && (i = text.indexOf(mark, from)) >= 0; n++) from = i + mark.length;
+  }
+  reader.cancel().catch(() => {});
+  return text;
+}
+
+async function fetchPage(url, ms = 8000, relay = true, read = res => res.text()) {
   const worker = getWorkerUrl();
   let why = 'Worker 주소가 설정되어 있지 않습니다.';
   if (worker) {
     try {
       const res = await fetchWithTimeout(`${worker}?url=${encodeURIComponent(url)}`, {}, ms);
-      if (res.ok) return await res.text();
+      if (res.ok) return await read(res);
       why = /not allowed/.test(await res.text()) ? 'Worker가 이전 코드입니다. 최신 코드로 다시 배포해 주세요.' : `언론사가 Worker의 요청을 받지 않았습니다 (${res.status}).`;
     } catch(e) { why = 'Worker가 제때 응답하지 않았습니다.'; }
   }
@@ -3168,11 +3185,17 @@ function isSameStory(a, b) {
 }
 
 // 최신순 목록을 [{lead, others}]로. 매체 하나의 연속 보도도 함께 묶는다
+// 두 글자 조각이 많이 겹치는 묶음만 견준다
 function groupNews(items) {
-  const groups = [];
+  const groups = [], index = new Map();
   items.forEach(item => {
-    const g = groups.find(g => isSameStory(g.lead, item));
-    if (g) g.others.push(item); else groups.push({lead: item, others: []});
+    const grams = titleGrams(item), hits = new Map();
+    for (const w of grams) for (const i of index.get(w) || []) hits.set(i, (hits.get(i) || 0) + 1);
+    const near = [...hits].filter(([i, n]) => 2 * n / (titleGrams(groups[i].lead).size + grams.size) >= 0.54).map(([i]) => i).sort((a, b) => a - b);
+    const at = near.find(i => isSameStory(groups[i].lead, item));
+    if (at != null) { groups[at].others.push(item); return; }
+    for (const w of grams) { const list = index.get(w); if (list) list.push(groups.length); else index.set(w, [groups.length]); }
+    groups.push({lead: item, others: []});
   });
   return groups;
 }
@@ -3430,10 +3453,18 @@ async function syncFetchRemote(name) {
   return (await res.json())[0]?.value ?? null;
 }
 
-async function syncStoreNow(name) {
+async function syncFetchAll(names) {
+  const res = await fetch(`${getSbCfg().url}/rest/v1/user_settings?key=in.(${names.join(',')})&select=key,value`, {headers: sbHeaders(), cache: 'no-store'});
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const rows = await res.json();
+  if (!Array.isArray(rows)) throw new Error('응답 형식이 다릅니다');
+  return new Map(rows.map(x => [x.key, x.value]));
+}
+
+async function syncStoreNow(name, got) {
   const store = SYNC_STORES[name];
   try {
-    const remote = await syncFetchRemote(name);
+    const remote = got ? got.value : await syncFetchRemote(name);
     const local  = syncLocalDoc(name), merged = mergeSyncDocs(local, remote);
     if (syncStable(merged) !== syncStable(local)) {
       const order = Object.keys(local.items);
@@ -3453,9 +3484,10 @@ async function syncStoreNow(name) {
 }
 
 // 같은 목록의 동기화는 한 번에 하나씩 차례로 돈다
-function syncStore(name) {
+function syncStore(name, got) {
   if (!getSbCfg()) return Promise.resolve();
-  return syncChains[name] = (syncChains[name] || Promise.resolve()).then(() => syncStoreNow(name));
+  const job = (syncChains[name] || Promise.resolve()).then(() => syncStoreNow(name, got));
+  return syncChains[name] = job;
 }
 
 function syncSoon(name) {
@@ -3464,7 +3496,16 @@ function syncSoon(name) {
   syncTimers[name] = setTimeout(() => syncStore(name), 600);
 }
 
-const syncAll = () => Promise.all(Object.keys(SYNC_STORES).map(syncStore));
+async function syncAll() {
+  if (!getSbCfg()) return;
+  const names = Object.keys(SYNC_STORES);
+  let all = null;
+  await Promise.all(Object.values(syncChains));
+  const quiet = {...syncChains};
+  try { all = await syncFetchAll(names); } catch(e) {}
+  // 묶어 읽지 못했거나 그 사이 따로 동기화한 목록은 하나씩 다시 읽는다
+  await Promise.all(names.map(n => syncStore(n, all && syncChains[n] === quiet[n] ? {value: all.get(n) ?? null} : null)));
+}
 
 function renderSyncStatus() {
   const el = document.getElementById('sync-status');
@@ -6822,7 +6863,9 @@ function renderStockGroups(tab, list, dataArr) {
   }));
 
   const ma = tab === 'kr' ? '20일·60일' : '20일·50일';
-  wrap.innerHTML = `
+  // 화면 밖에서는 그리지 않으므로 자리만 어림해 둔다
+  wrap.style.setProperty('--rows-h', `${Object.entries(groups).reduce((h, [name, items]) => h + 48 + (groupFoldState[`${tab}_${name}`] ? 0 : items.length * 56), 90)}px`);
+  setHtml(wrap, `
     <table class="stock-tbl">
       <thead><tr>
         <th>종목</th>${thSort('price','현재가')}${thSort('chg','등락률')}<th>3개월</th>${thSort('score','점수')}
@@ -6841,7 +6884,7 @@ function renderStockGroups(tab, list, dataArr) {
           <tbody data-key="${escapeHtml(key)}" ${folded ? 'hidden' : ''}>${items.map(stockRow).join('') || '<tr><td class="m1 na" colspan="14">종목이 없습니다. 편집 버튼을 눌러 추가하세요.</td></tr>'}</tbody>`;
       }).join('')}
     </table>
-    <button class="btn add-group" onclick="openAddGroupModal('${tab}')">${icon('plus')}그룹 추가</button>`;
+    <button class="btn add-group" onclick="openAddGroupModal('${tab}')">${icon('plus')}그룹 추가</button>`);
 }
 
 /* ── 정렬 헬퍼 ───────────────────────────────────────────── */
@@ -8103,6 +8146,14 @@ function marketSectors(key, n = marketPeriod) {
   }).filter(s => s.stocks.length).sort((a, b) => b.v - a.v);
 }
 
+// 내용이 그대로면 화면을 다시 만들지 않는다
+function setHtml(el, html) {
+  if (el.firstChild && setHtml.last.get(el) === html) return;
+  el.innerHTML = html;
+  setHtml.last.set(el, html);
+}
+setHtml.last = new WeakMap();
+
 function renderMarketMap(key) {
   const m = MARKET_MAP[key], wrap = document.getElementById(`mm-${key}`);
   const map = wrap.querySelector('.mm-map');
@@ -8119,17 +8170,17 @@ function renderMarketMap(key) {
     ? new Date(time * 1000).toLocaleString('ko-KR', {month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false}).replace(/^(\d+)\. (\d+)\./, '$1.$2') + ' 기준' : '';
 
   if (!stocks.length) {
-    map.innerHTML = stateBox('시세를 불러오지 못했습니다', '잠시 뒤 새로고침을 눌러 주세요.', 'err');
+    setHtml(map, stateBox('시세를 불러오지 못했습니다', '잠시 뒤 새로고침을 눌러 주세요.', 'err'));
     wrap.querySelector('.mm-sum').innerHTML = '';
     return;
   }
 
   const watched = new Set(STOCK_LIST[key].map(s => s.code));
-  map.innerHTML = squarify(all, 0, 0, map.clientWidth, map.clientHeight).map(({item: sec, x, y, w, h}) => {
+  setHtml(map, squarify(all, 0, 0, map.clientWidth, map.clientHeight).map(({item: sec, x, y, w, h}) => {
     const title = sec.name, head = h > 54 && textEm(title) * 11 + 4 < w ? 18 : 0, pct = sec.chg == null ? '' : chgText(sec.chg);
     return (head ? `<div class="mm-sec" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${(w - 4).toFixed(1)}px"><b>${title}</b>${textEm(title + pct) * 11 + 12 < w ? `<span class="${chgCls(sec.chg)}">${pct}</span>` : ''}</div>` : '')
       + layoutSector(sec, x, y + head, w - 2, h - head - 2, map.clientWidth < 600).map(r => r.item.more ? marketGroupCell(r, watched) : marketCell(r, watched)).join('');
-  }).join('');
+  }).join(''));
   document.getElementById('mm-more-note').hidden = !document.querySelector('.mm-more');
 
   const chgs = stocks.map(s => marketChg(s.sym)).filter(v => v != null);
@@ -8243,7 +8294,9 @@ function topNews(limit) {
     return (new Set(all.map(newsPress)).size - 1) * 4 + Math.min(g.others.length, 4)
       + (newsKeywords.some(k => all.some(n => matchesKeyword(n, k))) ? 5 : 0) - Math.min(hours, 48) / 4;
   };
-  return groupNews(allNews.slice(0, 400)).map(g => ({g, s: score(g)})).sort((a, b) => b.s - a.s).slice(0, limit).map(x => x.g);
+  // 기사가 그대로면 묶은 결과를 함께 쓴다
+  if (topNews.src !== allNews || topNews.n !== allNews.length) Object.assign(topNews, {src: allNews, n: allNews.length, groups: groupNews(allNews.slice(0, 400))});
+  return topNews.groups.map(g => ({g, s: score(g)})).sort((a, b) => b.s - a.s).slice(0, limit).map(x => x.g);
 }
 
 function todayChecks() {
