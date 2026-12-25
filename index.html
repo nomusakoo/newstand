@@ -502,6 +502,8 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .post-ask:empty{border:1px dashed var(--line-2);border-radius:6px;padding:10px 12px;} .post-ask:empty::before{content:attr(data-ask);color:var(--fg-3);font-size:14px;}
 .essay-view{width:100%;min-height:84px;} .post-part .note{margin-top:10px;} .post-part .post-act:has(.chips){flex-wrap:wrap;}
 .essay-do{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0;border-bottom:1px solid var(--line);} .essay-do .field{flex:1 1 100%;}  .essay-do .btn-primary{margin-left:auto;}
+.post-part .post-act:has(#trend-home){flex-wrap:wrap;} #trend-list .more{margin-top:14px;} .trend-more{margin-top:12px;} .trend-more summary{cursor:pointer;font-size:14px;color:var(--fg-2);padding:6px 0;} .trend-more .btn{margin-top:8px;} .trend-mark{display:flex;gap:8px;} #trend-mark{cursor:grab;}
+.trend-src{flex:1 1 100%;font-size:14px;line-height:1.5;color:var(--fg-2);overflow-wrap:anywhere;} .trend-src b{margin-right:8px;color:var(--brand);font-weight:600;} a.trend-src[href]:hover{text-decoration:underline;}
 .essay-cover{display:flex;gap:8px;} .essay-cover .field{flex:1;min-width:0;} #essay-cover img{max-width:360px;margin-top:14px;}
 #post-pick{display:block;width:100%;max-width:760px;margin-bottom:10px;}
 .post-preview{display:none;} #post-pick[hidden]{display:none;}
@@ -1651,7 +1653,7 @@ function closeTopModal() {
 
 function onNavMove(e) {
   // 주소를 직접 고친 때
-  if (!e.state) { const tab = hashTab(); navAt++; if (tab !== activeTab()) { navBusy = true; switchTab(tab); navBusy = false; } navFix(); return; }
+  if (!e.state) { if (takeTrendHash()) { navAt++; navBusy = true; switchTab('insight'); navBusy = false; navFix(); return; } const tab = hashTab(); navAt++; if (tab !== activeTab()) { navBusy = true; switchTab(tab); navBusy = false; } navFix(); return; }
   const s = e.state, back = s.i < navAt;
   navAt = s.i;
   navBusy = true;
@@ -1669,7 +1671,7 @@ function onNavMove(e) {
 
 function startNav() {
   history.scrollRestoration = 'manual';
-  const tab = history.state?.tab || hashTab();
+  const tab = takeTrendHash() ? 'insight' : history.state?.tab || hashTab();
   navAt = history.state?.i || 0;
   navBusy = true;
   if (tab !== 'today') switchTab(tab);
@@ -3349,6 +3351,7 @@ const SYNC_STORES = {
   news_keywords: {label:'뉴스 키워드',   ls:'ns_news_keywords', id: k => k,                                  get: () => newsKeywords,   set: v => { newsKeywords = v; },   render: () => { renderNewsKeywords(); renderNews(); }},
   press_hide:    {label:'숨긴 매체',     ls:'ns_press_hide',    id: k => k,                                  get: () => pressHide,      set: v => { pressHide = v; },      render: () => applyPressHide()},
   post_view:     {label:'글 관점',       ls:'ns_post_view',     id: () => 'view',                           get: () => postView,       set: v => { postView = v.slice(0, 1); }, render: () => { const el = document.getElementById('essay-view'); if (el && el !== document.activeElement) el.value = essayView(); }},
+  post_trend:    {label:'인기 검색어',   ls:'ns_post_trend',    id: () => 'trend',                          get: () => postTrend,      set: v => { postTrend = v.slice(0, 1); }, render: () => { if (document.getElementById('trend-list')) drawTrend(); }},
   pf_history:    {label:'자산 기록',     ls:'ns_pf_history',    id: h => h.d,                                get: () => pfHistory,      set: v => { pfHistory = v.sort((a,b) => a.d.localeCompare(b.d)); }, render: () => renderPfTrend()},
   journal:       {label:'투자일지',      ls:'ns_journal',       id: j => String(j.id),                      get: () => journalEntries, set: v => { journalEntries = v; }, render: () => renderJournal()},
 };
@@ -6008,7 +6011,8 @@ function drawDividendCalendar() {
 
 /* ── 블로그 글 만들기 ────────────────────────────────────── */
 // 글은 화면의 숫자를 문장과 표로 옮긴 초안이고, 이미지는 캔버스에 따로 그린다
-const POST_TOPICS = {market: '증시 시황', apt: '서울 아파트', law: '노동·법령', news: '주요 뉴스', essay: '기사 의견글'};
+const POST_TOPICS = {market: '증시 시황', apt: '서울 아파트', law: '노동·법령', news: '주요 뉴스', essay: '기사 의견글', trend: '인기 검색어'};
+const postAsk = t => t === 'essay' || t === 'trend';   // Claude에 맡기는 글
 const POST_W = 1080, POST_PAD = 56;
 let postTopic = 'market', postPick = null, postChoices = [], postReq = 0;
 const posts = {};   // 주제 → {title, tags, parts:[{img, name} | {html}], edited}
@@ -6422,29 +6426,212 @@ function goEssay(a) {
 }
 
 async function makeEssayCover() {
-  const title = document.getElementById('essay-title').value.trim();
+  const title = document.getElementById('essay-title').value.trim(), topic = postTopic;
   if (!title) { showToast('제목을 먼저 넣어 주세요'); return; }
   try {
     const img = await postCover(title, new Date().toLocaleDateString('sv-SE').replace(/-/g, '.'));
-    posts.essay?.parts.forEach(p => URL.revokeObjectURL(p.url));
-    posts.essay = {parts: [{img, name: '대표 이미지', url: URL.createObjectURL(img)}]};
+    posts[topic]?.parts.forEach(p => URL.revokeObjectURL(p.url));
+    posts[topic] = {parts: [{img, name: '대표 이미지', url: URL.createObjectURL(img)}]};
     const box = document.getElementById('essay-cover');
-    if (!box) return;
-    box.innerHTML = `<img src="${posts.essay.parts[0].url}" alt="${escapeHtml(title)}">`;
+    if (!box || topic !== postTopic) return;
+    box.innerHTML = `<img src="${posts[topic].parts[0].url}" alt="${escapeHtml(title)}">`;
     document.getElementById('essay-cover-act').innerHTML = '<button class="btn" onclick="savePostImage(0)">저장</button><button class="btn btn-primary" onclick="copyPost(this,0)">이미지 복사</button>';
   } catch(e) { showToast(e.message); }
 }
 
+/* 인기 검색어: 크리에이터 어드바이저 화면의 글자를 받아, 가판대에 자료가 있는 검색어부터 보여 준다 */
+const TREND_KEY = 'ns_post_trend', TREND_HOME = 'https://creator-advisor.naver.com/', TREND_MAX = 200;
+const TREND_UI = /^(홈|통계|트렌드|검색|로그인|로그아웃|전체|더보기|닫기|설정|도움말|공지사항|고객센터|이용약관|개인정보처리방침|순위|검색어|키워드|유입검색어|인기유입검색어|조회수|비율|일간|주간|월간|오늘|어제|이전|다음|남성|여성|신규|유지|상승|하락|new|creator ?advisor|크리에이터 ?어드바이저|네이버 ?블로그|(주제|성별|연령|성별,? ?연령|메인|비교).*(검색어|트렌드|유입).*|\d{2}(-|~)\d{2}세?|\d{2}대( ?(남성|여성))?)$/i;
+const TREND_MOVE = /^(?:[-–—▲▼△▽↑↓+]\s*[\d,.]*%?|[\d,.]+%?|[\d,]+\s*(?:단계|계단)?\s*(?:상승|하락)|\d{4}[.\-/년].*|\d{1,2}[.\-/월]\s*\d{1,2}[.일]?.*)$/;
+const TREND_LABOR = ['근로계약','근로시간','근로기준법','최저임금','통상임금','평균임금','주휴수당','연장수당','야간수당','휴일수당','연차','임금','퇴직금','퇴직연금','퇴직','해고','권고사직','징계','휴가','휴직','휴게시간','육아기','출산휴가','산재','산업재해','중대재해','실업급여','고용보험','4대보험','노동조합','노조','파업','단체교섭','노란봉투법','기간제','계약직','파견','하도급','괴롭힘','성희롱','프리랜서','특고','포괄임금','주52시간','주4일','정년연장','수습기간','채용','취업규칙','노동','근로','고용','급여','연봉','월급','아르바이트'];
+const TREND_FILL = /^(방법|신청|신청방법|조회|계산|계산기|계산법|기준|조건|대상|뜻|의미|정리|추천|후기|가격|비용|사이트|홈페이지|바로가기|기간|일정|날짜|시간|총정리|\d{4}년?|올해|내년)$/;
+let postTrend = lsGetJSON(TREND_KEY, []);   // [{at, url, words:[{k, g}]}]
+let trendAll = false, trendOpen = '', trendRows = [], trendLabor = new Map(), trendJob = 0;
+
+// 순위 번호 다음에 오는 말을 검색어로, 1위 바로 앞의 말을 분야 이름으로 본다
+function parseTrends(text) {
+  let lines = text.split(/[\n\t]+/).map(t => t.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  if (lines.length < 3) lines = lines.flatMap(t => t.split(/\s*[,،|]\s*/)).filter(Boolean);
+  const ranked = [], plain = [];
+  let rank = 0, head = '', group = '';
+  for (const [i, line] of lines.entries()) {
+    const num = line.match(/^(\d{1,3})\s*[.위)]?$/), both = line.match(/^(\d{1,3})(?:\s*[.위)]\s*|\s+)(\D.*)$/);
+    if (num) { rank = +num[1]; continue; }
+    // 바로 뒤에서 순위가 1부터 다시 시작하면 분야 이름이다
+    const at = both ? +both[1] : /^1(?:\s*[.위)]?$|\s*[.위)]\s*\D|\s+\D)/.test(lines[i + 1] || '') ? 0 : rank, word = (both ? both[2] : line).replace(/\s*(?:[-–—▲▼△▽↑↓+]\s*[\d,.]*%?|new|신규|유지)$/i, '').trim();
+    if (!word || TREND_MOVE.test(word) || TREND_UI.test(word)) continue;
+    if (word.length < 2 || word.length > 30 || /(?:니다|세요|어요|까요)[.?!]?$|https?:|@/.test(word)) { rank = 0; continue; }
+    if (at) { if (at === 1) group = head; ranked.push({k: word, g: group}); rank = 0; }
+    else { rank = 0; head = word; plain.push({k: word, g: ''}); }
+  }
+  const seen = new Set();
+  return (ranked.length >= 5 ? ranked : plain).filter(w => { const id = w.k.replace(/\s/g, '').toLowerCase(); return !seen.has(id) && seen.add(id); }).slice(0, TREND_MAX);
+}
+
+function keepTrends(text, url) {
+  const words = parseTrends(text), old = postTrend[0] || {};
+  const home = /^https:\/\/creator-advisor\.naver\.com\/[\w\-./?=&%]*$/.test(url || '') ? url : old.url || '';
+  if (!words.length) { showToast('검색어를 찾지 못했습니다. 검색어 목록이 보이는 화면에서 다시 가져와 주세요.'); return false; }
+  postTrend = [{at: Date.now(), url: home, words}];
+  lsSetJSON(TREND_KEY, postTrend);
+  syncSoon('post_trend');
+  trendOpen = ''; trendAll = false;
+  showToast(`검색어 ${words.length}개를 가져왔습니다`);
+  return true;
+}
+
+// 북마크 버튼이 주소 뒤(#kw=)에 붙여 보낸 글자. 주소의 # 뒤는 서버로 가지 않는다
+function takeTrendHash() {
+  const m = location.hash.match(/^#kw=([^&]*)(?:&u=(.*))?$/);
+  if (!m) return false;
+  let text = '', url = '';
+  try { text = decodeURIComponent(m[1]); url = decodeURIComponent(m[2] || ''); } catch(e) {}
+  history.replaceState(null, '', location.pathname + location.search);
+  keepTrends(text.slice(0, 20000), url);
+  postTopic = 'trend';
+  currentInsightTab = 'post';
+  return true;
+}
+
+const trendMark = () => 'javascript:' + encodeURIComponent(`(()=>{const g=w=>{let t='';try{t=w.document.body.innerText;for(const f of w.frames)t+='\\n'+g(f)}catch(e){}return t};const t=(String(getSelection()).trim()||g(window)).replace(/[ \\t]*\\n\\s*/g,'\\n').slice(0,12000);const u='${location.href.split(/[?#]/)[0]}#kw='+encodeURIComponent(t)+'&u='+encodeURIComponent(location.href.split('#')[0]);if(!window.open(u,'_blank'))location.href=u})()`);
+
+async function pasteTrends() {
+  let text = '';
+  try { text = await navigator.clipboard.readText(); }
+  catch(e) { const el = document.getElementById('trend-text'); el.closest('details').open = true; el.focus(); showToast('붙여 넣기 칸에 직접 붙여 넣어 주세요'); return; }
+  if (keepTrends(text)) makeTrend();
+}
+
+function readTrendText() { if (keepTrends(document.getElementById('trend-text').value)) makeTrend(); }
+
+const flatWord = t => t.replace(/\s/g, '').toLowerCase();
+function trendTerms(k) {
+  const all = k.split(/\s+/).map(t => t.toLowerCase()), key = all.filter(t => t.length > 1 && !TREND_FILL.test(t));
+  const list = key.length ? key : all;
+  // 붙여 쓴 검색어는 끝의 꾸밈말을 떼고 찾는다
+  return list.map(t => { const cut = t.replace(/(신청방법|계산방법|계산기|계산법|방법|신청|조회|계산|기준|조건|대상|총정리|정리|추천|후기)$/, ''); return cut.length > 1 ? cut : t; });
+}
+const trendLaborWord = k => TREND_LABOR.filter(t => flatWord(k).includes(t.toLowerCase())).sort((a, b) => b.length - a.length)[0] || '';
+
+function matchTrends() {
+  const has = (hay, terms) => terms.every(t => hay.includes(t));
+  const news = topNews(400).map(g => ({g, hay: flatWord([g.lead, ...g.others].map(n => n.title).join(' ') + ' ' + (g.lead.snippet || ''))}));
+  const kept = insightRows.map(x => ({x, hay: flatWord(`${x.title || ''} ${x.body || ''}`)}));
+  trendRows = (postTrend[0]?.words || []).map((w, i) => {
+    const terms = trendTerms(w.k), labor = trendLaborWord(w.k);
+    const n = news.filter(x => has(x.hay, terms)).map(x => x.g), s = kept.filter(x => has(x.hay, terms)).map(x => x.x), l = trendLabor.get(labor) || [];
+    return {...w, i, labor, news: n, kept: s, law: l, score: Math.min(n.length, 5) * 2 + Math.min(s.length, 3) * 3 + Math.min(l.length, 3) * 2 + (!labor ? 0 : n.length + s.length + l.length ? 4 : 1)};
+  }).sort((a, b) => b.score - a.score || a.i - b.i);
+}
+
+async function loadTrendLabor(job) {
+  if (!lawOC() || !getWorkerUrl()) return;
+  const words = [...new Set((postTrend[0]?.words || []).map(w => trendLaborWord(w.k)).filter(Boolean))].filter(t => !trendLabor.has(t)).slice(0, 12);
+  await eachLimit(words, 2, async t => {
+    if (job !== trendJob) return;
+    const groups = await Promise.all(['expc', 'prec'].map(kind => laborGroup(kind, '', t)));
+    if (groups.some(g => g.streams.every(st => st.err))) return;
+    // 본문에만 그 말이 나오는 자료는 관계없는 사건이 많아 제목으로 거른다
+    const list = groups.flatMap(g => laborMerge(g).list).filter(it => flatWord(it.title).includes(t.toLowerCase())).sort((a, b) => b.date.localeCompare(a.date));
+    trendLabor.set(t, list.slice(0, 5));
+    if (job === trendJob && postTopic === 'trend' && !document.getElementById('essay-opinion')) drawTrend();
+  });
+}
+
+async function makeTrend() {
+  const req = postReq, job = ++trendJob, box = document.getElementById('post-body');
+  const last = postTrend[0], home = last?.url || TREND_HOME;
+  box.innerHTML = `<div class="post-cols"><div>
+    <section class="post-part"><div class="post-act"><h2>1. 검색어 가져오기</h2><div><a class="btn" id="trend-home" href="${escapeHtml(home)}" target="_blank" rel="noopener">크리에이터 어드바이저${icon('out')}</a><button class="btn btn-primary" onclick="pasteTrends()">붙여넣기</button></div></div>
+      <p class="note" id="trend-at"></p>
+      <details class="trend-more"${last ? '' : ' open'}><summary>한 번에 가져오는 북마크 버튼</summary>
+        <p class="note">컴퓨터에서는 아래 버튼을 북마크 막대로 끌어다 놓습니다. 크리에이터 어드바이저의 트렌드 화면에서 그 북마크를 누르면 검색어가 여기로 넘어옵니다.</p>
+        <p class="trend-mark"><a class="btn" id="trend-mark" onclick="event.preventDefault();showToast('누르지 말고 북마크 막대로 끌어다 놓아 주세요')">가판대로 보내기</a><button class="btn" onclick="copyNow(trendMark());showToast('북마크 주소를 복사했습니다')">주소 복사</button></p>
+        <p class="note">아이폰은 사파리에서 아무 페이지나 북마크한 뒤, 그 북마크를 편집해 주소를 복사한 것으로 바꿉니다. 화면에 보이는 글자만 읽고 로그인 정보는 다루지 않습니다.</p></details>
+      <details class="trend-more"><summary>직접 붙여 넣기</summary>
+        <textarea class="field essay-view" id="trend-text" aria-label="검색어 목록" placeholder="화면 전체를 복사해 붙여 넣어도 검색어만 골라냅니다"></textarea><button class="btn" onclick="readTrendText()">검색어 읽기</button></details></section>
+    <section class="post-part"><div class="post-act"><h2>2. 검색어 고르기</h2></div><div class="rows" id="trend-list"></div></section></div>
+    <div class="essay-side"><aside class="post-preview" tabindex="0" aria-label="Claude에 보낼 요청문"><div class="hd"><h2>Claude에 보낼 요청문</h2></div><div class="essay-req" id="essay-req"></div></aside>
+    <section class="post-part"><div class="post-act"><h2>3. 대표 이미지</h2><div id="essay-cover-act"></div></div>
+      <form class="essay-cover" onsubmit="event.preventDefault();makeEssayCover()"><input class="field" id="essay-title" maxlength="60" placeholder="Claude가 제안한 제목을 붙여 넣으세요" aria-label="대표 이미지 제목"><button class="btn">이미지 만들기</button></form>
+      <div id="essay-cover"></div></section></div></div>`;
+  document.getElementById('trend-mark').href = trendMark();
+  drawTrend();
+  if (!last) return;
+  if (!allNews.length) { loadAllNews(); await postUntil(() => allNews.length, 20000); }
+  if (!insightsReady && getSbCfg()) await loadInsights();
+  if (req !== postReq || job !== trendJob || postTopic !== 'trend') return;
+  drawTrend();
+  loadTrendLabor(job);
+}
+
+function drawTrend() {
+  const box = document.getElementById('trend-list'), last = postTrend[0];
+  if (!box) return;
+  document.getElementById('trend-at').textContent = last ? `${new Date(last.at).toLocaleString('ko-KR', {month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false})}에 가져온 검색어 ${last.words.length}개` : '트렌드 화면의 검색어 목록을 복사한 뒤 붙여넣기를 누르세요.';
+  if (!last) { box.innerHTML = stateBox('아직 가져온 검색어가 없습니다', '', 'sm'); drawTrendReq(); return; }
+  matchTrends();
+  const good = trendRows.filter(w => w.score), list = trendAll ? trendRows : good.slice(0, 20), rest = trendRows.length - list.length;
+  box.innerHTML = list.map(w => {
+    const on = w.k === trendOpen, info = [w.g, w.news.length && `뉴스 ${w.news.length}건`, w.kept.length && `스크랩 ${w.kept.length}건`, w.law.length && `판례·해석 ${w.law.length}건${w.law.length > 4 ? ' 이상' : ''}`, !w.news.length && !w.kept.length && !w.law.length && '관련 자료 없음'].filter(Boolean);
+    return `<div class="row" role="button" tabindex="0" aria-expanded="${on}" onclick="openTrend(${w.i})"><span class="t">${escapeHtml(w.k)}${w.labor ? '<span class="law-chg">노동</span>' : ''}</span>
+      <span class="m full">${info.map(t => `<span>${escapeHtml(t)}</span>`).join('')}</span></div>
+      ${on ? `<div class="essay-do">${trendSources(w).map(x => `<a class="trend-src" ${x.url ? `href="${escapeHtml(x.url)}" target="_blank" rel="noopener"` : ''}><b>${x.kind}</b>${escapeHtml(x.title)}</a>`).join('')}
+        <input class="field" id="essay-opinion" maxlength="150" placeholder="한 줄 의견 (비워 두면 Claude가 제안합니다)" aria-label="한 줄 의견" oninput="drawTrendReq()">
+        <a class="btn" href="https://search.naver.com/search.naver?ssc=tab.blog.all&query=${encodeURIComponent(w.k)}" target="_blank" rel="noopener">네이버 블로그 글 보기</a><a class="btn btn-primary" href="https://claude.ai/new" target="_blank" rel="noopener" onclick="openClaude(this,trendPrompt())">Claude로 쓰기</a></div>` : ''}`;
+  }).join('') || stateBox('관련 자료가 있는 검색어가 없습니다', '아래에서 모든 검색어를 볼 수 있습니다.', 'sm');
+  if (rest > 0 || trendAll) box.innerHTML += `<button class="btn more" onclick="trendAll=!trendAll;drawTrend()">${trendAll ? '관련 있는 검색어만 보기' : `나머지 검색어 ${rest}개 보기`}</button>`;
+  drawTrendReq();
+}
+
+function openTrend(i) {
+  const w = postTrend[0].words[i];
+  trendOpen = trendOpen === w.k ? '' : w.k;
+  drawTrend();
+}
+
+function trendSources(w) {
+  return [
+    ...w.law.slice(0, 3).map(it => ({kind: it.t === 'prec' ? '판례' : '해석', title: [it.title, it.no, it.date && fmtLawDate(it.date)].filter(Boolean).join(', '), url: LABOR_LINK[it.t] ? `https://www.law.go.kr/LSW/${LABOR_LINK[it.t]}${it.id}` : ''})),
+    ...w.kept.slice(0, 3).map(x => ({kind: '스크랩', title: x.title || '제목 없음', url: /^https?:/.test(x.source_url || '') ? x.source_url : ''})),
+    ...w.news.slice(0, 4).map(g => ({kind: '뉴스', title: `${g.lead.title} (${newsPress(g.lead)})`, url: g.lead.link})),
+  ];
+}
+
+function trendPrompt() {
+  const w = trendRows.find(x => x.k === trendOpen), src = trendSources(w);
+  return `네이버에서 많이 찾는 검색어로 블로그 글을 써 줘.
+
+검색어: ${w.k}
+내 관점과 말투: ${essayView().trim() || POST_VIEW_BASE}
+내 의견: ${document.getElementById('essay-opinion').value.trim() || '따로 없음. 내 관점에 맞는 의견을 제안해 줘.'}
+
+참고 자료
+${src.map(x => `- [${x.kind}] ${x.title}${x.url ? `\n  ${x.url}` : ''}`).join('\n') || '- 없음. 공공기관이나 언론 보도에서 찾아 줘.'}
+
+지킬 것
+1. 이 검색어로 들어온 사람이 무엇을 알고 싶어 하는지 먼저 한 줄로 정리하고, 그 답을 글 첫머리에 써 줘.
+2. 참고 자료의 링크를 열어 확인하고, 검색어와 맞지 않는 자료는 빼 줘. 열리지 않으면 공식 자료나 다른 보도로 확인하고, 확인하지 못한 숫자나 날짜는 넣지 마.
+3. 제목 후보 3개는 검색어를 앞쪽에 자연스럽게 넣고, 본문에는 억지로 반복하지 마.
+4. 순서: 제목 후보 3개, 핵심 답, 자세한 설명, 내 생각, 실무에서 챙길 점, 출처 링크, 태그 10개
+5. 문장을 옮기지 말고 새로 풀어 써 줘. 본문은 1,200~1,500자 존댓말로, 블로그에 그대로 붙여 넣게 마크다운 기호 없이 써 줘.`;
+}
+
+function drawTrendReq() {
+  const el = document.getElementById('essay-req');
+  if (el) el.textContent = document.getElementById('essay-opinion') ? trendPrompt() : '검색어를 고르면 관련 자료와 관점을 넣은 요청문이 여기에 나옵니다. 관점과 말투는 기사 의견글에 적어 둔 것을 씁니다.';
+}
+
 /* 화면 */
-function setPostTopic(t) { postReq++; postTopic = t; renderPostTopics(); posts[t] && t !== 'essay' ? drawPost() : makePost(); }
+function setPostTopic(t) { postReq++; postTopic = t; renderPostTopics(); posts[t] && !postAsk(t) ? drawPost() : makePost(); }
 
 function renderPostTopics() {
   document.getElementById('post-topics').innerHTML = Object.entries(POST_TOPICS).map(([k, l]) => `<button class="${k === postTopic ? 'active' : ''}" aria-pressed="${k === postTopic}" onclick="setPostTopic('${k}')">${l}</button>`).join('');
   document.getElementById('post-pick').hidden = postTopic !== 'law';
-  document.getElementById('post-help').hidden = postTopic === 'essay';
+  document.getElementById('post-help').hidden = postAsk(postTopic);
 }
 
-function openPost() { renderPostTopics(); posts[postTopic] && postTopic !== 'essay' ? drawPost() : makePost(); }
+function openPost() { renderPostTopics(); posts[postTopic] && !postAsk(postTopic) ? drawPost() : makePost(); }
 
 // 법령·노동 자료 본문에서 바로 넘어온다
 function postFromDetail() {
@@ -6470,6 +6657,7 @@ function remakePost() {
 async function makePost() {
   const topic = postTopic, req = ++postReq, box = document.getElementById('post-body');
   if (topic === 'essay') return makeEssay();
+  if (topic === 'trend') return makeTrend();
   posts[topic]?.parts.forEach(p => p.url && URL.revokeObjectURL(p.url));
   delete posts[topic];
   box.innerHTML = loadingBox(topic === 'apt' ? '25개 자치구의 실거래를 모으는 중…' : '글과 이미지를 만드는 중…');
