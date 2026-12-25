@@ -251,7 +251,8 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .td-radio-now{display:flex;justify-content:space-between;gap:16px;margin-top:10px;font-size:14px;color:var(--fg-2);} .td-radio-now b{color:var(--fg);margin-right:4px;} #td-radio-time{flex-shrink:0;color:var(--fg-3);font-variant-numeric:tabular-nums;} #td-radio{padding-bottom:28px;}
 .td-radio-end{display:flex;align-items:center;gap:12px;flex-shrink:0;} .td-radio-now{align-items:center;} .radio-noscript{white-space:nowrap;margin:0;}
 .modal.script-modal{display:flex;flex-direction:column;width:min(760px,100%);height:min(860px,calc(100dvh - 32px));overflow:hidden;} .script-modal>*+*{margin-top:12px;} .script-modal h2{line-height:1.4;} .script-modal .modal-hd{gap:12px;align-items:flex-start;}
-.script-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;} #script-time{margin-left:auto;white-space:nowrap;font-size:14px;color:var(--fg-3);font-variant-numeric:tabular-nums;} .script-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;border-top:1px solid var(--line);padding:14px 4px 4px 0;} .script-body .link{white-space:nowrap;margin-left:6px;} .script-body b{color:var(--fg);font-weight:650;} .script-body .note{margin-top:20px;}
+.script-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;} #script-time{margin-left:auto;white-space:nowrap;font-size:14px;color:var(--fg-3);font-variant-numeric:tabular-nums;} .script-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;border-top:1px solid var(--line);padding:14px 4px 4px 0;} .script-seen{text-align:center;overflow-wrap:anywhere;}
+.script-body .link{white-space:nowrap;margin-left:6px;} .script-body b{color:var(--fg);font-weight:650;} .script-body .note{margin-top:20px;}
 .script-modal .eng-look{flex-shrink:0;max-height:34%;overflow-y:auto;}
 .radio-shows span{min-width:0;} .radio-shows i{font-style:normal;} .radio-shows b{display:block;font-size:15px;font-weight:650;} .radio-shows small{display:block;font-size:13px;color:var(--fg-3);}
 .radio-now{display:flex;align-items:center;gap:10px 18px;margin-top:10px;font-size:14px;color:var(--fg-2);} .radio-now p{flex:1;min-width:0;} .radio-now b{color:var(--fg);margin-right:4px;} .radio-now audio{width:min(420px,50%);height:40px;} [data-theme="light"] .radio-now audio{color-scheme:light;}
@@ -2475,6 +2476,7 @@ const RADIO_SHOWS = [
   {id: 510318, name: 'Up First',      about: '아침 주요 뉴스', ttl: 180, script: true},
   {id: 510325, name: 'The Indicator', about: '짧은 경제 이야기', ttl: 180, script: true},
 ];
+const SCRIPT_V = 2;     // 대본 찾는 방법이 바뀌면 올려서 바로 다시 찾는다
 const SCRIPT_TRY = 6;   // 대본은 방송보다 늦게 올라오므로 최근 여섯 회차에서 찾는다
 const RADIO_KEY = 'ns_eng_radio';   // ttl(분): 뒤의 두 방송은 목록 파일이 커서 드물게 확인한다
 let radioEps = lsGetJSON(RADIO_KEY, {}), radioOn = 0, radioEp = null, radioText = '', radioJob = null;
@@ -2489,7 +2491,7 @@ async function fetchRadio(force) {
   await Promise.all(RADIO_SHOWS.map(async ({id, ttl, script}) => {
     const last = radioEps[id];
     // 대본 있는 회차를 찾지 못했으면 더 일찍 다시 찾는다
-    if (!force && last && 'ready' in last && Date.now() - last.t < (script && !last.ready ? 60 : ttl) * 60000) return;
+    if (!force && last?.v === SCRIPT_V && Date.now() - last.t < (script && !last.ready ? 60 : ttl) * 60000) return;
     try {
       const xml = await fetchPage(`https://feeds.npr.org/${id}/podcast.xml`);
       // 지난 방송 수백 편이 함께 오므로 앞부분만 읽는다
@@ -2500,7 +2502,7 @@ async function fetchRadio(force) {
       if (!eps.length) return;
       if (script && !last?.ready) { radioEps[id] = {...eps[0], ready: false, finding: true, t: 0}; drawRadio(); }
       const ep = script ? await findScripted(eps, last) : null;
-      radioEps[id] = {...(ep || eps[0]), ready: !!ep, t: Date.now()};
+      radioEps[id] = {...(ep || eps[0]), ready: !!ep, v: SCRIPT_V, t: Date.now()};
       drawRadio();
     } catch(e) { console.warn('[영어 라디오]', id, e.message); }
   }));
@@ -2577,19 +2579,29 @@ function playRadio(id) {
 }
 
 /* 대본: 열 때마다 NPR에서 읽어 오고 기기에 저장하지 않는다 */
-const SCRIPT_NONE = '아직 대본이 올라오지 않았습니다';
+const SCRIPT_NONE = '대본을 찾지 못했습니다';
 const scripts = new Map(), SPEAKER = /^([A-Z][A-Z .'’-]+(?:, [A-Z][A-Z .,'’-]*)?):(?:\s|$)/;
 
-function pickScript(html) {
-  const doc = new DOMParser().parseFromString(html, 'text/html');
-  const read = sel => [...doc.querySelectorAll(sel)]
-    .map(p => p.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean)
-    .reduce((out, x) => { if (out.length && SPEAKER.exec(out.at(-1))?.[0] === out.at(-1)) out[out.length - 1] += ' ' + x; else out.push(x); return out; }, []);   // 이름만 따로 있는 줄은 다음 말과 합친다
+// 이름만 따로 있는 줄은 다음 말과 합친다
+const joinSpeaker = list => list.map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean)
+  .reduce((out, x) => { if (out.length && SPEAKER.exec(out.at(-1))?.[0] === out.at(-1)) out[out.length - 1] += ' ' + x; else out.push(x); return out; }, []);
+
+function pickScript(doc, own) {
+  const read = sel => joinSpeaker([...doc.querySelectorAll(sel)].map(p => p.textContent));
   const list = read('.transcript p:not(.disclaimer)');
   if (list.length) return list;
-  // 다른 틀로 온 때는 말하는 사람 표시가 있어야 대본으로 본다
-  const other = read('.storytext p:not(.disclaimer)');
-  return other.filter(x => SPEAKER.test(x)).length > 1 ? other : [];
+  // 틀이 다르면 말하는 사람 표시를 따라 본문을 찾는다
+  const body = doc.body.cloneNode(true);
+  body.querySelectorAll('script,style,noscript,template,svg,nav,header,footer,aside,form,button').forEach(x => x.remove());
+  body.querySelectorAll('br,p,div,li,section,article,h1,h2,h3,h4,blockquote').forEach(x => { x.before('\n'); x.after('\n'); });
+  let lines = joinSpeaker(body.textContent.split('\n'));
+  lines = lines.slice(Math.max(0, lines.findIndex(x => SPEAKER.test(x))));
+  const end = lines.findIndex(x => /^(Copyright (©|\(c\)|\d)|NPR transcripts are created|Accuracy and availability)/i.test(x));
+  if (end > 0) lines = lines.slice(0, end);
+  if (lines.filter(x => SPEAKER.test(x)).length > 2) return lines;
+  // 대본 전용 주소라면 이름 표시가 없어도 긴 본문을 대본으로 본다
+  const plain = own ? read('.storytext p:not(.disclaimer), article p:not(.disclaimer)') : [];
+  return plain.length > 7 && plain.join('').length > 1500 ? plain : [];
 }
 
 const scriptUrl = ep => `https://www.npr.org/transcripts/${ep.tid}`;
@@ -2597,18 +2609,25 @@ const scriptUrl = ep => `https://www.npr.org/transcripts/${ep.tid}`;
 // 대본 페이지가 없거나 막히면 회차 페이지에 실린 대본을 찾는다
 async function getScript(ep) {
   if (scripts.has(ep.tid)) return scripts.get(ep.tid);
+  const seen = [], urls = [scriptUrl(ep), ep.page].filter(Boolean);
   let why = '';
-  for (const url of [scriptUrl(ep), ep.page].filter(Boolean)) {
+  for (let i = 0; i < urls.length; i++) {
+    const own = urls[i].includes('/transcripts/'), name = own ? '대본 페이지' : '회차 페이지';
     try {
-      const list = pickScript(await fetchPage(url, 15000, false));
+      const html = await fetchPage(urls[i], 15000, false), doc = new DOMParser().parseFromString(html, 'text/html'), list = pickScript(doc, own);
       if (list.length) { scripts.set(ep.tid, list); return list; }
-      why ||= SCRIPT_NONE;
+      seen.push(`${name} ${Math.round(html.length / 1024)}KB, 문단 ${doc.querySelectorAll('p').length}개, ${doc.body.className.match(/\b(?:has|no)-transcript\b/)?.[0] || '표시 없음'}, "${doc.title.trim().slice(0, 40)}"`);
+      // 회차 페이지가 다른 번호의 대본을 가리키면 그 주소도 읽는다
+      const link = [...doc.querySelectorAll('a[href*="/transcripts/"]')].map(a => a.getAttribute('href').match(/\/transcripts\/([\w-]+)/)?.[1]).find(Boolean);
+      if (!own && link && link !== ep.tid && urls.length < 3) urls.push(`https://www.npr.org/transcripts/${link}`);
     } catch(e) {
-      why = /\((404|410)\)/.test(e.message) ? why || SCRIPT_NONE : e.message;
+      const code = e.message.match(/\((\d{3})\)/)?.[1];
+      seen.push(`${name} ${code || '응답 없음'}`);
+      if (!/^(404|410)$/.test(code)) why = e.message;
       if (/이전 코드|설정되어/.test(why)) break;
     }
   }
-  throw new Error(why);
+  throw Object.assign(new Error(why || SCRIPT_NONE), {seen});
 }
 
 async function openScript() {
@@ -2624,13 +2643,15 @@ async function openScript() {
   try {
     const [list] = await Promise.all([getScript(ep), loadVocab()]);
     if (radioEp !== ep) return;
+    if (radioEps[radioOn]?.tid === ep.tid && !radioEps[radioOn].ready) { ep.ready = radioEps[radioOn].ready = true; lsSetJSON(RADIO_KEY, radioEps); drawRadio(); }
     box.innerHTML = list.map(x => { const who = x.match(SPEAKER); return `<p>${who ? `<b>${escapeHtml(who[1])}</b> ` : ''}${engText(who ? x.slice(who[0].length) : x)}</p>`; }).join('')
       + `<p class="note" lang="ko">낱말을 누르면 뜻이 나옵니다. 대본은 방송과 조금 다를 수 있습니다. © NPR ${from}</p>`;
   } catch(e) {
     if (radioEp !== ep) return;
-    const none = e.message === SCRIPT_NONE, other = radioEps[radioOn].ready && radioEps[radioOn].tid !== ep.tid;
-    box.innerHTML = `<div lang="ko">${stateBox(none ? SCRIPT_NONE : '대본을 불러오지 못했습니다', none ? (other ? '대본이 있는 가장 최신 회차로 바꿔 들을 수 있습니다.' : '최근 회차에서 대본을 찾지 못했습니다. 올라오면 그 회차로 바뀝니다.') : escapeHtml(e.message), none ? '' : 'err',
-      `${other ? '<button class="btn btn-primary" onclick="playScripted()">대본 있는 회차 듣기</button>' : '<button class="btn" onclick="openScript()">다시 시도</button>'} ${from}`)}</div>`;
+    const none = e.message === SCRIPT_NONE, last = radioEps[radioOn], other = last?.ready && last.tid !== ep.tid;
+    box.innerHTML = `<div lang="ko">${stateBox(none ? SCRIPT_NONE : '대본을 불러오지 못했습니다', none ? (other ? '대본이 있는 가장 최신 회차로 바꿔 들을 수 있습니다.' : 'NPR이 아직 올리지 않았거나, 앱이 페이지를 읽지 못했습니다.') : escapeHtml(e.message), none ? '' : 'err',
+      `${other ? '<button class="btn btn-primary" onclick="playScripted()">대본 있는 회차 듣기</button>' : '<button class="btn" onclick="openScript()">다시 시도</button>'} ${from}`)}
+      ${e.seen?.length ? `<p class="note script-seen">받은 내용: ${e.seen.map(escapeHtml).join(' / ')}</p>` : ''}</div>`;
   }
 }
 
