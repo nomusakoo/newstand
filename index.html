@@ -93,6 +93,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;}
 .mast-tools button{height:36px;min-width:36px;padding:0 9px;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px;color:var(--on-mast-2);}
 .mast-tools button:hover{color:#fff;background:rgba(255,255,255,.1);}
 .mast :focus-visible{outline-color:#fff;}
+#mast-radio{color:#fff;background:rgba(255,255,255,.14);} #mast-radio[hidden]{display:none;} #mast-radio:hover{background:rgba(255,255,255,.22);} #mast-radio span{white-space:nowrap;} #mast-radio .n{display:none;}
 #clock{font-size:13px;color:var(--on-mast-2);margin-right:8px;white-space:nowrap;}
 .setup-dot{width:7px;height:7px;border-radius:50%;background:#ffd84d;}
 .spinning .i,.i.spinning{animation:spin .8s linear infinite;}
@@ -602,7 +603,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 }
 @media (max-width:1080px){
   :root{--gutter:18px;}
-  .logo small,#clock{display:none;}
+  .logo small,#clock{display:none;} #mast-radio .w{display:none;} #mast-radio .n{display:inline;} .mast{gap:12px;}
   .tab-btn{padding:0 13px;}
   .news-layout{grid-template-columns:1fr;gap:16px;}
   .side-scroll{position:static;max-height:none;overflow:visible;}
@@ -684,6 +685,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 }
 
 .top3-line{flex-wrap:wrap;} .top3-line>*{white-space:nowrap;}
+@media (max-width:359px){#mast-radio .n{display:none;}}
 </style>
 </head>
 <body>
@@ -737,6 +739,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
   </nav>
   <div class="mast-tools">
     <span id="clock"></span>
+    <button id="mast-radio" onclick="playRadio(radioOn)" hidden></button>
     <button id="theme-toggle-btn" onclick="toggleTheme()"><svg class="i" aria-hidden="true"><use id="theme-icon" href="#i-sun"/></svg></button>
     <button id="worker-btn" onclick="openWorkerModal()" title="설정" aria-label="설정"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg><span class="setup-dot" id="setup-dot" hidden></span></button>
   </div>
@@ -2544,6 +2547,10 @@ function drawRadio() {
   document.getElementById('radio-now').hidden = document.querySelector('.td-radio-now').hidden = !radioOn;
   document.querySelectorAll('.radio-script').forEach(el => { el.hidden = !radioEp?.tid; });
   document.querySelectorAll('.radio-noscript').forEach(el => { el.hidden = !radioEp || !!radioEp.tid; });
+  // 어느 화면에서나 멈추고 다시 들을 수 있게 위에 둔다
+  const mast = document.getElementById('mast-radio'), show = RADIO_SHOWS.find(x => x.id === radioOn), act = radioAudio.paused ? '듣기' : '멈추기';
+  mast.hidden = !show;
+  if (show) { mast.innerHTML = `${icon(radioAudio.paused ? 'play' : 'pause')}<span class="w">${show.name}</span><span class="n">라디오</span>`; mast.title = `라디오 ${act}`; mast.setAttribute('aria-label', `${show.name} 라디오 ${act}`); }
   document.getElementById('script-play').innerHTML = radioAudio.paused ? `${icon('play')}듣기` : `${icon('pause')}멈추기`;
   document.querySelectorAll('.radio-title').forEach(el => { if (el.innerHTML !== radioText) el.innerHTML = radioText; });
   const html = list.map(({id, name, about}) => {
@@ -2664,7 +2671,7 @@ function closeScript(e) { if (!e || e.target.id === 'script-modal-bg') hideModal
 document.getElementById('script-body').addEventListener('click', e => { const w = e.target.closest('.w'); if (w) lookEng(w, document.getElementById('script-look')); });
 
 ['play', 'pause', 'ended'].forEach(ev => radioAudio.addEventListener(ev, drawRadio));
-radioAudio.addEventListener('play', () => window.speechSynthesis?.cancel());
+radioAudio.addEventListener('play', () => { clearInterval(speakEng.wait); speakEng.wait = 0; window.speechSynthesis?.cancel(); });
 radioAudio.addEventListener('error', () => {
   if (!radioOn) return;
   radioText = `지금은 재생할 수 없습니다. <a class="link" href="https://www.npr.org/podcasts/${radioOn}" target="_blank" rel="noopener">NPR에서 듣기</a>`;
@@ -2680,13 +2687,13 @@ const renderNewsList = () => newsLang === 'en' ? renderEnglish() : renderNews();
 
 function setNewsLang(lang) {
   if (lang === newsLang) return;
-  window.speechSynthesis?.cancel();
+  stopSpeak();
   newsWord = ''; document.getElementById('news-cloud').hidden = lang === 'en';
   newsLang = lang; pressEdit = false; newsLimit = NEWS_PAGE;
   document.getElementById('tab-news').classList.toggle('eng', lang === 'en');
   document.querySelectorAll('#news-lang button').forEach(b => { b.classList.toggle('active', b.dataset.lang === lang); b.setAttribute('aria-pressed', b.dataset.lang === lang); });
   renderSources();
-  if (lang === 'en') { loadEnglish(); loadRadio(); } else { radioAudio.pause(); drawRadio(); renderNews(); }
+  if (lang === 'en') { loadEnglish(); loadRadio(); } else { drawRadio(); renderNews(); }
 }
 
 const loadVocab = () => vocabMap ? Promise.resolve() : new Promise(done => {
@@ -2889,15 +2896,31 @@ const speechParts = text => text.replace(/\b(Mr|Mrs|Ms|Dr|St|Gov|Sen|Rep|Gen|Lt|
   .flatMap(x => x.length > 160 ? x.replace(/([,;:]|\s[–—-])\s+/g, '$1\n').split('\n').reduce((a, y) => { if (a.length && (a[a.length - 1] + y).length < 140) a[a.length - 1] += ' ' + y; else a.push(y); return a; }, []) : [x])
   .map(x => x.replace(/\bUS\b/g, 'U.S.').trim()).filter(Boolean);
 
+// 읽어 주느라 잠시 멈춘 라디오는 다 읽거나 읽기를 멈추면 이어서 튼다
+function stopSpeak() {
+  window.speechSynthesis?.cancel();
+  if (speakEng.wait) radioAudio.play().catch(() => {});
+}
+function holdRadio() {
+  if (radioAudio.paused) return;
+  radioAudio.pause();
+  let idle = 0;
+  speakEng.wait = setInterval(() => {
+    const synth = window.speechSynthesis;
+    idle = synth.speaking || synth.pending ? 0 : idle + 1;
+    if (idle > 1) stopSpeak();
+  }, 300);
+}
+
 function speakEng(text) {
   const synth = window.speechSynthesis;
   if (!synth) { showToast('이 브라우저는 읽어 주기를 지원하지 않습니다'); return; }
   const busy = synth.speaking || synth.pending, stop = busy && speakEng.last === text, voice = engVoice();
+  if (stop) { stopSpeak(); return; }
   if (busy) synth.cancel();
   speakEng.last = text;
-  if (stop) return;
-  radioAudio.pause();
   if (!voice && synth.getVoices().length) { showToast('이 기기에 쓸 만한 영어 목소리가 없습니다. 기기 설정에서 영어 음성을 내려받아 주세요'); return; }
+  holdRadio();
   const parts = speechParts(text).map(x => {
     const u = new SpeechSynthesisUtterance(x);
     if (voice) u.voice = voice;
