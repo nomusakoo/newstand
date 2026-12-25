@@ -249,6 +249,10 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .radio{padding:2px 0 16px;} .radio-shows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
 .radio-shows button{display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:58px;text-align:left;border:1px solid var(--line-2);border-radius:9px;background:var(--surface);} .radio-shows button:hover,.radio-shows .active{border-color:var(--brand);} .radio-shows .i{width:24px;height:24px;flex-shrink:0;color:var(--brand);}
 .td-radio-now{display:flex;justify-content:space-between;gap:16px;margin-top:10px;font-size:14px;color:var(--fg-2);} .td-radio-now b{color:var(--fg);margin-right:4px;} #td-radio-time{flex-shrink:0;color:var(--fg-3);font-variant-numeric:tabular-nums;} #td-radio{padding-bottom:28px;}
+.td-radio-end{display:flex;align-items:center;gap:12px;flex-shrink:0;} .td-radio-now{align-items:center;} .radio-noscript{white-space:nowrap;margin:0;}
+.modal.script-modal{display:flex;flex-direction:column;width:min(760px,100%);height:min(860px,calc(100dvh - 32px));overflow:hidden;} .script-modal>*+*{margin-top:12px;} .script-modal h2{line-height:1.4;} .script-modal .modal-hd{gap:12px;align-items:flex-start;}
+.script-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;} #script-time{margin-left:auto;white-space:nowrap;font-size:14px;color:var(--fg-3);font-variant-numeric:tabular-nums;} .script-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;border-top:1px solid var(--line);padding:14px 4px 4px 0;} .script-body .link{white-space:nowrap;margin-left:6px;} .script-body b{color:var(--fg);font-weight:650;} .script-body .note{margin-top:20px;}
+.script-modal .eng-look{flex-shrink:0;max-height:34%;overflow-y:auto;}
 .radio-shows span{min-width:0;} .radio-shows i{font-style:normal;} .radio-shows b{display:block;font-size:15px;font-weight:650;} .radio-shows small{display:block;font-size:13px;color:var(--fg-3);}
 .radio-now{display:flex;align-items:center;gap:10px 18px;margin-top:10px;font-size:14px;color:var(--fg-2);} .radio-now p{flex:1;min-width:0;} .radio-now b{color:var(--fg);margin-right:4px;} .radio-now audio{width:min(420px,50%);height:40px;} [data-theme="light"] .radio-now audio{color-scheme:light;}
 .cloud{padding:4px 0 16px;} .cloud summary{display:flex;align-items:center;gap:12px;cursor:pointer;font-size:14px;font-weight:650;min-height:32px;list-style:none;} .cloud summary::-webkit-details-marker{display:none;}
@@ -642,7 +646,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
   #finance-items{gap:18px;} #finance-updated{display:none;}
   .news-grid{grid-template-columns:1fr;}
   .story.lead h3{font-size:24px;line-height:1.35;} .story.lead p{font-size:15px;}
-  .radio-shows{grid-template-columns:minmax(0,1fr);gap:8px;} #td-radio .radio-shows{grid-template-columns:repeat(3,minmax(0,1fr));} #td-radio .radio-shows button{flex-direction:column;align-items:flex-start;gap:6px;padding:10px;} #td-radio .radio-shows b{font-size:14px;} #td-radio .radio-shows small{font-size:12px;} #td-radio .radio-shows i{display:none;} #td-radio{padding-bottom:4px;} .radio-now{flex-direction:column;align-items:stretch;} .radio-now audio{width:100%;}
+  .radio-shows{grid-template-columns:minmax(0,1fr);gap:8px;} .script-bar .btn{padding-inline:11px;} #td-radio .radio-shows{grid-template-columns:repeat(3,minmax(0,1fr));} #td-radio .radio-shows button{flex-direction:column;align-items:flex-start;gap:6px;padding:10px;} #td-radio .radio-shows b{font-size:14px;} #td-radio .radio-shows small{font-size:12px;} #td-radio .radio-shows i{display:none;} #td-radio{padding-bottom:4px;} .radio-now{flex-direction:column;align-items:stretch;} .radio-now audio{width:100%;}
   .news-hd{flex-wrap:nowrap;} .news-hd h1{white-space:nowrap;} .news-hd #news-updated,.news-hd .rt{display:none;} #news-refresh-btn{width:40px;padding:0;justify-content:center;}
   .cloud{padding-bottom:10px;} .cloud-words{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--gutter)*-1);padding:0 calc(var(--gutter) - 8px);} .cloud-words button{flex-shrink:0;} .story{padding:16px 0 10px;} .eng-story{grid-template-columns:minmax(0,1fr);}
   .insight-grid{grid-template-columns:1fr;}
@@ -757,7 +761,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
   <section class="radio" id="td-radio" aria-label="영어 라디오" hidden>
     <div class="hd"><h2>영어 라디오</h2><div class="end"><button class="link" onclick="switchTab('news');setNewsLang('en')">영어 뉴스</button></div></div>
     <div class="radio-shows"></div>
-    <p class="td-radio-now" hidden><span class="radio-title" aria-live="polite"></span><span id="td-radio-time"></span></p>
+    <div class="td-radio-now" hidden><span class="radio-title" aria-live="polite"></span><span class="td-radio-end"><span id="td-radio-time"></span><button class="btn radio-script" onclick="openScript()" hidden>대본</button><span class="note radio-noscript" hidden>대본 없는 방송</span></span></div>
   </section>
   <div class="td-layout">
     <div class="td-side stack">
@@ -823,7 +827,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
       <details class="cloud" id="news-cloud" hidden></details>
       <section class="radio" id="eng-radio" aria-label="영어 라디오" hidden>
         <div class="radio-shows"></div>
-        <div class="radio-now" id="radio-now" hidden><p class="radio-title" aria-live="polite"></p><audio id="radio-audio" controls preload="none"></audio></div>
+        <div class="radio-now" id="radio-now" hidden><p class="radio-title" aria-live="polite"></p><button class="btn radio-script" onclick="openScript()" hidden>대본</button><span class="note radio-noscript" hidden>대본 없는 방송</span><audio id="radio-audio" controls preload="none"></audio></div>
       </section>
       <div class="news-grid" id="news-grid">
         <div class="state"><div class="spinner"></div><p>뉴스를 불러오는 중…</p></div>
@@ -1124,6 +1128,16 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mm-more-title">
     <div class="modal-hd"><h2 id="mm-more-title"></h2><span class="sub" id="mm-more-sub"></span><button class="btn icon btn-quiet" onclick="closeMarketMore()" aria-label="닫기"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
     <div id="mm-more-list"></div>
+  </div>
+</div>
+
+<!-- 영어 라디오 대본 -->
+<div class="modal-bg" id="script-modal-bg" onclick="closeScript(event)">
+  <div class="modal script-modal" role="dialog" aria-modal="true" aria-labelledby="script-title">
+    <div class="modal-hd"><h2 id="script-title" lang="en"></h2><button class="btn icon btn-quiet" onclick="closeScript()" aria-label="닫기"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <div class="script-bar"><button class="btn btn-primary" id="script-play" onclick="playRadio(radioOn)"></button><button class="btn" onclick="radioAudio.currentTime=Math.max(0,radioAudio.currentTime-10)">10초 뒤로</button><span id="script-time"></span></div>
+    <div class="script-body eng-text" id="script-body" lang="en" tabindex="0" aria-label="대본"></div>
+    <div class="eng-look" id="script-look" aria-live="polite" hidden></div>
   </div>
 </div>
 
@@ -2462,7 +2476,7 @@ const RADIO_SHOWS = [
   {id: 510325, name: 'The Indicator', about: '짧은 경제 이야기', ttl: 180},
 ];
 const RADIO_KEY = 'ns_eng_radio';   // ttl(분): 뒤의 두 방송은 목록 파일이 커서 드물게 확인한다
-let radioEps = lsGetJSON(RADIO_KEY, {}), radioOn = 0, radioText = '', radioJob = null;
+let radioEps = lsGetJSON(RADIO_KEY, {}), radioOn = 0, radioEp = null, radioText = '', radioJob = null;
 const radioAudio = document.getElementById('radio-audio');
 
 function loadRadio(force = false) {
@@ -2472,21 +2486,29 @@ function loadRadio(force = false) {
 
 async function fetchRadio(force) {
   await Promise.all(RADIO_SHOWS.map(async ({id, ttl}) => {
-    if (!force && Date.now() - (radioEps[id]?.t || 0) < ttl * 60000) return;
+    if (!force && 'tid' in (radioEps[id] || {}) && Date.now() - radioEps[id].t < ttl * 60000) return;
     try {
-      const xml = await fetchPage(`https://feeds.npr.org/${id}/podcast.xml`), end = xml.indexOf('</item>');
-      if (end < 0) return;
-      // 지난 방송 수백 편이 함께 오므로 맨 앞의 최신 편만 읽는다
-      const item = new DOMParser().parseFromString(xml.slice(0, end) + '</item></channel></rss>', 'text/xml').querySelector('item');
-      const url = item?.querySelector('enclosure')?.getAttribute('url') || '';
-      if (!/^https:/.test(url)) return;
-      const sec = item.getElementsByTagName('itunes:duration')[0]?.textContent || '';
-      radioEps[id] = {t: Date.now(), url, title: item.querySelector('title').textContent.trim(), at: item.querySelector('pubDate')?.textContent || '',
-        sec: sec.split(':').reduce((a, x) => a * 60 + (+x || 0), 0)};
+      const xml = await fetchPage(`https://feeds.npr.org/${id}/podcast.xml`), first = xml.indexOf('</item>');
+      if (first < 0) return;
+      // 지난 방송 수백 편이 함께 오므로 맨 앞의 두 편만 읽는다
+      const second = xml.indexOf('</item>', first + 7), end = second < 0 ? first : second;
+      const [now, old] = [...new DOMParser().parseFromString(xml.slice(0, end) + '</item></channel></rss>', 'text/xml').querySelectorAll('item')].map(readEpisode);
+      if (!now) return;
+      radioEps[id] = {...now, t: Date.now(), old: old?.tid ? old : null};
     } catch(e) { console.warn('[영어 라디오]', id, e.message); }
   }));
   lsSetJSON(RADIO_KEY, radioEps);
   drawRadio();
+}
+
+function readEpisode(item) {
+  const url = item.querySelector('enclosure')?.getAttribute('url') || '';
+  if (!/^https:/.test(url)) return null;
+  const sec = item.getElementsByTagName('itunes:duration')[0]?.textContent || '';
+  // 대본 주소에 쓰는 회차 번호. 매시간 뉴스에는 없다
+  const tid = item.querySelector('link')?.textContent.match(/npr\.org\/\d{4}\/\d\d\/\d\d\/([\w-]+)/)?.[1] || url.match(/[?&]e=((?:nx-s1|g-s1)-\d{5,7})(?:&|$)/)?.[1] || '';
+  return {url, tid, title: item.querySelector('title').textContent.trim(), at: item.querySelector('pubDate')?.textContent || '',
+    sec: sec.split(':').reduce((a, x) => a * 60 + (+x || 0), 0)};
 }
 
 function drawRadio() {
@@ -2494,6 +2516,9 @@ function drawRadio() {
   document.getElementById('eng-radio').hidden = newsLang !== 'en' || !list.length;
   document.getElementById('td-radio').hidden = !list.length;
   document.getElementById('radio-now').hidden = document.querySelector('.td-radio-now').hidden = !radioOn;
+  document.querySelectorAll('.radio-script').forEach(el => { el.hidden = !radioEp?.tid; });
+  document.querySelectorAll('.radio-noscript').forEach(el => { el.hidden = !radioEp || !!radioEp.tid; });
+  document.getElementById('script-play').innerHTML = radioAudio.paused ? `${icon('play')}듣기` : `${icon('pause')}멈추기`;
   document.querySelectorAll('.radio-title').forEach(el => { if (el.innerHTML !== radioText) el.innerHTML = radioText; });
   const html = list.map(({id, name, about}) => {
     const e = radioEps[id], at = new Date(e.at), on = radioOn === id && !radioAudio.paused;
@@ -2510,15 +2535,16 @@ function drawRadio() {
 const clock = sec => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
 function drawRadioTime() {
   const {currentTime: t, duration: d} = radioAudio;
-  document.getElementById('td-radio-time').textContent = radioOn && !radioAudio.error ? clock(t) + (isFinite(d) ? ` / ${clock(d)}` : '') : '';
+  document.getElementById('td-radio-time').textContent = document.getElementById('script-time').textContent = radioOn && !radioAudio.error ? clock(t) + (isFinite(d) ? ` / ${clock(d)}` : '') : '';
 }
 
-function playRadio(id) {
-  const show = RADIO_SHOWS.find(x => x.id === id), e = radioEps[id];
-  if (radioOn === id && !radioAudio.paused) { radioAudio.pause(); return; }
+function playRadio(id, ep) {
+  // 지난 회차를 듣다 멈췄으면 그 회차를 이어서 튼다
+  const show = RADIO_SHOWS.find(x => x.id === id), last = radioEps[id], e = ep || (radioOn === id && last.old?.url === radioEp?.url ? radioEp : last);
+  if (!ep && radioOn === id && !radioAudio.paused) { radioAudio.pause(); return; }
   window.speechSynthesis?.cancel();
   if (radioOn !== id || radioAudio.error || radioAudio.src !== e.url) {
-    radioOn = id;
+    radioOn = id; radioEp = e;
     radioAudio.src = e.url;
     radioText = `<b>${show.name}</b> <span lang="en">${escapeHtml(e.title)}</span>`;
     if ('mediaSession' in navigator && window.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({title: e.title, artist: show.name});
@@ -2527,6 +2553,58 @@ function playRadio(id) {
   drawRadio();
   radioAudio.play().catch(() => {});   // 실패는 error 이벤트에서 알린다
 }
+
+/* 대본: 열 때마다 NPR에서 읽어 오고 기기에 저장하지 않는다 */
+const scripts = new Map(), SPEAKER = /^([A-Z][A-Z .'’-]+(?:, [A-Z][A-Z .,'’-]*)?):(?:\s|$)/;
+
+function pickScript(html) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const read = sel => [...doc.querySelectorAll(sel)]
+    .map(p => p.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean)
+    .reduce((out, x) => { if (out.length && SPEAKER.exec(out.at(-1))?.[0] === out.at(-1)) out[out.length - 1] += ' ' + x; else out.push(x); return out; }, []);   // 이름만 따로 있는 줄은 다음 말과 합친다
+  const list = read('.transcript p:not(.disclaimer)');
+  if (list.length) return list;
+  // 다른 틀로 온 때는 말하는 사람 표시가 있어야 대본으로 본다
+  const other = read('.storytext p:not(.disclaimer)');
+  return other.filter(x => SPEAKER.test(x)).length > 1 ? other : [];
+}
+
+async function openScript() {
+  const ep = radioEp, box = document.getElementById('script-body');
+  if (!ep?.tid) return;
+  const link = `https://www.npr.org/transcripts/${ep.tid}`, from = text => `<a class="link" href="${link}" target="_blank" rel="noopener">${text}${icon('out')}</a>`;
+  document.getElementById('script-title').textContent = ep.title;
+  document.getElementById('script-look').hidden = true;
+  if (!document.getElementById('script-modal-bg').classList.contains('open')) showModal('script-modal-bg');
+  drawRadio(); drawRadioTime();
+  box.scrollTop = 0;
+  box.innerHTML = loadingBox('대본을 불러오는 중…');
+  loadVocab().catch(() => {}).then(() => { if (scripts.has(ep.tid)) draw(); });
+  const draw = () => {
+    if (radioEp !== ep) return;
+    box.innerHTML = scripts.get(ep.tid).map(x => { const who = x.match(SPEAKER); return `<p>${who ? `<b>${escapeHtml(who[1])}</b> ` : ''}${engText(who ? x.slice(who[0].length) : x)}</p>`; }).join('')
+      + `<p class="note" lang="ko">낱말을 누르면 뜻이 나옵니다. 대본은 방송과 조금 다를 수 있습니다. © NPR ${from('NPR에서 보기')}</p>`;
+  };
+  try {
+    if (!scripts.has(ep.tid)) {
+      const list = pickScript(await fetchPage(link));
+      if (!list.length) throw new Error('404');
+      scripts.set(ep.tid, list);
+    }
+    draw();
+  } catch(e) {
+    if (radioEp !== ep) return;
+    const late = /404/.test(e.message), old = radioEps[radioOn]?.old;
+    box.innerHTML = `<div lang="ko">${stateBox(late ? '아직 대본이 올라오지 않았습니다' : '대본을 불러오지 못했습니다', late ? '방송보다 늦게 올라옵니다. 길면 이틀쯤 걸립니다.' : escapeHtml(e.message), late ? '' : 'err',
+      `${old && old.url !== ep.url ? '<button class="btn" onclick="playOldRadio()">지난 회차로 듣기</button> ' : ''}${from('NPR에서 보기')}`)}</div>`;
+  }
+}
+
+function playOldRadio() { playRadio(radioOn, radioEps[radioOn].old); openScript(); }
+
+function closeScript(e) { if (!e || e.target.id === 'script-modal-bg') hideModal('script-modal-bg'); }
+
+document.getElementById('script-body').addEventListener('click', e => { const w = e.target.closest('.w'); if (w) lookEng(w, document.getElementById('script-look')); });
 
 ['play', 'pause', 'ended'].forEach(ev => radioAudio.addEventListener(ev, drawRadio));
 radioAudio.addEventListener('play', () => window.speechSynthesis?.cancel());
@@ -2791,8 +2869,8 @@ async function engDict(word) {
   return found;
 }
 
-async function lookEng(el) {
-  const box = el.closest('.eng-story').querySelector('.eng-look'), word = el.dataset.w, v = vocabOf(word), base = v?.[0] || word.toLowerCase();
+async function lookEng(el, box = el.closest('.eng-story').querySelector('.eng-look')) {
+  const word = el.dataset.w, v = vocabOf(word), base = v?.[0] || word.toLowerCase();
   document.querySelectorAll('.eng-text .on').forEach(x => x.classList.remove('on'));
   el.classList.add('on');
   const draw = (e, note = '') => {
