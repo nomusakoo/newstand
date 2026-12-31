@@ -8881,6 +8881,7 @@ function pastNow(k) {
 const pastWord = (k, v) => v == null ? '모름' : k === 'VIX' ? (v ? '높음' : '낮음') : v ? '상승' : '하락';
 // 최근 4주 기사 비중이 앞선 1년 중간값의 몇 배인가
 function pastTimes(t, i = past.n - 1) {
+  if (past.topics[t].few) return null;
   const s = past.topics[t].s, m = midOf(s.slice(Math.max(0, i - 52), i - 3).filter(x => x != null));
   return s[i] == null || !m ? null : s[i] / m;
 }
@@ -8895,21 +8896,23 @@ function pastStat(vals) {
 const pastPp = v => `${v > 0 ? '+' : ''}${v.toFixed(1)}%p`;
 function setPast(k, v) {
   if (k === 'topic') { pastTopic = v; pastTheme = ''; } else if (k === 'near') pastNear = v; else if (k === 'kr') { pastKr = v; pastTheme = ''; } else pastTheme = pastTheme === v ? '' : v;
+  const list = () => [...document.querySelectorAll('#flow-past button')], at = list().indexOf(document.activeElement);
   renderFlow();
+  if (at >= 0) list()[at]?.focus({preventScroll: true});
 }
 function flowPastBox() {
   if (!past) return loadingBox('과거 자료를 여는 중…');
   if (past.err) return stateBox('과거 자료를 열지 못했습니다', '페이지를 새로고침해 주세요.', 'sm');
   const names = Object.keys(past.topics).sort((a, b) => (pastTimes(b) || 0) - (pastTimes(a) || 0)), t = past.topics[pastTopic] ? pastTopic : names[0];
-  const times = pastTimes(t), all = pastCases(t), near = all.filter(c => c.same >= 3), use = pastNear ? near : all, T = past.test;
+  const times = pastTimes(t), all = pastCases(t), near = all.filter(c => c.same >= 3), use = pastNear ? near : all, T = past.test, upto = `${+past.to.slice(5, 7)}월 ${+past.to.slice(8)}일`;
   const seg = (k, list, cur) => `<div class="seg" role="group">${list.map(([v, l]) => `<button class="${v === cur ? 'active' : ''}" aria-pressed="${v === cur}" onclick="setPast('${k}',${v})">${l}</button>`).join('')}</div>`;
   const idx = pastKr ? '코스피' : 'S&P 500', mk = pastKr ? '국내 ' : '해외 ';
   const rows = Object.entries(past.themes).filter(([k]) => k.startsWith(mk)).map(([k, v]) => ({k: k.slice(3), ...pastStat(use.map(c => v[c.i])), base: pastStat(v)})).filter(x => x.n).sort((a, b) => b.mid - a.mid);
   const wide = Math.min(60, Math.max(10, ...rows.flatMap(x => x.v.map(Math.abs)))), at = v => (50 + Math.max(-wide, Math.min(wide, v)) / wide * 48).toFixed(1);
   const pick = rows.find(x => x.k === pastTheme), now = `<p class="past-now">${Object.keys(PAST_IND).map(k => `<span>${PAST_IND[k][1]} <b>${pastWord(k, pastNow(k))}</b></span>`).join('')}</p>`;
-  return `<p class="note">기사가 갑자기 늘었던 때를 2019년 중반부터 찾아, 13주 뒤 각 테마가 지수보다 앞섰는지 보여 줍니다. 괄호 안은 지금 기사량이 최근 1년 평소의 몇 배인지입니다.</p>
+  return `<p class="note">기사가 갑자기 늘었던 때를 2019년 중반부터 찾아, 13주 뒤 각 테마가 지수보다 앞섰는지 보여 줍니다. 괄호 안은 최근 4주 기사량이 앞선 1년의 몇 배인지입니다.</p>
     <div class="chips past-topics">${names.map(n => `<button class="chip ${n === t ? 'active' : ''}" aria-pressed="${n === t}" onclick="setPast('topic','${n}')">${n}${pastTimes(n) == null ? '' : ` (${pastTimes(n).toFixed(1)}배)`}</button>`).join('')}</div>
-    <p class="past-head">${times == null ? `"${t}" 기사량을 확인하지 못했습니다.` : `지금 "${t}" 기사는 평소의 ${times.toFixed(1)}배입니다${times >= 1.5 ? '.' : '. 크게 늘어난 상태는 아닙니다.'}`} 과거에 크게 늘었던 때는 ${all.length}번이고, 그중 지표까지 지금과 비슷했던 때는 ${near.length}번입니다.</p>
+    <p class="past-head">${times == null ? `최근 "${t}" 기사가 너무 적어 평소와 견주지 못했습니다.` : `${upto}까지 4주 동안 "${t}" 기사는 평소의 ${times.toFixed(1)}배였습니다${times >= 1.5 ? '.' : '. 크게 늘어난 상태는 아닙니다.'}`} 과거에 크게 늘었던 때는 ${all.length}번이고, 그중 지표까지 지금과 비슷했던 때는 ${near.length}번입니다.</p>
     <p class="note past-k">지금 지표 (13주 전과 견준 방향, VIX는 20 기준)</p>${now}
     ${T ? `<p class="past-test ${T.ok ? 'good' : ''}">${T.say}</p>` : ''}
     <div class="past-tools">${seg('near', [[false, `모두 ${all.length}번`], [true, `지표도 비슷한 ${near.length}번`]], pastNear)}${seg('kr', [[true, '국내 테마'], [false, '해외 테마']], pastKr)}</div>
@@ -9129,7 +9132,7 @@ function renderFlow() {
   const x = cases.find(c => c.name === flowCase);
   setHtml(el('flow-case'), x && total && getWorkerUrl() ? caseBody(x) : '');
   setHtml(el('flow-past'), flowPastBox());
-  if (past?.to) el('past-sub').textContent = `기사량 ${past.to.slice(5).replace('-', '월 ').replace(/^0/, '')}일까지`;
+  if (past?.to) el('past-sub').textContent = `기사량 ${+past.to.slice(5, 7)}월 ${+past.to.slice(8)}일까지`;
   setHtml(el('flow-checks'), flowChecks(cases, total));
   setHtml(el('flow-big'), bigPicture().map(t => `<li>${escapeHtml(t)}</li>`).join(''));
   setHtml(el('flow-eco'), ecoTable());
