@@ -3413,10 +3413,11 @@ const SYNC_STORES = {
   press_hide:    {label:'숨긴 매체',     ls:'ns_press_hide',    id: k => k,                                  get: () => pressHide,      set: v => { pressHide = v; },      render: () => applyPressHide()},
   post_view:     {label:'글 관점',       ls:'ns_post_view',     id: () => 'view',                           get: () => postView,       set: v => { postView = v.slice(0, 1); }, render: () => { const el = document.getElementById('essay-view'); if (el && el !== document.activeElement) el.value = essayView(); }},
   post_trend:    {label:'인기 검색어',   ls:'ns_post_trend',    id: () => 'trend',                          get: () => postTrend,      set: v => { postTrend = v.slice(0, 1); }, render: () => { if (document.getElementById('trend-list')) drawTrend(); }},
+  portfolio:     {label:'보유 종목',     ls:'ns_portfolio',     id: p => p.code,                             get: () => pfDocs(),       set: v => setPfDocs(v),            render: () => { renderPortfolio(); fetchPortfolioPrices(); }},
   pf_history:    {label:'자산 기록',     ls:'ns_pf_history',    id: h => h.d,                                get: () => pfHistory,      set: v => { pfHistory = v.sort((a,b) => a.d.localeCompare(b.d)); }, render: () => renderPfTrend()},
   journal:       {label:'투자일지',      ls:'ns_journal',       id: j => String(j.id),                      get: () => journalEntries, set: v => { journalEntries = v; }, render: () => renderJournal()},
 };
-const syncTimers = {}, syncChains = {};
+const syncTimers = {}, syncChains = {}, syncErrs = {};
 let syncLast = {at: 0, err: ''};
 
 // 저장된 값과 메타를 견주어 바뀐 항목에 시각을 매긴다
@@ -3489,10 +3490,12 @@ async function syncStoreNow(name, got) {
     }
     syncSaveMeta(name, merged);
     if (syncStable(merged) !== syncStable(remote) && !await sbSaveSetting(name, merged)) throw new Error('저장하지 못했습니다');
-    syncLast = {at: Date.now(), err: ''};
+    delete syncErrs[name];
+    syncLast = {at: Date.now(), err: Object.values(syncErrs)[0] || ''};
   } catch(e) {
     console.warn(`[동기화] ${store.label}:`, e.message);
-    syncLast = {...syncLast, err: `${store.label}: ${e.message}`};
+    syncErrs[name] = `${store.label}: ${e.message}`;
+    syncLast = {...syncLast, err: syncErrs[name]};
   }
   renderSyncStatus();
 }
@@ -3522,9 +3525,12 @@ async function syncAll() {
 }
 
 function renderSyncStatus() {
+  const pf = document.getElementById('pf-sync-status');
+  pf.textContent = !getSbCfg() ? '이 기기에만 저장됨' : syncErrs.portfolio ? `동기화하지 못했습니다 (${syncErrs.portfolio.replace(/^.*?: /, '')})` : '';
+  pf.style.color = getSbCfg() && syncErrs.portfolio ? 'var(--danger)' : '';
   const el = document.getElementById('sync-status');
   if (!el) return;
-  el.textContent = !getSbCfg() ? '연결하면 관심 아파트, 법령 즐겨찾기, 가격 알림, 투자일지, 뉴스 키워드, 자산 기록이 모든 기기에서 같아집니다'
+  el.textContent = !getSbCfg() ? '연결하면 관심 아파트, 법령 즐겨찾기, 가격 알림, 보유 종목, 투자일지, 뉴스 키워드, 자산 기록이 모든 기기에서 같아집니다'
     : syncLast.err ? `동기화하지 못했습니다 (${syncLast.err})`
     : syncLast.at ? `기기 간 동기화됨, ${new Date(syncLast.at).toLocaleTimeString('ko-KR', {hour:'2-digit', minute:'2-digit'})}` : '동기화 중…';
   el.style.color = syncLast.err && getSbCfg() ? 'var(--danger)' : '';
@@ -4103,8 +4109,9 @@ function initApp() {
 }
 
 async function syncSettingsFromSb() {
+  renderSyncStatus();
   if (!getSbCfg()) return;
-  syncAll();
+  importOldPf().then(syncAll);
   try {
     const [stockUpdated, guUpdated] = await Promise.all([
       syncStockListFromSb(),
@@ -4116,8 +4123,6 @@ async function syncSettingsFromSb() {
       const data = list.map(s => stockDataCache[s.code]?.data || null);
       renderStockGroups(tab, list, data);
     }
-    // 포트폴리오 동기화
-    await syncPortfolioFromSb();
     if (stockUpdated || guUpdated) {
       console.log('[설정 동기화] Supabase에서 최신 설정 로드 완료');
     }
@@ -7669,93 +7674,40 @@ let pfVerifyTimer2 = null;
 // 팔레트 (도넛 차트용)
 const PF_COLORS = [1,2,3,4,5,6,7,8].map(n => `var(--s${n})`);
 
-/* ── Supabase 연동 ───────────────────────────────────────── */
-async function savePfToSb() {
-  const cfg = getSbCfg();
-  if (!cfg) return;
-  try {
-    // 1. 현재 포트폴리오 코드 목록
-    const codes = portfolio.map(p => p.code);
-
-    // 2. 기존 DB 항목 중 현재 목록에 없는 것 삭제 (code=in.(xxx,yyy) 방식)
-    const existRes = await fetch(`${cfg.url}/rest/v1/portfolio?select=code`, {
-      headers: sbHeaders()
-    });
-    if (existRes.ok) {
-      const existRows = await existRes.json();
-      const existCodes = existRows.map(r => r.code);
-      const toDelete = existCodes.filter(code => !codes.includes(code));
-      if (toDelete.length > 0) {
-        const inClause = toDelete.map(c => `"${c}"`).join(',');
-        await fetch(`${cfg.url}/rest/v1/portfolio?code=in.(${toDelete.join(',')})`, {
-          method: 'DELETE',
-          headers: sbHeaders(),
-        });
-      }
-    }
-
-    if (!portfolio.length) return;
-
-    // 3. upsert (있으면 업데이트, 없으면 삽입) — id 없이 code 기준
-    await fetch(`${cfg.url}/rest/v1/portfolio`, {
-      method: 'POST',
-      headers: {
-        ...sbHeaders(),
-        'Prefer': 'resolution=merge-duplicates,return=minimal',
-        'on_conflict': 'code',
-      },
-      body: JSON.stringify(portfolio.map(p => ({
-        code: p.code, name: p.name,
-        avg_price: p.avg, qty: p.qty,
-      }))),
-    });
-  } catch(e) { console.warn('[PF] Supabase 저장 실패:', e.message); }
-}
-
-async function loadPfFromSb() {
-  const cfg = getSbCfg();
-  if (!cfg) return false;
-  try {
-    const res  = await fetch(`${cfg.url}/rest/v1/portfolio?order=id.asc`, { headers: sbHeaders() });
-    if (!res.ok) return false;
-    const rows = await res.json();
-    if (!rows?.length) return false;
-    portfolio = rows.map(r => ({
-      code: r.code, name: r.name,
-      avg: parseFloat(r.avg_price), qty: parseFloat(r.qty),
-    }));
-    lsSetJSON(PF_KEY, portfolio);
-    return true;
-  } catch(e) { console.warn('[PF] Supabase 로드 실패:', e.message); return false; }
+// 시세는 빼고 저장한다. 키 순서는 jsonb가 돌려주는 순서(짧은 이름 먼저)라야 기기마다 같은 값으로 본다
+const pfDocs = () => portfolio.map(({avg, qty, code, name}) => ({avg, qty, code, name}));
+function setPfDocs(docs) {
+  const old = new Map(portfolio.map(p => [p.code, p]));
+  portfolio = docs.map(d => ({...old.get(d.code), ...d}));
 }
 
 function savePortfolio() {
-  lsSetJSON(PF_KEY, portfolio);
-  savePfToSb().catch(() => {});
+  lsSetJSON(PF_KEY, pfDocs());
+  syncSoon('portfolio');
+}
+
+// 예전에는 portfolio 테이블에 따로 저장했다. 동기화한 적 없는 빈 기기에서만 한 번 읽어 온다
+async function importOldPf() {
+  if (portfolio.length || lsGetJSON(SYNC_META_KEY, {}).portfolio) return;
+  try {
+    if (await syncFetchRemote('portfolio')) return;
+    const res = await fetch(`${getSbCfg().url}/rest/v1/portfolio?select=code,name,avg_price,qty&order=id.asc`, {headers: sbHeaders()});
+    const rows = res.ok ? await res.json() : [];
+    if (portfolio.length || !rows.length) return;
+    setPfDocs(rows.map(r => ({avg: parseFloat(r.avg_price), qty: parseFloat(r.qty), code: r.code, name: r.name})));
+    lsSetJSON(PF_KEY, pfDocs());
+    renderPortfolio();
+  } catch(e) { console.warn('[보유 종목] 이전 자료 확인 실패:', e.message); }
 }
 
 function loadPortfolio() {
   portfolio = lsGetJSON(PF_KEY, []);
 }
 
-async function syncPortfolioFromSb() {
-  const statusEl = document.getElementById('pf-sync-status');
-  if (statusEl) statusEl.textContent = '동기화 중…';
-  const ok = await loadPfFromSb();
-  if (ok) {
-    renderPortfolio();
-    fetchPortfolioPrices();
-    if (statusEl) statusEl.textContent = '동기화 완료';
-    setTimeout(() => { if (statusEl) statusEl.textContent = ''; }, 2000);
-  } else {
-    if (statusEl) statusEl.textContent = '';
-  }
-}
-
 /* ── 모달 ────────────────────────────────────────────────── */
 function openPfModal(editIdx) {
   document.getElementById('pf-code-status').textContent = '';
-  document.getElementById('pf-edit-id').textContent = editIdx ?? '';
+  document.getElementById('pf-edit-id').textContent = portfolio[editIdx]?.code ?? '';
   if (editIdx != null) {
     const p = portfolio[editIdx];
     document.getElementById('pf-modal-title').textContent = '종목 수정';
@@ -7808,8 +7760,8 @@ async function pfVerifyCode(rawCode) {
 }
 
 function submitPortfolio() {
-  const editIdxStr = document.getElementById('pf-edit-id').textContent;
-  const editIdx    = editIdxStr !== '' ? parseInt(editIdxStr) : null;
+  const editing = document.getElementById('pf-edit-id').textContent;
+  const editIdx = portfolio.findIndex(p => p.code === editing);
   const code = document.getElementById('pf-code').value.trim().toUpperCase();
   const name = document.getElementById('pf-name').value.trim();
   const avg  = parseFloat(document.getElementById('pf-avg').value);
@@ -7817,7 +7769,7 @@ function submitPortfolio() {
   if (!code || !name || isNaN(avg) || isNaN(qty) || avg <= 0 || qty <= 0) {
     showToast('모든 항목을 올바르게 입력해주세요.'); return;
   }
-  if (editIdx != null) {
+  if (editIdx >= 0) {
     portfolio[editIdx] = {...portfolio[editIdx], name, avg, qty};
     showToast(`${name} 수정됐습니다.`);
   } else {
@@ -7840,29 +7792,10 @@ function removePortfolio(idx) {
   renderPortfolio();
 }
 
-async function resetPortfolio() {
-  if (!confirm('포트폴리오를 전체 초기화할까요?\n모든 종목이 삭제됩니다.')) return;
+function resetPortfolio() {
+  if (!confirm('포트폴리오를 전체 초기화할까요?\n연결된 모든 기기에서 종목이 삭제됩니다.')) return;
   portfolio = [];
-  // localStorage 초기화
-  localStorage.removeItem(PF_KEY);
-  // Supabase 초기화
-  const cfg = getSbCfg();
-  if (cfg) {
-    try {
-      // 조건 없는 DELETE는 Supabase에서 막혀있으므로 id가 있는 것들을 가져와서 삭제
-      const res = await fetch(`${cfg.url}/rest/v1/portfolio?select=id`, { headers: sbHeaders() });
-      if (res.ok) {
-        const rows = await res.json();
-        if (rows?.length) {
-          const ids = rows.map(r => r.id).join(',');
-          await fetch(`${cfg.url}/rest/v1/portfolio?id=in.(${ids})`, {
-            method: 'DELETE',
-            headers: sbHeaders(),
-          });
-        }
-      }
-    } catch(e) { console.warn('[PF] 초기화 실패:', e.message); }
-  }
+  savePortfolio();
   renderPortfolio();
   showToast('포트폴리오가 초기화됐습니다.');
 }
