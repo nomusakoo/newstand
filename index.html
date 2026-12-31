@@ -266,6 +266,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .flow-bar{display:grid;grid-template-columns:92px minmax(0,1fr) 40px;gap:2px 10px;align-items:center;width:100%;min-height:38px;text-align:left;font-size:14px;border-top:1px solid var(--line);} .flow-bar b{font-weight:600;} .flow-bar i{display:block;height:8px;border-radius:0 4px 4px 0;background:var(--s1);} .flow-bar span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--fg-2);white-space:nowrap;} .flow-bar.line{grid-template-columns:92px minmax(0,1fr) 98px;} .flow-bar small{display:block;font-size:12px;color:var(--fg-3);} .flow-bar .spark{width:50px;height:18px;vertical-align:-4px;margin-left:8px;overflow:visible;} .flow-bar polyline{fill:none;stroke:var(--fg-3);stroke-width:1.6;} .flow-bar circle{fill:var(--fg);}
 .flow-news{background:var(--sunken);border-radius:8px;padding:12px 14px;margin:8px 0;} .flow-news h3{font-size:14px;margin:0 0 4px;} .flow-news a{display:block;padding:7px 0;font-size:14px;line-height:1.5;} .flow-news a:hover{color:var(--brand);} .flow-news a small{font-size:12px;color:var(--fg-3);margin-left:6px;} .flow-news p{font-size:13px;color:var(--fg-2);margin:4px 0;} .flow-news p span{white-space:nowrap;margin-right:12px;}
 .flow-g{display:grid;grid-template-columns:minmax(0,1.5fr) 90px 92px minmax(120px,1fr) 104px;gap:4px 18px;align-items:center;padding:11px 0;border-top:1px solid var(--line);font-size:14px;} .flow-g b{font-weight:650;} .flow-g small{display:block;font-size:12px;color:var(--fg-3);} .flow-g .val{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;} .flow-g .spark{width:90px;height:28px;overflow:visible;} .flow-g polyline{fill:none;stroke:var(--fg-3);stroke-width:1.4;vector-effect:non-scaling-stroke;} .flow-g circle{fill:var(--fg);}
+.flow-g.eco{grid-template-columns:minmax(0,1.5fr) 90px 92px minmax(230px,1fr);} .flow-g.eco .say{line-height:1.5;} .flow-g.eco .val small{font-weight:400;}
 .flow-pos{position:relative;height:6px;border-radius:3px;background:var(--line-2);} .flow-pos i{position:absolute;top:-4px;width:6px;height:14px;border-radius:3px;background:var(--fg);translate:-50% 0;} .flow-g .far{color:var(--warn);font-weight:650;} .flow-ends{display:flex;justify-content:space-between;font-size:11px;color:var(--fg-3);margin-top:4px;}
 .cloud{padding:4px 0 16px;} .cloud summary{display:flex;align-items:center;gap:12px;cursor:pointer;font-size:14px;font-weight:650;min-height:32px;list-style:none;} .cloud summary::-webkit-details-marker{display:none;}
 .cloud summary::before{content:'';width:7px;height:7px;border-right:2px solid var(--fg-3);border-bottom:2px solid var(--fg-3);transform:rotate(-45deg);} .cloud[open] summary::before{transform:rotate(45deg) translate(-2px,-2px);}
@@ -679,7 +680,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
   .radio-shows{grid-template-columns:minmax(0,1fr);gap:8px;} .script-bar .btn{padding-inline:11px;} #td-radio .radio-shows{grid-template-columns:repeat(3,minmax(0,1fr));} #td-radio .radio-shows button{flex-direction:column;align-items:flex-start;gap:6px;padding:10px;} #td-radio .radio-shows b{font-size:14px;} #td-radio .radio-shows small{font-size:12px;} #td-radio .radio-shows i{display:none;} #td-radio{padding-bottom:4px;} .radio-now{flex-direction:column;align-items:stretch;} .radio-now audio{width:100%;}
   .news-hd{flex-wrap:nowrap;} .news-hd h1{white-space:nowrap;} .news-hd #news-updated,.news-hd .rt{display:none;} #news-refresh-btn{width:40px;padding:0;justify-content:center;}
   .flow-read dl{grid-template-columns:minmax(0,1fr);} .flow-read dt{padding:9px 0 0;} .flow-read dd{border-top:0;padding:0 0 9px;}
-  .flow-g{grid-template-columns:minmax(0,1fr) 72px 84px;gap:6px 12px;} .flow-g .spark{width:72px;} .flow-g .pos{grid-column:1/3;} .flow-g .word{text-align:right;}
+  .flow-g{grid-template-columns:minmax(0,1fr) 72px 84px;gap:6px 12px;} .flow-g .spark{width:72px;} .flow-g .pos{grid-column:1/3;} .flow-g .word{text-align:right;} .flow-g.eco{grid-template-columns:minmax(0,1fr) 72px 84px;} .flow-g.eco .say{grid-column:1/-1;} .flow-g.eco .say small{display:inline;margin-left:8px;}
   .cloud{padding-bottom:10px;} .cloud-words{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--gutter)*-1);padding:0 calc(var(--gutter) - 8px);} .cloud-words button{flex-shrink:0;} .story{padding:16px 0 10px;} .eng-story{grid-template-columns:minmax(0,1fr);}
   .insight-grid{grid-template-columns:1fr;}
   .journal-entry{grid-template-columns:1fr auto;} .journal-when{grid-column:1/-1;display:flex;gap:8px;}
@@ -1099,6 +1100,10 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
       <div class="hd"><h2>시장 온도판</h2><span class="sub">최근 1년 중 지금의 위치</span></div>
       <div id="flow-gauges"></div>
     </div>
+    <div class="panel">
+      <div class="hd"><h2>실물 경제</h2><span class="sub">최근 3년, 한국은행 자료</span></div>
+      <div id="flow-eco"></div>
+    </div>
   </div>
 
   <div id="insight-post-panel" style="display:none;">
@@ -1313,6 +1318,11 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
       <h3>법제처 <small>법령 조회용</small></h3>
       <div class="fg"><label for="cfg-law-oc">인증키 (OC, 이메일 ID)</label><input class="field" type="text" id="cfg-law-oc" placeholder="open.law.go.kr에서 발급"></div>
       <span class="set-status" id="law-oc-status"></span>
+    </section>
+    <section>
+      <h3>한국은행 ECOS <small>기준금리·물가·수출 등 실물 경제 지표용</small></h3>
+      <div class="fg"><label for="cfg-ecos-key">인증키</label><input class="field" type="text" id="cfg-ecos-key" placeholder="ecos.bok.or.kr/api에서 발급" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      <span class="set-status" id="ecos-key-status"></span>
     </section>
     <section>
       <h3>Supabase <small>인사이트·포트폴리오 저장, 기기 간 동기화 (추천)</small></h3>
@@ -3843,6 +3853,8 @@ function openWorkerModal() {
   const lawOcS = document.getElementById('law-oc-status');
   lawOcS.textContent = savedLawOc ? '등록됨' : '미등록 — 법령정보 조회 불가';
   lawOcS.style.color = savedLawOc ? 'var(--brand)' : 'var(--fg-3)';
+  document.getElementById('cfg-ecos-key').value = ecosKey();
+  showEcosStatus();
   showModal('worker-modal-overlay');
 }
 function closeWorkerModal() {
@@ -3928,6 +3940,12 @@ function saveAllSettings() {
     lawOcS.textContent = '미등록 — 법령정보 조회 불가'; lawOcS.style.color = 'var(--fg-3)';
   }
 
+  const ecosVal = document.getElementById('cfg-ecos-key').value.trim();
+  if (ecosVal !== ecosKey()) { ecoAt = 0; ecoErr = ''; }
+  if (ecosVal) localStorage.setItem(ECOS_KEY, ecosVal); else localStorage.removeItem(ECOS_KEY);
+  showEcosStatus();
+  if (flowOn()) loadEco().then(flowSoon);
+
   updateWorkerBtn(!!(sbUrl || workerVal));
 
   // 인사이트 탭 열려있으면 갱신
@@ -3959,17 +3977,18 @@ async function resetStockList() {
 }
 
 function clearSettings() {
-  ['cfg-sb-url','cfg-sb-key','cfg-gh-owner','cfg-gh-repo','worker-url-input','cfg-re-key','cfg-law-oc']
+  ['cfg-sb-url','cfg-sb-key','cfg-gh-owner','cfg-gh-repo','worker-url-input','cfg-re-key','cfg-law-oc','cfg-ecos-key']
     .forEach(id => document.getElementById(id).value = '');
   localStorage.removeItem('ns_sb_url');
   localStorage.removeItem('ns_sb_key');
   localStorage.removeItem('ns_worker_url');
   localStorage.removeItem('ns_re_key');
   localStorage.removeItem('ns_law_oc');
+  localStorage.removeItem(ECOS_KEY);
   const cfg = lsGetJSON(LS_KEY, {});
   delete cfg.invest; delete cfg.blog;
   lsSetJSON(LS_KEY, cfg);
-  ['sb-status','gh-status','worker-status','re-key-status','law-oc-status'].forEach(id => {
+  ['sb-status','gh-status','worker-status','re-key-status','law-oc-status','ecos-key-status'].forEach(id => {
     document.getElementById(id).textContent = '초기화됨';
     document.getElementById(id).style.color = 'var(--fg-3)';
   });
@@ -7754,6 +7773,91 @@ const FLOW_TTL = 30 * 60000, FLOW_DAYS_KEY = 'ns_news_days', FLOW_DAYS_KEEP = 18
 let newsDays = lsGetJSON(FLOW_DAYS_KEY, []);   // [{d, at, n 기사 수, s: {업종: 건수}, t: {주제: 건수}, top: {title, link, n 매체 수}}]
 let flowYear = {}, flowYearAt = 0, flowBusy = false, flowPeriod = 1, flowSector = null, flowTopic = '', flowPts = [], flowTable = false;
 
+// 한국은행 ECOS. is: 받은 통계의 이름이 다르면 쓰지 않는다. yoy: 1년 전과 견준 증감률로 바꾼다
+const ECO = [
+  {name:'기준금리',       path:'722Y001', item:'0101000',    is:/기준금리/,       dp:2, suf:'%', help:'한국은행이 정하는 금리의 기준',
+    say:v => { const i = v.findLastIndex(x => x !== v.at(-1)); return i < 0 ? '3년 넘게 그대로입니다' : i === v.length - 2 ? `이번에 ${v.at(-1) > v[i] ? '올렸습니다' : '내렸습니다'}` : `${v.length - 1 - i}개월째 같습니다 (직전 ${v[i + 1] > v[i] ? '인상' : '인하'})`; }},
+  {name:'소비자물가',     path:'901Y009', item:'0',          is:/소비자물가/,     dp:1, suf:'%', yoy:true, help:'1년 전보다 오른 정도',
+    say:v => { const d = +(v.at(-1) - 2).toFixed(1); return Math.abs(d) <= .2 ? '물가 목표 2% 안팎입니다' : `물가 목표 2%보다 ${d > 0 ? '높습니다' : '낮습니다'}`; }},
+  {name:'실업률',         path:'901Y027', item:'I61BC/I28B', is:/실업률/,         dp:1, suf:'%', help:'계절 요인을 뺀 값',
+    say:v => ecoVsYear(v, '%p')},
+  {name:'수출',           path:'901Y118', item:'T002',       is:/수출/,           dp:1, suf:'%', yoy:true, help:'수출액, 1년 전 같은 달과 비교', say:v => ecoStreak(v)},
+  {name:'반도체 수출',    path:'403Y001', item:'30911AA',    is:/반도체/,         dp:1, suf:'%', yoy:true, help:'수출금액지수, 1년 전 같은 달과 비교', say:v => ecoStreak(v)},
+  {name:'소비심리',       path:'511Y002', item:'FME/99988',  is:/소비자심리지수/, dp:1, help:'100보다 크면 평소보다 낙관적',
+    say:v => v.at(-1) > 100 ? '평소보다 낙관적입니다' : v.at(-1) < 100 ? '평소보다 비관적입니다' : '평소 수준입니다'},
+  {name:'경기 선행지수',  path:'901Y067', item:'I16E',       is:/선행.*순환변동치/, dp:1, help:'몇 달 뒤 경기를 미리 보여 주는 지표(순환변동치)',
+    say:v => { const d = i => Math.sign(v.at(-i) - v.at(-i - 1)), up = d(1); let n = 0; while (n < v.length - 1 && d(n + 1) === up) n++; return !up ? '전달과 같습니다' : n > 1 ? `${n}개월째 ${up > 0 ? '오르고' : '내리고'} 있습니다` : `전달보다 ${up > 0 ? '올랐습니다' : '내렸습니다'}`; }},
+  {name:'주택 매매가격',  path:'901Y062', item:'P63A',       is:/주택매매/,       dp:1, suf:'%', yoy:true, help:'전국 KB 지수, 1년 전과 비교', say:v => ecoStreak(v, '올랐습니다', '내렸습니다')},
+];
+const ECOS_KEY = 'ns_ecos_key', ECO_DATA_KEY = 'ns_eco', ECO_TTL = 6 * 60 * 60000;
+let {at: ecoAt = 0, rows: ecoRows = {}} = lsGetJSON(ECO_DATA_KEY, {}), ecoErr = '', ecoBusy = false;   // rows: {이름: [[YYYYMM, 값]]}
+const ecosKey = () => localStorage.getItem(ECOS_KEY) || '';
+function showEcosStatus() {
+  const el = document.getElementById('ecos-key-status'), on = !!ecosKey();
+  el.textContent = !on ? '미등록 — 실물 경제 지표 조회 불가' : ecoErr || '등록됨';
+  el.style.color = !on ? 'var(--fg-3)' : ecoErr ? 'var(--danger)' : 'var(--brand)';
+}
+const ecoVsYear = (v, unit) => { const d = +(v.at(-1) - v.at(-13)).toFixed(1); return isNaN(d) ? '' : !d ? '1년 전과 같습니다' : `1년 전보다 ${Math.abs(d).toFixed(1)}${unit} ${d > 0 ? '높습니다' : '낮습니다'}`; };
+function ecoStreak(v, up = '늘었습니다', down = '줄었습니다') {
+  const sign = Math.sign(+v.at(-1).toFixed(1));
+  if (!sign) return '1년 전과 비슷합니다';
+  let n = 0;
+  while (n < v.length && Math.sign(+v.at(-1 - n).toFixed(1)) === sign) n++;
+  return `${n >= v.length ? '3년 넘게 ' : n > 1 ? `${n}개월째 ` : ''}1년 전보다 ${sign > 0 ? up : down}`;
+}
+// 주소에 인증키가 들어가므로 내 Worker로만 보내고 다른 중계 서버는 쓰지 않는다
+async function ecosRows(x) {
+  const ym = back => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - back); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}`; };
+  const url = `https://ecos.bok.or.kr/api/StatisticSearch/${encodeURIComponent(ecosKey())}/json/kr/1/100/${x.path}/M/${ym(51)}/${ym(0)}/${x.item}`;
+  const res = await fetchWithTimeout(`${getWorkerUrl()}?url=${encodeURIComponent(url)}`, {}, 12000);
+  const text = await res.text();
+  if (!res.ok) throw new Error(/not allowed/.test(text) ? 'Worker가 이전 코드입니다. 최신 코드로 다시 배포해 주세요.' : `한국은행이 응답하지 않았습니다 (${res.status}).`);
+  let json;
+  try { json = JSON.parse(text); } catch(e) { throw new Error('한국은행이 자료 대신 안내 페이지를 보냈습니다.'); }
+  const code = json.RESULT?.CODE;
+  if (code === 'INFO-100') throw new Error('인증키가 맞지 않습니다. 설정에 넣은 값을 확인해 주세요.');
+  if (code === 'ERROR-602') throw new Error('한국은행 조회 한도를 넘었습니다. 잠시 뒤 다시 시도해 주세요.');
+  if (code) throw Object.assign(new Error(`${x.name}: ${code}`), {one: true});
+  const rows = json.StatisticSearch?.row || [], a = rows[0];
+  if (!a || !x.is.test(`${a.STAT_NAME} ${a.ITEM_NAME1}`)) throw Object.assign(new Error(`${x.name}: 다른 통계가 왔습니다 (${a?.STAT_NAME} ${a?.ITEM_NAME1})`), {one: true});
+  return rows.filter(y => /^\d{6}$/.test(y.TIME) && y.DATA_VALUE != null && y.DATA_VALUE !== '' && y.ITEM_CODE2 === a.ITEM_CODE2 && !isNaN(y.DATA_VALUE))
+    .map(y => [y.TIME, +y.DATA_VALUE]).sort((p, q) => p[0] < q[0] ? -1 : 1);
+}
+async function loadEco() {
+  if (!ecosKey() || !getWorkerUrl() || ecoBusy || Date.now() - ecoAt < ECO_TTL) return;
+  ecoBusy = true; ecoErr = '';
+  let got = 0;
+  const one = async x => {
+    try { const rows = await ecosRows(x); if (rows.length > 12) { ecoRows[x.name] = rows; got++; } }
+    catch(e) { console.warn('[실물 경제]', e.message); if (!e.one) ecoErr = /^[가-힣W]/.test(e.message) ? e.message : '한국은행 자료를 받지 못했습니다. 잠시 뒤 다시 시도해 주세요.'; }
+  };
+  // 키가 틀리면 첫 요청에서 멈춘다
+  await one(ECO[0]);
+  if (got || !ecoErr) await eachLimit(ECO.slice(1), 3, one);
+  if (got) { ecoAt = ecoErr ? 0 : Date.now(); ecoErr = ''; lsSetJSON(ECO_DATA_KEY, {at: ecoAt, rows: ecoRows}); }
+  ecoBusy = false;
+}
+function ecoValue(x) {
+  const rows = ecoRows[x.name];
+  if (!rows) return null;
+  const by = new Map(rows), list = x.yoy ? rows.map(([t, v]) => [t, (v / by.get(`${t.slice(0, 4) - 1}${t.slice(4)}`) - 1) * 100]).filter(y => isFinite(y[1])) : rows;
+  const vals = list.slice(-37).map(y => +y[1].toFixed(x.dp)), time = list.at(-1)?.[0], sign = x.yoy ? '+' : '';
+  if (vals.length < 3) return null;
+  const num = (v, plus) => (plus && +v.toFixed(x.dp) > 0 ? '+' : '').concat(v.toLocaleString('ko-KR', {minimumFractionDigits: x.dp, maximumFractionDigits: x.dp}).replace(/^-(0(\.0+)?)$/, '$1'));
+  const d = +(vals.at(-1) - vals.at(-2)).toFixed(x.dp);
+  return {vals, text: num(vals.at(-1), sign) + (x.suf || ''), moved: !!d, when: `${time.slice(2, 4)}년 ${+time.slice(4)}월`,
+    diff: d ? `전달보다 ${num(d, true)}${x.suf ? '%p' : ''}` : '전달과 같음', say: x.say(vals)};
+}
+function ecoTable() {
+  if (!getWorkerUrl()) return setupBox('Worker URL');
+  if (!ecosKey()) return setupBox('한국은행 인증키');
+  if (!Object.keys(ecoRows).length) return ecoErr ? stateBox('실물 경제 지표를 불러오지 못했습니다', ecoErr, 'sm', '<button class="btn" onclick="openWorkerModal()">설정 열기</button>') : loadingBox('지표를 불러오는 중…');
+  return (ecoErr ? `<p class="note">새 자료를 받지 못해 지난 자료를 보여 드립니다. ${ecoErr}</p>` : '') + ECO.map(x => {
+    const v = ecoValue(x);
+    return `<div class="flow-g eco"><div><b>${x.name}</b><small>${x.help}</small></div>${v ? sparkline(v.vals, 37) : '<span></span>'}<span class="val">${v ? `${v.text}<small>${v.when}</small>` : '–'}</span><span class="say">${v ? `${v.say}${v.say.startsWith('전달') && !v.moved ? '' : `<small>${v.diff}</small>`}` : ecoBusy ? '불러오는 중' : '자료 없음'}</span></div>`;
+  }).join('');
+}
+
 const flowDay = list => list.filter(n => Date.now() - (newsAge(n)?.getTime() || 0) < 24 * HOUR_MS);
 const flowMatch = (rules, list) => Object.fromEntries(Object.entries(rules).map(([k, re]) => [k, list.filter(n => re.test(n.title || ''))]));
 const flowOn = () => currentInsightTab === 'flow' && document.getElementById('tab-insight').classList.contains('active');
@@ -7789,9 +7893,9 @@ async function loadFlow(force = false) {
   flowBusy = true;
   const btn = document.getElementById('flow-refresh');
   btn.classList.add('spinning');
-  if (force) { chart60Cache.clear(); flowYearAt = 0; }
+  if (force) { chart60Cache.clear(); flowYearAt = 0; ecoAt = 0; }
   const syms = Object.keys(FLOW_SECTORS).flatMap(k => MARKET_MAP.kr.sectors[k].map(x => x[0]));
-  await Promise.all([eachLimit(syms, 6, loadMarketSymbol).then(flowSoon), loadFlowYear().then(flowSoon)]);
+  await Promise.all([eachLimit(syms, 6, loadMarketSymbol).then(flowSoon), loadFlowYear().then(flowSoon), loadEco().then(flowSoon)]);
   btn.classList.remove('spinning');
   flowBusy = false;
   flowSoon();
@@ -7842,6 +7946,7 @@ function renderFlow() {
   drawFlowMap(sectors, total);
   setHtml(document.getElementById('flow-sectors'), flowSectorTable(sectors));
   setHtml(document.getElementById('flow-topics'), flowTopicBars(topics, total));
+  setHtml(document.getElementById('flow-eco'), ecoTable());
   setHtml(document.getElementById('flow-gauges'), !getWorkerUrl() ? setupBox('Worker URL') : gauges.some(x => x.v) ? gauges.map(flowGaugeRow).join('') : flowBusy ? loadingBox('지표를 불러오는 중…') : stateBox('지표를 불러오지 못했습니다', '잠시 뒤 새로고침을 눌러 주세요.', 'sm'));
 }
 function setFlowPeriod(n) { flowPeriod = n; renderFlow(); }
@@ -7861,6 +7966,8 @@ function flowRead(sectors, topics, gauges, total) {
   const far = gauges.filter(x => x.v?.far);
   if (far.length) out.push(['눈에 띄는 지표', far.map(({g, v}) => `<b>${g.name}</b> ${v.text}, 1년 중 ${v.word}. ${v.pos >= 90 ? g.hi : g.lo}.`).join('<br>')]);
   else if (gauges.some(x => x.v)) out.push(['시장 지표', '1년 범위의 끝에 가 있는 지표는 없습니다.']);
+  const eco = ['소비자물가', '수출', '경기 선행지수'].map(n => { const v = ecoValue(ECO.find(x => x.name === n)); return v && `<b>${n}</b> ${v.text}, ${v.say}.`; }).filter(Boolean);
+  if (ecosKey() && eco.length) out.push(['실물 경제', eco.join('<br>')]);
   return out.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
 }
 
