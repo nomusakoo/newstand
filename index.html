@@ -10,6 +10,7 @@
 <script>
 // 테마 깜빡임 방지: head에서 즉시 적용
 if (localStorage.getItem('newsstand_theme') === 'light') document.documentElement.setAttribute('data-theme','light');
+if (localStorage.getItem('ns_look') === 'glass') document.documentElement.setAttribute('data-look','glass');
 </script>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230b4a36'/><path d='M8 8h11.500a4 4 0 0 1 0 8H12.500a4 4 0 0 0 0 8H21' fill='none' stroke='%23fff' stroke-width='3.400' stroke-linecap='round'/><path d='M20 19.800 26 24l-6 4.200z' fill='%235fcfa3'/></svg>">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -224,7 +225,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 /* 왼쪽 열은 오른쪽 본문과 따로 스크롤한다 */
 .side-scroll{
   position:sticky;top:calc(var(--head-h) + 24px);max-height:calc(100vh - var(--head-h) - 48px);overflow-y:auto;
-  overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent;
+  overscroll-behavior:contain;
 }
 .news-layout>*{min-width:0;}
 .news-rail{margin:-4px -8px 0 -14px;padding:4px 8px 0 14px;}
@@ -378,7 +379,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .swap{margin:0 0 24px;padding:14px 16px 4px;border:1px solid var(--line-2);border-radius:10px;} .case-body .swap>h4{font-size:15px;} .swap p{margin:0 0 6px;font-size:14px;line-height:1.65;} .swap .note{font-size:13px;} .swap-t{border-top:1px solid var(--line);padding:12px 0 8px;margin-top:10px;} .swap-t h5{margin:0 0 2px;font-size:15px;font-weight:650;} .swap-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 28px;margin:8px 0 4px;} .swap-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;} .swap-h b{font-size:15px;} .swap-h small{font-size:12px;color:var(--fg-3);} .swap .hold-news .k{margin-right:4px;} .swap .hold-how{margin-top:8px;font-size:13px;}
 .hold-key{margin-top:4px;font-size:12px;} .hold-key i{display:inline-block;width:14px;height:2px;margin-right:5px;vertical-align:middle;} .hold-theme{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--fg-3);} .hold-theme .field{margin:0;max-width:190px;} .hold-body-end{margin-top:18px;} .hold-how{margin-top:20px;border-top:1px solid var(--line-2);font-size:14px;line-height:1.7;color:var(--fg-2);max-width:860px;} .hold-how summary{cursor:pointer;font-weight:600;padding:12px 0;} .hold-how p{margin:0 0 10px;} .hold-how ul{margin:0 0 10px;padding:0;list-style:none;} .hold-how li{padding:3px 0;} .hold-how b{color:var(--fg);margin-right:6px;}
 @media (min-width:1081px){
-  .hold-list{position:sticky;top:calc(var(--head-h) + var(--jump-h));max-height:calc(100vh - var(--head-h) - var(--jump-h) - 16px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent;padding-right:10px;}
+  .hold-list{position:sticky;top:calc(var(--head-h) + var(--jump-h));max-height:calc(100vh - var(--head-h) - var(--jump-h) - 16px);overflow-y:auto;padding-right:10px;}
   .hold-one{scroll-margin-top:calc(var(--jump-h) - 16px);} .hold-one .case-body{border-top:0;padding-top:0;} .hold-one h3{position:sticky;top:calc(var(--head-h) + var(--jump-h));z-index:2;margin:0 0 8px;padding:14px 0 10px;background:var(--surface);border-top:1px solid var(--line-2);}
 }
 @media (max-width:1080px){.hold-cols{grid-template-columns:minmax(0,1fr);} .hold-in{padding-bottom:10px;}}
@@ -651,7 +652,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 @media (min-width:1081px){
   .post-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start;margin-top:14px;} .post-cols .post-part:first-child{margin-top:0;}
   .post-part{max-width:none;} .post-edit .post-part img{width:auto;max-width:100%;max-height:180px;}
-  .post-preview{display:block;position:sticky;top:calc(var(--head-h) + 14px);max-height:calc(100vh - var(--head-h) - 28px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;border:1px solid var(--line);border-radius:10px;background:var(--surface);}
+  .post-preview{display:block;position:sticky;top:calc(var(--head-h) + 14px);max-height:calc(100vh - var(--head-h) - 28px);overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:10px;background:var(--surface);}
   .post-preview>.hd{position:sticky;top:0;z-index:1;margin:0;padding:14px 18px 12px;background:var(--surface);border-bottom:1px solid var(--line);} .post-preview>.hd h2{font-size:14px;color:var(--fg-2);}
   .essay-req{padding:14px 18px 18px;font-size:14px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--fg-2);}
   .essay-side .post-preview{position:static;max-height:380px;}
@@ -764,6 +765,63 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .top3-line{flex-wrap:wrap;} .top3-line>*{white-space:nowrap;}
 @media (max-width:359px){
   .why{grid-template-columns:86px 58px minmax(0,1fr);gap:8px;} .ends{margin-left:160px;} .tile .ends{margin-left:0;}#mast-radio .n{display:none;}}
+/* ── 스크롤바: 자리만 차지하는 기본 막대 대신 얇은 알약 모양. 겹쳐 뜨는 스크롤바를 쓰는 기기는 건드리지 않는다(.bars) ── */
+:root{--bar:color-mix(in srgb,var(--fg) 20%,transparent);--bar-on:color-mix(in srgb,var(--fg) 42%,transparent);}
+.bars::-webkit-scrollbar,.bars ::-webkit-scrollbar{width:12px;height:12px;}
+.bars::-webkit-scrollbar-track,.bars ::-webkit-scrollbar-track,.bars ::-webkit-scrollbar-corner{background:transparent;}
+.bars .modal::-webkit-scrollbar-track{margin-block:16px;}
+.bars::-webkit-scrollbar-thumb,.bars ::-webkit-scrollbar-thumb{min-height:44px;min-width:44px;border:4px solid transparent;border-radius:99px;background:var(--bar) padding-box;}
+.bars::-webkit-scrollbar-thumb:hover,.bars ::-webkit-scrollbar-thumb:hover,.bars::-webkit-scrollbar-thumb:active,.bars ::-webkit-scrollbar-thumb:active{border-width:3px;background:var(--bar-on) padding-box;}
+@supports not selector(::-webkit-scrollbar){html,.bars *{scrollbar-color:var(--bar) transparent;} .bars *{scrollbar-width:thin;}}
+
+/* ── 모양 고르기 ── */
+.looks{display:grid;grid-template-columns:1fr 1fr;gap:10px;} .looks button{padding:8px 8px 10px;border:1px solid var(--line-2);border-radius:12px;font-size:14px;font-weight:600;color:var(--fg-2);} .looks button.active{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand);color:var(--fg);}
+.look-pv{position:relative;display:block;height:64px;margin-bottom:8px;border-radius:7px;overflow:hidden;background:var(--bg);} .look-pv i{position:absolute;}
+.look-pv.stand i:nth-child(1){inset:0 0 auto;height:18px;background:var(--mast);} .look-pv.stand i:nth-child(2){left:26px;top:6px;width:26px;height:12px;border-radius:3px 3px 0 0;background:var(--surface);} .look-pv.stand i:nth-child(3){inset:26px 10px 0;border-radius:4px 4px 0 0;background:var(--surface);}
+.look-pv.glass{background:radial-gradient(70px 50px at 20% 20%,#5fc7b2,transparent),radial-gradient(90px 60px at 85% 90%,#5b8fd8,transparent),#8fb0c4;} .look-pv.glass i:nth-child(1){inset:8px 12px auto;height:16px;border-radius:9px;background:rgba(255,255,255,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.8);} .look-pv.glass i:nth-child(2){left:18px;top:11px;width:26px;height:10px;border-radius:6px;background:rgba(255,255,255,.75);} .look-pv.glass i:nth-child(3){inset:32px 12px -8px;border-radius:9px;background:rgba(255,255,255,.8);}
+
+/* ── 리퀴드 글라스: 떠 있는 것(머리, 메뉴, 창)만 유리로 만들고 읽는 면은 불투명하게 둔다 ── */
+[data-look="glass"]{
+  --bg:#0c1115; --surface:#161c21; --sunken:#1e252b; --line:#2a333a; --line-2:#46525b;
+  --fg:#f1f5f7; --fg-2:#b4bfc7; --fg-3:#919da6;
+  --glass:rgba(20,28,33,.62); --glass-2:rgba(255,255,255,.1); --glass-on:rgba(255,255,255,.17); --glass-line:rgba(255,255,255,.13); --glass-hi:rgba(255,255,255,.24);
+  --wash:radial-gradient(60vw 46vh at 8% -4%,rgba(28,122,102,.5),transparent 70%),radial-gradient(56vw 52vh at 100% 22%,rgba(35,84,140,.42),transparent 70%),radial-gradient(60vw 50vh at 40% 108%,rgba(24,98,96,.34),transparent 70%);
+  --lift:0 10px 34px rgba(0,0,0,.42); --shadow:0 24px 70px rgba(0,0,0,.6);
+}
+[data-look="glass"][data-theme="light"]{
+  --bg:#e9eef2; --surface:#fff; --sunken:#f2f5f8; --line:#e0e6eb; --line-2:#b9c4cd;
+  --fg:#12181c; --fg-2:#424e57; --fg-3:#586570;
+  --glass:rgba(250,252,253,.66); --glass-2:rgba(18,30,38,.06); --glass-on:rgba(255,255,255,.92); --glass-line:rgba(255,255,255,.75); --glass-hi:#fff;
+  --wash:radial-gradient(60vw 46vh at 6% -4%,rgba(126,214,190,.62),transparent 70%),radial-gradient(56vw 52vh at 100% 20%,rgba(140,186,236,.6),transparent 70%),radial-gradient(60vw 50vh at 40% 108%,rgba(158,218,214,.5),transparent 70%);
+  --lift:0 8px 28px rgba(30,52,68,.14); --shadow:0 24px 70px rgba(30,52,68,.28);
+}
+[data-look="glass"] body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--wash);}
+[data-look="glass"] :is(.ticker-wrap,.mast,#finance-bar,.jump,.bottom-nav,.modal,#mm-tip){background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);}
+[data-look="glass"] .ticker-wrap{color:var(--fg-2);} [data-look="glass"] :is(.ticker-inner b,.ticker-inner a:hover){color:var(--fg);}
+[data-look="glass"] .mast{color:var(--fg);align-items:center;} [data-look="glass"] .logo{color:var(--fg);} [data-look="glass"] .logo small{color:var(--fg-2);}
+[data-look="glass"] .mast :focus-visible{outline-color:var(--brand);}
+[data-look="glass"] .tabs{align-items:center;padding:3px;border-radius:99px;background:var(--glass-2);box-shadow:inset 0 0 0 1px var(--glass-line);}
+[data-look="glass"] .tab-btn{height:36px;border-radius:99px;color:var(--fg-2);} [data-look="glass"] .tab-btn:hover{color:var(--fg);background:var(--glass-2);}
+[data-look="glass"] .tab-btn.active{color:var(--fg);background:var(--glass-on);box-shadow:inset 0 1px 0 var(--glass-hi),0 1px 5px rgba(0,0,0,.16);}
+[data-look="glass"] .mast-tools button{border-radius:99px;color:var(--fg-2);} [data-look="glass"] .mast-tools button:hover{color:var(--fg);background:var(--glass-2);} [data-look="glass"] #mast-radio{color:var(--fg);background:var(--glass-2);} [data-look="glass"] #clock{color:var(--fg-2);}
+[data-look="glass"] #finance-bar{border-bottom-color:var(--glass-line);}
+[data-look="glass"] .jump button{border-radius:99px;} [data-look="glass"] .jump button:hover{background:var(--glass-2);} [data-look="glass"] .jump .active{color:var(--fg);background:var(--glass-on);box-shadow:inset 0 1px 0 var(--glass-hi),0 1px 5px rgba(0,0,0,.14);}
+[data-look="glass"] .panel{border-radius:20px;border-color:color-mix(in srgb,var(--line) 70%,transparent);box-shadow:var(--lift);}
+[data-look="glass"] :is(.btn,.chip){border-radius:99px;} [data-look="glass"] .field{border-radius:12px;} [data-look="glass"] textarea.field{border-radius:14px;} [data-look="glass"] .search .field{border-radius:99px;}
+[data-look="glass"] .seg{border-radius:19px;border-color:transparent;} [data-look="glass"] .seg button{border-radius:99px;} [data-look="glass"] .seg button.active{background:var(--surface);box-shadow:0 1px 5px rgba(0,0,0,.18),0 0 0 1px var(--line);} [data-look="glass"]:not([data-theme="light"]) .seg button.active{background:var(--line-2);box-shadow:inset 0 1px 0 var(--glass-hi);}
+[data-look="glass"] #ns-toast{border-radius:22px;} [data-look="glass"] .swap{border-radius:16px;}
+[data-look="glass"] .modal-bg{background:rgba(6,12,16,.42);} [data-look="glass"] .modal{--glass:color-mix(in srgb,var(--surface) 84%,transparent);border-radius:26px;box-shadow:inset 0 1px 0 var(--glass-hi),0 0 0 1px var(--glass-line),var(--shadow);}
+[data-look="glass"] #mm-tip{--glass:color-mix(in srgb,var(--surface) 82%,transparent);border-radius:16px;border-color:var(--glass-line);}
+@media (max-width:720px){
+  [data-look="glass"]{--glass:rgba(17,24,29,.8);} [data-look="glass"][data-theme="light"]{--glass:rgba(248,251,253,.82);}
+  [data-look="glass"] body{padding-bottom:calc(82px + var(--safe-bottom));}
+  [data-look="glass"] .bottom-nav{inset:auto 12px calc(10px + var(--safe-bottom));padding:4px;border:0;border-radius:32px;box-shadow:inset 0 1px 0 var(--glass-hi),0 0 0 1px var(--glass-line),var(--lift);}
+  [data-look="glass"] .bnav-btn{min-height:52px;border-radius:28px;color:var(--fg-2);} [data-look="glass"] .bnav-btn.active{color:var(--brand);background:var(--glass-2);}
+  [data-look="glass"] #ns-toast{bottom:calc(88px + var(--safe-bottom));}
+  [data-look="glass"] .panel{border-radius:18px;}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){[data-look="glass"]{--glass:var(--surface);}}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){[data-look="glass"],[data-look="glass"] .modal,[data-look="glass"] #mm-tip{--glass:var(--surface)!important;} [data-look="glass"] body::before{display:none;}}
 </style>
 </head>
 <body>
@@ -1372,6 +1430,14 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 <div class="modal-bg" id="worker-modal-overlay">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
     <div class="modal-hd"><h2 id="settings-title">설정</h2><button class="btn icon btn-quiet" onclick="closeWorkerModal()" aria-label="닫기"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <section>
+      <h3>화면 모양 <small>이 브라우저에만 적용</small></h3>
+      <div class="looks" id="looks">
+        <button data-look-pick="" onclick="setLook('')"><span class="look-pv stand" aria-hidden="true"><i></i><i></i><i></i></span>가판대</button>
+        <button data-look-pick="glass" onclick="setLook('glass')"><span class="look-pv glass" aria-hidden="true"><i></i><i></i><i></i></span>리퀴드 글라스</button>
+      </div>
+      <p class="note" style="margin-top:8px">밝은 화면과 어두운 화면은 위쪽 메뉴의 해·달 단추로 바꿉니다.</p>
+    </section>
     <section>
       <h3>Cloudflare Worker <small>뉴스·시세·부동산·법령 조회에 필요</small></h3>
       <div class="fg"><label for="worker-url-input">Worker URL</label><input class="field" type="text" id="worker-url-input" placeholder="https://rss-proxy.이름.workers.dev"></div>
@@ -1984,6 +2050,22 @@ function syncThemeButton() {
   document.getElementById('theme-icon').setAttribute('href', light ? '#i-moon' : '#i-sun');
   btn.title = label;
   btn.setAttribute('aria-label', label);
+  const look = document.documentElement.dataset.look || '';
+  document.querySelector('meta[name="theme-color"]').content = !look ? '#0b4a36' : light ? '#e9eef2' : '#0c1115';
+  document.querySelectorAll('#looks button').forEach(b => { const on = b.dataset.lookPick === look; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
+}
+function setLook(k) {
+  if (k) document.documentElement.dataset.look = k; else delete document.documentElement.dataset.look;
+  localStorage.setItem('ns_look', k);
+  syncThemeButton();
+}
+// 스크롤바가 자리를 차지하는 기기에서만 모양을 바꾼다
+{
+  const el = document.createElement('div');
+  el.style.cssText = 'position:absolute;width:50px;height:50px;overflow:scroll;visibility:hidden';
+  document.body.append(el);
+  document.documentElement.classList.toggle('bars', el.offsetWidth > el.clientWidth);
+  el.remove();
 }
 
 // 평균처럼 계산된 값은 100만원 단위로 반올림해 표시
