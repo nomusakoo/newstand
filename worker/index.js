@@ -4,7 +4,8 @@
  *  2) 예약 알림: 앱을 닫아도 텔레그램으로 알림
  *       매일 오전 9시(한국): 관심 아파트, 법령 개정, 뉴스 키워드
  *       오전 8시 30분: 새 노동 판례·해석을 찾아 두었다가 9시 알림에 함께 보냄
- *       30분마다: 가격 알림
+ *       오전 8시: 보유 종목의 추세와 판단이 바뀌었는지
+ *       30분마다: 가격 알림, 장이 열린 동안 보유 종목의 기준 가격
  *  설정 방법은 worker/README.md 참고. 키는 코드에 쓰지 말고 Cloudflare의 Secret으로 넣는다.
  */
 
@@ -51,8 +52,8 @@ export default {
   async scheduled(event, env, ctx) {
     // 한 번에 보낼 수 있는 요청 수가 정해져 있어 노동 자료는 9시 확인과 나눈다.
     // 8시 30분(UTC 23:30)은 국내외 장이 모두 닫혀 있어 가격 알림 대신 쓴다
-    const at = new Date(event.scheduledTime), isLabor = at.getUTCHours() === 23 && at.getUTCMinutes() === 30;
-    ctx.waitUntil(event.cron === '0 0 * * *' ? runDaily(env) : isLabor ? findLabor(env) : runPriceAlerts(env));
+    const at = new Date(event.scheduledTime), isDawn = at.getUTCHours() === 23, isLabor = isDawn && at.getUTCMinutes() === 30;
+    ctx.waitUntil(event.cron === '0 0 * * *' ? runDaily(env) : isLabor ? findLabor(env) : isDawn ? runHoldDaily(env) : runPrices(env, at));
   },
 };
 
@@ -345,6 +346,13 @@ async function quote(symbol) {
   } catch { return null; }
 }
 
+async function runPrices(env, at) {
+  let used = 0;
+  try { used = await runPriceAlerts(env); } catch (e) { console.error('가격 알림', e.message); }
+  await runHoldPrices(env, at, 40 - used);
+}
+
+// 돌려주는 값은 쓴 요청 수의 어림이다. 한 번에 보낼 수 있는 요청이 50개라 나머지를 보유 종목이 쓴다
 async function runPriceAlerts(env) {
   const store = await readStore(env, 'price_alerts'), fired = [], lines = [];
   await Promise.all(Object.entries(store.items).slice(0, 20).map(async ([id, {d: a}]) => {
@@ -356,9 +364,141 @@ async function runPriceAlerts(env) {
     fired.push(id);
     lines.push(`${a.name} ${unit(q.price)} (목표 ${unit(a.price)} ${a.cond === 'below' ? '이하' : '이상'})`);
   }));
-  if (!lines.length) return;
+  const used = 1 + Object.values(store.items).slice(0, 20).reduce((t, {d: a}) => t + (/^\d{6}$/.test(a.code) ? 2 : 1), 0);
+  if (!lines.length) return used;
   await sendTelegram(env, `[가격 알림]\n${lines.join('\n')}`);
   await writeStore(env, 'price_alerts', store, {remove: fired});
+  return used + 3;
+}
+
+/* ── 보유 종목 알림 ──────────────────────────────────────────
+   앱이 hold_alerts에 넣어 둔 종목만 본다. 수량과 금액은 받지 않는다.
+     {k 코드, n 이름, s 시세 기호, v 앱의 판단, d 판단한 날, t 테마의 지수 대비 %p, l: {earn, news, safe}}
+   가격으로 매기는 추세와 상대 강도는 여기서 새로 셈하고, 실적·재무·소식은 앱이 마지막으로 매긴 점수를 쓴다.
+   계산은 index.html의 holdPrice, holdTrend, holdPower, judgeHold와 같아야 한다 */
+const HOLD_STATE = 'hold_alert_state';   // {at, items: {코드: {v, side, days, long, stop, on, d}}}
+const HOLD_BAND = .005;                  // 평균선에 붙어 오르내릴 때 여러 번 알리지 않도록 0.5%를 넘어서야 바뀐 것으로 본다
+const HOLD_WEIGHT = {trend: 30, power: 15, earn: 25, safe: 15, news: 15};
+const mean = a => a.reduce((t, v) => t + v, 0) / a.length, clamp1 = v => Math.max(-1, Math.min(1, v));
+
+async function readState(env) {
+  const res = await fetch(`${env.SB_URL}/rest/v1/user_settings?key=eq.${HOLD_STATE}&limit=1`, {headers: sbHeaders(env)});
+  if (!res.ok) throw new Error(`Supabase HTTP ${res.status}`);
+  return (await res.json())[0]?.value || {items: {}};
+}
+async function writeState(env, value) {
+  const res = await fetch(`${env.SB_URL}/rest/v1/user_settings?on_conflict=key`, {
+    method: 'POST',
+    headers: {...sbHeaders(env), Prefer: 'return=minimal,resolution=merge-duplicates'},
+    body: JSON.stringify({key: HOLD_STATE, value, updated_at: new Date().toISOString()}),
+  });
+  if (!res.ok) throw new Error(`Supabase 저장 HTTP ${res.status}`);
+}
+
+async function yearBars(symbol) {
+  const data = await getJson(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=1y`);
+  const r = data?.chart?.result?.[0], q = r?.indicators?.quote?.[0] || {}, out = {t: [], c: [], h: [], l: []};
+  (r?.timestamp || []).forEach((t, i) => {
+    if (q.close?.[i] == null) return;
+    out.t.push(new Date((t + (r.meta.gmtoffset || 0)) * 1000).toISOString().slice(0, 10));
+    out.c.push(q.close[i]); out.h.push(q.high?.[i] ?? q.close[i]); out.l.push(q.low?.[i] ?? q.close[i]);
+  });
+  return out;
+}
+
+function holdLevels(b, base, theme) {
+  const c = b.c, n = c.length, p = c[n - 1];
+  if (n < 71) return null;
+  const by = new Map(base.t.map((t, i) => [t, base.c[i]]));
+  let last = base.c[0];
+  const ix = b.t.map(t => last = by.get(t) ?? last);
+  const sma = (k, back = 0) => n >= k + back ? mean(c.slice(n - k - back, n - back)) : null;
+  const rel = (from, to = 0) => ((c[n - 1 - to] / c[n - 1 - from]) - (ix[n - 1 - to] / ix[n - 1 - from])) * 100;
+  const s50 = sma(50), s200 = sma(200), was200 = sma(200, 21), was50 = sma(50, 21);
+  const up200 = was200 && s200 / was200 - 1, up50 = was50 && s50 / was50 - 1;
+  const atr = mean(c.map((v, i) => i ? Math.max(b.h[i] - b.l[i], Math.abs(b.h[i] - c[i - 1]), Math.abs(b.l[i] - c[i - 1])) : 0).slice(-22));
+  const trend = s200 ? clamp1((p > s200 ? .4 : -.4) + (up200 == null ? 0 : up200 > 0 ? .2 : -.2) + (p > s50 ? .2 : -.2) + (s50 > s200 ? .2 : -.2)) : (p > s50 ? .3 : -.3) + (up50 > 0 ? .2 : -.2);
+  const parts = [[n > 147 ? rel(147, 21) : null, 30, .5], [rel(Math.min(63, n - 1)), 20, .3], [theme, 15, .2]].filter(x => x[0] != null);
+  const power = clamp1(parts.reduce((t, [v, by1, k]) => t + clamp1(v / by1) * k, 0) / parts.reduce((t, x) => t + x[2], 0));
+  return {p, n, long: s200 || s50, days: s200 ? 200 : 50, stop: Math.max(...b.h.slice(-22)) - 3 * atr, trend, power, broken: s200 ? p < s200 && up200 < 0 : p < s50 && up50 < 0};
+}
+
+function holdSell(x, l = {}) {
+  const lens = {trend: x.trend, power: x.power, ...l}, on = Object.keys(HOLD_WEIGHT).filter(k => lens[k] != null), w = on.reduce((t, k) => t + HOLD_WEIGHT[k], 0);
+  const total = Math.round(on.reduce((t, k) => t + lens[k] * HOLD_WEIGHT[k], 0) / w * 100);
+  return {total, sell: w >= 55 && x.n >= 120 && x.broken && total <= -30 && ['earn', 'safe', 'news'].some(k => lens[k] != null && lens[k] <= -.2)};
+}
+
+const holdUnit = (s, v) => /\.K[SQ]$/.test(s) ? `${Math.round(v).toLocaleString('ko-KR')}원` : `$${v.toFixed(2)}`;
+
+// 기준 가격을 넘나들었는지 보고 s를 고친다
+function holdCross(a, s, p) {
+  const f = v => holdUnit(a.s, v), out = [];
+  if (s.side !== 'dn' && p < s.long * (1 - HOLD_BAND)) {
+    if (s.side) out.push(`${a.n} ${f(p)}: 추세가 꺾이는 신호. ${s.days}일 평균 ${f(s.long)} 아래로 내려갔습니다`);
+    s.side = 'dn';
+  } else if (s.side !== 'up' && p > s.long * (1 + HOLD_BAND)) {
+    if (s.side) out.push(`${a.n} ${f(p)}: 다시 좋아지는 신호. ${s.days}일 평균 ${f(s.long)} 위로 올라섰습니다`);
+    s.side = 'up';
+  }
+  if (s.on && p <= s.stop) {
+    s.on = false;
+    if (!out.length) out.push(`${a.n} ${f(p)}: 먼저 볼 가격 ${f(s.stop)}에 닿았습니다 (한 달 고점에서 하루 변동폭의 3배를 뺀 값)`);
+  }
+  return out;
+}
+
+const HOLD_TAIL = '앱의 보유 진단에서 이유를 확인하세요. 규칙이 낸 신호이며 투자 권유가 아닙니다.';
+
+async function runHoldDaily(env) {
+  const list = Object.values((await readStore(env, 'hold_alerts')).items).map(x => x.d).slice(0, 35);
+  if (!list.length) return;
+  const state = await readState(env), next = {}, lines = [], today = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+  const [ks, us] = await Promise.all(['^KS11', '^GSPC'].map(yearBars));
+  let failed = 0;
+  for (let i = 0; i < list.length; i += 5) await Promise.all(list.slice(i, i + 5).map(async a => {
+    const was = state.items?.[a.k];
+    try {
+      const x = holdLevels(await yearBars(a.s), /\.K[SQ]$/.test(a.s) ? ks : us, a.t);
+      if (!x) return;
+      const {total, sell} = holdSell(x, a.l), s = {...was, long: +x.long.toFixed(4), stop: +x.stop.toFixed(4), days: x.days, d: today};
+      const out = holdCross(a, s, x.p);
+      s.on = x.p > x.stop && x.stop > x.long;   // 평균선보다 위에 있을 때만 먼저 볼 가격으로 쓴다
+      // 앱에서 이미 매도 검토를 본 종목은 다시 알리지 않는다
+      const seen = was?.v === 'sell' || a.v === 'sell' && a.d >= (was?.d || '');
+      if (sell && !seen) out.push(`${a.n} ${holdUnit(a.s, x.p)}: 매도 검토로 바뀌었습니다 (종합 ${total}점)${Date.parse(today) - Date.parse(a.d) > 14 * 86400000 ? `. 실적과 소식은 ${a.d}에 본 자료입니다` : ''}`);
+      s.v = sell ? 'sell' : 'keep';
+      next[a.k] = s;
+      lines.push(...out);
+    } catch (e) { failed++; if (was) next[a.k] = was; console.error('보유 종목', a.k, e.message); }
+  }));
+  if (lines.length) await sendTelegram(env, `[보유 종목]\n${lines.join('\n')}\n\n${HOLD_TAIL}`);
+  await writeState(env, {at: Date.now(), failed, items: next});
+}
+
+// 장이 열린 시장의 종목만 본다 (UTC 기준. 미국은 서머타임을 모두 덮는다)
+function openMarkets(at) {
+  const m = at.getUTCHours() * 60 + at.getUTCMinutes(), day = at.getUTCDay();
+  if (day === 0 || day === 6) return [];
+  return [m >= 0 && m <= 7 * 60 ? 'kr' : '', m >= 13 * 60 + 30 && m <= 21 * 60 + 30 ? 'us' : ''].filter(Boolean);
+}
+
+async function runHoldPrices(env, at, room) {
+  const open = openMarkets(at);
+  if (!open.length || room < 6) return;
+  const all = Object.values((await readStore(env, 'hold_alerts')).items).map(x => x.d).filter(a => open.includes(/\.K[SQ]$/.test(a.s) ? 'kr' : 'us'));
+  if (!all.length) return;
+  const state = await readState(env), many = Math.min(all.length, room - 5), from = all.length > many ? Math.floor(at / 1800000) * many % all.length : 0;
+  const lines = [];
+  await Promise.all([...all, ...all].slice(from, from + many).map(async a => {
+    const s = state.items?.[a.k];
+    if (!s?.long) return;
+    const q = await quote(a.s);
+    if (q) lines.push(...holdCross(a, s, q.price));
+  }));
+  if (!lines.length) return;
+  await sendTelegram(env, `[보유 종목]\n${lines.join('\n')}\n\n${HOLD_TAIL}`);
+  await writeState(env, state);
 }
 
 /* ── 연결 점검 ───────────────────────────────────────────── */
@@ -368,6 +508,10 @@ async function selfCheck(env) {
   await run('Supabase', async () => {
     const count = async k => Object.keys((await readStore(env, k)).items).length;
     return `정상 (관심 아파트 ${await count('watched_apts')}, 법령 ${await count('law_favorites')}, 가격 알림 ${await count('price_alerts')}, 키워드 ${await count('news_keywords')})`;
+  });
+  await run('보유 종목', async () => {
+    const n = Object.keys((await readStore(env, 'hold_alerts')).items).length, {at} = await readState(env);
+    return `정상 (${n}종목, ${at ? `마지막 확인 ${new Date(at + 9 * 3600000).toISOString().slice(0, 16).replace('T', ' ')}` : '아직 확인 전, 매일 오전 8시에 시작'})`;
   });
   await run('실거래가', async () => { await fetchTrades(env, '11215', recentMonths(2)[1]); });
   await run('법령', async () => {
