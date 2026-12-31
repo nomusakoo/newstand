@@ -8907,7 +8907,7 @@ function flowPastBox() {
   const rows = Object.entries(past.themes).filter(([k]) => k.startsWith(mk)).map(([k, v]) => ({k: k.slice(3), ...pastStat(use.map(c => v[c.i])), base: pastStat(v)})).filter(x => x.n).sort((a, b) => b.mid - a.mid);
   const wide = Math.min(60, Math.max(10, ...rows.flatMap(x => x.v.map(Math.abs)))), at = v => (50 + Math.max(-wide, Math.min(wide, v)) / wide * 48).toFixed(1);
   const pick = rows.find(x => x.k === pastTheme), now = `<p class="past-now">${Object.keys(PAST_IND).map(k => `<span>${PAST_IND[k][1]} <b>${pastWord(k, pastNow(k))}</b></span>`).join('')}</p>`;
-  return `<p class="note">기사가 갑자기 늘었던 때를 2017년부터 찾아, 13주 뒤 각 테마가 지수보다 앞섰는지 보여 줍니다. 괄호 안은 지금 기사량이 최근 1년 평소의 몇 배인지입니다.</p>
+  return `<p class="note">기사가 갑자기 늘었던 때를 2019년 중반부터 찾아, 13주 뒤 각 테마가 지수보다 앞섰는지 보여 줍니다. 괄호 안은 지금 기사량이 최근 1년 평소의 몇 배인지입니다.</p>
     <div class="chips past-topics">${names.map(n => `<button class="chip ${n === t ? 'active' : ''}" aria-pressed="${n === t}" onclick="setPast('topic','${n}')">${n}${pastTimes(n) == null ? '' : ` (${pastTimes(n).toFixed(1)}배)`}</button>`).join('')}</div>
     <p class="past-head">${times == null ? `"${t}" 기사량을 확인하지 못했습니다.` : `지금 "${t}" 기사는 평소의 ${times.toFixed(1)}배입니다${times >= 1.5 ? '.' : '. 크게 늘어난 상태는 아닙니다.'}`} 과거에 크게 늘었던 때는 ${all.length}번이고, 그중 지표까지 지금과 비슷했던 때는 ${near.length}번입니다.</p>
     <p class="note past-k">지금 지표 (13주 전과 견준 방향, VIX는 20 기준)</p>${now}
@@ -8916,7 +8916,7 @@ function flowPastBox() {
     ${!use.length ? '<p class="note">조건에 맞는 과거가 없습니다.</p>' : !rows.length ? '<p class="note">13주가 지난 사례가 없습니다.</p>' : `<div class="past-rows"><div class="past-row past-ends"><span></span><span class="ends"><span>${idx}보다 -${wide.toFixed(0)}%p</span><span>같음</span><span>+${wide.toFixed(0)}%p${rows.some(x => x.v.some(v => Math.abs(v) > wide)) ? ' 이상' : ''}</span></span><span></span></div>
       ${rows.map(x => `<button class="past-row ${x === pick ? 'on' : ''}" aria-expanded="${x === pick}" data-t="${escapeHtml(x.k)}" onclick="setPast('theme',this.dataset.t)"><b>${escapeHtml(x.k)}</b><span class="past-strip" aria-hidden="true">${x.v.map(v => `<i class="${v > 0 ? 'up' : 'dn'}" style="left:${at(v)}%"></i>`).join('')}<u style="left:${at(x.mid)}%"></u></span><span class="past-n">${x.n}번 중 ${x.win}번 앞섬<small>평소 ${Math.round(x.base.win / x.base.n * 100)}%, 중간 ${pastPp(x.mid)}</small></span></button>${x === pick ? pastDetail(t, use, x, mk, idx) : ''}`).join('')}</div>
       <p class="note">점 하나가 과거 한 번이고, 세로줄은 중간값입니다. 테마를 누르면 그때의 날짜와 종목이 나옵니다.${use.length < 5 ? ' <b>사례가 5번도 안 되어 판단하기에는 이릅니다.</b>' : ''}</p>`}
-    <details class="hold-how"><summary>어떻게 계산했고 무엇을 조심해야 하나</summary><p>기사량은 전 세계 기사를 모으는 GDELT에서 한국어 기사를 주제별로 센 값입니다. 최근 4주 비중이 앞선 1년 중간값의 1.5배를 넘고 1년 중 상위 10%에 들면 크게 늘어난 때로 보고, 석 달 안에 겹친 것은 한 번으로 셉니다. 테마 수익은 지금 있는 종목들의 중간값이라 사라진 회사가 빠져 있어 실제보다 좋게 보일 수 있습니다. 자료는 ${past.to.replace(/-/g, '.')}까지입니다.</p></details>`;
+    <details class="hold-how"><summary>어떻게 계산했고 무엇을 조심해야 하나</summary><p>기사량은 전 세계 기사를 모으는 GDELT에서 한국어 기사를 주제별로 센 값입니다. 최근 4주 비중이 앞선 1년 중간값의 1.5배를 넘고 1년 중 상위 10%에 들면 크게 늘어난 때로 보고, 석 달 안에 겹친 것은 한 번으로 셉니다. 2018년 7월에 집계 방식이 바뀐 흔적이 있어 그 전 기사량은 쓰지 않았고, 모으는 한국어 기사 수가 해마다 줄어 건수 대신 비중으로 견주었습니다. 테마 수익은 지금 있는 종목들의 중간값이라 사라진 회사가 빠져 있어 실제보다 좋게 보일 수 있습니다. 자료는 ${past.to.replace(/-/g, '.')}까지입니다.</p></details>`;
 }
 function pastDetail(t, use, x, mk, idx) {
   const v = past.themes[mk + x.k], q = encodeURIComponent(PAST_ASK[t] || t), day = (i, n) => { const d = pastDate(i); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10).replace(/-/g, '.'); };
