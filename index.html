@@ -377,7 +377,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .lens{margin-bottom:22px;} .lens>div{display:grid;grid-template-columns:120px 120px 72px minmax(0,1fr);gap:4px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:14px;} .lens .n{font-weight:650;} .lens .n small{display:block;font-size:12px;font-weight:400;color:var(--fg-3);} .lens .w{font-size:13px;font-weight:600;} .lens .w.na{font-weight:400;color:var(--fg-3);} .lens p{margin:0;line-height:1.6;color:var(--fg-2);font-size:13px;}
 .hold-key{margin-top:4px;font-size:12px;} .hold-key i{display:inline-block;width:14px;height:2px;margin-right:5px;vertical-align:middle;} .hold-theme{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--fg-3);} .hold-theme .field{margin:0;max-width:190px;} .hold-body-end{margin-top:18px;} .hold-how{margin-top:20px;border-top:1px solid var(--line-2);font-size:14px;line-height:1.7;color:var(--fg-2);max-width:860px;} .hold-how summary{cursor:pointer;font-weight:600;padding:12px 0;} .hold-how p{margin:0 0 10px;} .hold-how ul{margin:0 0 10px;padding:0;list-style:none;} .hold-how li{padding:3px 0;} .hold-how b{color:var(--fg);margin-right:6px;}
 @media (max-width:1080px){.hold-cols{grid-template-columns:minmax(0,1fr);} .hold-in{padding-bottom:10px;}}
-@media (max-width:359px){.jump button{font-size:12px!important;padding:0 5px!important;}}
+@media (max-width:359px){#stock-span small{display:none;} .jump button{font-size:12px!important;padding:0 5px!important;}}
 @media (max-width:720px){.jump{justify-content:space-between;} #stock-jump button{font-size:13px;padding:0 8px;} .hold-row{grid-template-columns:minmax(0,1fr) auto 34px;} .hold-row>.lens-bar{display:none;} .hold-do>div{grid-template-columns:minmax(0,1fr);gap:2px;} .lens>div{grid-template-columns:84px minmax(0,1fr) 62px;} .lens p{grid-column:1/-1;} .hold-themes>div{grid-template-columns:112px minmax(0,1fr) 48px;gap:10px;}}
 .pf-sort{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:14px 0 6px;} .pf-sort[hidden]{display:none;} .pf-sort label{font-size:13px;color:var(--fg-3);} .pf-sort .field{width:auto;margin:0;}
 .pf-row .t{font-size:15px;font-weight:650;}
@@ -439,7 +439,8 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .sig{font-weight:600;}
 .sig-over,.sig-under{color:var(--warn);} .sig-buy{color:var(--up);} .sig-sell{color:var(--down);} .sig-hold{color:var(--fg-3);font-weight:500;}
 .sig-tag{padding:2px 7px;border-radius:5px;background:var(--warn-soft);color:var(--warn);font-weight:650;}
-.score{font-weight:700;font-size:14px;}
+.score{font-weight:700;font-size:14px;} .stock-tbl .sc small{display:block;font-size:11.5px;font-weight:400;line-height:1.4;color:var(--fg-3);white-space:nowrap;}
+.span-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:14px 0 0;font-size:14px;font-weight:600;} #stock-span small{margin-left:6px;font-size:12px;font-weight:400;} #span-what{margin:8px 0 16px;} #span-test{max-width:760px;margin-bottom:12px;} #span-test td small{display:block;font-size:12px;color:var(--fg-3);} #span-test tbody tr:nth-child(even) td:first-child{padding-left:12px;} #span-test tbody td{padding-right:8px;} #span-test tr.on td{background:var(--brand-soft);} #span-test p{margin:12px 0 0;}
 .score.hi{color:var(--up);} .score.lo{color:var(--down);}
 .spark{fill:none;overflow:visible;vertical-align:middle;} .spark polyline{stroke:var(--fg-3);stroke-width:1.6;stroke-linejoin:round;} .spark circle{fill:var(--fg);}
 .stock-tbl .spark{width:66px;height:22px;}
@@ -745,7 +746,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
   .stock-tbl .m1{display:block;} .stock-tbl .m2{display:block;font-size:13px;}
   .stock-tbl .m2::before{content:attr(data-l) " ";color:var(--fg-3);font-size:12px;font-weight:400;}
   .stock-tbl td.price{grid-area:1/3;} .stock-tbl td.price+.m1{grid-area:1/4;} .stock-tbl .m2{grid-area:2/3;} .stock-tbl .m2.lft{grid-area:2/1;text-align:left;white-space:normal;} .stock-tbl .m2.sc{grid-area:2/4;}
-  .stock-tbl td.sp{display:block;grid-area:1/2/3/3;align-self:center;} .stock-tbl .spark{width:46px;height:24px;} .w52.rsi{display:none;} .stock-tbl td.na{grid-column:2/-1;} .stock-tbl td.na:first-child{grid-column:1/-1;} .stock-tbl .m2.lft::before{content:none;}
+  .stock-tbl .sc small{display:flex;justify-content:flex-end;gap:6px;} .stock-tbl td.sp{display:block;grid-area:1/2/3/3;align-self:center;} .stock-tbl .spark{width:46px;height:24px;} .w52.rsi{display:none;} .stock-tbl td.na{grid-column:2/-1;} .stock-tbl td.na:first-child{grid-column:1/-1;} .stock-tbl .m2.lft::before{content:none;}
   #tab-stock .stock-scroll{overflow:visible;} .stock-tbl .t{max-width:100%;} .stock-tbl .code{display:none;}
   .stock-tbl tr.grp{display:block;padding:14px 0 0;border:0;} .stock-tbl tr.grp td{display:block;}
   .ticker-wrap,#finance-bar{position:static;} :root{--tick-h:0px;--strip-h:0px;} #finance-bar{height:38px;}
@@ -1048,10 +1049,13 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
         <button class="btn icon" onclick="refreshStockTab()" title="시세 새로고침" aria-label="관심 종목 시세 새로고침"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></button>
       </div>
     </div>
+    <div class="span-bar"><span id="span-label">얼마나 들고 갈까</span><div class="seg" id="stock-span" role="group" aria-labelledby="span-label"></div></div>
+    <p class="note" id="span-what"></p>
     <div id="top3-wrap" style="display:none;">
       <div class="trio" id="top3-grid"></div>
-      <p class="note" style="margin-top:12px">기술 지표 종합 점수가 높은 3종목입니다. 투자 판단의 참고 자료로만 활용하세요.</p>
+      <p class="note" style="margin-top:12px">고른 기간의 점수가 높은 3종목입니다. 오를 종목을 맞히는 점수가 아니니 참고 자료로만 활용하세요.</p>
     </div>
+    <details class="hold-how span-how"><summary>이 점수를 얼마나 믿을 수 있나</summary><div id="span-test"></div></details>
     <div id="stock-panel-kr"><div class="stock-scroll" id="stock-table-kr"></div></div>
     <div id="stock-panel-us" style="display:none;"><div class="stock-scroll" id="stock-table-us"></div></div>
   </div>
@@ -2176,7 +2180,9 @@ function lawText(s) {
     .replace(/\[((?:전문개정|본조신설|제목개정|시행일)[^\]]*)\]/g, '<span class="law-amend">[$1]</span>');
 }
 
-function scoreCls(s) { return s >= 70 ? 'hi' : s >= 50 ? '' : 'lo'; }
+function scoreCls(s) { return s >= 70 ? 'hi' : s <= 30 ? 'lo' : ''; }
+// 고른 기간 말고 나머지 두 점수
+const otherSpans = d => Object.entries(SPANS).filter(([k]) => k !== stockSpan).map(([k, x]) => `<span>${x.name} ${d.spans[k] ?? '–'}</span>`).join(' ');
 
 function trendCell(closes) {
   if (!(closes?.length > 1)) return '<span class="na">–</span>';
@@ -2190,15 +2196,15 @@ function stockRow({stock, data: d}) {
   const url  = yahooChartUrl(stock.code);
   const name = `<td class="m1"><a class="t" href="${url}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="${escapeHtml(d?.name || stock.name)}, Yahoo Finance 차트">${escapeHtml(d?.name || stock.name)}</a><span class="code">${stock.code}</span></td>`;
   if (!d) return `<tr data-code="${stock.code}">${name}<td class="m1 na" colspan="13">시세를 받지 못했습니다</td></tr>`;
-  const gc = getGoldenCrossSignal(d.goldenCross);
+  const gc = getGoldenCrossSignal(d.cross[stockSpan]), say = spanSay(d.spans);
   return `<tr data-code="${stock.code}" onclick="window.open('${url}','_blank')">
     ${name}
     <td class="m1 price">${fmtStockPrice(d)}</td>
     <td class="m1 ${chgCls(d.chgPct)}">${chgText(d.chgPct)}</td>
     <td class="sp">${trendCell(d.trend)}</td>
-    <td class="m2 sc" data-l="점수">${scoreLabel(d.score)}</td>
-    <td class="m2 lft" data-l="">${sig(getMaSignal(d.price, d.sma20, /^\d{6}$/.test(stock.code) ? d.sma60 : d.sma50))}${gc ? ` <span class="${gc.cls}">${gc.label}</span>` : ''}</td>
-    <td>${sig(getDisparitySignal(d.disparity))}</td>
+    <td class="m2 sc" data-l="${SPANS[stockSpan].name}">${scoreLabel(scoreOf(d))}<small>${otherSpans(d)}</small></td>
+    <td class="m2 lft" data-l=""><span class="sig ${spanTone(say)}">${say || '기록이 짧음'}</span>${gc ? ` <span class="${gc.cls}">${gc.label}</span>` : ''}</td>
+    <td>${sig(getDisparitySignal(d.disparity[stockSpan], SPANS[stockSpan].disp))}</td>
     <td class="m2" data-l="RSI">${d.rsi != null ? rsiTrack(d.rsi) + sig(getRsiSignal(d.rsi), d.rsi) : '<span class="na">–</span>'}</td>
     <td>${sig(getBbSignal(d.bb), d.bb ? d.bb.pct + '%' : null)}</td>
     <td>${sig(getStochSignal(d.stoch), d.stoch?.k)}</td>
@@ -6029,6 +6035,7 @@ function switchStockTab(tab) {
 async function refreshStockTab() {
   stockDataCache = {};
   chart60Cache.clear();
+  chartYearCache.clear();
   await loadAllStockData();
 }
 
@@ -6126,18 +6133,17 @@ async function fetchStockQuote(stock) {
   if (cached && Date.now()-cached.ts < 5*60*1000) return cached.data;
 
   const isKr = /^\d{6}$/.test(stock.code);
-  let symbol, result60;
+  let symbol, chart;
 
   try {
     if (isKr) {
-      // KS/KQ 자동 판별 (5일 데이터로 빠르게 확인 후 60일 재요청)
+      // KS/KQ 자동 판별 (5일 데이터로 빠르게 확인)
       const probe = await resolveKrSymbol(stock.code);
       symbol = probe.symbol;
-      // 60일 데이터 재요청
-      result60 = await chart60(symbol);
+      chart = await chartYear(symbol);
     } else {
       symbol = stock.code;
-      result60 = await chart60(symbol);
+      chart = await chartYear(symbol);
     }
   } catch(e) {
     console.warn(`[fetchStockQuote] ${stock.code} 실패:`, e.message);
@@ -6148,8 +6154,8 @@ async function fetchStockQuote(stock) {
   if (isKr && !stock._symbol) stock._symbol = symbol;
 
   try {
-    const meta  = result60.meta;
-    const q     = result60.indicators?.quote?.[0];
+    const meta  = chart.meta;
+    const q     = chart.indicators?.quote?.[0];
     if (!meta) throw new Error(`no meta`);
     const closes  = (q?.close  || []).filter(v=>v!=null);
     const volumes = (q?.volume || []).filter(v=>v!=null);
@@ -6175,27 +6181,21 @@ async function fetchStockQuote(stock) {
       name:     stock.name || meta.shortName || meta.longName,
       price, chgPct,
       rsi:    calcRSI(closes, 14),
-      sma5:   calcSMA(closes, 5),
-      sma20:  calcSMA(closes, 20),
-      sma50:  calcSMA(closes, 50),
-      sma60:  calcSMA(closes, 60),
       macd:   calcMACD(closes),
       bb:     calcBollingerBands(closes, 20, 2),
       stoch:  calcStochastic(closes, 14),
       vol:    volumes[volumes.length-1] || 0,
       vol20:  calcSMA(volumes, 20),
       isDividend: stock.isDividend,
-      goldenCross: calcGoldenCross(closes),
+      cross:  {mid: calcGoldenCross(closes, ...SPANS.mid.cross), long: calcGoldenCross(closes, ...SPANS.long.cross)},
       trend: closes.slice(-63),
       w52High, w52Low,
       w52Pct: (w52High && w52Low && price)
         ? Math.round((price - w52Low) / (w52High - w52Low) * 100)
         : null,
-      disparity: (price && calcSMA(closes,20))
-        ? ((price - calcSMA(closes,20)) / calcSMA(closes,20) * 100)
-        : null,
+      disparity: Object.fromEntries(Object.entries(SPANS).map(([k, x]) => [k, price && closes.length >= x.ma ? (price / calcSMA(closes, x.ma) - 1) * 100 : null])),
+      spans: spanScores(closes),
     };
-    data.score = calcStockScore(data);
     if (stock.isDividend) {
       const div = await fetchDividendInfo(symbol);
       if (div) {
@@ -6215,45 +6215,29 @@ async function fetchStockQuote(stock) {
 }
 
 /* ── 기술 지표 계산 ──────────────────────────────────────── */
-/* 이격도 시그널
- * +10% 이상: 과열 (단기 조정 가능성)
- * +3~10%:    상승 추세 양호
- * -3~+3%:    중립
- * -3~-10%:   하락 추세
- * -10% 이하: 과매도 (반등 가능성)
- */
-function getDisparitySignal(disp) {
+/* 이격도 시그널: 평균선에서 조금(few) 벗어나면 상승·하락, 많이(much) 벗어나면 과열·과매도 */
+function getDisparitySignal(disp, [few, much] = [3, 10]) {
   if (disp == null) return null;
   const v = parseFloat(disp.toFixed(1)), t = `${v>0?'+':''}${v}%`;
-  if (v >= 10)  return {num:t, label:'과열',   cls:'sig-over'};
-  if (v >= 3)   return {num:t, label:'상승',   cls:'sig-buy'};
-  if (v <= -10) return {num:t, label:'과매도', cls:'sig-under'};
-  if (v <= -3)  return {num:t, label:'하락',   cls:'sig-sell'};
+  if (v >= much)  return {num:t, label:'과열',   cls:'sig-over'};
+  if (v >= few)   return {num:t, label:'상승',   cls:'sig-buy'};
+  if (v <= -much) return {num:t, label:'과매도', cls:'sig-under'};
+  if (v <= -few)  return {num:t, label:'하락',   cls:'sig-sell'};
   return {num:t, label:'중립', cls:'sig-hold'};
 }
 
 function calcSMA(arr,n){const s=arr.slice(-n);return s.length?s.reduce((a,b)=>a+b,0)/s.length:null;}
 
-/* 골든크로스 판정
- * 'passed'  — SMA5가 SMA20을 최근 10일 이내 상향 돌파 (골든크로스 통과)
- * 'pending' — SMA5가 SMA20 아래지만 차이가 빠르게 좁혀지는 중 (골든크로스 예정)
+/* 골든크로스 판정. a일 평균이 b일 평균을
+ * 'passed'  — 최근 20일 이내 상향 돌파
+ * 'pending' — 아직 아래지만 빠르게 좁혀지는 중 (5% 이내)
  * null      — 해당 없음
  */
-/* 골든크로스 판정 — SMA20 vs SMA60 (중기 기준, 오신호 최소화)
- * 'passed'  — SMA20이 SMA60을 최근 20일 이내 상향 돌파
- * 'pending' — SMA20이 SMA60 아래지만 빠르게 좁혀지는 중 (5% 이내)
- * null      — 해당 없음
- */
-function calcGoldenCross(closes) {
-  if (closes.length < 70) return null; // 120일 데이터로 SMA60 계산 가능
-
-  // 매일의 SMA20, SMA60 계산 (최근 25일)
-  const days = 25;
-  const series = [];
-  for (let i = closes.length - days; i < closes.length; i++) {
-    if (i < 59) continue; // SMA60 계산 불가 구간 스킵
-    const s20 = closes.slice(i - 19, i + 1).reduce((a,b) => a+b, 0) / 20;
-    const s60 = closes.slice(i - 59, i + 1).reduce((a,b) => a+b, 0) / 60;
+function calcGoldenCross(closes, a = 20, b = 60) {
+  if (closes.length < b + 10) return null;
+  const series = [], avg = (i, n) => { let t = 0; for (let k = i - n + 1; k <= i; k++) t += closes[k]; return t / n; };
+  for (let i = Math.max(b - 1, closes.length - 25); i < closes.length; i++) {
+    const s20 = avg(i, a), s60 = avg(i, b);
     series.push({s20, s60, diff: s20 - s60});
   }
   if (series.length < 2) return null;
@@ -6261,7 +6245,7 @@ function calcGoldenCross(closes) {
   const cur  = series[series.length - 1];
   const prev = series[series.length - 2];
 
-  // 골든크로스 통과: SMA20 > SMA60, 최근 20일 내 크로스 발생
+  // 골든크로스 통과: 최근 20일 내 크로스 발생
   if (cur.diff > 0) {
     const recentSeries = series.slice(-20);
     const hadBelow = recentSeries.some(d => d.diff < 0);
@@ -6269,7 +6253,7 @@ function calcGoldenCross(closes) {
     return null;
   }
 
-  // 골든크로스 예정: SMA20 < SMA60 이지만 차이가 5% 이내로 좁혀지는 중
+  // 골든크로스 예정: 아직 아래지만 차이가 5% 이내로 좁혀지는 중
   if (cur.diff < 0 && prev.diff < 0) {
     const gap     = Math.abs(cur.diff);
     const gapP    = Math.abs(prev.diff);
@@ -6289,67 +6273,62 @@ function calcBollingerBands(c,p=20,m=2){if(c.length<p)return null;const s=c.slic
 function calcStochastic(c,p=14){if(c.length<p)return null;const s=c.slice(-p),h=Math.max(...s),l=Math.min(...s),k=h===l?50:Math.round((c[c.length-1]-l)/(h-l)*100);return{k};}
 
 /* ── 종목 점수 ─────────────────────────────────────────────
- * 추세(SMA)    25% — 정배열/역배열
- * RSI          20% — 과매도~과매수
- * 볼린저밴드   15% — 밴드 내 위치
- * 이격도       15% — SMA20 대비 현재가 (과열 감점)
- * MACD         10% — 추세 전환 시그널
- * 거래량        5% — 20일 평균 대비
- * 52주위치     10% — 저점 근처 가점 / 고점 근처 감점
- * 골든크로스 보너스: 통과+5점, 예정+3점 (합산 후 가산)
- */
-function calcStockScore(d) {
-  if (!d) return null;
-  let s=0, w=0;
+ * 들고 갈 기간에 맞는 지표만 모아 0~100으로 매긴다. 50이 중간이다.
+ * 종목마다 흔들림이 달라, 움직인 폭을 그 종목의 하루 변동폭으로 나눠 견준다.
+ * 단기: 짧은 되돌림을 노리므로 많이 내렸을수록 높다. 중기·장기: 추세를 따르므로 많이 올랐을수록 높다 */
+const SPAN_NEED = {short: 21, mid: 120, long: 200};
+function spanScores(c) {
+  const n = c.length, p = c[n - 1], out = {short: null, mid: null, long: null, parts: {}};
+  if (n < SPAN_NEED.short) return out;
+  const avg = k => { let t = 0; for (let i = n - k; i < n; i++) t += c[i]; return t / k; };
+  const d = c.slice(-127).map((v, i, a) => i ? Math.log(v / a[i - 1]) : 0).slice(1), m = d.reduce((t, v) => t + v, 0) / d.length, day = Math.sqrt(d.reduce((t, v) => t + (v - m) ** 2, 0) / d.length);
+  if (!day) return out;
+  const pt = (v, days) => Math.max(0, Math.min(100, 50 + v / (day * Math.sqrt(days)) * 25)), gap = (a, b, days) => pt(Math.log(a / b), days), mix = a => Math.round(a.reduce((t, v) => t + v, 0) / a.length);
+  const set = (k, a) => { out.parts[k] = a.map(Math.round); out[k] = mix(a); };
+  set('short', [100 - gap(p, c[n - 6], 5), 100 - gap(p, avg(20), 7), 100 - Math.max(0, Math.min(100, 50 + (calcRSI(c, 14) - 50) * 1.6))]);
+  if (n >= SPAN_NEED.mid) set('mid', [gap(p, c[Math.max(0, n - 64)], 63), gap(p, avg(60), 20), gap(avg(20), avg(120), 40)]);
+  if (n >= SPAN_NEED.long) { const y = c.slice(-252), lo = Math.min(...y), hi = Math.max(...y); set('long', [gap(p, c[n - 127] ?? c[0], 126), gap(p, avg(200), 67), gap(avg(50), avg(200), 60), hi > lo ? (p - lo) / (hi - lo) * 100 : 50]); }
+  return out;
+}
 
-  // 추세 25% — 국내는 SMA60, 미국은 SMA50 기준
-  if (d.sma20 && d.price) {
-    const isKrCode = /^\d{6}$/.test(d.code || '');
-    const longSma  = isKrCode ? d.sma60 : d.sma50;
-    s += (d.price > d.sma20 ? (longSma && d.price > longSma ? 85 : 65) : 25) * 0.25;
-    w += 0.25;
-  }
-  // RSI 20%
-  if (d.rsi != null) {
-    const r = d.rsi<30?80 : d.rsi<40?70 : d.rsi<50?58 : d.rsi<60?45 : d.rsi<70?35 : 20;
-    s += r * 0.20; w += 0.20;
-  }
-  // 볼린저밴드 15%
-  if (d.bb) {
-    const b = d.bb.pct<15?78 : d.bb.pct<35?65 : d.bb.pct<65?48 : d.bb.pct<85?32 : 15;
-    s += b * 0.15; w += 0.15;
-  }
-  // 이격도 15%
-  if (d.disparity != null) {
-    const dp = d.disparity;
-    const ds = dp<=-10?82 : dp<=-5?68 : dp<=5?55 : dp<=10?38 : 20;
-    s += ds * 0.15; w += 0.15;
-  }
-  // MACD 10%
-  if (d.macd) {
-    s += (d.macd.hist > 0 ? 70 : 30) * 0.10; w += 0.10;
-  }
-  // 거래량 5%
-  if (d.vol20 && d.vol20 > 0) {
-    const vr = d.vol / d.vol20;
-    const vs = vr>=2?75 : vr>=1.5?65 : vr>=0.8?50 : vr>=0.5?38 : 25;
-    s += vs * 0.05; w += 0.05;
-  }
-  // 52주 위치 10% — 저점 근처일수록 매수 기회, 고점은 감점
-  if (d.w52Pct != null) {
-    const wp = d.w52Pct;
-    const ws = wp<=15?85 : wp<=30?72 : wp<=50?55 : wp<=70?42 : wp<=85?30 : 18;
-    s += ws * 0.10; w += 0.10;
-  }
-
-  let score = w > 0 ? Math.round(s / w) : null;
-  if (score == null) return null;
-
-  // 골든크로스 보너스 (최종 점수에 가산, 상한 100)
-  if (d.goldenCross === 'passed')  score = Math.min(100, score + 5);
-  if (d.goldenCross === 'pending') score = Math.min(100, score + 3);
-
-  return score;
+const SPANS = {
+  short: {name: '단기', term: '한 달 안', ma: 20, disp: [3, 10], what: '최근 5일 등락, 20일 평균과의 거리, RSI 14일. 짧은 되돌림을 노리는 점수라 많이 내렸을수록 높습니다'},
+  mid:   {name: '중기', term: '1~3개월', ma: 60, disp: [5, 20], cross: [20, 60], what: '3개월 등락, 60일 평균과의 거리, 20일과 120일 평균의 차이. 많이 올랐을수록 높습니다'},
+  long:  {name: '장기', term: '3~6개월', ma: 200, disp: [8, 30], cross: [50, 200], what: '6개월 등락, 200일 평균과의 거리, 50일과 200일 평균의 차이, 52주 위치. 많이 올랐을수록 높습니다'},
+};
+// 2018년 이후 국내 71종목, 미국 87종목으로 시험한 값: [70점 이상, 30점 이하]의 지수 대비 수익률 중간값(%p), 도중에 20% 넘게 떨어진 비율(%)
+const SPAN_TEST = {
+  short: {after: '한 달 뒤',  kr: [-0.5, -0.1, 10, 6],  us: [0.4, 0.1, 9, 4],    say: '높은 점수와 낮은 점수의 차이가 거의 없습니다. 점수보다 과열 여부를 보는 데만 쓰세요.'},
+  mid:   {after: '3개월 뒤',  kr: [-0.8, 1.2, 23, 25],  us: [0.5, 0.1, 14, 27],  say: '국내는 점수가 낮은 쪽이 오히려 나았고, 미국은 크게 떨어질 위험을 가리는 데만 도움이 됐습니다.'},
+  long:  {after: '6개월 뒤',  kr: [1.8, 0.4, 33, 40],   us: [1.6, -3.9, 22, 46], say: '세 기간 가운데 가장 나았습니다. 다만 대부분 2022년 이후에 나온 차이이고, 그 전에는 거의 없었습니다.'},
+};
+let stockSpan = localStorage.getItem('ns_stock_span');
+if (!Object.keys(SPANS).includes(stockSpan)) stockSpan = 'long';
+const scoreOf = d => d?.spans?.[stockSpan] ?? null;
+// 긴 추세와 최근 움직임이 엇갈리는지 말로 옮긴다
+function spanSay(x) {
+  const base = x?.long ?? x?.mid;
+  if (base == null) return null;
+  const up = base >= 60, down = base <= 40, fell = x.short >= 65, rose = x.short <= 35;
+  if (up)   return fell ? '상승 추세에서 눌림' : rose ? '상승 추세, 단기 과열' : x.mid <= 40 ? '상승 추세 약해짐' : '상승 추세';
+  if (down) return rose ? '하락 추세 속 반등' : fell ? '하락 추세, 단기 과매도' : x.mid >= 60 ? '하락 추세에서 회복' : '하락 추세';
+  return fell ? '방향 없음, 단기 과매도' : rose ? '방향 없음, 단기 과열' : '방향 없음';
+}
+const spanTone = t => !t ? 'na' : t.startsWith('상승') ? 'sig-buy' : t.startsWith('하락') ? 'sig-sell' : 'sig-hold';
+function setStockSpan(k) {
+  stockSpan = k;
+  localStorage.setItem('ns_stock_span', k);
+  drawSpan();
+  ['kr', 'us'].forEach(t => { if (STOCK_LIST[t].some(x => stockDataCache[x.code])) renderStockGroups(t, STOCK_LIST[t], STOCK_LIST[t].map(x => stockDataCache[x.code]?.data || null)); });
+  renderTop3(currentStockTab);
+}
+function drawSpan() {
+  const x = SPANS[stockSpan], sign = v => `${v > 0 ? '+' : ''}${v.toFixed(1)}%p`;
+  setHtml(document.getElementById('stock-span'), Object.entries(SPANS).map(([k, y]) => `<button class="${k === stockSpan ? 'active' : ''}" aria-pressed="${k === stockSpan}" onclick="setStockSpan('${k}')">${y.name}<small>${y.term}</small></button>`).join(''));
+  document.getElementById('span-what').textContent = `${x.name} 점수: ${x.what}. 50점이 중간입니다.`;
+  setHtml(document.getElementById('span-test'), `<table class="tbl"><thead><tr><th>기간</th><th>시장</th><th class="num">70점 이상</th><th class="num">30점 이하</th><th class="num">20% 넘게 하락</th></tr></thead><tbody>${Object.entries(SPAN_TEST).map(([k, t]) => [['국내', t.kr], ['미국', t.us]].map(([m, v], i) => `<tr class="${k === stockSpan ? 'on' : ''}">${i ? '' : `<td rowspan="2"><b>${SPANS[k].name}</b><small>${t.after}</small></td>`}<td>${m}</td><td class="num">${sign(v[0])}</td><td class="num">${sign(v[1])}</td><td class="num">${v[2]}% / ${v[3]}%</td></tr>`).join('')).join('')}</tbody></table>
+    <p>${Object.entries(SPAN_TEST).map(([k, t]) => `<b>${SPANS[k].name}</b> ${t.say}`).join('<br>')}</p>
+    <p>2018년 이후 국내 71종목, 미국 87종목에서 점수를 매긴 뒤 지수보다 얼마나 더 올랐는지의 중간값입니다. 마지막 칸은 그 기간 안에 20% 넘게 떨어진 비율(70점 이상 / 30점 이하)입니다. 지금까지 남아 있는 종목으로만 시험해 실제보다 좋게 나왔을 수 있고, 차이가 우연일 가능성도 있습니다.</p>`);
 }
 
 function scoreLabel(s) { return s == null ? '<span class="na">–</span>' : `<span class="score ${scoreCls(s)}">${s}</span>`; }
@@ -6360,11 +6339,10 @@ function sig(s, num) {
   const n = num ?? s.num;
   return `${n != null ? `<span class="n">${n}</span>` : ''}<span class="sig ${s.cls}">${s.label}</span>`;
 }
-function getRsiSignal(r){if(r==null)return null;if(r<30)return{label:'과매도',cls:'sig-under'};if(r>70)return{label:'과매수',cls:'sig-over'};if(r<45)return{label:'매수',cls:'sig-buy'};if(r>55)return{label:'매도',cls:'sig-sell'};return{label:'보류',cls:'sig-hold'};}
-function getMacdSignal(m) { return !m ? null : m.hist > 0 ? {label:'매수', cls:'sig-buy'} : {label:'매도', cls:'sig-sell'}; }
+function getRsiSignal(r){if(r==null)return null;if(r<30)return{label:'과매도',cls:'sig-under'};if(r>70)return{label:'과매수',cls:'sig-over'};return{label:'중립',cls:'sig-hold'};}
+function getMacdSignal(m) { return !m ? null : m.hist > 0 ? {label:'상승', cls:'sig-buy'} : {label:'하락', cls:'sig-sell'}; }
 function getBbSignal(b){if(!b)return null;if(b.pct<15)return{label:'하단',cls:'sig-under'};if(b.pct>85)return{label:'상단',cls:'sig-over'};return{label:'중간',cls:'sig-hold'};}
-function getStochSignal(s){if(!s)return null;if(s.k<20)return{label:'과매도',cls:'sig-under'};if(s.k>80)return{label:'과매수',cls:'sig-over'};return{label:'보류',cls:'sig-hold'};}
-function getMaSignal(p,s20,s60){if(!p||!s20)return null;if(p>s20&&(!s60||p>s60))return{label:'정배열',cls:'sig-buy'};if(p<s20)return{label:'역배열',cls:'sig-sell'};return{label:'보류',cls:'sig-hold'};}
+function getStochSignal(s){if(!s)return null;if(s.k<20)return{label:'과매도',cls:'sig-under'};if(s.k>80)return{label:'과매수',cls:'sig-over'};return{label:'중립',cls:'sig-hold'};}
 
 function renderVolCell(vol, vol20) {
   if (!vol20 || vol20 <= 0) return '<span class="na">–</span>';
@@ -7802,19 +7780,18 @@ function renderStockGroups(tab, list, dataArr) {
     return (va - vb) * dir;
   }));
 
-  const ma = tab === 'kr' ? '20일·60일' : '20일·50일';
   // 화면 밖에서는 그리지 않으므로 자리만 어림해 둔다
   wrap.style.setProperty('--rows-h', `${Object.entries(groups).reduce((h, [name, items]) => h + 48 + (groupFoldState[`${tab}_${name}`] ? 0 : items.length * 56), 90)}px`);
   setHtml(wrap, `
     <table class="stock-tbl">
       <thead><tr>
-        <th>종목</th>${thSort('price','현재가')}${thSort('chg','등락률')}<th>3개월</th>${thSort('score','점수')}
-        <th title="${ma} 이동평균 배열">이동평균</th>${thSort('disp','이격도')}${thSort('rsi','RSI')}<th>볼린저</th>
+        <th>종목</th>${thSort('price','현재가')}${thSort('chg','등락률')}<th>3개월</th>${thSort('score', `${SPANS[stockSpan].name} 점수`)}
+        <th title="긴 추세와 최근 움직임">흐름</th>${thSort('disp', `${SPANS[stockSpan].ma}일 이격도`)}${thSort('rsi','RSI')}<th>볼린저</th>
         ${thSort('stoch','스토캐스틱')}<th>MACD</th>${thSort('vol','거래량')}${thSort('w52','52주 위치')}${thSort('div','배당')}
       </tr></thead>
       ${Object.entries(groups).map(([name, items]) => {
         const key    = `${tab}_${name}`, folded = !!groupFoldState[key];
-        const scores = items.map(i => i.data?.score).filter(s => s != null);
+        const scores = items.map(i => scoreOf(i.data)).filter(s => s != null);
         const avg    = scores.length ? Math.round(scores.reduce((a,b)=>a+b,0)/scores.length) : null;
         return `<tbody><tr class="grp"><td colspan="14"><div class="grp-in">
             <button class="grp-fold" data-key="${escapeHtml(key)}" onclick="toggleStockGroup(this.dataset.key)" aria-expanded="${!folded}">${icon('next')}${escapeHtml(name)}</button>
@@ -7836,9 +7813,9 @@ function getSortVal(d, col) {
     case 'rsi':   return d.rsi;
     case 'stoch': return d.stoch?.k;
     case 'vol':   return d.vol20 ? d.vol/d.vol20 : null;
-    case 'score': return d.score;
+    case 'score': return scoreOf(d);
     case 'w52':   return d.w52Pct;
-    case 'disp':  return d.disparity;
+    case 'disp':  return d.disparity[stockSpan];
     case 'div':   return d.dividendYield;
     default: return null;
   }
@@ -9602,7 +9579,16 @@ let marketPeriod = 1, marketFng = null, marketLoading = false;
 const marketCharts = {};   // 심볼 → {price, currency, time, closes}
 
 /* 60거래일 시세 공용 캐시 (관심 종목 표와 시장 지도가 같은 응답을 나눠 쓴다) */
-const chart60Cache = new Map();
+const chart60Cache = new Map(), chartYearCache = new Map();
+// 200일 평균까지 보려면 1년치가 있어야 한다. 관심 종목과 보유 종목 진단이 함께 쓴다
+function chartYear(symbol) {
+  const hit = chartYearCache.get(symbol);
+  if (hit && Date.now() - hit.ts < 5 * 60 * 1000) return hit.promise;
+  const promise = fetchYahooChart(symbol, '1y');
+  chartYearCache.set(symbol, {ts: Date.now(), promise});
+  promise.catch(() => chartYearCache.delete(symbol));
+  return promise;
+}
 function chart60(symbol) {
   const hit = chart60Cache.get(symbol);
   if (hit && Date.now() - hit.ts < 5 * 60 * 1000) return hit.promise;
@@ -10130,22 +10116,16 @@ function renderTop3(tab) {
   const wrap   = document.getElementById('top3-wrap');
   const ranked = STOCK_LIST[tab]
     .map(stock => ({stock, d: stockDataCache[stock.code]?.data}))
-    .filter(x => x.d?.score != null)
-    .sort((a, b) => b.d.score - a.d.score)
+    .filter(x => scoreOf(x.d) != null)
+    .sort((a, b) => scoreOf(b.d) - scoreOf(a.d))
     .slice(0, 3);
   wrap.style.display = ranked.length ? '' : 'none';
   document.getElementById('top3-grid').innerHTML = ranked.map(({stock, d}) => {
-    const isKr = /^\d{6}$/.test(stock.code);
-    const sigs = [
-      [null, getGoldenCrossSignal(d.goldenCross)],
-      ['이동평균', getMaSignal(d.price, d.sma20, isKr ? d.sma60 : d.sma50)],
-      ['RSI', getRsiSignal(d.rsi)],
-      ['MACD', getMacdSignal(d.macd)],
-    ].filter(([,s]) => s);
+    const say = spanSay(d.spans), gc = getGoldenCrossSignal(d.cross[stockSpan]);
     return `<a class="top3-card" href="${yahooChartUrl(stock.code)}" target="_blank" rel="noopener">
       <div class="t">${escapeHtml(d.name || stock.name)}</div>
-      <div class="top3-line"><b>${fmtStockPrice(d)}</b><span class="${chgCls(d.chgPct)}">${chgText(d.chgPct ?? 0)}</span><span class="score ${scoreCls(d.score)}">${d.score}점</span></div>
-      <div class="top3-sig">${sigs.map(([l,s]) => `<span>${l ? `<span class="na">${l}</span> ` : ''}<span class="sig ${s.cls}">${s.label}</span></span>`).join('')}</div>
+      <div class="top3-line"><b>${fmtStockPrice(d)}</b><span class="${chgCls(d.chgPct)}">${chgText(d.chgPct ?? 0)}</span><span class="score ${scoreCls(scoreOf(d))}">${SPANS[stockSpan].name} ${scoreOf(d)}점</span></div>
+      <div class="top3-sig"><span class="sig ${spanTone(say)}">${say || '기록이 짧음'}</span>${gc ? `<span class="${gc.cls}">${gc.label}</span>` : ''}<span class="na">${otherSpans(d)}</span></div>
     </a>`;
   }).join('');
 }
@@ -10780,7 +10760,7 @@ function readFund(f, price, cur, code) {
 let holdData = {}, holdBusy = false, holdAt = 0, holdOpen = '', holdOld = false, holdThemes = {}, holdTimer = null;
 const isoDay = t => new Date(t * 1000).toISOString().slice(0, 10);
 async function holdBars(sym) {
-  const r = await fetchYahooChart(sym, '1y').catch(async e => { if (!/429/.test(e.message)) throw e; await new Promise(k => setTimeout(k, 2500)); return fetchYahooChart(sym, '1y'); }), q = r.indicators?.quote?.[0] || {}, out = {t: [], c: [], h: [], l: [], cur: r.meta.currency};
+  const r = await chartYear(sym).catch(async e => { if (!/429/.test(e.message)) throw e; await new Promise(k => setTimeout(k, 2500)); return chartYear(sym); }), q = r.indicators?.quote?.[0] || {}, out = {t: [], c: [], h: [], l: [], cur: r.meta.currency};
   (r.timestamp || []).forEach((t, i) => { if (q.close?.[i] == null) return; out.t.push(isoDay(t)); out.c.push(q.close[i]); out.h.push(q.high?.[i] ?? q.close[i]); out.l.push(q.low?.[i] ?? q.close[i]); });
   return out;
 }
@@ -10816,7 +10796,7 @@ async function loadHold(force = false) {
   if (!getWorkerUrl() || !portfolio.length || holdBusy) return renderHold();
   if (!force && Date.now() - holdAt < 30 * 60000 && portfolio.every(p => holdData[p.code])) return renderHold();
   holdBusy = true; holdOld = false;
-  if (force) holdData = {};
+  if (force) { holdData = {}; chartYearCache.clear(); }
   renderHold();
   try {
     if (portfolio.some(p => p.currentPriceKrw == null)) await fetchPortfolioPrices();
@@ -11047,6 +11027,7 @@ window.addEventListener('resize', () => {
   }, 200);
 });
 
+drawSpan();
 initApp();
 </script>
 </body>
