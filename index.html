@@ -823,7 +823,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 }
 [data-look="glass"] body{padding-top:var(--gap);}
 [data-look="glass"] body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--wash);}
-[data-look="glass"] body::after{content:'';position:fixed;inset:0 0 auto;height:calc(var(--gap) + 30px);z-index:99;pointer-events:none;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);-webkit-mask:linear-gradient(#000 var(--gap),transparent);mask:linear-gradient(#000 var(--gap),transparent);}
+[data-look="glass"] body::after{content:'';position:fixed;inset:0 0 auto;height:calc(var(--gap) + 30px);z-index:99;pointer-events:none;background:linear-gradient(var(--bg) var(--gap),transparent);}
 
 /* 유리판: 뒤를 흐리고 휘게 하는 ::before, 빛을 받는 가장자리 ::after */
 [data-look="glass"] :is(.mast,.jump,.bottom-nav)::after,[data-look="glass"] #ns-toast::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.25px;background:var(--rim);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none;}
@@ -841,7 +841,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 /* 메뉴: 고른 자리로 미끄러지는 물방울 */
 [data-look="glass"] .tabs{position:relative;align-items:center;gap:0;padding:3px;border-radius:99px;background:var(--sunken);box-shadow:inset 0 1px 3px rgba(0,0,0,.12),inset 0 0 0 1px var(--line);}
 [data-look="glass"] :is(.tabs,.jump,.bottom-nav)::before{content:'';position:absolute;left:0;top:var(--ty,0);width:var(--tw,0);height:var(--th,0);translate:var(--tx,0) 0;border-radius:99px;background:var(--thumb);box-shadow:inset 0 1px 1px rgba(255,255,255,.5),inset 0 -3px 6px -3px rgba(255,255,255,.35),0 3px 10px rgba(0,0,0,.2),0 0 0 .5px var(--line);pointer-events:none;}
-[data-look="glass"] .glide::before{transition:translate .6s var(--glide),width .6s var(--glide);}
+[data-look="glass"] .glide::before{transition:translate .4s var(--glide),width .4s var(--glide);}
 [data-look="glass"] :is(.tab-btn,.jump button,.bnav-btn){position:relative;background:none;}
 [data-look="glass"] .tab-btn{height:36px;border-radius:99px;color:var(--fg-2);} [data-look="glass"] :is(.tab-btn:hover,.tab-btn.active){color:var(--fg);}
 [data-look="glass"] .mast-tools button{border-radius:99px;color:var(--fg-2);} [data-look="glass"] .mast-tools button:hover{color:var(--fg);background:var(--sunken);} [data-look="glass"] #mast-radio{color:var(--fg);background:var(--ctl);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 0 .5px var(--line);} [data-look="glass"] #clock{color:var(--fg-2);}
@@ -859,7 +859,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 [data-look="glass"] select.field option{background:var(--surface);}
 [data-look="glass"] .seg{border-radius:20px;border-color:transparent;box-shadow:inset 0 1px 3px rgba(0,0,0,.1),inset 0 0 0 1px var(--line);} [data-look="glass"] .seg button{border-radius:99px;}
 [data-look="glass"] .seg button.active::before{background:var(--thumb);box-shadow:inset 0 1px 1px rgba(255,255,255,.5),0 2px 7px rgba(0,0,0,.18),0 0 0 .5px var(--line);}
-[data-look="glass"] :is(.stock-tbl thead th,.scroll-y .tbl th,.hold-top,.post-preview>.hd){background:color-mix(in srgb,var(--surface) 78%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);}
+[data-look="glass"] :is(.stock-tbl thead th,.scroll-y .tbl th,.hold-top,.post-preview>.hd){background:var(--surface);}
 [data-look="glass"] .swap{border-radius:16px;}
 [data-look="glass"] #ns-toast{--glass:color-mix(in srgb,var(--surface) 66%,transparent);--blur:16px;color:var(--fg);border-radius:99px;padding:13px 22px;}
 [data-look="glass"] .modal-bg{background:rgba(6,12,20,.38);} [data-look="glass"][data-theme="light"] .modal-bg{background:rgba(40,62,86,.26);}
@@ -879,26 +879,25 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){[data-look="glass"]{--glass:var(--surface);}}
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){[data-look="glass"],[data-look="glass"] :is(.modal,#mm-tip,#ns-toast){--glass:var(--surface)!important;--card:var(--surface)!important;} [data-look="glass"] body::before{display:none;}}
 
-/* ── 탄력: 누르면 눌렸다가 튕겨 돌아오고, 고른 표시는 미끄러지며, 창과 알림은 튀어 오른다 ── */
+/* ── 탄력: 버튼과 고른 표시만 튕긴다. 화면, 목록, 창은 튕기지 않고 바로 나온다 ── */
 :root{--spring:cubic-bezier(.3,1.7,.5,1);--glide:cubic-bezier(.3,1.2,.4,1);}
 @supports (transition-timing-function:linear(0,1)){:root{--spring:linear(0,.123,.405,.725,.996,1.173,1.249,1.24,1.18,1.099,1.024,.969,.941,.936,.948,.967,.987,1.003,1.013,1.016,1.015,1.01,1.005,1,.997,.996,1);--glide:linear(0,.056,.189,.354,.521,.673,.8,.897,.967,1.013,1.04,1.052,1.054,1.05,1.042,1.033,1.024,1.016,1.009,1.004,1.001,.999,.998,.997,.997,.997,1);}}
-:is(.btn,.chip,.tab-btn,.bnav-btn,.jump button,.mast-tools button,.logo,.src-list button,.law-quick button,.radio-shows button,.looks button,.row,.insight-card,.case,.hold-row,.mm-cell){
+:is(.btn,.chip,.tab-btn,.bnav-btn,.jump button,.mast-tools button,.logo,.src-list button,.law-quick button,.radio-shows button,.looks button){
   -webkit-tap-highlight-color:transparent;touch-action:manipulation;
   transition:scale .6s var(--spring),background-color .15s,color .15s,border-color .15s,box-shadow .15s;
 }
 /* 두 값은 가로와 세로다. 버튼은 납작하게 눌린다 */
-:where(.btn,.chip,.logo){--press:.97 .85;} :where(.tab-btn,.bnav-btn,.jump button){--press:.94 .84;} :where(.btn.icon,.mast-tools button){--press:.8;} :where(.law-quick button,.radio-shows button,.looks button,.src-list button){--press:.97 .92;} :where(.mm-cell){--press:.92;} :where(.row,.insight-card,.case,.hold-row){--press:.98;}
-:is(.btn,.chip,.tab-btn,.bnav-btn,.jump button,.mast-tools button,.logo,.src-list button,.law-quick button,.radio-shows button,.looks button,.row,.insight-card,.case,.hold-row,.mm-cell):active:not(:disabled,:has(:is(button,a):active)){scale:var(--press);transition-duration:.1s;transition-timing-function:ease-out;}
+:where(.btn,.chip,.logo){--press:.97 .85;} :where(.tab-btn,.bnav-btn,.jump button){--press:.94 .84;} :where(.btn.icon,.mast-tools button){--press:.8;} :where(.law-quick button,.radio-shows button,.looks button,.src-list button){--press:.97 .92;}
+:is(.btn,.chip,.tab-btn,.bnav-btn,.jump button,.mast-tools button,.logo,.src-list button,.law-quick button,.radio-shows button,.looks button):active:not(:disabled,:has(:is(button,a):active)){scale:var(--press);transition-duration:.1s;transition-timing-function:ease-out;}
+.row,.insight-card,.case,.hold-row,.mm-cell{-webkit-tap-highlight-color:transparent;touch-action:manipulation;} :is(.row,.case,.hold-row):active{background-color:var(--sunken);} .insight-card:active{border-color:var(--brand);} .mm-cell:active{opacity:.8;}
 /* 고른 표시는 글자 밑에 깔린 조각이라, 따로 움직여도 글자는 제자리에 있다 */
 :is(.seg,.tabs,.jump){isolation:isolate;} .seg button{position:relative;-webkit-tap-highlight-color:transparent;touch-action:manipulation;} html:not([data-look="glass"]) :is(.tab-btn,.jump button){position:relative;}
 .seg button.active::before,html:not([data-look="glass"]) :is(.tab-btn,.jump button).active::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--surface);transition:scale .6s var(--spring);}
 .seg button.active::before{box-shadow:0 0 0 1px var(--line-2);} html:not([data-look="glass"]) .jump button.active::before{background:var(--brand-soft);} html:not([data-look="glass"]) .tab-btn{transform-origin:50% 100%;} html:not([data-look="glass"]) .tab-btn.active::before{transform-origin:50% 100%;}
 .seg button.active:active::before{scale:.94 .86;transition-duration:.1s;}
-#ns-toast{translate:-50% 28px;scale:.86;transition:opacity .16s,translate .6s var(--spring),scale .6s var(--spring);} #ns-toast.show{translate:-50% 0;scale:1;}
-@keyframes pop{from{scale:.88;translate:0 26px;}}
-.modal{opacity:0;scale:.95;transition:opacity .16s,scale .16s;} .modal-bg{pointer-events:none;transition:display .16s allow-discrete;} .modal-bg.open{pointer-events:auto;} .modal-bg.open .modal{opacity:1;scale:1;transition:none;animation:pop .6s var(--spring);}
-@keyframes rise{from{translate:0 12px;}}
-.tab-panel.active{animation:rise .6s var(--spring);}
+#ns-toast{translate:-50% 8px;transition:opacity .16s,translate .16s ease-out;} #ns-toast.show{translate:-50% 0;}
+@keyframes pop{from{opacity:0;translate:0 8px;}}
+.modal{opacity:0;transition:opacity .12s;} .modal-bg{pointer-events:none;transition:display .12s allow-discrete;} .modal-bg.open{pointer-events:auto;} .modal-bg.open .modal{opacity:1;transition:none;animation:pop .16s ease-out;}
 @media (prefers-reduced-motion:reduce){:is(.btn,.chip,.tab-btn,.bnav-btn,.jump button,.mast-tools button,.logo,.src-list button,.law-quick button,.radio-shows button,.looks button,.row,.insight-card,.case,.hold-row,.mm-cell):active{scale:1!important;opacity:.65;} #ns-toast{translate:-50% 0;scale:1;}}
 </style>
 </head>
@@ -2181,14 +2180,14 @@ function setLook(k) {
 }
 
 /* ── 탄력 ── */
-const [SPRING, GLIDE] = ['--spring', '--glide'].map(k => getComputedStyle(document.documentElement).getPropertyValue(k).trim());
+const GLIDE = getComputedStyle(document.documentElement).getPropertyValue('--glide').trim();
 const isStill = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 // 움직이는 동안 옆으로 늘어났다가 되돌아온다
-const jelly = (el, pseudoElement) => isStill() || el.animate({scale: ['1 1', '1.16 .8', '.95 1.07', '1.02 .98', '1 1']}, {duration: 600, easing: 'ease-out', pseudoElement});
+const jelly = (el, pseudoElement) => isStill() || el.animate({scale: ['1 1', '1.16 .8', '.95 1.07', '1.02 .98', '1 1']}, {duration: 400, easing: 'ease-out', pseudoElement});
 const thumbAt = box => { const a = box?.querySelector('.active'); return a?.offsetWidth ? {el: a, x: a.offsetLeft, y: a.offsetTop, w: a.offsetWidth, h: a.offsetHeight} : null; };
 function slideThumb(was, now) {
   if (!was || !now || isStill() || (was.x === now.x && was.y === now.y)) return;
-  now.el.animate([{translate: `${was.x - now.x}px ${was.y - now.y}px`, width: `${was.w}px`, height: `${was.h}px`}, {translate: '0 0', width: `${now.w}px`, height: `${now.h}px`}], {duration: 600, easing: GLIDE, pseudoElement: '::before'});
+  now.el.animate([{translate: `${was.x - now.x}px ${was.y - now.y}px`, width: `${was.w}px`, height: `${was.h}px`}, {translate: '0 0', width: `${now.w}px`, height: `${now.h}px`}], {duration: 400, easing: GLIDE, pseudoElement: '::before'});
   jelly(now.el, '::before');
 }
 document.addEventListener('touchstart', () => {}, {passive: true});   // 아이폰은 이 줄이 있어야 누른 모양(:active)을 보여 준다
@@ -2202,7 +2201,6 @@ document.addEventListener('click', e => {
     const now = hit.isConnected ? hit : document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)?.closest('button,summary');
     if (seg) return slideThumb(was, thumbAt(seg.isConnected ? seg : now?.closest('.seg')));
     if (!now) return;
-    if (now.matches('summary')) { if (now.parentElement.open) for (const x of now.parentElement.children) if (x !== now) x.animate({translate: ['0 -10px', '0 0']}, {duration: 600, easing: SPRING}); return; }
     if (now.matches('.btn.icon,.bnav-btn,.mast-tools button,.btn-quiet')) now.querySelector('.i')?.animate({scale: ['1', '.72', '1.26', '.93', '1.03', '1']}, {duration: 600, easing: 'ease-out'});
   });
 }, true);
@@ -6711,9 +6709,9 @@ function drawDividendCalendar() {
   }));
   const max = Math.max(1, ...months.map(l => l.length)), now = new Date().getMonth(), has = months.some(l => l.length);
   document.getElementById('div-calendar-desc').textContent = `배당주 ${divRows.length}종목`;
-  document.getElementById('div-months').innerHTML = !has ? '' : months.map((l, m) => `
+  setHtml(document.getElementById('div-months'), !has ? '' : months.map((l, m) => `
     <button class="${m === now ? 'now' : ''}" onclick="setDivMonth(${m})" aria-pressed="${divMonth === m}" ${l.length ? '' : 'disabled'} aria-label="${m + 1}월 배당락 ${l.length}종목" title="${escapeHtml(l.map(r => r.name).join(', '))}">
-      <b>${l.length || ''}</b><i style="height:${l.length / max * 72}px"></i><span>${m + 1}월</span></button>`).join('');
+      <b>${l.length || ''}</b><i style="height:${l.length / max * 72}px"></i><span>${m + 1}월</span></button>`).join(''));
   document.getElementById('div-note').textContent = has ? '지난 1년의 배당락일을 달별로 모았습니다. 달을 누르면 그 달의 종목이 나옵니다. 다음 일정은 달라질 수 있습니다.' : '지난 1년의 배당 기록을 받지 못했습니다.';
   const btn = document.getElementById('div-calendar-toggle-btn'), list = document.getElementById('div-calendar-list');
   const open = divCalendarOpen;
@@ -6723,12 +6721,12 @@ function drawDividendCalendar() {
   const rows = divMonth != null ? months[divMonth].sort((a, b) => new Date(a.exDate).getDate() - new Date(b.exDate).getDate())
     : divRows.map(r => ({...r, exDate: r.lastExDate, amount: r.lastDividendAmount})).sort((a, b) => (b.exDate || 0) - (a.exDate || 0));
   const top = Math.max(...divRows.map(r => r.dividendYield || 0)) || 1;
-  list.innerHTML = `<table class="tbl" style="margin-top:8px"><thead><tr><th>${divMonth != null ? `${divMonth + 1}월 배당락 종목` : '종목'}</th><th class="num">${divMonth != null ? '지난 배당락일' : '최근 배당락일'}</th><th class="num">주당 배당금</th><th class="num">배당수익률</th></tr></thead><tbody>
+  setHtml(list, `<table class="tbl" style="margin-top:8px"><thead><tr><th>${divMonth != null ? `${divMonth + 1}월 배당락 종목` : '종목'}</th><th class="num">${divMonth != null ? '지난 배당락일' : '최근 배당락일'}</th><th class="num">주당 배당금</th><th class="num">배당수익률</th></tr></thead><tbody>
     ${rows.map(r => `<tr><td class="strong">${escapeHtml(r.name)}</td>
       <td class="num">${r.exDate ? new Date(r.exDate).toLocaleDateString('sv-SE').replace(/-/g,'.') : '–'}</td>
       <td class="num">${r.amount == null ? '–' : r.currency === 'KRW' ? r.amount.toLocaleString('ko-KR') + '원' : '$' + r.amount.toFixed(2)}</td>
       <td class="num strong">${r.dividendYield != null ? `<span class="dv-y" aria-hidden="true"><i style="width:${r.dividendYield / top * 100}%"></i></span>${r.dividendYield.toFixed(2)}%` : '–'}</td></tr>`).join('')}
-  </tbody></table>`;
+  </tbody></table>`);
 }
 
 /* ── 블로그 글 만들기 ────────────────────────────────────── */
@@ -9665,7 +9663,7 @@ function sortPf(items) {
 function drawPfSort() {
   const dir = document.getElementById('pf-sort-dir');
   document.getElementById('pf-sort').hidden = portfolio.length < 2;
-  document.getElementById('pf-sort-by').innerHTML = `<option value="">등록한 순서</option>${Object.entries(PF_SORTS).map(([k, [l]]) => `<option value="${k}" ${k === pfSort.col ? 'selected' : ''}>${l}</option>`).join('')}`;
+  setHtml(document.getElementById('pf-sort-by'), `<option value="">등록한 순서</option>${Object.entries(PF_SORTS).map(([k, [l]]) => `<option value="${k}" ${k === pfSort.col ? 'selected' : ''}>${l}</option>`).join('')}`);
   dir.hidden = !pfSort.col;
   dir.textContent = pfSort.asc ? '오름차순 ↑' : '내림차순 ↓';
 }
@@ -9681,7 +9679,7 @@ function renderPortfolio() {
   const barEl     = document.getElementById('pf-bar');
   if (!cardsEl) return;
   if (!portfolio.length) {
-    cardsEl.innerHTML = stateBox('보유 종목이 없습니다', '종목 추가를 눌러 평균 매수가와 수량을 등록하면 손익을 계산해 드립니다.');
+    setHtml(cardsEl, stateBox('보유 종목이 없습니다', '종목 추가를 눌러 평균 매수가와 수량을 등록하면 손익을 계산해 드립니다.'));
     summaryEl.style.display = 'none';
     barEl.hidden = true;
     return;
@@ -9709,12 +9707,12 @@ function renderPortfolio() {
   barEl.hidden = !known.length;
   if (known.length) {
     const pnl = totalVal - totalCost, pct = pnl / totalCost * 100;
-    summaryEl.innerHTML = `
+    setHtml(summaryEl, `
       <div class="big"><dt>평가 금액</dt><dd>${won(totalVal)}</dd></div>
       <div><dt>평가 손익</dt><dd class="${chgCls(pnl)}">${sign(pnl)}<small>${chgText(pct)}</small></dd></div>
       <div><dt>투자 원금</dt><dd>${won(totalCost)}</dd></div>
-      <div><dt>보유 종목</dt><dd>${portfolio.length}개<small class="na">수익 ${known.filter(x=>x.pct>0).length}, 손실 ${known.filter(x=>x.pct<0).length}</small></dd></div>`;
-    barEl.innerHTML = known.map(x => `<span style="flex:${x.val};background:${PF_COLORS[x.i % PF_COLORS.length]}" title="${escapeHtml(x.p.name)} ${(x.val/totalVal*100).toFixed(1)}%"></span>`).join('');
+      <div><dt>보유 종목</dt><dd>${portfolio.length}개<small class="na">수익 ${known.filter(x=>x.pct>0).length}, 손실 ${known.filter(x=>x.pct<0).length}</small></dd></div>`);
+    setHtml(barEl, known.map(x => `<span style="flex:${x.val};background:${PF_COLORS[x.i % PF_COLORS.length]}" title="${escapeHtml(x.p.name)} ${(x.val/totalVal*100).toFixed(1)}%"></span>`).join(''));
   }
 
   const ends = pnlEnds(known.map(x => x.pnl));
@@ -9722,7 +9720,7 @@ function renderPortfolio() {
     const on = pfSort.col === col;
     return `<span class="${cls}"><button data-pf="${id}" class="${on ? 'on' : ''}" aria-label="${label}, ${on ? (pfSort.asc ? '오름차순' : '내림차순') : '눌러서 정렬'}" onclick="setPfSort('${col}')">${label}${on ? (pfSort.asc ? ' ↑' : ' ↓') : ''}</button></span>`;
   };
-  cardsEl.innerHTML = `
+  setHtml(cardsEl, `
     <div class="pf-row head">${th('name', '종목')}${th('qty', '수량', 'w')}${th('avg', '평균 단가', 'x')}${th('cur', '현재가', 'cur')}${th('cost', '매입 금액', 'x')}${th('val', '평가 금액', 'val')}${th('pnl', '평가 손익', 'pnl')}<span class="pbar-h">손익 비교</span>${th('val', '비중', 'x', 'share')}<span></span></div>
     ${items.map(({p, i, isKr, cost, val, known, pnl, pct}) => `
     <div class="pf-row">
@@ -9740,7 +9738,7 @@ function renderPortfolio() {
         <button class="btn icon btn-quiet" onclick="openPfModal(${i})" title="수정" aria-label="${escapeHtml(p.name)} 수정">${icon('edit')}</button>
         <button class="btn icon btn-quiet btn-danger" onclick="removePortfolio(${i})" title="삭제" aria-label="${escapeHtml(p.name)} 삭제">${icon('trash')}</button>
       </span>
-    </div>`).join('')}`;
+    </div>`).join('')}`);
 }
 
 function togglePortfolio() {
@@ -10013,7 +10011,7 @@ function renderPfTrend() {
   document.querySelectorAll('#pf-trend .seg button').forEach(b => b.classList.toggle('active', +b.dataset.days === pfTrendDays));
   const box = document.getElementById('pf-trend-chart');
   if (pts.length < 2) {
-    box.innerHTML = stateBox('오늘부터 자산을 기록합니다', '앱을 연 날마다 한 번씩 저장되고, 이틀째부터 코스피와 비교한 그래프가 나옵니다.', 'sm');
+    setHtml(box, stateBox('오늘부터 자산을 기록합니다', '앱을 연 날마다 한 번씩 저장되고, 이틀째부터 코스피와 비교한 그래프가 나옵니다.', 'sm'));
     return;
   }
   const W = Math.max(280, box.clientWidth), H = W < 480 ? 200 : 240, L = 46, R = 74, T = 12, B = 26;
@@ -10040,11 +10038,11 @@ function renderPfTrend() {
   svg += line('kospi', 'var(--fg-3)') + line('me', 'var(--s1)')
     + `<text class="end" x="${W-R+10}" y="${ym+4}">내 자산</text>${yk == null ? '' : `<text x="${W-R+10}" y="${yk+4}">코스피</text>`}`;
   pfTrend = {pts: pts.map(p => ({...p, x: X(p.d), y: Y(p.me)}))};
-  box.innerHTML = `
+  setHtml(box, `
     <div class="facts" style="margin-bottom:8px"><span>내 수익률 <b class="${chgCls(last.me)}">${chgText(last.me)}</b></span>${last.kospi == null ? '' : `<span>코스피 <b class="${chgCls(last.kospi)}">${chgText(last.kospi)}</b></span>`}</div>
     <div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="기간 수익률, 내 자산 ${chgText(last.me)}${last.kospi == null ? '' : `, 코스피 ${chgText(last.kospi)}`}" onpointermove="pfTrendHover(event)" onpointerdown="pfTrendHover(event)" onpointerleave="pfTrendHover()">${svg}
       <line class="cross" y1="${T}" y2="${H-B}" stroke="var(--fg-3)" visibility="hidden"/><rect width="${W}" height="${H}" fill="transparent"/></svg><div class="chart-tip" id="pf-tip"></div></div>
-    <p class="note">첫 기록일을 0%로 두었고, 추가 매수·매도로 늘거나 준 금액은 수익률에서 뺐습니다.</p>`;
+    <p class="note">첫 기록일을 0%로 두었고, 추가 매수·매도로 늘거나 준 금액은 수익률에서 뺐습니다.</p>`);
 }
 let pfTrend = null;
 
@@ -10237,8 +10235,8 @@ function setMarketPeriod(n) {
 
 function renderMarketScale() {
   const [s1, s2, s3] = MARKET_PERIODS[marketPeriod].steps;
-  document.getElementById('mm-scale').innerHTML = [['d3',`-${s3}%`],['d2',`-${s2}%`],['d1',''],['0','0'],['u1',''],['u2',`+${s2}%`],['u3',`+${s3}%`]]
-    .map(([c, t]) => `<i class="mm-${c}">${t}</i>`).join('');
+  setHtml(document.getElementById('mm-scale'), [['d3',`-${s3}%`],['d2',`-${s2}%`],['d1',''],['0','0'],['u1',''],['u2',`+${s2}%`],['u3',`+${s3}%`]]
+    .map(([c, t]) => `<i class="mm-${c}">${t}</i>`).join(''));
 }
 
 function marketTone(v) {
@@ -10360,9 +10358,10 @@ function marketSectors(key, n = marketPeriod) {
 
 // 내용이 그대로면 화면을 다시 만들지 않는다
 function setHtml(el, html) {
-  if (el.firstChild && setHtml.last.get(el) === html) return;
+  const was = setHtml.last.get(el);
+  if (was && el.firstChild && was.first === el.firstChild && was.html === html) return;
   el.innerHTML = html;
-  setHtml.last.set(el, html);
+  setHtml.last.set(el, {html, first: el.firstChild});
 }
 setHtml.last = new WeakMap();
 
@@ -10373,17 +10372,17 @@ function renderMarketMap(key) {
   const all = marketSectors(key);
   const stocks = all.flatMap(s => s.stocks);
 
-  wrap.querySelector('.mm-index').innerHTML = m.indices.map(([name, sym]) => {
+  setHtml(wrap.querySelector('.mm-index'), m.indices.map(([name, sym]) => {
     const c = marketCharts[sym], v = marketChg(sym);
     return `<span>${name} <b>${c ? c.price.toLocaleString('ko-KR', {minimumFractionDigits: 2, maximumFractionDigits: 2}) : '–'}</b> ${v == null ? '' : `<em class="${chgCls(v)}">${chgText(v)}</em>`}</span>`;
-  }).join('');
+  }).join(''));
   const time = marketCharts[m.indices[0][1]]?.time;
   wrap.querySelector('.mm-time').textContent = time
     ? new Date(time * 1000).toLocaleString('ko-KR', {month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false}).replace(/^(\d+)\. (\d+)\./, '$1.$2') + ' 기준' : '';
 
   if (!stocks.length) {
     setHtml(map, stateBox('시세를 불러오지 못했습니다', '잠시 뒤 새로고침을 눌러 주세요.', 'err'));
-    wrap.querySelector('.mm-sum').innerHTML = '';
+    setHtml(wrap.querySelector('.mm-sum'), '');
     return;
   }
 
@@ -10399,9 +10398,9 @@ function renderMarketMap(key) {
   const up = chgs.filter(v => v > 0).length, dn = chgs.filter(v => v < 0).length, flat = chgs.length - up - dn;
   const ranked = all.filter(s => s.chg != null).sort((a, b) => b.chg - a.chg), best = ranked[0], worst = ranked.at(-1);
   const part = s => `${s.name} <b class="${chgCls(s.chg)}">${chgText(s.chg)}</b>`;
-  wrap.querySelector('.mm-sum').innerHTML = !chgs.length ? '' : `
+  setHtml(wrap.querySelector('.mm-sum'), !chgs.length ? '' : `
     <div class="mm-breadth" aria-hidden="true"><i class="u" style="flex:${up}"></i><i style="flex:${flat}"></i><i class="d" style="flex:${dn}"></i></div>
-    <p><span>대표 ${chgs.length}종목 중 상승 <b class="up">${up}</b>, 하락 <b class="dn">${dn}</b></span><span>강세 ${part(best)}</span><span>약세 ${part(worst)}</span></p>`;
+    <p><span>대표 ${chgs.length}종목 중 상승 <b class="up">${up}</b>, 하락 <b class="dn">${dn}</b></span><span>강세 ${part(best)}</span><span>약세 ${part(worst)}</span></p>`);
 }
 
 function sparkline(closes, keep = 22, xs = null) {
@@ -10413,7 +10412,7 @@ function sparkline(closes, keep = 22, xs = null) {
 }
 
 function renderMarketBoard() {
-  document.getElementById('mm-board').innerHTML = MARKET_BOARD.map(([title, rows]) => `<div><h3>${title}</h3>${rows.map(r => {
+  setHtml(document.getElementById('mm-board'), MARKET_BOARD.map(([title, rows]) => `<div><h3>${title}</h3>${rows.map(r => {
     if (r.fng) {
       const v = marketFng;
       const name = v == null ? '' : v < 25 ? '극단적 공포' : v < 45 ? '공포' : v < 56 ? '중립' : v < 76 ? '탐욕' : '극단적 탐욕';
@@ -10423,7 +10422,7 @@ function renderMarketBoard() {
     const val = c && (r.pre || '') + (c.price * (r.mul || 1)).toLocaleString('ko-KR', {minimumFractionDigits: r.dp, maximumFractionDigits: r.dp}) + (r.suf || '');
     const txt = chg == null ? '–' : r.diff ? `${c.price > base ? '+' : ''}${(c.price - base).toFixed(2)}%p` : chgText(chg);
     return `<div class="mb-row"><span>${r.name}</span>${c ? sparkline(c.closes) : '<span></span>'}<b>${val || '–'}</b><em class="${chg == null ? '' : chgCls(chg)}">${txt}</em></div>`;
-  }).join('')}</div>`).join('');
+  }).join('')}</div>`).join(''));
 }
 
 function marketTip(cell, x, y) {
@@ -10533,15 +10532,15 @@ function renderToday() {
 
   const checks = todayChecks();
   document.getElementById('td-checks').hidden = !checks.length;
-  document.getElementById('td-checks-list').innerHTML = checks.map(c => `
-    <div class="row" role="button" tabindex="0" onclick="${c.go}"><span class="t">${escapeHtml(c.t)}</span><span class="m full">${escapeHtml(c.m)}</span></div>`).join('');
+  setHtml(document.getElementById('td-checks-list'), checks.map(c => `
+    <div class="row" role="button" tabindex="0" onclick="${c.go}"><span class="t">${escapeHtml(c.t)}</span><span class="m full">${escapeHtml(c.m)}</span></div>`).join(''));
 
   // 보유 종목
   const t = pfTotals(), won = v => (v > 0 ? '+' : '') + Math.round(v).toLocaleString('ko-KR') + '원';
   const movers = t.rows.filter(x => x.pct != null).sort((a, b) => Math.abs(b.day) - Math.abs(a.day));
   const shown = movers.slice(0, movers.length === 7 ? 7 : 6), restDay = movers.slice(shown.length).reduce((sum, x) => sum + x.day, 0), rest = movers.length - shown.length;
   const ends = pnlEnds([...shown.map(x => x.day), restDay]);
-  document.getElementById('td-pf').innerHTML = !portfolio.length
+  setHtml(document.getElementById('td-pf'), !portfolio.length
     ? stateBox('보유 종목을 등록하면 오늘 손익이 나옵니다', '', 'sm', '<button class="btn" onclick="switchTab(\'stock\');openPfModal()">종목 추가</button>')
     : !getWorkerUrl() ? setupBox('Worker URL')
     : !t.rows.length ? stateBox('시세를 불러오는 중입니다', '', 'sm') : `
@@ -10549,26 +10548,26 @@ function renderToday() {
       <div class="facts"><span>평가 금액 ${Math.round(t.val).toLocaleString('ko-KR')}원</span><span>전체 손익 <b class="${chgCls(t.val - t.cost)}">${chgText((t.val - t.cost) / t.cost * 100)}</b></span></div>
       ${t.missing ? `<p class="note">${t.missing}개 종목은 시세를 받지 못해 뺐습니다.</p>` : ''}
       <div class="td-lines">${shown.map(x => `<div><span>${escapeHtml(x.p.name)}</span>${pnlBar(x.day, ends)}<b class="${chgCls(x.pct)}">${chgText(x.pct)}</b><span class="${chgCls(x.day)}">${won(x.day)}</span></div>`).join('')}${
-        rest ? `<div><span class="na">그 외 ${rest}종목</span>${pnlBar(restDay, ends)}<b></b><span class="${chgCls(restDay)}">${won(restDay)}</span></div>` : ''}</div>`;
+        rest ? `<div><span class="na">그 외 ${rest}종목</span>${pnlBar(restDay, ends)}<b></b><span class="${chgCls(restDay)}">${won(restDay)}</span></div>` : ''}</div>`);
 
   // 시장
-  document.getElementById('td-market').innerHTML = !getWorkerUrl() ? setupBox('Worker URL') : `
+  setHtml(document.getElementById('td-market'), !getWorkerUrl() ? setupBox('Worker URL') : `
     <div class="td-mk head"><span>지수</span><span></span><span>현재</span><span>오늘</span><span>1개월</span></div>${TODAY_MARKET.map(m => {
       const c = marketCharts[m.sym], cell = n => { const v = marketChg(m.sym, n); return `<em class="${v == null ? '' : chgCls(v)}">${v == null ? '–' : chgText(v)}</em>`; };
       return `<div class="td-mk mb-row"><span>${m.name}</span>${c ? sparkline(c.closes) : '<span></span>'}<b>${c ? (m.pre || '') + c.price.toLocaleString('ko-KR', {minimumFractionDigits: m.dp, maximumFractionDigits: m.dp}) : '–'}</b>${cell(1)}${cell(21)}</div>`;
-    }).join('')}`;
+    }).join('')}`);
 
   // 관심 아파트
-  document.getElementById('td-apt').innerHTML = !watchedApts.length
+  setHtml(document.getElementById('td-apt'), !watchedApts.length
     ? stateBox('관심 아파트를 등록하면 최근 거래가 나옵니다', '', 'sm', '<button class="btn" onclick="switchTab(\'realestate\')">아파트 찾기</button>')
     : `<div class="rows">${watchedApts.map((w, i) => ({w, i})).sort((a, b) => (b.w.lastDealDate || '').localeCompare(a.w.lastDealDate || '')).slice(0, 5).map(({w, i}) => `
       <div class="row" role="button" tabindex="0" onclick="switchTab('realestate');openWatchedAptDetail(${i})"><span class="t">${escapeHtml(w.name)}</span><span class="p">${w.lastAmount ? fmtPrice(w.lastAmount) : ''}</span>
-      <span class="m">${escapeHtml(w.guName)} ${escapeHtml(w.dong)}</span><span class="m r">${w.lastDealDate ? fmtYmd(w.lastDealDate) : '아직 거래 없음'}</span></div>`).join('')}</div>`;
+      <span class="m">${escapeHtml(w.guName)} ${escapeHtml(w.dong)}</span><span class="m r">${w.lastDealDate ? fmtYmd(w.lastDealDate) : '아직 거래 없음'}</span></div>`).join('')}</div>`);
 
   // 뉴스
   const news = topNews(9);
-  document.getElementById('td-news').innerHTML = news.length ? news.map((g, i) => storyHtml(g, i === 0)).join('')
-    : newsCache ? stateBox('뉴스를 불러오지 못했습니다', '잠시 뒤 새로고침을 눌러 주세요.') : loadingBox('뉴스를 모으는 중…');
+  setHtml(document.getElementById('td-news'), news.length ? news.map((g, i) => storyHtml(g, i === 0)).join('')
+    : newsCache ? stateBox('뉴스를 불러오지 못했습니다', '잠시 뒤 새로고침을 눌러 주세요.') : loadingBox('뉴스를 모으는 중…'));
 }
 
 /* ══ 투자 일지 ═══════════════════════════════════════════════ */
@@ -10685,14 +10684,14 @@ function renderTop3(tab) {
     .sort((a, b) => scoreOf(b.d) - scoreOf(a.d))
     .slice(0, 3);
   wrap.style.display = ranked.length ? '' : 'none';
-  document.getElementById('top3-grid').innerHTML = ranked.map(({stock, d}) => {
+  setHtml(document.getElementById('top3-grid'), ranked.map(({stock, d}) => {
     const say = spanSay(d.spans), gc = getGoldenCrossSignal(d.cross[stockSpan]);
     return `<a class="top3-card" href="${yahooChartUrl(stock.code)}" target="_blank" rel="noopener">
       <div class="t">${escapeHtml(d.name || stock.name)}</div>
       <div class="top3-line"><b>${fmtStockPrice(d)}</b><span class="${chgCls(d.chgPct)}">${chgText(d.chgPct ?? 0)}</span><span class="score ${scoreCls(scoreOf(d))}">${SPANS[stockSpan].name} ${scoreOf(d)}점</span></div>
       <div class="top3-sig"><span class="sig ${spanTone(say)}">${say || '기록이 짧음'}</span>${gc ? `<span class="${gc.cls}">${gc.label}</span>` : ''}<span class="na">${otherSpans(d)}</span></div>
     </a>`;
-  }).join('');
+  }).join(''));
 }
 
 function showToast(msg) {
