@@ -80,13 +80,26 @@ def weekly_news(days, weeks):
     return out
 
 
+def covered(days, weeks):
+    """전체 기사 수집이 제대로 된 주인가. 하루 평균이 앞선 1년 중간값의 절반보다 적으면 수집 장애로 본다"""
+    avg = []
+    for w in weeks:
+        v = [days[d] for d in (w - dt.timedelta(i) for i in range(28)) if d in days]
+        avg.append(sum(v) / len(v) if w - dt.timedelta(27) >= BREAK and len(v) >= 20 else None)
+    out = []
+    for i, a in enumerate(avg):
+        h = [x for x in avg[max(0, i - 52):max(0, i - 3)] if x is not None]
+        out.append(a is not None and (len(h) < 8 or a >= st.median(h) / 2))
+    return out
+
+
 def spikes(share, count, start):
     """최근 4주 비중이 앞선 1년 중간값의 1.5배이고 상위 10%인 주. 13주 안에 겹치면 한 번으로 센다"""
     out, last = [], -99
     for i in range(start, len(share)):
         h = sorted(x for x in share[i - 52:i - 3] if x is not None)
         c = sorted(x for x in count[i - 52:i - 3] if x)
-        if share[i] is None or len(h) < 40 or count[i] < MIN_ARTICLES or c[len(c) // 2] < MIN_ARTICLES:
+        if share[i] is None or len(h) < 30 or count[i] < MIN_ARTICLES or c[len(c) // 2] < MIN_ARTICLES:
             continue
         m = h[len(h) // 2]
         if m > 0 and share[i] >= 1.5 * m and share[i] >= h[int(len(h) * .9)] and i - last >= AHEAD:
@@ -115,12 +128,13 @@ def build(news, prices, end, test):
     weeks = [FIRST + dt.timedelta(7 * i) for i in range((end - FIRST).days // 7 + 1)]
     start = next(i for i, w in enumerate(weeks) if w - dt.timedelta(27) >= BREAK) + 43
     r1 = lambda v: None if v is None else round(v, 1)
-    total, topics = weekly_news(news['_all'], weeks), {}
+    total, good, topics = weekly_news(news['_all'], weeks), covered(news['_all'], weeks), {}
+    last = max(i for i, g in enumerate(good) if g)
     for name in CFG['topics']:
         count = weekly_news(news[name], weeks)
-        share = [None if c is None or not t else c / t for c, t in zip(count, total)]
+        share = [c / t if g and c is not None and t else None for c, t, g in zip(count, total, good)]
         mid = st.median([x for x in share if x])
-        topics[name] = {'few': int((count[-1] or 0) < MIN_ARTICLES), 's': [None if x is None else round(x / mid * 100) for x in share], 'e': spikes(share, count, start)}
+        topics[name] = {'few': int((count[last] or 0) < MIN_ARTICLES), 's': [None if x is None else round(x / mid * 100) for x in share], 'e': spikes(share, count, start)}
     ev = sorted({i for t in topics.values() for i in t['e']})
     P = {k: weekly_price(v, weeks) for k, v in prices.items()}
     is_kr = lambda c: bool(re.fullmatch(r'\d{6}', c))
@@ -134,7 +148,7 @@ def build(news, prices, end, test):
                 themes[('국내 ' if kr else '해외 ') + name] = [r1(st.median(v)) if len(v) >= 2 else None for v in rows]
     return {'topics': topics, 'ind': {k: [None if x is None else round(x, 2) for x in P[s]] for k, s in CFG['indicators'].items()},
             'themes': themes, 'ev': ev, 'stocks': {c: [r1(v[i]) for i in ev] for c, v in rel.items()}, 'test': test,
-            'n': len(weeks), 'from': FIRST.isoformat(), 'to': weeks[-1].isoformat()}
+            'last': last, 'n': len(weeks), 'from': FIRST.isoformat(), 'to': weeks[-1].isoformat()}
 
 
 def problems(new, old):
