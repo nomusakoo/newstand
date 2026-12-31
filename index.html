@@ -271,6 +271,10 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 #flow-case{scroll-margin-top:calc(var(--head-h) + 16px);} .case-body{border-top:1px solid var(--line-2);margin-top:14px;} .case-body h3{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:18px;margin:16px 0 6px;}
 .scale{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;max-width:620px;margin:0 0 18px;font-size:13px;color:var(--fg-2);} .scale div{display:flex;gap:2px;height:12px;} .scale i{border-radius:3px;background:var(--brand);} .scale i.bad{background:var(--warn);}
 #flow-checks{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px 40px;margin:10px 0 14px;} #flow-checks:empty{display:none;} #flow-checks h3{font-size:14px;margin:0 0 6px;} .todo{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.6;} .todo b{font-weight:650;} .todo small{display:block;font-size:12px;font-weight:400;color:var(--fg-3);} .todo ul{list-style:none;margin:0;padding:0;} .todo li+li{margin-top:8px;} .todo a:hover{color:var(--brand);}
+.world-head{font-size:22px;font-weight:700;letter-spacing:-.01em;line-height:1.4;margin:10px 0 8px;text-wrap:balance;} .world-say{margin:0;padding-left:18px;font-size:14px;line-height:1.7;color:var(--fg-2);} .world-say li{list-style:disc;} .world-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px 44px;align-items:start;margin-top:18px;} #flow-world h3{font-size:14px;margin:0 0 8px;} #flow-world h3 small{margin-left:8px;font-size:12px;font-weight:400;color:var(--fg-3);} #flow-world>h3{margin-top:14px;}
+.wbar{display:grid;grid-template-columns:116px minmax(0,1fr) 68px;gap:10px;align-items:center;min-height:31px;font-size:14px;} .wbar>div{position:relative;height:12px;} .wbar>div::after{content:'';position:absolute;left:50%;top:-10px;bottom:-9px;width:1px;background:var(--line-2);} .wbar i{position:absolute;top:0;height:100%;border-radius:0 3px 3px 0;background:var(--up);} .wbar i.down{border-radius:3px 0 0 3px;background:var(--down);} .wbar b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;} .wbar.me{background:var(--brand-soft);border-radius:6px;margin:0 -8px;padding:0 8px;} .wbar.me span{font-weight:700;}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--brand);} .dot.us{background:var(--surface);border:2.5px solid var(--fg-3);} .pips-key .dot.kr{margin-left:10px;} .pair{display:grid;grid-template-columns:132px minmax(0,1fr) 104px;gap:12px;align-items:center;width:100%;min-height:47px;text-align:left;font-size:14px;border-top:1px solid var(--line);} .pair b{display:block;font-weight:650;} .pair small{display:block;font-size:12px;color:var(--fg-3);} .pair:hover b{color:var(--brand);} .pair .gap{text-align:right;font-size:13px;color:var(--fg-2);font-variant-numeric:tabular-nums;} .pair-line{position:relative;height:47px;margin:0 8px;} .pair-line::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--line-2);} .pair-line i{position:absolute;top:50%;height:2px;margin-top:-1px;background:var(--line-2);} .pair-line .dot{height:12px;margin:-6px 0 0 -6px;} .pair-line .dot.kr{background:var(--brand);} .pair-line .dot.us{background:var(--surface);}
+.pair-ends{display:grid;grid-template-columns:132px minmax(0,1fr) 104px;gap:12px;} .pair-ends .ends{margin:0;} .world-news a{display:block;padding:9px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.5;} .world-news a:hover{color:var(--brand);} .world-news small{margin-left:8px;font-size:12px;color:var(--fg-3);}
 #flow-map .corner.key{fill:var(--brand);font-weight:650;} #flow-topics .flow-bar:first-child{border-top:0;}
 .case-body{padding:4px 0 20px;} .case-say{font-size:15px;line-height:1.65;margin:0 0 14px;max-width:760px;} .case-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 28px;align-items:start;} .case-two+.case-two{margin-top:18px;} .case-body h4{font-size:13px;font-weight:650;margin:0 0 4px;color:var(--fg);} .case-body section>*+h4{margin-top:16px;}
 .case-body ul{list-style:none;margin:0;padding:0;} .case-body li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.55;} .case-body li .k{color:var(--fg-3);font-size:13px;line-height:1.7;} .case-body li small{display:block;font-size:12px;color:var(--fg-3);} .case-body li a:hover{color:var(--brand);}
@@ -667,7 +671,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
   .mm-board{grid-template-columns:repeat(2,minmax(0,1fr));}
   #law-home{grid-template-rows:none;} .law-side{grid-column:1;grid-row:auto;}
   #flow-tiles{grid-template-columns:repeat(2,minmax(0,1fr));} .tile{padding:14px 20px!important;} .tile:nth-child(even){padding-left:0!important;border-left:0!important;} .tile:nth-child(odd){padding-right:0!important;} .tile:nth-child(n+4){border-top:1px solid var(--line);} .whys{grid-template-columns:minmax(0,1fr);}
-  #flow-hero:has(.hero-say){grid-template-columns:minmax(0,1fr) 320px;gap:20px 28px;} .hero-head{font-size:27px;} .case-cols{grid-template-columns:minmax(0,1fr);}
+  #flow-hero:has(.hero-say){grid-template-columns:minmax(0,1fr) 320px;gap:20px 28px;} .hero-head{font-size:27px;} .case-cols,.world-cols{grid-template-columns:minmax(0,1fr);}
   .law-doc{grid-template-columns:minmax(0,1fr);gap:16px;} .labor-rel{grid-column:1;margin-top:12px;} .law-quick{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));}
   .law-toc{position:static;max-height:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;}
   .law-toc nav{max-height:50vh;overflow-y:auto;}
@@ -702,6 +706,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
   #flow-hero:has(.hero-say){grid-template-columns:minmax(0,1fr);padding-top:6px;} .hero-head{font-size:25px;} .hero-tail{font-size:15px;} .hero-map svg{max-width:400px;margin:0 auto;} .hero-say{display:contents;} .hero-say>*{margin-top:0;} .hero-map{order:1;} .hero-say>h3{order:2;margin-bottom:-16px;} .hero-say>.whys{order:3;}
   .tile{padding:14px 12px!important;} .tile>div:first-child{display:block;} .tile>div:first-child span{display:block;}
   .case{grid-template-columns:minmax(0,1fr) auto;padding:9px 0;} .case .tone{justify-self:end;} .case .rel{grid-column:2;} .case-more{display:flex;width:100%;justify-content:center;margin-top:8px;} #flow-cases:has([aria-expanded="false"]) .rest:not(.on){display:none;}
+  .world-head{font-size:19px;} .pair,.pair-ends{grid-template-columns:98px minmax(0,1fr) 62px;gap:8px;} .pair .gap{font-size:12px;} .pair-ends .ends{font-size:11px;white-space:nowrap;} .wbar{grid-template-columns:104px minmax(0,1fr) 62px;} #flow-world h3 small{display:block;margin:2px 0 0;}
   .case-two,#flow-checks{grid-template-columns:minmax(0,1fr);} .case-body li{grid-template-columns:minmax(0,1fr);gap:0;} .todo{grid-template-columns:96px minmax(0,1fr);}
   .flow-g{grid-template-columns:minmax(0,1fr) 72px 84px;gap:6px 12px;} .flow-g .spark{width:72px;} .flow-g .pos{grid-column:1/3;} .flow-g .word{text-align:right;} .flow-g.eco{grid-template-columns:minmax(0,1fr) 72px 84px;} .flow-g.eco .say{grid-column:1/-1;} .flow-g.eco .say small{display:inline;margin-left:8px;}
   .cloud{padding-bottom:10px;} .cloud-words{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--gutter)*-1);padding:0 calc(var(--gutter) - 8px);} .cloud-words button{flex-shrink:0;} .story{padding:16px 0 10px;} .eng-story{grid-template-columns:minmax(0,1fr);}
@@ -1116,7 +1121,11 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
         <h3>시장 온도판<small>최근 1년 중 지금의 위치</small></h3><div id="flow-gauges"></div></details>
     </div>
     <div class="panel">
-      <div class="hd"><h2>어디를 살펴볼까</h2><span class="sub">최근 2주 소식과 1개월 주가</span></div>
+      <div class="hd"><h2>세계는 어디로 가나</h2><div class="end"><div class="seg" id="world-span" role="group" aria-label="기간"></div></div></div>
+      <div id="flow-world"></div>
+    </div>
+    <div class="panel">
+      <div class="hd"><h2>국내에서는 어디를 살펴볼까</h2><span class="sub">최근 2주 소식과 1개월 주가</span></div>
       <p class="note">초록 칸은 좋은 소식이 많은데 주가는 아직 잠잠한 곳입니다. 점이나 업종을 누르면 근거가 나옵니다.</p>
       <div class="case-cols"><div class="chart" id="flow-map"></div>
         <div><p class="pips-key"><span class="pips"><i class="good"></i></span>좋은 소식<span class="pips"><i class="bad"></i></span>나쁜 소식<span class="pips"><i class="open"></i></span>방향이 정해지지 않은 변수</p><div id="flow-cases"></div></div></div>
@@ -6813,6 +6822,19 @@ function postPhaseImage({now, was, head}, day) {
       [['시장 들뜸', T, 'right'], ['시장 겁냄', T + H, 'left']].forEach(([t, y, align]) => { x.save(); x.translate(L - 34, y); x.rotate(-Math.PI / 2); postText(x, t, 0, 0, {size: 28, color: c['fg-2'], align}); x.restore(); });
     }});
 }
+function postWorldImage({list, head, span}, day) {
+  const rowH = 74, max = Math.max(1, ...list.map(x => Math.abs(x.chg)));
+  return postImage({title: '세계 증시 속 코스피', sub: `${day} 기준, ${span} 등락률`, foot: '현지 통화 기준. 자료: Yahoo Finance', height: () => list.length * rowH + 36,
+    paint: (x, top, c) => list.forEach((s, i) => {
+      const y = top + 18 + i * rowH, mid = y + rowH / 2, zero = 620, w = Math.abs(s.chg) / max * 220, me = s.sym === '^KS11';
+      if (me) { x.fillStyle = c.sunken; x.fillRect(POST_PAD - 16, y, POST_W - POST_PAD * 2 + 32, rowH); }
+      else if (i) { x.fillStyle = c.line; x.fillRect(POST_PAD, y, POST_W - POST_PAD * 2, 1.5); }
+      postText(x, s.name, POST_PAD, mid, {size: 30, weight: me ? 700 : 400, color: c.fg, max: 320});
+      x.fillStyle = c['line-2']; x.fillRect(zero, y + 12, 2, rowH - 24);
+      x.fillStyle = s.chg > 0 ? c.up : c.down; x.fillRect(s.chg > 0 ? zero + 2 : zero - w, mid - 13, w, 26);
+      postText(x, chgText(s.chg), POST_W - POST_PAD, mid, {size: 28, weight: 700, color: c.fg, align: 'right'});
+    })});
+}
 function postCaseImage(cases, sub) {
   const rowH = 104, max = Math.max(5, ...cases.map(x => Math.abs(x.rel1 || 0)));
   return postImage({title: '업종별 소식과 주가', sub, foot: '막대는 1개월 동안 코스피보다 앞서거나 뒤처진 정도(%p). 자료: 언론 보도, Yahoo Finance', height: () => cases.length * rowH + 36,
@@ -6897,6 +6919,12 @@ async function buildFlowPost() {
   if (msg.now) parts.push({html: `<h3>지금 시장이 있는 자리</h3><p>${msg.trail} ${msg.but} ${msg.now.eco ? '경기는' : '경기 기대는'} ${msg.parts.x.map(p => `${p.name}(${p.text})`).join(', ')}, 시장 심리는 ${msg.parts.y.map(p => `${p.name}(${p.text})`).join(', ')}가 최근 ${msg.now.eco ? '3년과 ' : ''}1년 중 어디쯤인지로 봤습니다.</p>`}, {img: await postPhaseImage(msg, day), name: '지금 시장이 있는 자리'});
   if (story.length) parts.push({html: `<h3>큰 그림: 지금 경제는 어디쯤인가</h3>${story.map(t => `<p>${escapeHtml(t)}</p>`).join('')}`});
   if (eco.length) parts.push({img: await postEcoImage(eco), name: '경제 지표'}, {html: `${postTable(['지표', '값', '기준', '읽는 법'], eco.map(({x, v}) => [x.name, v.text, v.when, v.say]))}`});
+  const world = worldRead(21), abroad = worldNews();
+  if (world.head) {
+    parts.push({html: `<h3>세계 증시 속 코스피</h3><p>${world.head}.</p>${world.say.map(t => `<p>${escapeHtml(t)}</p>`).join('')}`}, {img: await postWorldImage(world, day), name: '세계 증시'});
+    if (world.pairs.length) parts.push({html: `${postTable(['업종', '국내', '미국', '차이'], world.pairs.map(x => [x.name, relText(x.kr), relText(x.us), relText(x.kr - x.us)]))}<p>국내는 코스피, 미국은 S&amp;P 500보다 1개월 동안 얼마나 앞섰는지 견준 값입니다. 미국 쪽은 같은 성격의 업종 ETF나 대표 종목으로 계산했습니다.</p>`});
+    if (abroad.length) parts.push({html: `<p><b>해외 소식</b></p><ul>${abroad.map(g => `<li><a href="${escapeHtml(g.lead.link)}" target="_blank" rel="noopener">${escapeHtml(g.lead.title)}</a> (${escapeHtml(newsPress(g.lead))})</li>`).join('')}</ul>`});
+  }
   parts.push({html: `<h3>업종별로 보면</h3><p>기사에서 찾은 소식과 1개월 주가를 나란히 놓았습니다. 소식과 주가가 어긋난 업종일수록 이유를 찾아볼 만합니다.</p>`}, {img: await postCaseImage(cases, `${day} 기준, 소식은 최근 2주`), name: '업종별 소식과 주가'});
   for (const [i, x] of best.entries()) {
     const img = await postLineImage(x);
@@ -6915,6 +6943,24 @@ async function buildFlowPost() {
 function postFromFlow() { delete posts.flow; postTopic = 'flow'; switchInsightTab('post'); window.scrollTo({top: 0}); }
 
 /* 요청문에 넣을 자료 */
+function worldFacts() {
+  const rows = [5, 21, FLOW_BACK].map(n => [n, worldRead(n)]).filter(x => x[1].head);
+  if (!rows.length) return '';
+  const [, m] = rows.find(x => x[0] === 21) || rows[0], news = worldNews();
+  return `[세계 증시, 현지 통화 등락률]
+${rows.map(([n, w]) => `- ${WORLD_SPANS[n][1]}: ${w.list.map(x => `${x.name} ${chgText(x.chg)}`).join(', ')}`).join('\n')}
+
+[미국 업종, ${m.span} S&P 500 대비]
+${m.us.map(x => `${x.name} ${relText(x.rel)}`).join(', ') || '없음'}
+
+[같은 업종의 미국과 국내, ${m.span} 각 나라 지수 대비]
+${m.pairs.map(x => `- ${x.name}: 국내 ${relText(x.kr)}, 미국 ${x.label} ${relText(x.us)}`).join('\n') || '- 없음'}
+
+[해외 경제 기사]
+${news.map(g => `- ${g.lead.title} (${newsPress(g.lead)}) ${g.lead.link}`).join('\n') || '- 없음'}
+
+`;
+}
 function flowFacts() {
   const cases = sectorCases(), all = flowDay(allNews), it = x => `- [${x.k}] ${x.t}${x.l ? ` (${x.press}${x.day ? `, ${x.day}` : ''}) ${x.l}` : ''}`;
   const topics = Object.entries(flowMatch(FLOW_TOPICS, all)).map(([k, v]) => [k, v.length, flowUsual('t', k, v.length, all.length)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
@@ -6930,7 +6976,7 @@ ${x.why.map(it).join('\n') || '- 없음'}
 걸리는 점
 ${x.risk.map(it).join('\n') || '- 없음'}`).join('\n\n')}
 
-[주제별 기사 수]
+${worldFacts()}[주제별 기사 수]
 ${topics.map(([k, n, u]) => `${k} ${n}건${u ? `(${flowUsualText(u)})` : ''}`).join(', ')}
 
 [경제 통계, 한국은행]
@@ -6943,14 +6989,15 @@ ${gauges.map(([g, v]) => `- ${g.name.replace('&amp;', '&')}: ${v.text}, 아래�
 ${topNews(12).map(g => `- ${g.lead.title} (${newsPress(g.lead)}${g.others.length ? ` 외 ${g.others.length}건` : ''}) ${g.lead.link}`).join('\n')}`;
 }
 function flowPrompt() {
-  return `너는 국내 산업과 거시경제를 함께 보는 리서치 애널리스트야. 아래 자료는 내가 쓰는 앱이 오늘 기사, 주가, 한국은행 통계를 모아 규칙으로 정리한 것이야. 이걸 출발점으로 앞으로 6~12개월을 보고 살펴볼 만한 투자처를 깊이 분석해 줘.
+  return `너는 국내 산업과 거시경제를 함께 보는 리서치 애널리스트야. 아래 자료는 내가 쓰는 앱이 오늘 기사, 국내외 주가, 한국은행 통계를 모아 규칙으로 정리한 것이야. 이걸 출발점으로 앞으로 6~12개월을 보고 살펴볼 만한 투자처를 깊이 분석해 줘.
 
 할 일
 1. 자료를 관통하는 큰 흐름 2~3가지. 원인, 거쳐 가는 길, 영향을 받는 업종 순서로 연결해 줘. 기사 수가 아니라 내용으로 판단해 줘.
 2. 자료 점검. 기사 링크와 최근 공시, 실적 발표를 찾아 확인하고, 규칙이 잘못 읽었거나 빠뜨린 중요한 소식을 바로잡아 줘.
 3. 살펴볼 업종 3곳. 각각 왜 지금인지, 이익이 늘어나는 구조, 반대 근거, 시장이 이미 알고 있는 정도(주가와 PER·PBR 등), 내 생각이 틀렸다고 볼 신호, 다음에 확인할 날짜와 숫자를 적어 줘.
 4. 아직 주목받지 않은 곳 1~2곳. 위 흐름에서 한 단계 떨어진 부품, 소재, 서비스 업종을 찾고 이유를 적어 줘.
-5. 앞으로 한 달 동안 볼 지표와 일정 표
+5. 해외에서 살펴볼 업종이나 나라 1~2곳. 미국과 국내의 차이가 왜 생겼는지, 국내 투자자가 볼 때 환율이 어떤 영향을 주는지도 적어 줘.
+6. 앞으로 한 달 동안 볼 국내외 지표와 일정 표
 
 지킬 것
 - 확인한 사실에는 출처 링크를 달고, 확인하지 못한 것은 "확인 못 함"이라고 써 줘. 숫자를 지어내지 마.
@@ -8401,6 +8448,8 @@ function sectorCases() {
       if (price > 0 && up * 2 < moved.length) risk.push({k: '주가', t: `주요 ${moved.length}종목 가운데 ${up}종목만 올랐습니다. 업종 전체가 아니라 일부 종목의 움직임입니다.`});
       else if (price > 0) why.at(-1).t += ` 주요 ${moved.length}종목 가운데 ${up}종목이 올랐습니다.`;
     }
+    const abroad = pairRel(name, 21);
+    if (abroad != null && Math.abs(abroad) >= 3) (abroad > 0 ? why : risk).push({k: '해외', t: `미국의 같은 업종(${WORLD_PAIRS[name][1]})은 1개월 동안 S&P 500보다 ${pp(abroad)} ${abroad > 0 ? '앞섰습니다' : '뒤처졌습니다'}.`});
     links.forEach(x => { if (x.d > 0) why.push({k: '통계', t: x.t}); else if (x.d < 0) risk.push({k: '통계', t: x.t}); });
     if (hot) risk.push({k: '주가', t: `약 11주 동안 코스피보다 ${pp(rel3)} 앞섰습니다. 기대가 이미 주가에 들어갔을 수 있습니다.`});
     open.slice(0, 2).forEach(e => risk.push({...item(e), open: true}));
@@ -8452,6 +8501,64 @@ function caseBody(x) {
       ${x.named.length ? `<h4>기사에 나온 종목</h4><p class="case-tags">${x.named.map(s => `<span>${s.name} ${s.n}건${s.chg == null ? '' : ` <b class="${chgCls(s.chg)}">${chgText(s.chg)}</b>`}</span>`).join('')}</p>` : ''}
       ${x.words.length ? `<h4>이 업종 기사에 자주 나온 말</h4><p class="case-tags">${x.words.map(w => `<span>${escapeHtml(w.w)} ${w.n}건</span>`).join('')}</p>` : ''}</section></div></div>`;
 }
+/* 해외: 기사로는 미국 업종의 방향을 말할 만큼 소식이 모이지 않아 주가를 중심으로 본다 */
+const WORLD = [['한국 코스피','^KS11'], ['미국 S&P 500','^GSPC'], ['미국 나스닥','^IXIC'], ['유럽 스톡스50','^STOXX50E'], ['독일 DAX','^GDAXI'], ['영국 FTSE 100','^FTSE'], ['일본 닛케이','^N225'], ['중국 상하이','000001.SS'], ['홍콩 항셍','^HSI'], ['대만 가권','^TWII'], ['인도 니프티','^NSEI'], ['브라질 보베스파','^BVSP']];
+const US_SECTORS = [['기술','XLK'], ['반도체','SOXX'], ['통신·미디어','XLC'], ['임의소비재','XLY'], ['필수소비재','XLP'], ['금융','XLF'], ['헬스케어','XLV'], ['산업재','XLI'], ['에너지','XLE'], ['소재','XLB'], ['유틸리티','XLU'], ['부동산','XLRE']];
+// 국내 업종과 견줄 미국 상장 종목. 소비·운송은 성격이 맞는 짝이 없어 뺀다
+const WORLD_PAIRS = {'반도체·부품': [['SOXX'], '반도체 ETF'], '자동차': [['TSLA','GM','F'], '테슬라·GM·포드'], '2차전지·화학': [['LIT'], '세계 배터리 ETF'], '조선·방산': [['ITA'], '항공우주·방산 ETF'], '전력·원전': [['NLR'], '원자력 ETF'], '금융': [['XLF'], '금융 ETF'], '바이오': [['XBI'], '바이오 ETF'], '인터넷·게임': [['XLC'], '통신·미디어 ETF']};
+const WORLD_SYMS = [...new Set([...WORLD, ...US_SECTORS].map(x => x[1]).concat(Object.values(WORLD_PAIRS).flatMap(x => x[0])))];
+const WORLD_SPANS = {5: ['1주', '1주'], 21: ['1개월', '1개월'], [FLOW_BACK]: ['11주', '약 11주']};
+let worldSpan = 21;
+// 미국 쪽 짝이 S&P 500보다 앞서거나 뒤처진 정도
+function pairRel(name, n) {
+  const spx = marketChg('^GSPC', n), list = (WORLD_PAIRS[name]?.[0] || []).map(s => marketChg(s, n)).filter(x => x != null);
+  return spx == null || !list.length ? null : list.reduce((t, x) => t + x, 0) / list.length - spx;
+}
+function worldRead(n = worldSpan) {
+  const list = WORLD.map(([name, sym]) => ({name, sym, chg: marketChg(sym, n)})).filter(x => x.chg != null).sort((a, b) => b.chg - a.chg);
+  const spx = marketChg('^GSPC', n), kospi = marketChg('^KS11', n);
+  const us = spx == null ? [] : US_SECTORS.map(([name, sym]) => ({name, sym, chg: marketChg(sym, n)})).filter(x => x.chg != null).map(x => ({...x, rel: x.chg - spx})).sort((a, b) => b.rel - a.rel);
+  const pairs = kospi == null ? [] : Object.entries(WORLD_PAIRS).map(([name, [, label]]) => {
+    const stocks = MARKET_MAP.kr.sectors[name].map(([sym, , shares]) => ({sym, cap: marketCharts[sym] ? marketCharts[sym].price * shares : 0})).filter(x => x.cap), kr = weightedChg(stocks, n);
+    return {name, label, us: pairRel(name, n), kr: kr == null ? null : kr - kospi};
+  }).filter(x => x.us != null && x.kr != null).sort((a, b) => (b.us - b.kr) - (a.us - a.kr));
+  if (list.length < 5) return {list, us, pairs, head: '', say: []};
+  const span = WORLD_SPANS[n][1], up = list.filter(x => x.chg > 0).length, rank = list.findIndex(x => x.sym === '^KS11'), all = up / list.length;
+  const mood = all >= .75 ? '세계 증시가 함께 오르는 가운데' : all <= .25 ? '세계 증시가 함께 내리는 가운데' : '나라마다 엇갈리는 가운데';
+  const head = rank < 0 ? mood.replace('르는 가운데', '르고 있습니다').replace('리는 가운데', '리고 있습니다') : `${mood} 코스피는 ${rank < list.length / 3 ? '앞줄에 있습니다' : rank >= list.length * 2 / 3 ? '뒤처져 있습니다' : '중간쯤에 있습니다'}`;
+  const names = a => a.map(x => x.name).join(', '), lag = pairs.filter(x => x.us >= 2 && x.kr < 0).slice(0, 3), lead = pairs.filter(x => x.kr >= 2 && x.us < 0).slice(-3).reverse(), both = pairs.filter(x => x.kr >= 2 && x.us >= 2).slice(0, 3);
+  const say = [`${span} 동안 ${list.length}개 지수 가운데 ${up}개가 올랐습니다.${rank < 0 ? '' : ` 코스피는 ${chgText(kospi)}로 ${rank + 1}번째입니다.`}`];
+  if (lag.length) say.push(`미국에서는 앞섰는데 국내에서는 뒤처진 업종: ${names(lag)}. 국내만의 사정이 있는지 살펴볼 만합니다.`);
+  if (lead.length) say.push(`국내에서만 앞선 업종: ${names(lead)}. 국내 소식이 이끈 움직임인지 확인해 보세요.`);
+  if (both.length && !lag.length) say.push(`미국과 국내에서 함께 앞선 업종: ${names(both)}.`);
+  if (us.length > 5) say.push(`미국 안에서는 ${withJosa(us[0].name, '이', '가')} 가장 앞섰고(S&P 500 대비 ${relText(us[0].rel)}) ${withJosa(us.at(-1).name, '이', '가')} 가장 뒤처졌습니다(${relText(us.at(-1).rel)}).`);
+  return {list, us, pairs, head, say, up, rank, span};
+}
+function worldBars(list, val, text, mark) {
+  const max = Math.max(1, ...list.map(x => Math.abs(val(x))));
+  return `<div class="wbars">${list.map(x => { const v = val(x), w = Math.abs(v) / max * 50; return `<div class="wbar ${mark && x.sym === mark ? 'me' : ''}"><span>${escapeHtml(x.name)}</span><div><i class="${v > 0 ? 'up' : 'down'}" style="${v > 0 ? 'left' : 'right'}:50%;width:${w.toFixed(1)}%"></i></div><b class="${chgCls(v)}">${text(v)}</b></div>`; }).join('')}</div>`;
+}
+function worldPairs(pairs) {
+  const max = Math.max(3, ...pairs.flatMap(x => [Math.abs(x.us), Math.abs(x.kr)])) * 1.06, at = v => (50 + v / max * 50).toFixed(1);
+  return `<p class="pips-key"><i class="dot us"></i>미국<i class="dot kr"></i>국내</p>${pairs.map(x => { const a = +at(x.us), b = +at(x.kr), d = x.kr - x.us;
+    return `<button class="pair" onclick="pickFlowCase('${x.name}', true)" aria-label="${x.name}, 미국 ${relText(x.us)}, 국내 ${relText(x.kr)}"><span><b>${x.name}</b><small>${x.label}</small></span><div class="pair-line"><i style="left:${Math.min(a, b)}%;width:${Math.abs(a - b).toFixed(1)}%"></i><i class="dot us" style="left:${a}%"></i><i class="dot kr" style="left:${b}%"></i></div><span class="gap">${Math.abs(d) < 1 ? '비슷함' : `국내가 ${Math.abs(d).toFixed(1)}%p ${d > 0 ? '앞' : '뒤'}`}</span></button>`; }).join('')}
+    <div class="pair-ends"><span></span><p class="ends"><span>뒤처짐</span><span>지수와 같음</span><span>앞섬</span></p><span></span></div>`;
+}
+const WORLD_NEWS = /[美中日獨英佛]|미국|중국|일본|유럽|EU|대만|인도(?=[ ,·…])|러시아|이란|중동|트럼프|연준|뉴욕|월가|엔비디아|테슬라|OPEC/, WORLD_MONEY = /증시|금리|관세|무역|수출|경제|유가|원유|규제|통제|반도체|투자|물가|환율|달러|공장|성장률|기업|주가|M&A|인수/;
+const worldNews = () => topNews(200).filter(g => WORLD_NEWS.test(g.lead.title) && WORLD_MONEY.test(g.lead.title)).slice(0, 3);
+function flowWorld() {
+  if (!getWorkerUrl()) return setupBox('Worker URL');
+  const w = worldRead();
+  if (!w.head) return flowBusy ? loadingBox('세계 증시를 모으는 중…') : stateBox('세계 증시를 불러오지 못했습니다', '잠시 뒤 새로고침을 눌러 주세요.', 'sm');
+  const news = worldNews();
+  return `<p class="world-head">${w.head}</p><ul class="world-say">${w.say.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>
+    <div class="world-cols"><section><h3>세계 증시<small>${w.span} 등락률, 현지 통화 기준</small></h3>${worldBars(w.list, x => x.chg, v => chgText(v), '^KS11')}</section>
+      ${w.pairs.length ? `<section><h3>같은 업종, 미국과 국내<small>${w.span} 동안 각 나라 지수보다 얼마나 앞섰나</small></h3>${worldPairs(w.pairs)}</section>` : ''}</div>
+    ${w.us.length ? `<details class="flow-more"><summary>미국 ${w.us.length}개 업종 보기</summary><p class="note">S&amp;P 500보다 앞서거나 뒤처진 정도입니다. 업종 ETF로 계산했습니다.</p>${worldBars(w.us, x => x.rel, relText)}</details>` : ''}
+    ${news.length ? `<h3>해외 경제 기사</h3><div class="world-news">${news.map(g => `<a href="${escapeHtml(g.lead.link)}" target="_blank" rel="noopener">${escapeHtml(g.lead.title)}<small>${escapeHtml(newsPress(g.lead))}${g.others.length ? ` 외 ${g.others.length}건` : ''}</small></a>`).join('')}</div>` : ''}`;
+}
+function setWorldSpan(n) { worldSpan = n; renderFlow(); }
+
 async function loadFlow(force = false) {
   renderFlow();
   if (!getWorkerUrl() || flowBusy) return;
@@ -8461,6 +8568,8 @@ async function loadFlow(force = false) {
   if (force) { chart60Cache.clear(); flowYearAt = 0; ecoAt = 0; }
   const syms = ['^KS11', ...Object.keys(FLOW_SECTORS).flatMap(k => MARKET_MAP.kr.sectors[k].map(x => x[0]))];
   await Promise.all([eachLimit(syms, 6, loadMarketSymbol).then(flowSoon), loadFlowYear().then(flowSoon), loadEco().then(flowSoon)]);
+  // 국내 화면이 먼저 뜨도록 해외는 나중에 받는다
+  await eachLimit(WORLD_SYMS.filter(x => x !== '^KS11'), 6, loadMarketSymbol);
   btn.classList.remove('spinning');
   flowBusy = false;
   flowSoon();
@@ -8575,6 +8684,8 @@ function renderFlow() {
   if (flowCase == null && total && cases.some(x => x.rel1 != null)) flowCase = innerWidth > 720 ? cases[0].name : '';
   setHtml(el('flow-hero'), flowHero(flowMessage(cases), total));
   setHtml(el('flow-tiles'), flowTiles(gauges));
+  setHtml(el('world-span'), Object.entries(WORLD_SPANS).map(([n, [label]]) => `<button class="${+n === worldSpan ? 'active' : ''}" aria-pressed="${+n === worldSpan}" onclick="setWorldSpan(${n})">${label}</button>`).join(''));
+  setHtml(el('flow-world'), flowWorld());
   drawCaseMap(cases, total);
   setHtml(el('flow-cases'), caseList(cases, total));
   const x = cases.find(c => c.name === flowCase);
@@ -8630,13 +8741,13 @@ function drawCaseMap(cases, total) {
   setHtml(box, `<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="업종별 소식과 주가 지도">${svg}</svg><div class="chart-tip" id="flow-tip"></div>`);
 }
 
-const ECO_DAYS = [['수출', '매달 1일', '반도체·자동차처럼 수출이 큰 업종의 매출이 늘고 있는지'], ['소비자물가', '매달 초', '금리를 내릴 여지가 생기는지'], ['소비심리', '매달 하순', '유통·여행처럼 소비에 기대는 업종의 분위기'], ['경기 선행지수', '매달 말', '몇 달 뒤 경기가 돌아서는지']];
+const ECO_DAYS = [['수출', '매달 1일', '반도체·자동차처럼 수출이 큰 업종의 매출이 늘고 있는지'], ['소비자물가', '매달 초', '금리를 내릴 여지가 생기는지'], ['소비심리', '매달 하순', '유통·여행처럼 소비에 기대는 업종의 분위기'], ['경기 선행지수', '매달 말', '몇 달 뒤 경기가 돌아서는지'], ['미국 고용', '매달 첫 금요일 무렵', '미국 경기가 식는지, 금리를 내릴 이유가 되는지'], ['미국 소비자물가', '매달 중순', '미국 금리와 원/달러 환율의 방향']];
 const checkCases = cases => { const best = flowBest(cases); return best.length ? best : cases.filter(x => x.ask.length).slice(0, 3); };
 function flowChecks(cases, total) {
   if (!total || !getWorkerUrl()) return '';
   const list = checkCases(cases).filter(x => x.ask.length);
   return `<section><h3>업종에서 확인할 것</h3>${list.length ? list.map(x => `<div class="todo"><b>${x.name}</b><ul>${x.ask.slice(0, 2).map(a => `<li>${a.t}${a.from ? `<small>계기: <a href="${escapeHtml(a.from.l)}" target="_blank" rel="noopener">${escapeHtml(a.from.t)}</a></small>` : ''}</li>`).join('')}</ul></div>`).join('') : '<p class="note">소식이 모이면 업종별로 확인할 것이 나옵니다.</p>'}</section>
-    <section><h3>발표를 기다릴 통계</h3>${ECO_DAYS.map(([n, d, t]) => { const v = ecosKey() && ecoValue(ECO.find(x => x.name === n)); return `<div class="todo"><b>${n}<small>${d}</small></b><ul><li>${t}${v ? `<small>지난 발표: ${v.text} (${v.when})</small>` : ''}</li></ul></div>`; }).join('')}</section>`;
+    <section><h3>발표를 기다릴 통계</h3>${ECO_DAYS.map(([n, d, t]) => { const stat = ECO.find(x => x.name === n), v = ecosKey() && stat && ecoValue(stat); return `<div class="todo"><b>${n}<small>${d}</small></b><ul><li>${t}${v ? `<small>지난 발표: ${v.text} (${v.when})</small>` : ''}</li></ul></div>`; }).join('')}</section>`;
 }
 
 function flowNews(name, list) {
