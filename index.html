@@ -410,6 +410,9 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .sale-row .money{white-space:nowrap;} .sale-do{margin:10px 0 18px;padding:12px 14px;border-radius:9px;background:var(--sunken);font-size:15px;line-height:1.65;}
 .sale-h{font-size:15px;margin:20px 0 6px;} .sale-h small{margin-left:8px;font-size:12px;font-weight:400;color:var(--fg-3);}
 .sale-row{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) 40px;gap:4px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:14px;} .sale-row>*{min-width:0;text-align:right;} .sale-row>:first-child{text-align:left;} .sale-row b{font-weight:650;} .sale-row small{display:block;font-size:12px;color:var(--fg-3);} .sale-row.head{padding:6px 0;border:0;font-size:12px;font-weight:600;color:var(--fg-3);} .sale-row.if{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.2fr);}
+.gr-row{display:grid;grid-template-columns:150px minmax(0,1fr) 150px;gap:4px 18px;align-items:center;padding:14px 0;border-top:1px solid var(--line);} .gr-row h3{font-size:15px;margin:0;} .gr-row h3 small{display:block;font-size:12px;font-weight:400;color:var(--fg-3);}
+.gr-bars{display:grid;gap:6px;} .gr-bars>div{display:grid;grid-template-columns:92px minmax(0,1fr) 72px;gap:10px;align-items:center;font-size:13px;} .gr-bars b{text-align:right;font-weight:600;} .gr-bars span:nth-child(2){position:relative;height:10px;} .gr-bars i{position:absolute;top:0;bottom:0;border-radius:3px;background:var(--fg-3);} .gr-bars .me i{background:var(--s1);} .gr-bars u{position:absolute;top:-4px;bottom:-4px;width:1px;background:var(--line-2);}
+.gr-gap{text-align:right;font-size:18px;font-weight:700;} .gr-gap small{display:block;font-size:12px;font-weight:400;color:var(--fg-3);} #grade-body .gr{margin-top:14px;} #grade-body .tbl{width:100%;max-width:720px;} #grade-body .tbl :is(th,td){white-space:normal;word-break:keep-all;} #grade-body .tbl small{display:block;color:var(--fg-3);} #grade-body .tbl b{font-weight:600;}
 .hold-bell{display:flex;justify-content:space-between;align-items:flex-start;gap:12px 24px;margin-top:22px;padding-top:16px;border-top:1px solid var(--line);} .hold-bell h3{font-size:15px;margin:0 0 4px;} .hold-bell .seg{flex:none;} .hold-bell a{color:var(--brand);text-decoration:underline;}
 .sale-gap{margin-top:12px;} .sale-sum{margin-top:14px;padding:11px 13px;border-radius:9px;background:var(--sunken);font-size:14px;line-height:1.6;} .sale-sum:empty{display:none;}
 .pf-row .mob{display:none;}
@@ -749,6 +752,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
   .insight-grid{grid-template-columns:1fr;}
   .journal-entry{grid-template-columns:1fr auto;} .journal-when{grid-column:1/-1;display:flex;gap:8px;}
   .trio{grid-template-columns:1fr;} .trio>*{border-left:0;padding:12px 0;border-top:1px solid var(--line);} .trio>:first-child{border-top:0;padding-top:0;} .trio>:last-child{padding-bottom:0;}
+  .gr-row{grid-template-columns:minmax(0,1fr) auto;} .gr-bars{grid-area:2/1/3/3;margin-top:6px;}
   .stats{gap:14px;} .stats>:not(.big) dd{font-size:17px;} .stats .big{flex-basis:100%;}
   .detail-title{font-size:22px;}
   .apt-trades div{grid-template-columns:78px 1fr 76px;} .apt-trades .fl{display:none;}
@@ -1077,7 +1081,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 <!-- 주식 -->
 <section class="tab-panel stack" id="tab-stock">
   <nav class="jump" id="stock-jump" aria-label="주식 화면 안에서 이동">
-    <button data-to="market-wrap">시장</button><button data-to="watch-wrap">관심 종목</button><button data-to="div-calendar-wrap">배당</button><button data-to="portfolio-wrap">보유 종목</button><button data-to="sale-wrap">매도·세금</button><button data-to="hold-wrap" id="hold-jump" hidden>보유 진단</button>
+    <button data-to="market-wrap">시장</button><button data-to="watch-wrap">관심 종목</button><button data-to="div-calendar-wrap">배당</button><button data-to="portfolio-wrap">보유 종목</button><button data-to="sale-wrap">매도·세금</button><button data-to="hold-wrap" id="hold-jump" hidden>보유 진단</button><button data-to="grade-wrap" id="grade-jump" hidden>성적표</button>
   </nav>
   <div class="panel" id="market-wrap">
     <div class="hd">
@@ -1197,6 +1201,15 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
     </div>
     <p class="note">종목마다 기사, 테마 소식, 분기 실적, 주가 추세를 모아 정해 둔 규칙으로 판단합니다. 투자 권유가 아니라 스스로 정할 때 보는 점검표입니다.</p>
     <div id="hold-body"></div>
+  </div>
+
+  <div class="panel" id="grade-wrap" hidden>
+    <div class="hd">
+      <h2>내 투자 성적표</h2>
+      <span class="sub" id="grade-sub" role="status"></span>
+      <div class="end"><div class="seg" id="grade-span" role="group" aria-label="기간"></div></div>
+    </div>
+    <div id="grade-body"></div>
   </div>
 </section>
 
@@ -3768,7 +3781,7 @@ const SYNC_STORES = {
   post_trend:    {label:'인기 검색어',   ls:'ns_post_trend',    id: () => 'trend',                          get: () => postTrend,      set: v => { postTrend = v.slice(0, 1); }, render: () => { if (document.getElementById('trend-list')) drawTrend(); }},
   portfolio:     {label:'보유 종목',     ls:'ns_portfolio',     id: p => p.code,                             get: () => pfDocs(),       set: v => setPfDocs(v),            render: () => { renderPortfolio(); fetchPortfolioPrices(); }},
   news_days:     {label:'뉴스 주제 기록', ls:'ns_news_days',    id: x => x.d,                                get: () => newsDays,       set: v => { newsDays = v.sort((a,b) => a.d.localeCompare(b.d)); }, render: () => flowSoon()},
-  pf_history:    {label:'자산 기록',     ls:'ns_pf_history',    id: h => h.d,                                get: () => pfHistory,      set: v => { pfHistory = v.sort((a,b) => a.d.localeCompare(b.d)); }, render: () => renderPfTrend()},
+  pf_history:    {label:'자산 기록',     ls:'ns_pf_history',    id: h => h.d,                                get: () => pfHistory,      set: v => { pfHistory = v.sort((a,b) => a.d.localeCompare(b.d)); }, render: () => { renderPfTrend(); renderGrade(); }},
   sales:         {label:'매도 기록',     ls:'ns_sales',         id: x => x.k,                                get: () => sales,          set: v => { sales = v.sort((a,b) => a.d.localeCompare(b.d)); }, render: () => { renderSales(); todaySoon(); }},
   hold_log:      {label:'보유 진단 기록', ls:'ns_hold_log',     id: x => x.k,                                get: () => holdLog,        set: v => { holdLog = v.sort((a,b) => a.d.localeCompare(b.d)); }, render: () => { renderHold(); todaySoon(); }},
   hold_alerts:   {label:'보유 종목 알림', ls:'ns_hold_alerts',  id: x => x.k,                                get: () => holdAlerts,     set: v => { holdAlerts = v; },     render: () => {}},
@@ -9670,6 +9683,7 @@ function saveSales() {
   lsSetJSON('ns_sales', sales);
   syncSoon('sales');
   renderSales();
+  if (gradeIdx) loadGrade(); else renderGrade();
   todaySoon();
 }
 // 주말을 건너뛴 결제일 짐작. 휴장일은 모르므로 고칠 수 있게 둔다
@@ -9812,6 +9826,7 @@ async function recordPortfolio() {
   lsSetJSON(PFH_KEY, pfHistory);
   syncSoon('pf_history');
   renderPfTrend();
+  renderGrade();
 }
 
 // 두 기록 사이의 수익률은 앞 시점에 들고 있던 수량으로 계산해 추가 매수·매도의 영향을 뺀다
@@ -11667,6 +11682,134 @@ ${o.theme ? `\n${o.theme} 테마 소식\n${(o.th?.news || []).slice(0, 5).map(n 
 ${o.v === 'sell' && swaps[marketOf(o.p.code)]?.groups.some(g => g.picks?.length) ? `- 판다면 바꿀 후보로 ${swaps[marketOf(o.p.code)].groups.flatMap(g => g.picks).map(c => `${c.name}(${c.code})`).join(', ')}를 보고 있어. 이 종목을 그대로 두는 것, 현금으로 두는 것과 견주어 줘.\n` : ''}- 마지막에 결론 하나와, 그 결론이 틀렸다고 볼 조건 두 가지를 숫자로 적어 줘. 모르는 것은 모른다고 써 줘.`;
 }
 // 화면에 가까워지면 모으기 시작한다
+/* ── 내 투자 성적표 ──────────────────────────────────────────
+   자산 기록 사이마다 앞 시점의 수량으로 수익률을 이어 붙이고, 같은 구간에 같은 비중으로 지수를 들었을 때와 견준다.
+   판 종목은 마지막 구간에 실제 판 값을 쓴다 */
+let gradeDays = 9999, gradeIdx = null, gradeBars = {}, gradeBusy = false, gradeErr = '';
+const GRADE_MIN = 90, GRADE_ACT = 14;   // 결론을 내는 최소 기간, 판단을 따랐는지 보는 기간(일)
+const barAt = (b, day) => { const i = b.t.findLastIndex(t => t <= day); return i < 0 ? null : b.c[i]; };
+
+function gradeSteps(list, idx) {
+  const zero = () => ({me: 1, ix: 1, n: 0}), out = {all: zero(), kr: zero(), us: zero()};
+  // 미국 지수는 한국 날짜보다 하루 늦게 끝나므로 전날 값을 쓴다
+  const usAt = d => { const a = barAt(idx.us, dayAfter(d, -1)), f = barAt(idx.fx, d); return a && f && a * f; };
+  for (let i = 1; i < list.length; i++) {
+    const a = list[i - 1], b = list[i], sum = {kr: [0, 0], us: [0, 0]};
+    for (const [c, [q, price]] of Object.entries(a.h)) {
+      let now = b.h[c]?.[1];
+      if (!now) {
+        const x = sales.find(y => y.c === c && y.d >= a.d && y.d <= b.d);
+        now = x && (isKrStock(c) ? x.p : x.p * (x.fs || barAt(idx.fx, x.d) || 0));
+      }
+      if (!now || !price || now / price < .55 || now / price > 1.8) continue;   // 기록 없이 뺀 종목과 액면분할
+      const m = sum[isKrStock(c) ? 'kr' : 'us'];
+      m[0] += q * price; m[1] += q * now;
+    }
+    const ks = [a, b].map(x => barAt(idx.ks, x.d)), us = [a, b].map(x => usAt(x.d)), step = {kr: a.k && b.k ? b.k / a.k : ks[0] && ks[1] / ks[0], us: us[0] && us[1] && us[1] / us[0]};
+    const on = ['kr', 'us'].filter(k => sum[k][0] && step[k]), base = on.reduce((t, k) => t + sum[k][0], 0);
+    if (!base) continue;
+    on.forEach(k => { out[k].me *= sum[k][1] / sum[k][0]; out[k].ix *= step[k]; out[k].n++; });
+    out.all.me *= on.reduce((t, k) => t + sum[k][1], 0) / base;
+    out.all.ix *= on.reduce((t, k) => t + sum[k][0] * step[k], 0) / base;
+    out.all.n++;
+  }
+  return Object.fromEntries(Object.entries(out).filter(([, x]) => x.n).map(([k, x]) => [k, {me: (x.me - 1) * 100, ix: (x.ix - 1) * 100, gap: (x.me - x.ix) * 100}]));
+}
+
+// 판단이 나온 뒤 2주 안에 수량이 그쪽으로 움직였는지. null이면 기록이 없어 모름, 'wait'이면 아직 기간이 남음
+function gradeDid(y) {
+  const end = dayAfter(y.d, GRADE_ACT), was = pfHistory.findLast(x => x.d <= y.d), q0 = was?.h[y.c]?.[0], after = pfHistory.filter(x => x.d > y.d && x.d <= end).map(x => x.h[y.c]?.[0] ?? 0), low = y.v !== 'add';
+  if (low && sales.some(x => x.c === y.c && x.d >= y.d && x.d <= end)) return true;
+  if (q0 && after.some(q => low ? q < q0 : q > q0)) return true;
+  return todayStr() <= end ? 'wait' : q0 && after.length ? false : null;
+}
+const gradeLog = () => holdLog.filter(y => !y.set && ['sell', 'trim', 'add'].includes(y.v));
+function gradeGap(y) {
+  return y.a?.[30]?.[1] ?? holdAfter(y, holdData[y.c]?.bars ? holdData[y.c] : gradeBars[y.c]).find(r => r.n === 30)?.gap ?? null;
+}
+
+async function loadGrade() {
+  if (gradeBusy || pfHistory.length < 2 && !sales.length) return renderGrade();
+  const old = dayAfter(todayStr(), -360), need = [...new Set([...sales.filter(x => x.d > old).map(x => x.c), ...gradeLog().filter(y => y.d > old && !y.a?.[30] && dayAfter(y.d, 30) <= todayStr()).map(y => y.c)])].filter(c => !holdData[c]?.bars && !gradeBars[c]).slice(-20);
+  if (gradeIdx && !need.length) return renderGrade();
+  gradeBusy = true; gradeErr = '';
+  renderGrade();
+  try {
+    if (!gradeIdx) {
+      const [ks, us, fx] = await Promise.all(['^KS11', '^GSPC', 'KRW=X'].map(async s => { const {timestamp: t = [], indicators} = await fetchYahooChart(s, '2y'), c = indicators.quote[0].close, on = t.map((_, i) => i).filter(i => c[i]); return {t: on.map(i => isoDay(t[i])), c: on.map(i => c[i])}; }));
+      gradeIdx = {ks, us, fx};
+    }
+    await eachLimit(need, 2, async c => {
+      const kr = isKrStock(c);
+      try { const bars = await holdOnce(kr ? (await resolveKrSymbol(c)).symbol : c), base = await holdOnce(kr ? '^KS11' : '^GSPC'); gradeBars[c] = {bars, base: alignTo(bars.t, base)}; }
+      catch(e) { gradeBars[c] = {}; console.warn(`[성적표] ${c}:`, e.message); }
+    });
+  } catch(e) { gradeErr = e.message; console.warn('[성적표]', e.message); }
+  gradeBusy = false;
+  renderGrade();
+}
+function setGradeDays(n) { gradeDays = n; renderGrade(); document.querySelector('#grade-span .active')?.focus({preventScroll: true}); }
+
+function gradeSay(r, days) {
+  if (days < GRADE_MIN) return [`아직 판단하기 이릅니다. 지금까지 ${days}일을 기록했습니다.`, `석 달이 되기 전에는 우연이 더 크게 작용합니다. 아래 숫자는 참고만 하세요.`];
+  const g = r.all.gap, how = `지수보다 ${Math.abs(g).toFixed(1)}%p ${g > 0 ? '앞섰습니다' : '뒤처졌습니다'}`, worst = ['kr', 'us'].filter(k => r[k]).sort((a, b) => r[a].gap - r[b].gap)[0];
+  if (Math.abs(g) < 2) return ['지수와 거의 같은 성적입니다.', '종목을 고르는 데 들인 시간만큼 얻은 것이 있는지 생각해 볼 만합니다.'];
+  if (g > 0) return [`${how}.`, days < 365 ? '1년이 되기 전에는 운과 실력을 가리기 어렵습니다. 지금 방식을 바꿀 이유는 없습니다.' : '한두 종목 덕분인지 여러 종목이 고르게 오른 것인지도 확인해 보세요.'];
+  const where = worst && r.kr && r.us ? ` ${worst === 'kr' ? '국내' : '해외'} 종목에서 더 뒤처졌습니다.` : '';
+  return [`${how}.`, `${where.trim()} ${days >= 180 && g <= -5 ? '여섯 달 넘게 큰 차이로 뒤처졌으니, 새로 넣는 돈부터 일부를 지수 ETF에 담는 방법도 견주어 보세요.' : '차이가 더 이어지는지 지켜보세요.'}`.trim()];
+}
+
+function gradeMain() {
+  const list = pfHistory.filter(x => x.d >= dayAfter(todayStr(), -gradeDays));
+  if (list.length < 2) return stateBox('기록을 모으는 중입니다', '앱을 연 날마다 자산을 한 번씩 저장합니다. 이틀째부터 지수와 견줄 수 있습니다.', 'sm');
+  if (!gradeIdx) return gradeErr ? stateBox('지수를 받지 못했습니다', '잠시 뒤 다시 열어 주세요.', 'sm') : loadingBox('지수를 받아 견주는 중…');
+  const r = gradeSteps(list, gradeIdx);
+  if (!r.all) return stateBox('견줄 기록이 모자랍니다', '현재가가 저장된 날이 이틀 넘게 쌓이면 나옵니다.', 'sm');
+  const days = Math.round((Date.parse(list.at(-1).d) - Date.parse(list[0].d)) / 86400000), [say, more] = gradeSay(r, days);
+  const vals = Object.values(r).flatMap(x => [x.me, x.ix]), lo = Math.min(0, ...vals), hi = Math.max(0, ...vals), X = v => (v - lo) / (hi - lo || 1) * 100;
+  const bar = (l, v, me) => `<div class="${me ? 'me' : ''}"><span>${l}</span><span><i style="left:${X(Math.min(0, v)).toFixed(1)}%;width:${Math.max(.5, Math.abs(X(v) - X(0))).toFixed(1)}%"></i><u style="left:${X(0).toFixed(1)}%"></u></span><b>${chgText(v)}</b></div>`;
+  const row = (k, name, sub, ix) => !r[k] ? '' : `<div class="gr-row"><h3>${name}<small>${sub}</small></h3><div class="gr-bars">${bar('내 종목', r[k].me, 1)}${bar(ix, r[k].ix)}</div><div class="gr-gap ${chgCls(r[k].gap)}">${r[k].gap > 0 ? '+' : ''}${r[k].gap.toFixed(1)}%p<small>${r[k].gap >= 0 ? '지수보다 앞섬' : '지수보다 뒤처짐'}</small></div></div>`;
+  return `<p class="sale-head">${say}</p><p class="note">${more}</p>
+    <div class="gr">${row('all', '전체', `${holdDay(list[0].d)}부터 ${days}일`, '섞은 지수')}${r.kr && r.us ? row('kr', '국내', '코스피와 비교', '코스피') + row('us', '해외', 'S&amp;P 500과 비교, 원화', 'S&amp;P 500') : ''}</div>
+    <p class="note">섞은 지수는 내 국내·해외 비중 그대로 코스피와 S&amp;P 500을 들고 있었을 때입니다. 더 사거나 판 금액의 영향은 뺐고, 배당과 세금, 수수료는 양쪽 모두 넣지 않았습니다.</p>`;
+}
+
+function gradeRules() {
+  const all = gradeLog().map(y => ({y, did: gradeDid(y), gap: gradeGap(y)}));
+  if (!all.length) return '';
+  const wait = all.filter(x => x.did === 'wait').length, none = all.filter(x => x.did === null).length;
+  const cell = a => { const g = a.map(x => x.gap).filter(v => v != null), m = midOf(g); return !a.length ? '<span class="na">없음</span>' : `${a.length}건<small>${g.length ? `1개월 뒤 지수보다 ${m > 0 ? '+' : ''}${m.toFixed(1)}%p${g.length < a.length ? ` (${g.length}건)` : ''}` : '결과를 기다리는 중'}</small>`; };
+  const rows = [['sell', '매도 검토'], ['trim', '비중 줄이기'], ['add', '추가매수 검토']].filter(([v]) => all.some(x => x.y.v === v)), done = all.filter(x => typeof x.did === 'boolean' && x.gap != null);
+  const low = done.filter(x => x.y.v !== 'add'), yes = low.filter(x => x.did), no = low.filter(x => !x.did), enough = yes.length + no.length >= HOLD_MANY && no.length >= 5, m = enough ? midOf(no.map(x => x.gap)) : null;
+  return `<h3 class="sale-h">앱의 판단을 따랐나<small>판단이 나온 뒤 2주 안에 수량이 바뀌었는지로 봅니다</small></h3>
+    <table class="tbl"><thead><tr><th>판단</th><th>따름</th><th>따르지 않음</th></tr></thead><tbody>${rows.map(([v, l]) => { const a = all.filter(x => x.y.v === v); return `<tr><td><b>${l}</b></td><td>${cell(a.filter(x => x.did === true))}</td><td>${cell(a.filter(x => x.did === false))}</td></tr>`; }).join('')}</tbody></table>
+    <p class="note">${enough ? (m < 0 ? `팔거나 줄이라는 판단을 따르지 않은 종목은 그 뒤 지수보다 ${Math.abs(m).toFixed(1)}%p 덜 올랐습니다. 따랐다면 나았을 때가 더 많았습니다.` : `팔거나 줄이라는 판단을 따르지 않은 종목이 그 뒤 지수보다 ${m.toFixed(1)}%p 더 올랐습니다. 이 규칙이 내 종목에는 잘 맞지 않았습니다.`) : `결과가 나온 판단은 ${done.length}건입니다. ${HOLD_MANY}건이 모이기 전에는 규칙이 맞는지 말할 수 없습니다.`} 매도와 줄이기는 숫자가 낮을수록, 추가매수는 높을수록 판단이 맞은 것입니다.${wait ? ` 2주가 지나지 않은 ${wait}건은 아직 세지 않았습니다.` : ''}${none ? ` 수량 기록이 없는 ${none}건은 뺐습니다.` : ''}</p>`;
+}
+
+function gradeSales() {
+  const old = dayAfter(todayStr(), -360), rows = sales.filter(x => x.d > old && x.d < todayStr()).slice().reverse().slice(0, 12).map(x => {
+    const d = holdData[x.c]?.bars ? holdData[x.c] : gradeBars[x.c], i = d?.bars ? d.bars.t.findLastIndex(t => t <= x.d) : -1;
+    if (i < 0) return {x};
+    const me = (d.bars.c.at(-1) / d.bars.c[i] - 1) * 100, gap = me - (d.base.at(-1) / d.base[i] - 1) * 100;
+    return {x, me, gap, n: Math.round((Date.parse(todayStr()) - Date.parse(x.d)) / 86400000)};
+  });
+  if (!rows.length) return '';
+  const old30 = rows.filter(r => r.gap != null && r.n >= 30), good = old30.filter(r => r.gap < 0).length;
+  return `<h3 class="sale-h">팔고 나서<small>판 날부터 지금까지 그 종목이 움직인 폭</small></h3>
+    <table class="tbl"><thead><tr><th>판 종목</th><th>그 뒤</th><th>지수와 차이</th></tr></thead><tbody>${rows.map(r => `<tr><td><b>${escapeHtml(r.x.n)}</b><small>${holdDay(r.x.d)}</small></td>${r.me == null ? `<td colspan="2"><span class="na">${gradeBusy ? '받는 중' : '시세를 받지 못함'}</span></td>` : `<td class="${chgCls(r.me)}">${chgText(r.me)}</td><td>${r.gap > 0 ? '+' : ''}${r.gap.toFixed(1)}%p<small>${r.n < 30 ? '한 달이 안 됨' : r.gap < 0 ? '팔아서 나았음' : '갖고 있는 편이 나았음'}</small></td>`}</tr>`).join('')}</tbody></table>
+    ${old30.length ? `<p class="note">한 달이 지난 ${old30.length}건 가운데 ${good}건은 판 뒤 지수보다 덜 올랐습니다.</p>` : ''}`;
+}
+
+function renderGrade() {
+  const on = pfHistory.length > 0 || sales.length > 0, wrap = document.getElementById('grade-wrap');
+  wrap.hidden = document.getElementById('grade-jump').hidden = !on;
+  if (!on) return;
+  setHtml(document.getElementById('grade-span'), [[91, '3개월'], [182, '6개월'], [9999, '전체']].map(([n, l]) => `<button class="${n === gradeDays ? 'active' : ''}" aria-pressed="${n === gradeDays}" onclick="setGradeDays(${n})">${l}</button>`).join(''));
+  document.getElementById('grade-sub').textContent = gradeBusy ? '시세를 받는 중' : '';
+  setHtml(document.getElementById('grade-body'), gradeMain() + gradeRules() + gradeSales());
+}
+renderGrade();
+new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && activeTab() === 'stock') loadGrade(); }, {rootMargin: '300px'}).observe(document.getElementById('grade-wrap'));
 new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && activeTab() === 'stock') { holdSeen = true; loadHold(); } }, {rootMargin: '300px'}).observe(document.getElementById('hold-wrap'));
 
 // role="button" 요소를 키보드로도 누를 수 있게 하고, Esc로 모달을 닫는다
