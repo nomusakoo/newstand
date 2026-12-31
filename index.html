@@ -590,6 +590,8 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .modal section+section{border-top:1px solid var(--line);padding-top:18px;}
 .modal section h3{font-size:15px;margin-bottom:8px;}
 .modal section h3 small{font-weight:400;color:var(--fg-3);font-size:13px;margin-left:4px;}
+.key-dates{margin-top:12px;} .key-quick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:var(--fg-3);} .key-quick .btn{min-height:32px;padding:0 10px;font-size:13px;} .key-quick a{margin-left:auto;}
+.key-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;margin-bottom:16px;padding:12px 16px;border:1px solid var(--warn);border-radius:8px;background:var(--surface);font-size:14px;line-height:1.55;} .key-bar[hidden]{display:none;} .key-bar p{flex:1 1 320px;margin:0;} .key-bar div{display:flex;align-items:center;gap:14px;}
 .modal pre{white-space:pre-wrap;font-size:12px;line-height:1.6;background:var(--sunken);border-radius:7px;padding:12px;margin-top:8px;}
 .modal summary{cursor:pointer;font-size:13px;color:var(--fg-2);}
 .set-status{display:block;font-size:13px;margin-top:6px;color:var(--fg-3);}
@@ -790,6 +792,8 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 </nav>
 
 <main>
+
+<div class="key-bar" id="key-bar" role="status" hidden></div>
 
 <!-- 오늘 -->
 <section class="tab-panel active" id="tab-today">
@@ -1312,17 +1316,20 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
     <section>
       <h3>공공데이터포털 <small>부동산 실거래가 조회용</small></h3>
       <div class="fg"><label for="cfg-re-key">서비스 키</label><input class="field" type="text" id="cfg-re-key"></div>
-      <span class="set-status" id="re-key-status"></span>
+      <div class="key-dates" id="key-dates-re"></div>
+      <span class="set-status" id="re-key-status" role="status"></span>
     </section>
     <section>
       <h3>법제처 <small>법령 조회용</small></h3>
       <div class="fg"><label for="cfg-law-oc">인증키 (OC, 이메일 ID)</label><input class="field" type="text" id="cfg-law-oc" placeholder="open.law.go.kr에서 발급"></div>
-      <span class="set-status" id="law-oc-status"></span>
+      <div class="key-dates" id="key-dates-law"></div>
+      <span class="set-status" id="law-oc-status" role="status"></span>
     </section>
     <section>
       <h3>한국은행 ECOS <small>기준금리·물가·수출 등 실물 경제 지표용</small></h3>
       <div class="fg"><label for="cfg-ecos-key">인증키</label><input class="field" type="text" id="cfg-ecos-key" placeholder="ecos.bok.or.kr/api에서 발급" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
-      <span class="set-status" id="ecos-key-status"></span>
+      <div class="key-dates" id="key-dates-ecos"></div>
+      <span class="set-status" id="ecos-key-status" role="status"></span>
     </section>
     <section>
       <h3>Supabase <small>인사이트·포트폴리오 저장, 기기 간 동기화 (추천)</small></h3>
@@ -1770,6 +1777,7 @@ function switchTab(tabName) {
   }
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
   document.getElementById('tab-' + tabName).classList.add('active');
+  showKeyBar();
   if (changed) {
     const was = tabScroll[tabName];
     window.scrollTo(0, was && Date.now() - was.t < TAB_SCROLL_TTL ? was.y : 0);
@@ -1805,6 +1813,7 @@ function switchInsightTab(type) {
     document.getElementById(`insight-${t}-panel`).style.display = t === type ? '' : 'none';
     document.getElementById(`insight-tab-${t}`).classList.toggle('active', t === type);
   });
+  showKeyBar();
   if (type === 'journal') renderJournal();
   else if (type === 'post') openPost();
   else if (type === 'flow') loadFlow();
@@ -3455,7 +3464,98 @@ async function sbLoadSetting(key) {
    병합한다. user_settings 한 행 = {items: {id: {t, d}}, del: {id: 지운 시각}} */
 const SYNC_META_KEY = 'ns_sync_meta';
 const SYNC_DEL_KEEP = 180 * 86400000;
+/* ── 인증키와 사용 기간 ─────────────────────────────────── */
+// 키는 이 기기에만 두고, 발급일과 만료일만 다른 기기와 맞춘다
+const KEYS = {
+  re:   {ls:'ns_re_key',   el:'cfg-re-key',   st:'re-key-status',   name:'공공데이터포털', use:'부동산 실거래가',   url:'https://www.data.go.kr'},
+  law:  {ls:'ns_law_oc',   el:'cfg-law-oc',   st:'law-oc-status',   name:'법제처',         use:'법령정보',          url:'https://open.law.go.kr'},
+  ecos: {ls:'ns_ecos_key', el:'cfg-ecos-key', st:'ecos-key-status', name:'한국은행',       use:'실물 경제 지표',    url:'https://ecos.bok.or.kr/api/'},
+};
+const KEY_WARN_DAYS = 30;
+let keyDates = lsGetJSON('ns_key_dates', []);   // [{k, to, from}] 날짜는 YYYY-MM-DD
+const keyEnded = {};                            // 기관이 기간이 끝났다고 답한 키
+const keyDate = k => keyDates.find(x => x.k === k) || {k, to: '', from: ''};
+const keyDay  = d => d.replace(/-/g, '.');
+const daysTo  = d => Math.round((Date.parse(d) - Date.parse(todayStr())) / 864e5);
+const keyLeft = k => localStorage.getItem(KEYS[k].ls) && keyDate(k).to ? daysTo(keyDate(k).to) : null;
+// 조회가 실패했을 때 오류 대신 보여 줄 까닭. 기간이 남았으면 빈 값
+const keyWhy  = k => keyLeft(k) < 0 ? `${KEYS[k].name} 인증키 만료, ${keyDay(keyDate(k).to)}까지` : keyEnded[k] ? `${KEYS[k].name} 인증키의 사용 기간이 끝났습니다` : '';
+const keyForm = k => ({key: document.getElementById(KEYS[k].el).value.trim(), from: document.getElementById(`key-from-${k}`)?.value || '', to: document.getElementById(`key-to-${k}`)?.value || ''});
+
+function fillKey(k) {
+  const x = KEYS[k], {from, to} = keyDate(k), box = document.getElementById(`key-dates-${k}`), input = document.getElementById(x.el);
+  input.value = localStorage.getItem(x.ls) || '';
+  input.oninput = () => keyTyped(k);
+  box.innerHTML = `<div class="pair">${[['from', '발급일', from], ['to', '만료일', to]].map(([id, label, v]) =>
+      `<div class="fg"><label for="key-${id}-${k}">${label}</label><input class="field" type="date" id="key-${id}-${k}" value="${v}" oninput="this.dataset.auto='';showKey('${k}')"></div>`).join('')}</div>
+    <div class="key-quick"><span>발급일부터</span>${[1, 2, 3].map(n => `<button type="button" class="btn" onclick="setKeyTerm('${k}',${n})">${n}년</button>`).join('')}<a class="link" href="${x.url}" target="_blank" rel="noopener">발급 페이지</a></div>`;
+  showKey(k);
+}
+function setKeyTerm(k, years) {
+  const from = document.getElementById(`key-from-${k}`), to = document.getElementById(`key-to-${k}`);
+  if (!from.value) from.value = todayStr();
+  to.value = `${+from.value.slice(0, 4) + years}${from.value.slice(4).replace('-02-29', '-02-28')}`;
+  from.dataset.auto = to.dataset.auto = '';
+  showKey(k);
+}
+// 키를 바꾸면 지난 키의 날짜가 남지 않게 비운다. 원래 키로 되돌리면 날짜도 되돌린다
+function keyTyped(k) {
+  const {key} = keyForm(k), saved = localStorage.getItem(KEYS[k].ls), old = keyDate(k), from = document.getElementById(`key-from-${k}`), to = document.getElementById(`key-to-${k}`);
+  if (saved && key && key !== saved && from.value === old.from && to.value === old.to) { from.value = todayStr(); to.value = ''; from.dataset.auto = '1'; }
+  else if (from.dataset.auto && key === saved) { from.value = old.from; to.value = old.to; from.dataset.auto = ''; }
+  showKey(k);
+}
+function showKey(k) {
+  const x = KEYS[k], {key, from, to} = keyForm(k), el = document.getElementById(x.st), left = to ? daysTo(to) : null, renewed = document.getElementById(`key-from-${k}`).dataset.auto;
+  const ended = keyEnded[k] && key === localStorage.getItem(x.ls);
+  const [text, color] = !key ? [`미등록 — ${x.use} 조회 불가`, '--fg-3']
+    : from && to && to < from ? ['만료일이 발급일보다 빠릅니다', '--danger']
+    : left < 0 ? [`만료됨 (${keyDay(to)}까지). 새 키를 발급받아 넣어 주세요`, '--danger']
+    : ended ? ['사용 기간이 끝났다고 합니다. 새 키를 발급받아 넣어 주세요', '--danger']
+    : k === 'ecos' && ecoErr ? [ecoErr, '--danger']
+    : renewed ? ['새 키입니다. 만료일을 넣어 주세요', '--warn']
+    : left == null ? ['등록됨. 만료일을 넣으면 끝나기 30일 전부터 알려 드립니다', '--brand']
+    : left <= KEY_WARN_DAYS ? [`등록됨, ${left ? `${left}일 뒤` : '오늘'} 만료 (${keyDay(to)})`, '--warn'] : [`등록됨, ${keyDay(to)}까지`, '--brand'];
+  el.textContent = text; el.style.color = `var(${color})`;
+}
+function saveKeys() {
+  const next = [], tab = activeTab();
+  let fresh = '';
+  Object.entries(KEYS).forEach(([k, x]) => {
+    const {key, from, to} = keyForm(k), old = localStorage.getItem(x.ls) || '';
+    if (key !== old) { fresh += ` ${k}`; delete keyEnded[k]; if (k === 'ecos') { ecoAt = 0; ecoErr = ''; } }
+    if (key) localStorage.setItem(x.ls, key); else localStorage.removeItem(x.ls);
+    // 키가 없는 기기에서 저장해도 다른 기기의 날짜는 지우지 않는다
+    if (!key) { if (keyDate(k).to || keyDate(k).from) next.push(keyDate(k)); }
+    else if (from || to) next.push({k, to, from});
+    showKey(k);
+  });
+  if (JSON.stringify(next) !== JSON.stringify(keyDates)) { keyDates = next; lsSetJSON('ns_key_dates', keyDates); syncSoon('key_dates'); }
+  showKeyBar();
+  todaySoon();
+  if (flowOn()) loadEco().then(flowSoon);
+  if (tab === 'realestate' && fresh.includes('re')) switchTab(tab);
+}
+function openKeySettings(k) {
+  openWorkerModal();
+  const el = document.getElementById(KEYS[k].el);
+  el.closest('section').scrollIntoView({block: 'start'});
+  el.focus({preventScroll: true});
+}
+// 만료된 키를 쓰는 화면 맨 위에 까닭을 밝힌다
+function showKeyBar() {
+  const tab = activeTab(), k = tab === 'realestate' ? 're' : tab === 'law' ? 'law' : tab === 'insight' && currentInsightTab === 'flow' ? 'ecos' : '', bar = document.getElementById('key-bar');
+  bar.hidden = !k || !keyWhy(k);
+  if (bar.hidden) return;
+  const x = KEYS[k];
+  bar.innerHTML = `<p><b>${keyLeft(k) < 0 ? `${x.name} 인증키가 ${keyDay(keyDate(k).to)}에 만료되었습니다.` : `${x.name} 인증키의 사용 기간이 끝났습니다.`}</b> 새 키를 넣기 전까지 ${x.use} 자료가 나오지 않거나 예전 내용일 수 있습니다.</p>
+    <div><a class="link" href="${x.url}" target="_blank" rel="noopener">발급 페이지</a><button class="btn" onclick="openKeySettings('${k}')">키 바꾸기</button></div>`;
+}
+const keyChecks = () => Object.keys(KEYS).map(k => ({k, left: keyEnded[k] ? Math.min(-1, keyLeft(k) ?? -1) : keyLeft(k)})).filter(x => x.left != null && x.left <= KEY_WARN_DAYS).sort((a, b) => a.left - b.left)
+  .map(({k, left}) => ({t: `${KEYS[k].name} 인증키 ${left < 0 ? '만료' : left ? `${left}일 뒤 만료` : '오늘 만료'}`, m: `${keyDate(k).to ? `${keyDay(keyDate(k).to)}까지, ` : ''}${KEYS[k].use} 조회에 씁니다`, go: `openKeySettings('${k}')`}));
+
 const SYNC_STORES = {
+  key_dates:     {label:'인증키 기간',   ls:'ns_key_dates',     id: x => x.k,                                get: () => keyDates,       set: v => { keyDates = v; },       render: () => { showKeyBar(); todaySoon(); }},
   watched_apts:  {label:'관심 아파트',   ls:'ns_watched_apts',  id: w => `${w.guCode}|${w.dong}|${w.name}`, get: () => watchedApts,    set: v => { watchedApts = v; },    render: () => renderWatchList()},
   law_favorites: {label:'법령 즐겨찾기', ls:'ns_law_favorites', id: f => String(f.lawId || f.name),         get: () => lawFavorites,   set: v => { lawFavorites = v; },   render: () => renderLawFavList()},
   labor_saved:   {label:'저장한 노동 자료', ls:'ns_labor_saved', id: x => laborKey(x),                      get: () => laborSaved,     set: v => { laborSaved = v; },     render: () => renderLaborSaved()},
@@ -3841,20 +3941,7 @@ function openWorkerModal() {
   const wS = document.getElementById('worker-status');
   wS.textContent = savedW ? 'Worker 연결됨' : '폴백 모드 사용 중';
   wS.style.color = savedW ? 'var(--brand)' : 'var(--fg-3)';
-  // 공공데이터포털 API 키 필드 복원
-  const savedReKey = localStorage.getItem('ns_re_key') || '';
-  document.getElementById('cfg-re-key').value = savedReKey;
-  const reKS = document.getElementById('re-key-status');
-  reKS.textContent = savedReKey ? '등록됨' : '미등록 — 부동산 실거래가 조회 불가';
-  reKS.style.color = savedReKey ? 'var(--brand)' : 'var(--fg-3)';
-  // 법제처 OC 필드 복원
-  const savedLawOc = localStorage.getItem('ns_law_oc') || '';
-  document.getElementById('cfg-law-oc').value = savedLawOc;
-  const lawOcS = document.getElementById('law-oc-status');
-  lawOcS.textContent = savedLawOc ? '등록됨' : '미등록 — 법령정보 조회 불가';
-  lawOcS.style.color = savedLawOc ? 'var(--brand)' : 'var(--fg-3)';
-  document.getElementById('cfg-ecos-key').value = ecosKey();
-  showEcosStatus();
+  Object.keys(KEYS).forEach(fillKey);
   showModal('worker-modal-overlay');
 }
 function closeWorkerModal() {
@@ -3876,13 +3963,9 @@ function saveAllSettings() {
   const owner     = document.getElementById('cfg-gh-owner').value.trim();
   const repo      = document.getElementById('cfg-gh-repo').value.trim();
   const workerVal = document.getElementById('worker-url-input').value.trim().replace(/\/$/, '');
-  const reKeyVal  = document.getElementById('cfg-re-key').value.trim();
-  const lawOcVal  = document.getElementById('cfg-law-oc').value.trim();
   const sbS = document.getElementById('sb-status');
   const wS  = document.getElementById('worker-status');
   const ghS = document.getElementById('gh-status');
-  const reKS = document.getElementById('re-key-status');
-  const lawOcS = document.getElementById('law-oc-status');
 
   // 유효성
   if (sbUrl && !sbUrl.startsWith('https://')) {
@@ -3895,6 +3978,9 @@ function saveAllSettings() {
   if (workerVal && !workerVal.startsWith('https://')) {
     wS.textContent = 'https:// 로 시작해야 해요'; wS.style.color='var(--danger)'; return;
   }
+
+  const wrong = Object.keys(KEYS).find(k => { const {key, from, to} = keyForm(k); return key && from && to && to < from; });
+  if (wrong) { showKey(wrong); return document.getElementById(`key-to-${wrong}`).focus(); }
 
   // Supabase 저장
   if (sbUrl && sbKey) {
@@ -3922,29 +4008,7 @@ function saveAllSettings() {
     wS.textContent = '폴백 모드'; wS.style.color = 'var(--fg-3)';
   }
 
-  // 공공데이터포털 API 키 저장
-  if (reKeyVal) {
-    localStorage.setItem('ns_re_key', reKeyVal);
-    reKS.textContent = '등록됨'; reKS.style.color = 'var(--brand)';
-  } else {
-    localStorage.removeItem('ns_re_key');
-    reKS.textContent = '미등록 — 부동산 실거래가 조회 불가'; reKS.style.color = 'var(--fg-3)';
-  }
-
-  // 법제처 API 인증키 저장
-  if (lawOcVal) {
-    localStorage.setItem('ns_law_oc', lawOcVal);
-    lawOcS.textContent = '등록됨'; lawOcS.style.color = 'var(--brand)';
-  } else {
-    localStorage.removeItem('ns_law_oc');
-    lawOcS.textContent = '미등록 — 법령정보 조회 불가'; lawOcS.style.color = 'var(--fg-3)';
-  }
-
-  const ecosVal = document.getElementById('cfg-ecos-key').value.trim();
-  if (ecosVal !== ecosKey()) { ecoAt = 0; ecoErr = ''; }
-  if (ecosVal) localStorage.setItem(ECOS_KEY, ecosVal); else localStorage.removeItem(ECOS_KEY);
-  showEcosStatus();
-  if (flowOn()) loadEco().then(flowSoon);
+  saveKeys();
 
   updateWorkerBtn(!!(sbUrl || workerVal));
 
@@ -3982,9 +4046,7 @@ function clearSettings() {
   localStorage.removeItem('ns_sb_url');
   localStorage.removeItem('ns_sb_key');
   localStorage.removeItem('ns_worker_url');
-  localStorage.removeItem('ns_re_key');
-  localStorage.removeItem('ns_law_oc');
-  localStorage.removeItem(ECOS_KEY);
+  Object.values(KEYS).forEach(x => localStorage.removeItem(x.ls));
   const cfg = lsGetJSON(LS_KEY, {});
   delete cfg.invest; delete cfg.blog;
   lsSetJSON(LS_KEY, cfg);
@@ -3992,6 +4054,8 @@ function clearSettings() {
     document.getElementById(id).textContent = '초기화됨';
     document.getElementById(id).style.color = 'var(--fg-3)';
   });
+  Object.keys(KEYS).forEach(k => { document.getElementById(`key-from-${k}`).value = document.getElementById(`key-to-${k}`).value = ''; });
+  showKeyBar();
   updateWorkerBtn(false);
 }
 
@@ -4279,6 +4343,21 @@ function parseRentItems(items) {
   .sort((a,b) => b.dealDate.localeCompare(a.dealDate));
 }
 
+// 실거래가 응답을 읽고, 인증키 문제면 무엇이 문제인지 밝힌다
+async function reJson(url) {
+  const res = await fetch(url), text = await res.text(), why = msg => { throw new Error(keyWhy('re') || msg); };
+  if (/DEADLINE_HAS_EXPIRED/.test(text)) { keyEnded.re = true; showKeyBar(); todaySoon(); why(); }
+  if (/KEY_IS_NOT_REGISTERED/.test(text)) why('공공데이터포털에 등록되지 않은 서비스 키입니다');
+  if (/LIMITED_NUMBER_OF_SERVICE/.test(text)) why('공공데이터포털의 하루 조회 한도를 넘었습니다');
+  if (!res.ok) why(`HTTP ${res.status}${/^40[13]$/.test(res.status) ? ', 서비스 키 확인 필요' : ''}`);
+  let json;
+  try { json = JSON.parse(text); } catch(e) { why('공공데이터포털이 자료 대신 다른 내용을 보냈습니다'); }
+  const {resultCode: rc, resultMsg} = json?.response?.header || {};
+  if (rc !== '000' && rc !== '00') why(resultMsg || `오류코드 ${rc}`);
+  if (keyEnded.re) { delete keyEnded.re; showKeyBar(); }
+  return json;
+}
+
 async function fetchRentTrades(guCode, ym, workerUrl) {
   const cacheKey = `re_rent_${guCode}_${ym}`;
   const cached = getTTLCache(cacheKey, RE_CACHE_TTL_MS);
@@ -4286,15 +4365,7 @@ async function fetchRentTrades(guCode, ym, workerUrl) {
   const rawUrl = `${RE_RENT_API_BASE}/getRTMSDataSvcAptRent?serviceKey=${reApiKey()}&pageNo=1&numOfRows=1000&LAWD_CD=${guCode}&DEAL_YMD=${ym}&_type=json`;
   const url = workerUrl ? `${workerUrl}?url=${encodeURIComponent(rawUrl)}` : rawUrl;
   try {
-    const res  = await fetch(url);
-    if (!res.ok) return {items: [], error: `HTTP ${res.status}`, rawCount: 0};
-    const json = await res.json();
-    const rc   = json?.response?.header?.resultCode;
-    if (rc !== '000' && rc !== '00') {
-      const msg = json?.response?.header?.resultMsg || `오류코드 ${rc}`;
-      console.warn(`[전월세 API] ${guCode} ${ym} 오류:`, msg);
-      return {items: [], error: msg, rawCount: 0};
-    }
+    const json = await reJson(url);
     const rawItems = json?.response?.body?.items?.item;
     if (!rawItems) return {items: [], error: null, rawCount: 0};
     const items  = Array.isArray(rawItems) ? rawItems : [rawItems];
@@ -4384,7 +4455,7 @@ async function loadTodayGuTrades(code) {
   })));
   const trades = liveTrades(results.flat());
   if (!trades.length && failed) {
-    list.innerHTML = stateBox(`실거래가를 불러오지 못했습니다 (${escapeHtml(failed)})`, '설정의 서비스 키와 Worker를 확인해 주세요.', 'sm err');
+    list.innerHTML = stateBox(`실거래가를 불러오지 못했습니다 (${escapeHtml(failed)})`, keyWhy('re') ? '새 키를 발급받아 설정에 넣어 주세요.' : '설정의 서비스 키와 Worker를 확인해 주세요.', 'sm err');
     return;
   }
   todayTradesCache[code] = {ts: Date.now(), trades};
@@ -4435,11 +4506,7 @@ function fetchTradeMonth(guCode, ym, fresh = false, store = true) {
 async function requestTradeMonth(guCode, ym) {
   const workerUrl = getWorkerUrl();
   const rawUrl = `${RE_API_BASE}/getRTMSDataSvcAptTrade?serviceKey=${reApiKey()}&pageNo=1&numOfRows=1000&LAWD_CD=${guCode}&DEAL_YMD=${ym}&_type=json`;
-  const res = await fetch(workerUrl ? `${workerUrl}?url=${encodeURIComponent(rawUrl)}` : rawUrl);
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const json = await res.json();
-  const rc   = json?.response?.header?.resultCode;
-  if (rc !== '000' && rc !== '00') throw new Error(json?.response?.header?.resultMsg || `오류코드 ${rc}`);
+  const json = await reJson(workerUrl ? `${workerUrl}?url=${encodeURIComponent(rawUrl)}` : rawUrl);
   const items = json?.response?.body?.items?.item;
   if (!items) return [];
   return parseTradeItems(Array.isArray(items) ? items : [items]);
@@ -4808,6 +4875,9 @@ function fmtLawDate(d) {
 }
 
 async function lawApi(path, params) {
+  try { return await lawJson(path, params); } catch(e) { throw keyWhy('law') ? new Error(keyWhy('law')) : e; }
+}
+async function lawJson(path, params) {
   const rawUrl = `${LAW_API_BASE}/${path}.do?OC=${encodeURIComponent(lawOC())}&type=JSON&${new URLSearchParams(params)}`;
   const res = await fetch(`${getWorkerUrl()}?url=${encodeURIComponent(rawUrl)}`);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -6508,7 +6578,7 @@ async function buildAptPost() {
   await postUntil(() => !guMap.busy);
   const m = guMap, known = GU_DATA.filter(g => m.data[g.code]), missing = GU_DATA.length - known.length;
   const ranked = known.filter(g => m.data[g.code].n >= GU_MIN_TRADES).map(g => ({name: g.name, code: g.code, ...m.data[g.code]})).sort((a, b) => b.p - a.p);
-  if (!ranked.length) throw new Error('자치구별 실거래를 불러오지 못했습니다');
+  if (!ranked.length) throw new Error(keyWhy('re') || '자치구별 실거래를 불러오지 못했습니다');
   const label = ym => `${+ym.slice(0, 4)}년 ${+ym.slice(4)}월`, months = [...m.months].sort(), when = months.length > 1 ? `${label(months[0])}~${months[0].slice(0, 4) === months[1].slice(0, 4) ? '' : `${months[1].slice(0, 4)}년 `}${+months[1].slice(4)}월` : label(months[0]);
   const total = known.reduce((t, g) => t + m.data[g.code].n, 0), busy = [...ranked].sort((a, b) => b.n - a.n);
   const cuts = [1, 2, 3, 4].map(i => ranked[Math.max(0, ranked.length - 1 - Math.ceil(ranked.length * i / 5))].p), level = v => 1 + cuts.filter(k => v >= k).length;
@@ -7789,14 +7859,9 @@ const ECO = [
     say:v => { const d = i => Math.sign(v.at(-i) - v.at(-i - 1)), up = d(1); let n = 0; while (n < v.length - 1 && d(n + 1) === up) n++; return !up ? '전달과 같습니다' : n > 1 ? `${n}개월째 ${up > 0 ? '오르고' : '내리고'} 있습니다` : `전달보다 ${up > 0 ? '올랐습니다' : '내렸습니다'}`; }},
   {name:'주택 매매가격',  path:'901Y062', item:'P63A',       is:/주택매매/,       dp:1, suf:'%', yoy:true, help:'전국 KB 지수, 1년 전과 비교', say:v => ecoStreak(v, '올랐습니다', '내렸습니다')},
 ];
-const ECOS_KEY = 'ns_ecos_key', ECO_DATA_KEY = 'ns_eco', ECO_TTL = 6 * 60 * 60000;
+const ECO_DATA_KEY = 'ns_eco', ECO_TTL = 6 * 60 * 60000;
 let {at: ecoAt = 0, rows: ecoRows = {}} = lsGetJSON(ECO_DATA_KEY, {}), ecoErr = '', ecoBusy = false;   // rows: {이름: [[YYYYMM, 값]]}
-const ecosKey = () => localStorage.getItem(ECOS_KEY) || '';
-function showEcosStatus() {
-  const el = document.getElementById('ecos-key-status'), on = !!ecosKey();
-  el.textContent = !on ? '미등록 — 실물 경제 지표 조회 불가' : ecoErr || '등록됨';
-  el.style.color = !on ? 'var(--fg-3)' : ecoErr ? 'var(--danger)' : 'var(--brand)';
-}
+const ecosKey = () => localStorage.getItem(KEYS.ecos.ls) || '';
 const ecoVsYear = (v, unit) => { const d = +(v.at(-1) - v.at(-13)).toFixed(1); return isNaN(d) ? '' : !d ? '1년 전과 같습니다' : `1년 전보다 ${Math.abs(d).toFixed(1)}${unit} ${d > 0 ? '높습니다' : '낮습니다'}`; };
 function ecoStreak(v, up = '늘었습니다', down = '줄었습니다') {
   const sign = Math.sign(+v.at(-1).toFixed(1));
@@ -7829,7 +7894,7 @@ async function loadEco() {
   let got = 0;
   const one = async x => {
     try { const rows = await ecosRows(x); if (rows.length > 12) { ecoRows[x.name] = rows; got++; } }
-    catch(e) { console.warn('[실물 경제]', e.message); if (!e.one) ecoErr = /^[가-힣W]/.test(e.message) ? e.message : '한국은행 자료를 받지 못했습니다. 잠시 뒤 다시 시도해 주세요.'; }
+    catch(e) { console.warn('[실물 경제]', e.message); if (!e.one) ecoErr = keyWhy('ecos') || (/^[가-힣W]/.test(e.message) ? e.message : '한국은행 자료를 받지 못했습니다. 잠시 뒤 다시 시도해 주세요.'); }
   };
   // 키가 틀리면 첫 요청에서 멈춘다
   await one(ECO[0]);
@@ -8880,7 +8945,7 @@ function topNews(limit) {
 }
 
 function todayChecks() {
-  const since = Date.now() - TODAY_NEW_DAYS * 86400000, out = [];
+  const since = Date.now() - TODAY_NEW_DAYS * 86400000, out = keyChecks();
   watchedApts.forEach((w, i) => { if (w.newAt > since) out.push({t: `${w.name} 새 거래 ${fmtPrice(w.lastAmount)}`, m: `${w.guName} ${w.dong}, ${fmtYmd(w.lastDealDate)} 계약`, go: `switchTab('realestate');openWatchedAptDetail(${i})`}); });
   lawFavorites.forEach((f, i) => { if (f.amendedAt && !f.seen) out.push({t: `${f.name} 개정`, m: `${fmtLawDate(f.effDate)} 시행${f.kind ? `, ${f.kind}` : ''}`, go: `switchTab('law');openLawFavorite(${i})`}); });
   laborSeen.forEach(x => {
@@ -9321,7 +9386,7 @@ async function loadAptList(code, guName, year, month) {
   } catch(e) {
     console.error('[loadAptList]', e);
     if (req !== reListReq) return;
-    panel.innerHTML = stateBox(`거래를 불러오지 못했습니다 (${escapeHtml(e.message)})`, '잠시 뒤 다시 시도해 주세요.', 'err');
+    panel.innerHTML = stateBox(`거래를 불러오지 못했습니다 (${escapeHtml(e.message)})`, keyWhy('re') ? '새 키를 발급받아 설정에 넣어 주세요.' : '잠시 뒤 다시 시도해 주세요.', 'err');
   }
 }
 
@@ -9461,7 +9526,7 @@ async function loadPriceTrend(aptName, guCode, period) {
   if (!chartArea || !tableWrap) return;
 
   if (failed === ymList.length) {
-    chartArea.innerHTML = stateBox('실거래가를 불러오지 못했습니다', '잠시 뒤 기간을 다시 눌러 주세요.', 'sm err');
+    chartArea.innerHTML = stateBox('실거래가를 불러오지 못했습니다', keyWhy('re') || '잠시 뒤 기간을 다시 눌러 주세요.', 'sm err');
     tableWrap.innerHTML = '';
     return;
   }
