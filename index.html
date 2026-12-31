@@ -380,7 +380,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .hold-do .levels{max-width:420px;margin:2px 0 12px;font-variant-numeric:tabular-nums;} .hold-do .levels li{display:grid!important;grid-template-columns:minmax(0,1fr) auto 88px;gap:12px;margin:0;padding:5px 10px!important;color:var(--fg-2);} .levels li>:last-child{text-align:right;font-size:13px;} .levels b{font-weight:600;} .levels .me{background:var(--brand-soft);border-radius:6px;} .levels .me>*{color:var(--fg);font-weight:700;}
 .hold-past dd>p{margin:0;} .hold-past small{display:block;font-size:13px;color:var(--fg-3);line-height:1.6;} .hold-past em{font-style:normal;font-weight:600;color:var(--fg-2);} .hold-past h5{margin:12px 0 2px;font-size:13px;color:var(--fg-3);font-weight:600;} .hold-do .hold-past ul{list-style:none;margin:0;padding:0;} .hold-do .hold-past li{display:grid!important;grid-template-columns:auto minmax(0,1fr);gap:0 10px;padding:4px 0!important;} .hold-past li .d{min-width:74px;} .hold-past li .d{color:var(--fg-3);} .hold-past summary{cursor:pointer;font-size:13px;color:var(--fg-2);padding:6px 0;}
 .hold-review{margin:26px 0 0;} .hold-review h3{font-size:14px;margin:0 0 6px;} .hold-review .tbl{width:100%;max-width:640px;} .hold-review .tbl b{font-weight:600;} .hold-review .tbl small{display:block;color:var(--fg-3);} .hold-review .note{margin-top:8px;}
-.swap{margin:0 0 24px;padding:14px 16px 4px;border:1px solid var(--line-2);border-radius:10px;} .case-body .swap>h4{font-size:15px;} .swap p{margin:0 0 6px;font-size:14px;line-height:1.65;} .swap .note{font-size:13px;} .swap-t{border-top:1px solid var(--line);padding:12px 0 8px;margin-top:10px;} .swap-t h5{margin:0 0 2px;font-size:15px;font-weight:650;} .swap-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 28px;margin:8px 0 4px;} .swap-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;} .swap-h b{font-size:15px;} .swap-h small{font-size:12px;color:var(--fg-3);} .swap .hold-news .k{margin-right:4px;} .swap .hold-how{margin-top:8px;font-size:13px;}
+.swap{margin:0 0 24px;padding:14px 16px 4px;border:1px solid var(--line-2);border-radius:10px;} .case-body .swap>h4{font-size:15px;} .swap p{margin:0 0 6px;font-size:14px;line-height:1.65;} .swap .note{font-size:13px;} .swap-t{border-top:1px solid var(--line);padding:12px 0 8px;margin-top:10px;} .swap-t h5{margin:0 0 2px;font-size:15px;font-weight:650;} .swap-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 28px;margin:8px 0 4px;} .swap-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;} .swap-h b{font-size:15px;} .swap-h small{font-size:12px;color:var(--fg-3);} .swap .hold-news .k{margin-right:4px;} .swap .hold-how{margin-top:8px;font-size:13px;} .swap-btn{margin:8px 0 12px;} .swap-other{border-top:1px solid var(--line-2);padding-top:12px;} .case-body .swap-other>h4{font-size:15px;margin-top:0;}
 .hold-key{margin-top:4px;font-size:12px;} .hold-key i{display:inline-block;width:14px;height:2px;margin-right:5px;vertical-align:middle;} .hold-theme{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--fg-3);} .hold-theme .field{margin:0;max-width:190px;} .hold-body-end{margin-top:18px;} .hold-how{margin-top:20px;border-top:1px solid var(--line-2);font-size:14px;line-height:1.7;color:var(--fg-2);max-width:860px;} .hold-how summary{cursor:pointer;font-weight:600;padding:12px 0;} .hold-how p{margin:0 0 10px;} .hold-how ul{margin:0 0 10px;padding:0;list-style:none;} .hold-how li{padding:3px 0;} .hold-how b{color:var(--fg);margin-right:6px;}
 @media (min-width:1081px){
   .hold-list{position:sticky;top:calc(var(--head-h) + var(--jump-h));max-height:calc(100vh - var(--head-h) - var(--jump-h) - 16px);overflow-y:auto;padding-right:10px;}
@@ -10906,7 +10906,7 @@ async function loadHold(force = false) {
   if (!getWorkerUrl() || !portfolio.length || holdBusy) return renderHold();
   if (!force && Date.now() - holdAt < 30 * 60000 && portfolio.every(p => holdData[p.code])) return renderHold();
   holdBusy = true; holdOld = false;
-  if (force) { holdData = {}; swap = null; chartYearCache.clear(); Object.keys(holdMemo).forEach(k => delete holdMemo[k]); }
+  if (force) { holdData = {}; swaps = {}; chartYearCache.clear(); Object.keys(holdMemo).forEach(k => delete holdMemo[k]); }
   renderHold();
   try {
     if (portfolio.some(p => p.currentPriceKrw == null)) await fetchPortfolioPrices();
@@ -11106,8 +11106,11 @@ const SWAP_ETF = {'자동차': '091180.KS', '인터넷·콘텐츠': 'XLC'};
 const SWAP_NOT = new Set(['011200', '003490']);   // 해운·항공은 소비 ETF로 견줄 수 없다
 const SWAP_NAME = {SMH: '미국 반도체 ETF', IGV: '미국 소프트웨어 ETF', XLC: '미국 인터넷·미디어 ETF', NLR: '미국 원자력 ETF', XBI: '미국 바이오 ETF', XLF: '미국 금융 ETF', XLP: '미국 필수소비재 ETF', '305720.KS': 'KODEX 2차전지산업', '449450.KS': 'PLUS K방산', '091180.KS': 'KODEX 자동차'};
 const SWAP_VOL = {safe: 35, mid: 45, bold: 60};
-const SWAP_TEST = {safe: [1.1, 14, 73, .2], mid: [1.3, 15, 68, 2.1], bold: [1.9, 16, 68, 4.2]};   // [3개월 뒤 지수 대비 중간값 %p, 석 달 안에 20% 넘게 떨어진 비율, 매도 상태 종목보다 나았던 달의 비율, 평균 %p]
-let swap = null;
+// 시장별 과거 시험: 성향마다 [3개월 뒤 지수 대비 중간값 %p, 석 달 안에 20% 넘게 떨어진 비율, 매도 상태 종목보다 나았던 달의 비율, 평균 %p], fall은 매도 상태 종목의 [중간값, 비율, 평균]
+const SWAP_TEST = {kr: {safe: [.7, 13, 63, 2.3], mid: [1.8, 18, 60, 5], bold: [4.1, 20, 70, 8.1], fall: [-.7, 25, 1.7], n: 71}, us: {safe: [.2, 13, 68, -.7], mid: [-.2, 12, 61, .3], bold: [.2, 12, 68, 1.7], fall: [-2.2, 29, .4], n: 87}};
+const SWAP_MK = {kr: '국내', us: '해외'}, marketOf = c => isKrStock(c) ? 'kr' : 'us', isKrSym = s => /\.K[SQ]$/.test(s);
+let swaps = {}, swapMore = false;   // swaps: 파는 종목과 같은 시장에서 먼저 찾고, 다른 시장은 눌렀을 때 찾는다
+const midOf = a => { const m = [...a].sort((x, y) => x - y); return m.length ? (m[(m.length - 1) >> 1] + m[m.length >> 1]) / 2 : null; };
 const swapSyms = () => swapSyms.map ||= new Map(Object.values(MARKET_MAP).flatMap(m => Object.values(m.sectors).flat()).map(([s]) => [s.replace(/\.K[SQ]$/, ''), s]));
 const swapFull = list => [...new Set(list.filter(o => o.theme && o.themeW >= o.themeCap * .9).map(o => o.theme))];
 const swapKey = list => [holdStyle, ...portfolio.map(p => p.code).sort(), '|', ...swapFull(list).sort()].join();
@@ -11115,28 +11118,39 @@ async function holdBarsX(sym) {
   const kr = /\.K[SQ]$/.test(sym), [b, base] = await Promise.all([holdOnce(sym), holdOnce(kr ? '^KS11' : '^GSPC')]);
   return {sym, cur: b.cur, x: holdPrice(b, alignTo(b.t, base))};
 }
-async function loadSwap(list) {
-  const key = swapKey(list);
-  if (swap?.key === key && (swap.busy || Date.now() - swap.at < 30 * 60000)) return;
-  const me = swap = {key, busy: true, at: Date.now(), step: '오르는 테마를 찾는 중', groups: [], full: swapFull(list), noFund: 0, failed: 0}, held = new Set(portfolio.map(p => p.code)), by = {}, style = holdStyle;
-  const live = () => swap === me, say = t => { me.step = t; if (live()) renderHold(); };
+async function loadSwap(list, mk) {
+  const key = swapKey(list), old = swaps[mk];
+  if (old?.key === key && (old.busy || Date.now() - old.at < 30 * 60000)) return;
+  if (Object.entries(swaps).some(([k, w]) => k !== mk && w.busy)) return;   // 두 시장을 한꺼번에 부르지 않는다. 끝나면 다시 그리면서 이어진다
+  const me = swaps[mk] = {key, busy: true, at: Date.now(), step: '오르는 테마를 찾는 중', groups: [], full: swapFull(list), weak: [], noFund: 0, failed: 0}, held = new Set(portfolio.map(p => p.code)), by = {}, style = holdStyle;
+  const live = () => swaps[mk] === me, say = t => { me.step = t; if (live()) renderHold(); };
   try {
     for (const [k, [, , etf, names]] of Object.entries(HOLD_THEMES)) {
-      const sym = SWAP_ETF[k] || etf, list = Object.keys(names).filter(c => swapSyms().has(c) && !held.has(c) && !SWAP_NOT.has(c)).map(c => ({code: c, name: names[c], theme: k, sym: swapSyms().get(c)}));
-      if (!SWAP_NAME[sym] || !list.length || me.full.includes(k)) continue;
-      (by[sym] ||= {sym, list: []}).list.push(...list);
+      const sym = SWAP_ETF[k] || etf, all = Object.keys(names).filter(c => swapSyms().has(c) && !SWAP_NOT.has(c) && marketOf(c) === mk).map(c => ({code: c, name: names[c], theme: k, sym: swapSyms().get(c)}));
+      if (!SWAP_NAME[sym] || !all.length || mk === 'us' && isKrSym(sym)) continue;
+      const g = by[sym] ||= {sym, all: [], list: []};
+      g.all.push(...all);
+      if (!me.full.includes(k)) g.list.push(...all.filter(c => !held.has(c.code)));
     }
-    const all = Object.values(by);
+    const all = Object.values(by).filter(g => g.list.length), top = [];
     say(me.step);
     await eachLimit(all, 3, async g => { if (live()) try { Object.assign(g, await holdBarsX(g.sym)); } catch(e) { me.failed++; } });
-    const top = all.filter(g => g.x?.s200 && holdTrend(g.x) > 0 && g.x.rel3 > 0).sort((a, b) => b.x.rel3 - a.x.rel3).slice(0, 3), jobs = top.flatMap(g => g.list);
     me.noPrice = all.length > 0 && !all.some(g => g.x);
     let done = 0;
-    await eachLimit(jobs, 3, async c => {
-      if (!live()) return;
-      try { c.d = await holdBarsX(c.sym); } catch(e) { me.failed++; }
-      say(`종목 ${jobs.length}개 가운데 ${++done}개 확인`);
-    });
+    for (const g of all.filter(g => g.x?.s200 && holdTrend(g.x) > 0 && g.x.rel3 > 0).sort((a, b) => b.x.rel3 - a.x.rel3)) {
+      if (top.length === 3 || !live()) break;
+      await eachLimit(mk === 'kr' ? g.all : g.list, 3, async c => {
+        if (!live()) return;
+        try { c.d = await holdBarsX(c.sym); } catch(e) { me.failed++; }
+        say(`${SWAP_MK[mk]} 종목 ${++done}개 확인`);
+      });
+      if (mk === 'kr') {   // 국내는 그 테마의 국내 종목들도 코스피를 앞서야 한다
+        const on = g.all.filter(c => c.d?.x.s200);
+        g.mid = midOf(on.map(c => c.d.x.rel3)); g.n = on.length;
+        if (on.length < 3 || !(g.mid > 0) || !(midOf(on.map(c => holdTrend(c.d.x))) > 0)) { me.weak.push(SWAP_NAME[g.sym]); continue; }
+      }
+      top.push(g);
+    }
     const score = c => holdSum({trend: holdTrend(c.d.x), power: holdPower(c.d.x, null)}).total;
     await eachLimit(top, 2, async g => {
       const pass = g.list.filter(({d}) => d?.x.s200 && holdTrend(d.x) >= .6 && holdPower(d.x, null) > 0 && !holdHot(d.x) && d.x.vol <= SWAP_VOL[style]).sort((a, b) => score(b) - score(a) || a.d.x.vol - b.d.x.vol);
@@ -11161,27 +11175,33 @@ async function loadSwap(list) {
   finally { me.busy = false; me.at = Date.now(); if (live()) renderHold(); }
 }
 // 판 돈, 비중 상한, 한 번 틀려도 전체의 1%만 잃는 양 가운데 가장 작은 쪽
-function swapBuy(o, c) {
-  const x = c.d.x, cash = (o.act.n || 0) * o.p.currentPriceKrw, one = x.p * (c.d.cur === 'KRW' ? 1 : swap.fx), cap = holdCap(x, holdStyle, 100 / x.vol / o.risk);
+function swapBuy(o, c, w) {
+  const x = c.d.x, cash = (o.act.n || 0) * o.p.currentPriceKrw, one = x.p * (c.d.cur === 'KRW' ? 1 : w.fx), cap = holdCap(x, holdStyle, 100 / x.vol / o.risk);
   const n = Math.floor(Math.min(cash, cap / 100 * o.total, x.p > x.stop ? o.total * .01 / (1 - x.stop / x.p) : cash) / one), won = v => `약 ${Math.round(v).toLocaleString('ko-KR')}원`;
   const stop = x.stop < x.p ? ` ${fmtHold(x.stop, c.d.cur)} 아래로 내려가면 잘못 본 것으로 치고 멈춥니다.` : '';
   return n < 1 ? `<b>지금은 살 수 있는 수량이 없습니다</b> 1주가 ${won(one)}이라 판 돈이나 손실 한도를 넘습니다.` : `<b>${n.toLocaleString()}주까지 (${won(n * one)})</b> ${n >= 3 ? '세 번에 나눠 삽니다.' : ''}${stop}`;
 }
-function swapBox(o, list) {
-  const w = swap, pp = v => `${v > 0 ? '+' : ''}${v.toFixed(1)}%p`, idx = sym => /\.K[SQ]$/.test(sym) ? '코스피' : 'S&P 500', more = list.filter(y => y.v === 'add').map(y => escapeHtml(y.name)), [gain, drop, won, avg] = SWAP_TEST[holdStyle];
-  const head = '<section class="swap"><h4>교체 후보</h4>';
-  if (!w || w.busy) return `${head}<p class="note" role="status">${w?.step || '오르는 테마를 찾는 중'}…</p></section>`;
-  if (w.err || w.noPrice) return `${head}<p class="note">시세를 받지 못해 후보를 찾지 못했습니다. 잠시 뒤 새로고침을 눌러 주세요.</p></section>`;
-  const one = c => `<div class="swap-one"><p class="swap-h"><b>${escapeHtml(c.name)}</b><small>${c.code}, ${isKrStock(c.code) ? '국내' : '미국'}</small><span class="hold-sum">종합 +${c.sum.total}점</span></p>
+function swapPart(o, list, mk, main) {
+  const w = swaps[mk], here = SWAP_MK[mk], pp = v => `${v > 0 ? '+' : ''}${v.toFixed(1)}%p`, idx = sym => isKrSym(sym) ? '코스피' : 'S&P 500', more = list.filter(y => y.v === 'add').map(y => escapeHtml(y.name)), T = SWAP_TEST[mk], [gain, drop, won, avg] = T[holdStyle], [fMid, fDrop, fAvg] = T.fall;
+  if (!w || w.busy || w.key !== swapKey(list)) return `<p class="note" role="status">${w?.busy ? w.step : `${here}에서 오르는 테마를 찾는 중`}…</p>`;
+  if (w.err || w.noPrice) return '<p class="note">시세를 받지 못해 후보를 찾지 못했습니다. 잠시 뒤 새로고침을 눌러 주세요.</p>';
+  const one = c => `<div class="swap-one"><p class="swap-h"><b>${escapeHtml(c.name)}</b><small>${c.code}, ${here}</small><span class="hold-sum">종합 +${c.sum.total}점</span></p>
       <p class="case-tags"><span>${idx(c.sym)}보다 3개월 ${pp(c.d.x.rel3)}</span><span>연 변동성 ${c.d.x.vol.toFixed(0)}%</span><span>1년 고점에서 ${c.d.x.off.toFixed(0)}%</span></p>
-      <p>${c.fund.earn.t}</p><p>${swapBuy(o, c)}</p>${c.lens.news == null ? '<p class="note">최근 기사가 적어 소식은 확인하지 못했습니다.</p>' : ''}</div>`;
-  return `${head}<p>${w.groups.length ? '팔고 나서 꼭 바로 살 필요는 없습니다. 바꾼다면 지금 지수보다 앞서 오르는 테마에서 추세와 실적이 함께 좋은 종목부터 보세요.' : `지금은 ${w.full.length ? '여유가 있는 테마 가운데 ' : ''}지수보다 앞서 오르는 곳을 찾지 못했습니다. 판 돈을 현금으로 두고 기다리는 것도 선택입니다.`}</p>
-    ${more.length ? `<p class="note">이미 가진 종목 중 ${more.join(', ')}에 추가매수 검토가 나왔습니다. 새 종목보다 먼저 견주어 보세요.</p>` : ''}
-    ${w.groups.map(g => `<div class="swap-t"><h5>${g.themes.join(', ')}</h5><p class="note">${SWAP_NAME[g.sym]}(${g.sym.replace(/\.K[SQ]$/, '')})가 ${idx(g.sym)}보다 3개월 ${pp(g.x.rel3)} 앞섰습니다. 테마 전체를 사려면 이 ETF를 볼 수 있습니다.</p>
-      ${g.picks.length ? `<div class="swap-two">${g.picks.map(one).join('')}</div>` : '<p>조건을 모두 통과한 종목이 없습니다.</p>'}
+      <p>${c.fund.earn.t}</p><p>${swapBuy(o, c, w)}</p>${c.lens.news == null ? '<p class="note">최근 기사가 적어 소식은 확인하지 못했습니다.</p>' : ''}</div>`;
+  const why = g => `${SWAP_NAME[g.sym]}(${g.sym.replace(/\.K[SQ]$/, '')})가 ${idx(g.sym)}보다 3개월 ${pp(g.x.rel3)} 앞섰${mk === 'kr' ? `고, 국내 ${g.n}종목의 중간값도 코스피보다 ${pp(g.mid)} 앞섰습니다.` : '습니다.'}${isKrSym(g.sym) === (mk === 'kr') ? ' 테마 전체를 사려면 이 ETF를 볼 수 있습니다.' : ''}`;
+  const none = `지금 ${here}에서는 ${w.full.length ? '여유가 있는 테마 가운데 ' : ''}조건에 맞게 오르는 테마를 찾지 못했습니다.`;
+  return `<p>${w.groups.length ? main ? '팔고 나서 꼭 바로 살 필요는 없습니다. 바꾼다면 지금 지수보다 앞서 오르는 테마에서 추세와 실적이 함께 좋은 종목부터 보세요.' : '환전 비용이 들고 세금과 거래 시간이 다릅니다. 한 시장에 몰린 것을 나누려 할 때 견주어 보세요.' : `${none}${main ? ' 판 돈을 현금으로 두고 기다리는 것도 선택입니다.' : ''}`}</p>
+    ${main && more.length ? `<p class="note">이미 가진 종목 중 ${more.join(', ')}에 추가매수 검토가 나왔습니다. 새 종목보다 먼저 견주어 보세요.</p>` : ''}
+    ${w.groups.map(g => `<div class="swap-t"><h5>${g.themes.join(', ')}</h5><p class="note">${why(g)}</p>
+      ${g.picks.length ? `<div class="swap-two">${g.picks.map(one).join('')}</div>` : `<p>조건을 모두 통과한 ${here} 종목이 없습니다.</p>`}
       ${g.good || g.bad ? `<ul class="hold-news">${[['좋은 소식', g.good], ['살필 소식', g.bad]].filter(y => y[1]).map(([k, n]) => `<li><span class="k">${k}</span> ${holdLink(n)}</li>`).join('')}</ul>` : ''}</div>`).join('')}
-    ${w.full.length ? `<p class="note">${w.full.join(', ')} 테마는 이미 상한에 가까워 뺐습니다.</p>` : ''}${w.noFund ? `<p class="note">실적 자료를 받지 못한 ${w.noFund}종목은 뺐습니다.</p>` : ''}${w.failed ? `<p class="note">시세를 받지 못한 ${w.failed}곳은 확인하지 못했습니다.</p>` : ''}
-    <details class="hold-how"><summary>이 후보를 얼마나 믿을 수 있나</summary><p>2018년 이후 국내외 158종목으로 가격 조건만 시험했습니다. 이 방법으로 고른 종목은 3개월 뒤 지수와 견준 수익률의 중간값이 ${pp(gain)}, 내려가는 상태의 종목은 -1.3%p였습니다. 평균은 ${pp(avg)}와 +1.0%p${avg < 1 ? '로 오히려 낮았습니다. 내려가던 종목 가운데 크게 반등한 것이 있기 때문입니다' : '입니다'}. 석 달 안에 20% 넘게 떨어진 비율은 ${drop}%와 27%였습니다.</p><p>달마다 견주면 ${won}%의 달에서 후보 쪽이 나았습니다. <b>나머지 ${100 - won}%의 달에는 바꾸지 않는 편이 나았습니다.</b> 지금까지 살아남은 종목으로만 시험해 실제보다 좋게 나왔을 수 있고, 실적과 소식 조건은 시험하지 못했습니다. 세금, 수수료, 환전 비용도 넣지 않았습니다.</p></details></section>`;
+    ${w.weak.length ? `<p class="note">${withJosa(w.weak.join(', '), '은', '는')} 올랐지만 같은 테마의 국내 종목들이 코스피를 앞서지 못해 뺐습니다.</p>` : ''}${w.full.length ? `<p class="note">${w.full.join(', ')} 테마는 이미 상한에 가까워 뺐습니다.</p>` : ''}${w.noFund ? `<p class="note">실적 자료를 받지 못한 ${w.noFund}종목은 뺐습니다.</p>` : ''}${w.failed ? `<p class="note">시세를 받지 못한 ${w.failed}곳은 확인하지 못했습니다.</p>` : ''}
+    <details class="hold-how"><summary>${here} 후보를 얼마나 믿을 수 있나</summary><p>2018년 이후 ${here} ${T.n}종목으로 가격 조건만 시험했습니다. 이 방법으로 고른 종목은 3개월 뒤 지수와 견준 수익률의 중간값이 ${pp(gain)}, 내려가는 상태의 종목은 ${pp(fMid)}였습니다. 평균은 ${pp(avg)}와 ${pp(fAvg)}${avg < fAvg ? '로 오히려 낮았습니다. 내려가던 종목 가운데 크게 반등한 것이 있기 때문입니다' : '입니다'}. 석 달 안에 20% 넘게 떨어진 비율은 ${drop}%와 ${fDrop}%였습니다.</p><p>달마다 견주면 ${won}%의 달에서 후보 쪽이 나았습니다. <b>나머지 ${100 - won}%의 달에는 바꾸지 않는 편이 나았습니다.</b> 지금까지 살아남은 종목으로만 시험해 실제보다 좋게 나왔을 수 있고, 실적과 소식 조건은 시험하지 못했습니다. 세금, 수수료, 환전 비용도 넣지 않았습니다.</p>${mk === 'kr' ? '<p>양자컴퓨팅, AI·소프트웨어, 가상자산은 후보로 둔 국내 종목이 없습니다.</p>' : ''}</details>`;
+}
+function swapBox(o, list) {
+  const mk = marketOf(o.p.code), other = mk === 'kr' ? 'us' : 'kr';
+  return `<section class="swap"><h4>교체 후보, ${SWAP_MK[mk]} 종목</h4>${swapPart(o, list, mk, true)}
+    <button class="btn swap-btn" aria-expanded="${swapMore}" onclick="swapMore=!swapMore;drawHold()">${SWAP_MK[other]} 후보${swapMore ? ' 접기' : '도 보기'}</button>${swapMore ? `<div class="swap-other"><h4>${SWAP_MK[other]} 종목</h4>${swapPart(o, list, other, false)}</div>` : ''}</section>`;
 }
 
 /* 화면 */
@@ -11247,7 +11267,10 @@ function drawHold() {
   if (wide && !list.some(o => o.p.code === holdOpen)) holdOpen = list.find(o => o.ready)?.p.code || '';
   const themes = Object.entries(list.reduce((t, o) => { if (o.w) t[o.theme || '그 밖'] = (t[o.theme || '그 밖'] || 0) + o.w; return t; }, {})).sort((a, b) => (a[0] === '그 밖') - (b[0] === '그 밖') || b[1] - a[1]), cap = HOLD_STYLE[holdStyle][2], over = themes.filter(([k, w]) => k !== '그 밖' && w > cap), top = Math.max(cap * 1.3, ...themes.map(x => x[1]));
   const cur = list.find(o => o.p.code === holdOpen), body = cur ? holdBody(cur, list) : '';
-  if (holdSeen && !holdBusy && list.some(o => o.v === 'sell')) loadSwap(list);
+  if (holdSeen && !holdBusy) {
+    const sell = [...new Set([cur, ...list].filter(o => o?.v === 'sell').map(o => marketOf(o.p.code)))];
+    if (sell.length) [...sell, ...(swapMore ? ['kr', 'us'].filter(k => !sell.includes(k)) : [])].forEach(k => loadSwap(list, k));
+  }
   const at = document.activeElement?.closest?.('.hold-row')?.dataset.code, listTop = document.querySelector('.hold-list')?.scrollTop || 0;
   setHtml(box, `<dl class="stats hold-stats">${Object.entries(HOLD_VERDICT).filter(([k]) => k !== 'wait' || n('wait')).map(([k, [l]]) => `<div><dt>${l}</dt><dd>${n(k)}<small class="na">종목</small></dd></div>`).join('')}</dl>
     ${holdOld ? '<p class="note">Worker가 이전 코드라 한글 종목 기사를 찾지 못했습니다. 최신 코드로 다시 배포하면 소식 판단이 정확해집니다.</p>' : ''}
@@ -11304,7 +11327,7 @@ ${o.theme ? `\n${o.theme} 테마 소식\n${(o.th?.news || []).slice(0, 5).map(n 
 - 사는 쪽의 근거와 파는 쪽의 근거를 같은 무게로 세 가지씩 써 줘.
 - 추세추종, 성장주 투자, 가치투자의 눈으로 보면 각각 어떤 결론인지 한 줄씩 써 줘.
 - 내 규칙의 결과에 동의하는지, 아니라면 어디가 잘못됐는지 말해 줘.
-${o.v === 'sell' && swap?.groups.some(g => g.picks.length) ? `- 판다면 바꿀 후보로 ${swap.groups.flatMap(g => g.picks).map(c => `${c.name}(${c.code})`).join(', ')}를 보고 있어. 이 종목을 그대로 두는 것, 현금으로 두는 것과 견주어 줘.\n` : ''}- 마지막에 결론 하나와, 그 결론이 틀렸다고 볼 조건 두 가지를 숫자로 적어 줘. 모르는 것은 모른다고 써 줘.`;
+${o.v === 'sell' && swaps[marketOf(o.p.code)]?.groups.some(g => g.picks?.length) ? `- 판다면 바꿀 후보로 ${swaps[marketOf(o.p.code)].groups.flatMap(g => g.picks).map(c => `${c.name}(${c.code})`).join(', ')}를 보고 있어. 이 종목을 그대로 두는 것, 현금으로 두는 것과 견주어 줘.\n` : ''}- 마지막에 결론 하나와, 그 결론이 틀렸다고 볼 조건 두 가지를 숫자로 적어 줘. 모르는 것은 모른다고 써 줘.`;
 }
 // 화면에 가까워지면 모으기 시작한다
 new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && activeTab() === 'stock') { holdSeen = true; loadHold(); } }, {rootMargin: '300px'}).observe(document.getElementById('hold-wrap'));
