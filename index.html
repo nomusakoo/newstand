@@ -258,6 +258,13 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .radio-shows span{min-width:0;} .radio-shows i{font-style:normal;} .radio-shows b{display:block;font-size:15px;font-weight:650;} .radio-shows small{display:block;font-size:13px;color:var(--fg-3);}
 .radio-now{display:flex;align-items:center;gap:10px 18px;margin-top:10px;font-size:14px;color:var(--fg-2);} .radio-now p{flex:1;min-width:0;} .radio-now b{color:var(--fg);margin-right:4px;} .radio-now audio{width:min(420px,50%);height:40px;} [data-theme="light"] .radio-now audio{color-scheme:light;}
 .flow-read dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:0;margin:0 0 10px;} .flow-read dt{padding-right:20px!important;} .flow-read dt,.flow-read dd{padding:9px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.6;margin:0;} .flow-read dt{font-size:13px;font-weight:650;color:var(--fg-3);line-height:24px;}
+.case{border-top:1px solid var(--line);} .case-head,.case>button{display:grid;grid-template-columns:minmax(120px,.9fr) 168px minmax(0,1.4fr) 210px;gap:4px 16px;} .case-head{padding:12px 0 6px;font-size:12px;color:var(--fg-3);} .case-head span:last-child{text-align:right;} .case>button{align-items:center;width:100%;min-height:52px;padding:8px 0;text-align:left;font-size:14px;} .case>button b{font-size:15px;font-weight:650;} .case>button:hover b,.case.on>button b{color:var(--brand);}
+.case .ev{color:var(--fg-2);} .case .tone{justify-self:start;padding:2px 9px;border-radius:6px;font-size:13px;font-weight:650;background:var(--sunken);color:var(--fg-2);white-space:nowrap;} .case .tone.good{background:var(--brand-soft);color:var(--brand);} .case .tone.bad{color:var(--warn);}
+.case .rel{display:grid;grid-template-columns:minmax(0,1fr) 68px;gap:10px;align-items:center;font-variant-numeric:tabular-nums;} .case .rel i{position:relative;height:8px;background:linear-gradient(var(--line-2),var(--line-2)) center/1px 100% no-repeat;} .case .rel u{position:absolute;top:0;height:8px;} .case .rel u.up{left:50%;background:var(--up);border-radius:0 4px 4px 0;} .case .rel u.dn{right:50%;background:var(--down);border-radius:4px 0 0 4px;} .case .rel em{font-style:normal;font-weight:650;text-align:right;}
+.case-body{padding:4px 0 20px;} .case-say{font-size:15px;line-height:1.65;margin:0 0 14px;max-width:760px;} .case-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 28px;align-items:start;} .case-two+.case-two{margin-top:18px;} .case-body h4{font-size:13px;font-weight:650;margin:0 0 4px;color:var(--fg);} .case-body section>*+h4{margin-top:16px;}
+.case-body ul{list-style:none;margin:0;padding:0;} .case-body li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.55;} .case-body li .k{color:var(--fg-3);font-size:13px;line-height:1.7;} .case-body li small{display:block;font-size:12px;color:var(--fg-3);} .case-body li a:hover{color:var(--brand);}
+.case-fig{margin:0;} .case-fig figcaption{font-size:13px;font-weight:650;} .case-fig svg{display:block;width:100%;height:auto;max-width:520px;} .case-fig polyline{fill:none;stroke-width:1.6;stroke-linejoin:round;} .case-fig text{font-size:11.5px;fill:var(--fg-3);} .case-fig text.on{fill:var(--fg);font-weight:650;}
+.case-tags{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0;font-size:14px;line-height:1.7;color:var(--fg-2);} .case-tags span{white-space:nowrap;}
 #insight-flow-panel{display:grid;gap:16px;} .flow-cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start;}
 #flow-map{margin:10px 0 6px;} #flow-map .pt{cursor:pointer;outline:none;} #flow-map .pt text{font-size:13px;font-weight:600;fill:var(--fg-2);} #flow-map .pt.on text,#flow-map .pt:hover text{fill:var(--fg);} #flow-map .pt:focus-visible .ring,#flow-map .pt.on .ring{stroke:var(--fg);} #flow-map .corner{fill:var(--fg-3);}
 .flow-more summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--fg-2);padding:10px 0;}
@@ -434,7 +441,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .labor-text .labor-jo{padding:14px 0 0;border-bottom:0;} .labor-jo summary{font-size:15px;margin-bottom:4px;} .labor-jo p{font-size:15px;}
 .labor-text .rows{margin-top:8px;font-size:14px;line-height:1.5;} .labor-text .note{font-size:13px;}
 .post-claude .field{margin:10px 0;} .post-claude details{margin-top:12px;} .post-claude summary{cursor:pointer;font-size:14px;color:var(--fg-2);} .post-claude .essay-req{margin-top:10px;padding:14px 0 0;max-height:320px;overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.7;color:var(--fg-2);}
-.post-text ul{padding-left:20px;} .post-text li+li{margin-top:8px;}
+.post-size{margin:14px 0 0;} .post-text ul{padding-left:20px;} .post-text li+li{margin-top:8px;}
 
 /* ── 법령 개정 비교 ── */
 .law-chg{font-size:12px;font-weight:650;color:var(--brand);background:var(--brand-soft);border-radius:5px;padding:1px 7px;margin-left:8px;white-space:nowrap;}
@@ -681,6 +688,8 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
   .story.lead h3{font-size:24px;line-height:1.35;} .story.lead p{font-size:15px;}
   .radio-shows{grid-template-columns:minmax(0,1fr);gap:8px;} .script-bar .btn{padding-inline:11px;} #td-radio .radio-shows{grid-template-columns:repeat(3,minmax(0,1fr));} #td-radio .radio-shows button{flex-direction:column;align-items:flex-start;gap:6px;padding:10px;} #td-radio .radio-shows b{font-size:14px;} #td-radio .radio-shows small{font-size:12px;} #td-radio .radio-shows i{display:none;} #td-radio{padding-bottom:4px;} .radio-now{flex-direction:column;align-items:stretch;} .radio-now audio{width:100%;}
   .news-hd{flex-wrap:nowrap;} .news-hd h1{white-space:nowrap;} .news-hd #news-updated,.news-hd .rt{display:none;} #news-refresh-btn{width:40px;padding:0;justify-content:center;}
+  .case-head{display:none;} #flow-cases{margin-top:12px;} .case>button{grid-template-columns:minmax(0,1fr) auto;padding:10px 0;} .case .rel{grid-template-columns:64px auto;justify-content:end;} .case .tone{justify-self:end;}
+  .case-two{grid-template-columns:minmax(0,1fr);} .case-body li{grid-template-columns:minmax(0,1fr);gap:0;}
   .flow-read dl{grid-template-columns:minmax(0,1fr);} .flow-read dt{padding:9px 0 0;} .flow-read dd{border-top:0;padding:0 0 9px;}
   .flow-g{grid-template-columns:minmax(0,1fr) 72px 84px;gap:6px 12px;} .flow-g .spark{width:72px;} .flow-g .pos{grid-column:1/3;} .flow-g .word{text-align:right;} .flow-g.eco{grid-template-columns:minmax(0,1fr) 72px 84px;} .flow-g.eco .say{grid-column:1/-1;} .flow-g.eco .say small{display:inline;margin-left:8px;}
   .cloud{padding-bottom:10px;} .cloud-words{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--gutter)*-1);padding:0 calc(var(--gutter) - 8px);} .cloud-words button{flex-shrink:0;} .story{padding:16px 0 10px;} .eng-story{grid-template-columns:minmax(0,1fr);}
@@ -1087,6 +1096,12 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
         <div class="end"><button class="btn icon" id="flow-refresh" onclick="loadFlow(true)" title="새로고침" aria-label="흐름 새로고침"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></button></div></div>
       <dl id="flow-read"></dl>
       <p class="note">흐름을 살피는 참고 자료이며 매수·매도 신호가 아닙니다.</p>
+    </div>
+    <div class="panel">
+      <div class="hd"><h2>살펴볼 업종</h2><span class="sub">근거가 많은 순서</span>
+        <div class="end"><a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener" onclick="openClaude(this, flowPrompt())">Claude로 깊이 분석</a><button class="btn btn-primary" onclick="postFromFlow()">글로 만들기</button></div></div>
+      <p class="note">기사 내용에서 찾은 소식(최근 2주), 코스피와 견준 1개월 주가, 이어진 통계를 함께 봅니다. 정해 둔 규칙으로 나눈 결과라 잘못 읽을 수 있으니 기사를 직접 확인해 주세요.</p>
+      <div id="flow-cases"></div>
     </div>
     <div class="flow-cols">
       <div class="panel">
@@ -2255,6 +2270,7 @@ function leadText(list) {
   return '';
 }
 
+const FEED_LEAD = 500;
 function parseXmlItems(xml, en) {
   const doc   = new DOMParser().parseFromString(xml, 'text/xml');
   // RSS 2.0: <item>, Atom: <entry>
@@ -2275,10 +2291,12 @@ function parseXmlItems(xml, en) {
     const link   = linkEl?.getAttribute('href') || g('link') || g('guid') || '';
     // Atom은 <updated> or <published>
     const pubDate = g('pubDate') || g('updated') || g('published') || g('date') || '';
+    const text = leadText([cd?.textContent, g('description'), g('summary'), g('content')]);
     return {
       title:   plainText(g('title')),
       link,
-      snippet: leadText([cd?.textContent, g('description'), g('summary'), g('content')]).slice(0, en ? 400 : 120),
+      snippet: text.slice(0, en ? 400 : 120),
+      ...(!en && text.length > 120 && {lead: text.slice(0, FEED_LEAD)}),   // 내용 분석에 쓴다
       pubDate,
     };
   });
@@ -6394,7 +6412,7 @@ function drawDividendCalendar() {
 
 /* ── 블로그 글 만들기 ────────────────────────────────────── */
 // 글은 화면의 숫자를 문장과 표로 옮긴 초안이고, 이미지는 캔버스에 따로 그린다
-const POST_TOPICS = {market: '증시 시황', apt: '서울 아파트', law: '노동·법령', news: '주요 뉴스', essay: '기사 의견글', trend: '인기 검색어'};
+const POST_TOPICS = {flow: '경제·투자 흐름', market: '증시 시황', apt: '서울 아파트', law: '노동·법령', news: '주요 뉴스', essay: '기사 의견글', trend: '인기 검색어'};
 const postAsk = t => t === 'essay' || t === 'trend';   // Claude에 맡기는 글
 const POST_W = 1080, POST_PAD = 56;
 let postTopic = 'market', postPick = null, postChoices = [], postReq = 0;
@@ -6415,7 +6433,7 @@ function postColors() {
   el.dataset.theme = 'light';   // 이미지는 화면 테마와 상관없이 밝은 색으로 그린다
   document.body.append(el);
   const css = getComputedStyle(el), c = n => css.getPropertyValue(`--${n}`).trim();
-  const out = Object.fromEntries(['mast','on-mast','on-mast-2','surface','sunken','line','line-2','fg','fg-2','fg-3','brand','up','down','g1','g2','g3','g4','g5','gt-lo','gt-hi','mm-0','mm-0t','mm-t1','mm-u1','mm-u2','mm-u3','mm-d1','mm-d2','mm-d3'].map(n => [n, c(n)]));
+  const out = Object.fromEntries(['mast','on-mast','on-mast-2','surface','sunken','line','line-2','fg','fg-2','fg-3','brand','up','down','s1','g1','g2','g3','g4','g5','gt-lo','gt-hi','mm-0','mm-0t','mm-t1','mm-u1','mm-u2','mm-u3','mm-d1','mm-d2','mm-d3'].map(n => [n, c(n)]));
   el.remove();
   return out;
 }
@@ -6543,6 +6561,8 @@ async function buildMarketPost() {
   if (!getWorkerUrl()) throw {setup: 'Worker URL'};
   await postUntil(() => !marketLoading);
   await loadMarket();
+  if (!allNews.length) { loadAllNews(); await postUntil(() => allNews.length, 15000); }
+  const events = allNews.length ? flowEvents() : {};
   const num = (sym, dp) => marketCharts[sym].price.toLocaleString('ko-KR', {minimumFractionDigits: dp, maximumFractionDigits: dp});
   const pick = [['코스피','^KS11',2], ['코스닥','^KQ11',2], ['S&P 500','^GSPC',2], ['나스닥','^IXIC',2], ['원/달러','KRW=X',1,'','원'], ['금(온스)','GC=F',1,'$'], ['WTI 원유','CL=F',2,'$']]
     .filter(([, sym]) => marketCharts[sym]).map(([name, sym, dp, pre = '', suf = '']) => ({name, sym, val: pre + num(sym, dp) + suf, chg: marketChg(sym, 1), closes: marketCharts[sym].closes}));
@@ -6552,7 +6572,7 @@ async function buildMarketPost() {
   const krAt = at('^KS11'), usAt = at('^GSPC'), base = [krAt && `국내 ${krAt}`, usAt && `미국 ${usAt}`].filter(Boolean).join(', ') + ' 기준';
   const say = list => list.map(([sym, name]) => [get(sym), name]).filter(([p]) => p).map(([p, name]) => `${name} ${p.val}(${postMove(p.chg)})`).join(', ');
   const parts = [{img: await postIndexImage(pick, `${base} (한국시간)`), name: '증시와 환율'}];
-  parts.push({html: `<p>${base}(한국시간) 시세를 정리했습니다.</p>` + postTable(['구분', '현재가', '전 거래일 대비'], pick.map(p => [p.name, p.val, p.chg == null ? '–' : chgText(p.chg)]))});
+  parts.push({html: `<p>${base}(한국시간) 시세를 정리했습니다.</p>` + postTable(['구분', '현재가', '전 거래일', '1개월'], pick.map(p => [p.name, p.val, ...[p.chg, marketChg(p.sym, 21)].map(v => v == null ? '–' : chgText(v))]))});
   for (const [key, label, line] of [['kr', '국내 증시', say([['^KS11','코스피'], ['^KQ11','코스닥']])], ['us', '미국 증시', say([['^GSPC','S&P 500'], ['^IXIC','나스닥']])]]) {
     const secs = marketSectors(key, 1).filter(s => s.chg != null).sort((a, b) => b.chg - a.chg);
     const stocks = secs.flatMap(s => s.stocks).map(s => ({...s, chg: marketChg(s.sym, 1)})).filter(s => s.chg != null).sort((a, b) => b.chg - a.chg);
@@ -6561,10 +6581,12 @@ async function buildMarketPost() {
     const secUp = secs.filter(s => s.chg > 0).slice(0, 3), secDn = secs.filter(s => s.chg < 0).slice(-3).reverse();
     parts.push({img: await postMapImage(key, label, `${key === 'kr' ? krAt : usAt} 기준, 전 거래일 대비 등락률`), name: `${label} 히트맵`});
     const rows = Array.from({length: Math.min(5, Math.max(up.length, dn.length))}, (_, i) => [up[i] ? item(up[i]) : '–', dn.at(-1 - i) ? item(dn.at(-1 - i)) : '–']);
+    const talk = key === 'kr' ? [...secUp, ...secDn].map(s => [s, (events[s.name] || []).slice(0, 2)]).filter(x => x[1].length) : [];
     parts.push({html: `<h3>${label}</h3>${line ? `<p>${escapeHtml(line)}</p>` : ''}
       <p>주요 ${stocks.length}종목 가운데 ${up.length}종목이 오르고 ${dn.length}종목이 내렸습니다.</p>
       ${secUp.length ? `<p>강세 업종: ${secUp.map(item).join(', ')}</p>` : ''}${secDn.length ? `<p>약세 업종: ${secDn.map(item).join(', ')}</p>` : ''}
-      ${rows.length ? postTable(['많이 오른 종목', '많이 내린 종목'], rows) : ''}`});
+      ${rows.length ? postTable(['많이 오른 종목', '많이 내린 종목'], rows) : ''}
+      ${talk.length ? `<p><b>움직인 업종에서 나온 소식</b></p><ul>${talk.map(([s, list]) => list.map(e => `<li>${s.name}(${chgText(s.chg)}): <a href="${escapeHtml(e.l)}" target="_blank" rel="noopener">${escapeHtml(e.t)}</a> (${escapeHtml(e.n)})</li>`).join('')).join('')}</ul><p>최근 2주 기사에서 찾은 소식이며, 이날 주가가 움직인 이유라고 확인된 것은 아닙니다.</p>` : ''}`});
   }
   parts.push({html: `${POST_NOTE}<p>자료: Yahoo Finance. 시세는 지연되거나 실제와 다를 수 있습니다. 이 글은 시세를 정리한 것이며 투자 권유가 아닙니다.</p>`});
   const head = [get('^KS11'), get('^IXIC')].filter(Boolean).map(p => `${p.name} ${postMove(p.chg)}`).join(', ');
@@ -6727,6 +6749,8 @@ function laborPrompt({it, doc, jo, facts}, opinion) {
 5. 사실관계에 따라 결론이 달라질 수 있다는 말을 끝에 한 문장 넣어 줘.
 6. 본문은 2,000~2,500자 존댓말로, 블로그에 그대로 붙여 넣게 마크다운 기호 없이 써 줘.
 
+${POST_GUIDE}
+
 [자료]
 ${facts.map(([l, v]) => `${l}: ${v}`).join('\n')}${laborUrl(it) ? `\n원문: ${laborUrl(it)}` : ''}
 
@@ -6735,10 +6759,238 @@ ${doc.parts.filter(p => p.label !== '당사자·원심').map(p => `[${p.label}]\
 
 function drawLaborReq() {
   const el = document.getElementById('labor-req');
-  if (el) el.textContent = laborPrompt(posts.law.ask, document.getElementById('labor-opinion').value);
+  if (el) el.textContent = postPrompt(document.getElementById('labor-opinion').value);
 }
 
-function goLabor(a) { openClaude(a, laborPrompt(posts.law.ask, document.getElementById('labor-opinion').value)); }
+function goLabor(a) { openClaude(a, postPrompt(document.getElementById('labor-opinion').value)); }
+
+/* 경제·투자 흐름: 인사이트의 흐름 화면을 글과 그림으로 옮긴다 */
+const flowBest = cases => cases.filter(x => x.tone === 'good').slice(0, 3), flowWorst = cases => cases.filter(x => x.tone === 'bad').slice(-2);
+const caseCount = x => [x.good && `좋은 소식 ${x.good}건`, x.bad && `나쁜 소식 ${x.bad}건`, x.open && `방향이 정해지지 않은 변수 ${x.open}건`].filter(Boolean).join(', ') || '뚜렷한 소식 없음';
+const relText = v => v == null ? '–' : `${v > 0 ? '+' : ''}${v.toFixed(1)}%p`;
+
+// 지표끼리 견주어 한 문단으로 읽는다. 근거가 되는 숫자를 함께 적는다
+function bigPicture() {
+  const eco = n => { const x = ECO.find(e => e.name === n), v = ecosKey() && ecoValue(x); return v && {...v, now: v.vals.at(-1), name: n}; }, g = n => flowGauge(FLOW_GAUGES.find(x => x.name === n));
+  const out = [], ex = eco('수출'), mind = eco('소비심리'), lead = eco('경기 선행지수'), cpi = eco('소비자물가'), rate = eco('기준금리');
+  if (ex && mind) {
+    const a = ex.now > 0, b = mind.now >= 100;
+    out.push(`수출은 1년 전보다 ${Math.abs(ex.now).toFixed(1)}% ${a ? '늘었고' : '줄었고'}(${ex.when}) 소비심리는 ${mind.text}(${mind.when})입니다. ${a && b ? '나라 밖과 안의 분위기가 함께 좋습니다.' : a ? '밖에서 버는 돈은 늘었지만 안에서 쓰려는 마음은 움츠러든, 온도 차가 있는 모습입니다.' : b ? '쓰려는 마음은 살아 있지만 밖에서 버는 돈이 줄고 있습니다.' : '나라 밖과 안이 함께 식은 모습입니다.'}`);
+  }
+  if (lead) out.push(`몇 달 뒤 경기를 가늠하는 선행지수는 ${lead.text}로 ${lead.say}.`);
+  if (cpi && rate) out.push(`물가는 1년 전보다 ${cpi.now.toFixed(1)}% 올랐고 기준금리는 ${rate.text}입니다. ${cpi.now > 2.2 ? '물가가 목표(2%)보다 높아 금리를 내리기 쉽지 않은 자리입니다.' : cpi.now < 1.8 ? '물가가 목표(2%)보다 낮아 금리를 내릴 여지가 있는 자리입니다.' : '물가는 목표(2%) 가까이에 있습니다.'}`);
+  const vix = g('VIX 변동성'), ks = g('코스피'), fx = g('원/달러');
+  if (vix && ks) {
+    if (vix.pos <= 25 && ks.pos >= 75) out.push('코스피는 1년 중 높은 자리에 있고 시장은 평온합니다. 이럴 때는 작은 나쁜 소식에도 크게 흔들릴 수 있습니다.');
+    else if (vix.pos >= 75 && ks.pos <= 25) out.push('코스피는 1년 중 낮은 자리에 있고 시장의 불안은 큽니다. 겁이 많이 반영된 자리일 수 있지만 바닥이라는 뜻은 아닙니다.');
+    else if (vix.pos >= 75) out.push('시장의 불안을 나타내는 VIX가 1년 중 높은 편이라, 소식 하나하나에 주가가 크게 움직일 수 있습니다.');
+  }
+  if (fx && fx.pos >= 75) out.push(`원/달러는 ${fx.text}으로 1년 중 높은 편입니다. 수출 기업에는 보탬이 되고 수입 물가에는 부담이 됩니다.`);
+  return out;
+}
+
+function postCaseImage(cases, sub) {
+  const rowH = 104, max = Math.max(5, ...cases.map(x => Math.abs(x.rel1 || 0)));
+  return postImage({title: '업종별 소식과 주가', sub, foot: '막대는 1개월 동안 코스피보다 앞서거나 뒤처진 정도(%p). 자료: 언론 보도, Yahoo Finance', height: () => cases.length * rowH + 36,
+    paint: (x, top, c) => cases.forEach((s, i) => {
+      const y = top + 18 + i * rowH, mid = y + rowH / 2, zero = 800, w = Math.abs(s.rel1 || 0) / max * 105;
+      if (i) { x.fillStyle = c.line; x.fillRect(POST_PAD, y, POST_W - POST_PAD * 2, 1.5); }
+      postText(x, s.name, POST_PAD, mid - 19, {size: 33, weight: 700, color: c.fg});
+      postText(x, caseCount(s).replace('방향이 정해지지 않은 변수', '변수').replace(/건/g, ''), POST_PAD, mid + 22, {size: 23, color: c['fg-2'], max: 330});
+      postText(x, s.label, 400, mid, {size: 26, weight: 700, color: s.tone === 'good' ? c.brand : c['fg-2'], max: 280});
+      x.fillStyle = c['line-2']; x.fillRect(zero, y + 22, 2, rowH - 44);
+      if (s.rel1 != null) { x.fillStyle = s.rel1 > 0 ? c.up : c.down; x.fillRect(s.rel1 > 0 ? zero + 2 : zero - w, mid - 15, w, 30); }
+      postText(x, relText(s.rel1), POST_W - POST_PAD, mid, {size: 28, weight: 700, color: c.fg, align: 'right'});
+    })});
+}
+function postLineImage(s) {
+  const v = sectorLine(s.name);
+  if (!v) return null;
+  const H = 520, L = POST_PAD + 74, R = 220, all = [...v.sector, ...v.kospi, 0], lo = Math.min(...all), hi = Math.max(...all), span = hi - lo || 1;
+  return postImage({title: `${s.name} 업종과 코스피`, sub: '약 11주 동안의 등락률', foot: '주요 종목을 시가총액으로 묶어 계산. 자료: Yahoo Finance', height: () => H + 60,
+    paint: (x, top, c) => {
+      const X = i => L + i / FLOW_BACK * (POST_W - L - R), Y = y => top + 40 + (hi - y) / span * (H - 40);
+      const marks = [hi, 0, lo].map(y => +y.toFixed(1)).filter((y, i, l) => !i || Math.abs(Y(y) - Y(l[i - 1])) > 34);
+      marks.forEach(y => { x.fillStyle = y ? c.line : c['fg-3']; x.fillRect(L, Y(y), POST_W - L - R, 1.5); postText(x, `${y.toFixed(0)}%`, L - 14, Y(y), {size: 24, color: c['fg-3'], align: 'right'}); });
+      [[v.kospi, c['fg-3'], 4], [v.sector, c.brand, 6]].forEach(([a, color, w]) => { x.beginPath(); a.forEach((y, i) => x[i ? 'lineTo' : 'moveTo'](X(i), Y(y))); x.strokeStyle = color; x.lineWidth = w; x.lineJoin = 'round'; x.stroke(); });
+      let a = Y(v.sector.at(-1)), b = Y(v.kospi.at(-1));
+      if (Math.abs(a - b) < 84) { const mid = Math.min(top + H - 60, Math.max(top + 90, (a + b) / 2)), k = a <= b ? -1 : 1; a = mid + k * 42; b = mid - k * 42; }
+      [[a, '업종', v.sector.at(-1), c.brand], [b, '코스피', v.kospi.at(-1), c['fg-2']]].forEach(([y, t, n, color]) => { postText(x, t, POST_W - R + 22, y - 17, {size: 26, color}); postText(x, chgText(n), POST_W - R + 22, y + 17, {size: 32, weight: 700, color}); });
+    }});
+}
+function postEcoImage(list) {
+  const cw = (POST_W - POST_PAD * 2 - 40) / 2, ch = 226;
+  return postImage({title: '숫자로 보는 우리 경제', sub: '최근 3년 흐름과 가장 새로운 값', foot: '자료: 한국은행 경제통계시스템(ECOS). 증감률은 1년 전과 비교', height: () => Math.ceil(list.length / 2) * ch + 30,
+    paint: (x, top, c) => list.forEach(({x: e, v}, i) => {
+      const px = POST_PAD + (i % 2) * (cw + 40), y = top + 20 + (i >> 1) * ch, lo = Math.min(...v.vals), span = Math.max(...v.vals) - lo || 1, at = (n, k) => [px + 4 + k / (v.vals.length - 1) * (cw - 14), y + 180 - (n - lo) / span * 74];
+      if (i > 1) { x.fillStyle = c.line; x.fillRect(px, y - 4, cw, 1.5); }
+      postText(x, e.name, px, y + 34, {size: 30, weight: 700, color: c.fg});
+      postText(x, v.text, px + cw, y + 34, {size: 36, weight: 700, color: c.fg, align: 'right'});
+      postText(x, v.say, px, y + 74, {size: 23, color: c['fg-2'], max: cw - 116}); postText(x, v.when, px + cw, y + 74, {size: 22, color: c['fg-3'], align: 'right'});
+      x.beginPath(); v.vals.forEach((n, k) => x[k ? 'lineTo' : 'moveTo'](...at(n, k))); x.strokeStyle = c.brand; x.lineWidth = 4; x.lineJoin = 'round'; x.stroke();
+      const [ex, ey] = at(v.vals.at(-1), v.vals.length - 1); x.beginPath(); x.arc(ex, ey, 7, 0, 7); x.fillStyle = c.brand; x.fill();
+    })});
+}
+function postGaugeImage(list) {
+  const rowH = 100, L = 560, W = POST_W - POST_PAD - L;
+  return postImage({title: '시장 온도판', sub: '최근 1년 중 지금은 어디쯤인가', foot: '왼쪽 끝이 1년 최저, 오른쪽 끝이 1년 최고. 자료: Yahoo Finance, alternative.me', height: () => list.length * rowH + 36,
+    paint: (x, top, c) => list.forEach(({g, v}, i) => {
+      const mid = top + 18 + i * rowH + rowH / 2;
+      if (i) { x.fillStyle = c.line; x.fillRect(POST_PAD, mid - rowH / 2, POST_W - POST_PAD * 2, 1.5); }
+      postText(x, g.name.replace('&amp;', '&'), POST_PAD, mid, {size: 31, weight: 700, color: c.fg, max: 270});
+      postText(x, v.text, L - 40, mid, {size: 32, weight: 700, color: c.fg, align: 'right'});
+      x.fillStyle = c['line-2']; x.fillRect(L, mid - 5, W, 10);
+      x.beginPath(); x.arc(L + v.pos / 100 * W, mid, 15, 0, 7); x.fillStyle = v.far ? c.brand : c.fg; x.fill();
+    })});
+}
+
+const FLOW_TERMS = [
+  ['%p', '%포인트입니다. 두 비율의 차이를 말합니다. 업종이 5%, 코스피가 2% 올랐다면 3%p 앞선 것입니다.'],
+  ['경기 선행지수', '몇 달 뒤의 경기를 미리 가늠하도록 여러 통계를 묶은 지표입니다. 100보다 크면 장기 추세보다 좋다고 봅니다.'],
+  ['소비심리', '소비자에게 살림살이와 경기 전망을 물어 만든 지수입니다. 100보다 크면 평소보다 낙관적입니다.'],
+  ['VIX', '미국 주식의 앞으로 한 달 변동을 투자자들이 얼마나 크게 보는지 나타냅니다. 공포지수라고도 부릅니다.'],
+  ['장단기 금리차', '만기가 긴 국채와 짧은 국채의 금리 차이입니다. 0 아래로 내려가면 경기가 둔해질 신호로 읽곤 합니다.'],
+];
+async function flowReady() {
+  if (!getWorkerUrl()) throw {setup: 'Worker URL'};
+  if (!allNews.length) loadAllNews();
+  await postUntil(() => allNews.length, 20000);
+  await postUntil(() => !flowBusy);
+  await loadFlow();
+  if (!allNews.length) throw new Error('뉴스를 불러오지 못했습니다');
+  return sectorCases();
+}
+async function buildFlowPost() {
+  const cases = await flowReady(), now = new Date(), day = `${now.getMonth() + 1}월 ${now.getDate()}일`, best = flowBest(cases), worst = flowWorst(cases), total = flowDay(allNews).length;
+  if (!total) throw new Error('최근 24시간 기사가 없습니다');
+  const eco = ecosKey() ? ECO.map(x => ({x, v: ecoValue(x)})).filter(y => y.v) : [], gauges = FLOW_GAUGES.map(g => ({g, v: flowGauge(g)})).filter(y => y.v), story = bigPicture();
+  const names = best.map(x => x.name), link = x => x.l ? `<a href="${escapeHtml(x.l)}" target="_blank" rel="noopener">${escapeHtml(x.t)}</a> (${escapeHtml(x.press)}${x.day ? `, ${+x.day.slice(5, 7)}월 ${+x.day.slice(8)}일` : ''})` : escapeHtml(x.t);
+  const bullets = list => `<ul>${list.map(x => `<li>${x.k ? `[${x.k}] ` : ''}${link(x)}</li>`).join('')}</ul>`, head = names.length ? `${names.slice(0, 2).join(', ')} 업종을 살펴본 이유` : '뉴스와 통계로 읽은 시장';
+  const title = `${day} 경제 흐름: ${head}`, parts = [{img: await postCover(`${day} 경제 흐름\n${head}`, `기사 ${total.toLocaleString('ko-KR')}건과 주가, 통계로 정리`), name: '대표 이미지'}];
+  parts.push({html: `<p>최근 하루 동안 나온 기사 ${total.toLocaleString('ko-KR')}건을 9개 업종으로 나누어 읽고, 주가와 경제 통계를 겹쳐 보았습니다.</p>
+    <h3>세 줄 요약</h3><ul>${[names.length ? `좋은 소식이 더 많은 업종은 ${names.join(', ')}입니다.` : '좋은 소식이 뚜렷하게 앞선 업종은 없었습니다.',
+      worst.length ? `조심해서 볼 업종은 ${worst.map(x => x.name).join(', ')}입니다.` : '나쁜 소식이 뚜렷하게 앞선 업종은 없었습니다.', story[0] || `가장 많이 다룬 업종은 ${[...cases].sort((a, b) => b.n - a.n)[0].name}입니다.`].map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>${POST_NOTE}`});
+  if (story.length) parts.push({html: `<h3>큰 그림: 지금 경제는 어디쯤인가</h3>${story.map(t => `<p>${escapeHtml(t)}</p>`).join('')}`});
+  if (eco.length) parts.push({img: await postEcoImage(eco), name: '경제 지표'}, {html: `${postTable(['지표', '값', '기준', '읽는 법'], eco.map(({x, v}) => [x.name, v.text, v.when, v.say]))}`});
+  parts.push({html: `<h3>업종별로 보면</h3><p>기사에서 찾은 소식과 1개월 주가를 나란히 놓았습니다. 소식과 주가가 어긋난 업종일수록 이유를 찾아볼 만합니다.</p>`}, {img: await postCaseImage(cases, `${day} 기준, 소식은 최근 2주`), name: '업종별 소식과 주가'});
+  for (const [i, x] of best.entries()) {
+    const img = await postLineImage(x);
+    parts.push({html: `<h3>${i + 1}. ${x.name}: ${x.label}</h3><p>${x.say}</p>${x.words.length ? `<p>이 업종 기사에는 ${x.words.slice(0, 4).map(w => `'${escapeHtml(w.w)}'`).join(', ')} 같은 말이 자주 나왔습니다.</p>` : ''}`});
+    if (img) parts.push({img, name: `${x.name} 주가`});
+    parts.push({html: `${x.why.length ? `<p><b>받쳐 주는 근거</b></p>${bullets(x.why)}` : ''}${x.risk.length ? `<p><b>걸리는 점</b></p>${bullets(x.risk)}` : ''}${x.ask.length ? `<p><b>다음에 확인할 것</b></p><ul>${x.ask.map(a => `<li>[${a.k}] ${a.t}</li>`).join('')}</ul>` : ''}${POST_NOTE}`});
+  }
+  if (worst.length) parts.push({html: `<h3>조심해서 볼 업종</h3>${worst.map(x => `<p><b>${x.name}: ${x.label}</b></p><p>${x.say}</p>${bullets(x.risk.slice(0, 4))}`).join('')}`});
+  if (gauges.length) parts.push({html: '<h3>시장 분위기는 어떤가</h3>'}, {img: await postGaugeImage(gauges), name: '시장 온도판'}, {html: gauges.some(y => y.v.far) ? `<ul>${gauges.filter(y => y.v.far).map(({g, v}) => `<li>${g.name} ${v.text}: 1년 중 ${v.word}. ${v.pos >= 90 ? g.hi : g.lo}.</li>`).join('')}</ul>` : '<p>1년 범위의 끝에 가 있는 지표는 없습니다.</p>'});
+  const body = parts.map(p => p.html || '').join(''), terms = FLOW_TERMS.filter(([w]) => body.includes(w) || w === 'VIX' && gauges.length);
+  parts.push({html: `${terms.length ? `<h3>이 글에 나온 말</h3><ul>${terms.map(([w, t]) => `<li><b>${w}</b>: ${t}</li>`).join('')}</ul>` : ''}
+    <h3>이렇게 정리했습니다</h3><p>기사 제목과 앞부분에서 수주, 실적, 투자, 규제, 사고 같은 소식을 규칙으로 골라 업종별로 묶었습니다. 같은 소식을 여러 매체가 다루면 한 건으로 셌습니다. 규칙으로 고른 것이라 빠지거나 잘못 읽은 소식이 있을 수 있습니다.</p>
+    <p>자료: 각 언론사 보도(본문 링크), 한국은행 경제통계시스템, Yahoo Finance. 이 글은 공개된 자료를 정리한 것이며 특정 종목이나 업종의 매수·매도를 권하지 않습니다. 투자 판단과 책임은 투자자 본인에게 있습니다.</p>`});
+  return {title, tags: ['경제흐름', '업종분석', ...names.flatMap(n => n.split('·')), '코스피', '경제지표', '투자공부', '주식공부'].slice(0, 10).join(' '), parts, ask: {kind: 'flow'}};
+}
+function postFromFlow() { delete posts.flow; postTopic = 'flow'; switchInsightTab('post'); window.scrollTo({top: 0}); }
+
+/* 요청문에 넣을 자료 */
+function flowFacts() {
+  const cases = sectorCases(), all = flowDay(allNews), it = x => `- [${x.k}] ${x.t}${x.l ? ` (${x.press}${x.day ? `, ${x.day}` : ''}) ${x.l}` : ''}`;
+  const topics = Object.entries(flowMatch(FLOW_TOPICS, all)).map(([k, v]) => [k, v.length, flowUsual('t', k, v.length, all.length)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
+  const eco = ecosKey() ? ECO.map(x => [x, ecoValue(x)]).filter(y => y[1]) : [], gauges = FLOW_GAUGES.map(g => [g, flowGauge(g)]).filter(y => y[1]);
+  return `기준: ${todayStr()}, 최근 24시간 기사 ${all.length}건 (소식은 최근 2주까지 모음)
+
+[업종별 분석]
+${cases.map(x => `■ ${x.name} / ${x.label} / 기사 ${x.n}건, ${caseCount(x)}
+1개월 코스피 대비 ${relText(x.rel1)}, 11주 코스피 대비 ${relText(x.rel3)}${x.usual ? `, 기사량 ${flowUsualText(x.usual)}` : ''}${x.words.length ? `\n자주 나온 말: ${x.words.map(w => `${w.w}(${w.n})`).join(', ')}` : ''}${x.named.length ? `\n기사에 나온 종목: ${x.named.map(s => `${s.name} ${s.n}건${s.chg == null ? '' : ` 1개월 ${chgText(s.chg)}`}`).join(', ')}` : ''}
+받쳐 주는 근거
+${x.why.map(it).join('\n') || '- 없음'}
+걸리는 점
+${x.risk.map(it).join('\n') || '- 없음'}`).join('\n\n')}
+
+[주제별 기사 수]
+${topics.map(([k, n, u]) => `${k} ${n}건${u ? `(${flowUsualText(u)})` : ''}`).join(', ')}
+
+[경제 통계, 한국은행]
+${eco.map(([x, v]) => `- ${x.name}: ${v.text} (${v.when}), ${v.say}. 최근 6개월 ${v.vals.slice(-6).join(' → ')}`).join('\n') || '- 없음'}
+
+[시장 지표, 최근 1년 중 위치]
+${gauges.map(([g, v]) => `- ${g.name.replace('&amp;', '&')}: ${v.text}, 아래에서 ${v.pos}% 자리`).join('\n') || '- 없음'}
+
+[여러 매체가 다룬 기사]
+${topNews(12).map(g => `- ${g.lead.title} (${newsPress(g.lead)}${g.others.length ? ` 외 ${g.others.length}건` : ''}) ${g.lead.link}`).join('\n')}`;
+}
+function flowPrompt() {
+  return `너는 국내 산업과 거시경제를 함께 보는 리서치 애널리스트야. 아래 자료는 내가 쓰는 앱이 오늘 기사, 주가, 한국은행 통계를 모아 규칙으로 정리한 것이야. 이걸 출발점으로 앞으로 6~12개월을 보고 살펴볼 만한 투자처를 깊이 분석해 줘.
+
+할 일
+1. 자료를 관통하는 큰 흐름 2~3가지. 원인, 거쳐 가는 길, 영향을 받는 업종 순서로 연결해 줘. 기사 수가 아니라 내용으로 판단해 줘.
+2. 자료 점검. 기사 링크와 최근 공시, 실적 발표를 찾아 확인하고, 규칙이 잘못 읽었거나 빠뜨린 중요한 소식을 바로잡아 줘.
+3. 살펴볼 업종 3곳. 각각 왜 지금인지, 이익이 늘어나는 구조, 반대 근거, 시장이 이미 알고 있는 정도(주가와 PER·PBR 등), 내 생각이 틀렸다고 볼 신호, 다음에 확인할 날짜와 숫자를 적어 줘.
+4. 아직 주목받지 않은 곳 1~2곳. 위 흐름에서 한 단계 떨어진 부품, 소재, 서비스 업종을 찾고 이유를 적어 줘.
+5. 앞으로 한 달 동안 볼 지표와 일정 표
+
+지킬 것
+- 확인한 사실에는 출처 링크를 달고, 확인하지 못한 것은 "확인 못 함"이라고 써 줘. 숫자를 지어내지 마.
+- 사실과 추론을 나누고, 결론마다 확신 정도(높음/보통/낮음)와 이유를 붙여 줘.
+- 목표 주가나 매수·매도 지시는 하지 말고, 내가 스스로 판단할 근거를 줘.
+
+[자료]
+${flowFacts()}`;
+}
+
+const POST_GUIDE = `글의 품질
+- 인사말 없이, 독자가 궁금해할 질문의 답을 첫 두 문장에 써 줘. 소제목만 읽어도 줄거리가 보이게 해 줘.
+- 숫자 뒤에는 그래서 무슨 뜻인지 한 문장을 붙이고, 어려운 말은 처음 나올 때 짧게 풀어 줘.
+- 한 문단은 2~3문장. "알아보겠습니다", "주목할 만합니다" 같은 상투어와 같은 말 반복은 빼 줘.
+- 쓰고 나서 자료에 없는 사실, 과장, 겹치는 내용이 있는지 스스로 점검하고 고친 최종본만 보여 줘.`;
+const POST_VIEW_MONEY = '좋은 점과 걸리는 점을 같은 무게로 다룬다. 투자를 처음 배우는 사람도 알아듣게 차분하고 쉬운 말투로 쓴다.';
+// 주제별로 글의 뼈대와 조심할 점이 다르다
+const POST_ASKS = {
+  flow:   {note: '아래 글은 자료를 순서대로 옮긴 초안입니다. 흐름을 하나의 이야기로 엮은 글을 원하면 자료 전체를 담은 요청문으로 Claude에게 맡겨 보세요.', what: '오늘의 경제·투자 흐름', size: '2,500~3,000자',
+    order: '제목 후보 3개, 세 줄 요약, 지금 경제의 큰 그림, 오늘 자료를 관통하는 이야기 하나, 살펴볼 업종(근거와 반대 근거를 같은 무게로), 조심할 업종, 독자가 직접 확인할 지표와 날짜, 내 생각, 자주 묻는 질문 3개와 답, 출처, 태그 10개',
+    rule: '업종을 나열하지 말고 원인과 영향으로 이어 줘. 앱이 규칙으로 고른 소식이라 틀릴 수 있으니 쓰기 전에 기사 링크로 확인해 줘. 매수·매도를 권하거나 주가를 예측하는 말은 넣지 말고, 투자 권유가 아니라는 문장을 끝에 넣어 줘.'},
+  market: {note: '숫자만 옮긴 초안입니다. 왜 움직였는지까지 담으려면 요청문으로 Claude에게 맡겨 보세요.', what: '오늘의 증시 시황', size: '1,800~2,300자',
+    order: '제목 후보 3개, 세 줄 요약, 국내 증시와 움직인 이유, 미국 증시와 움직인 이유, 환율·금·유가가 말해 주는 것, 내일 볼 일정, 내 생각, 출처, 태그 10개',
+    rule: '오르내린 이유는 그날 보도를 찾아 확인한 것만 쓰고, 확인되지 않으면 이유를 모른다고 써 줘. 매수·매도를 권하는 말은 넣지 마.'},
+  apt:    {note: '실거래를 표로 옮긴 초안입니다. 숫자의 뜻과 읽는 법까지 담으려면 요청문으로 Claude에게 맡겨 보세요.', what: '서울 아파트 실거래', size: '1,800~2,300자',
+    order: '제목 후보 3개, 세 줄 요약, 평당가 순위에서 눈에 띄는 점, 거래가 몰린 곳, 거래 금액이 큰 아파트, 실수요자가 이 숫자를 볼 때 조심할 점, 내 생각, 자주 묻는 질문 3개와 답, 출처, 태그 10개',
+    rule: '전용면적 기준 평당가라 흔히 말하는 평당가보다 높다는 점, 신고 기한 때문에 최근 거래가 덜 들어왔다는 점을 밝혀 줘. 집값을 예측하지 마.'},
+  news:   {note: '제목과 링크만 모은 초안입니다. 뜻과 맥락까지 담으려면 요청문으로 Claude에게 맡겨 보세요.', what: '오늘의 주요 뉴스', size: '1,800~2,300자',
+    order: '제목 후보 3개, 오늘을 한 문장으로, 뉴스마다 (무슨 일인지, 왜 중요한지, 내 생활이나 일에 어떤 영향인지), 뉴스들이 이어지는 지점, 내 생각, 출처, 태그 10개',
+    rule: '링크를 열어 본문을 확인하고, 기사 문장을 옮기지 말고 새로 풀어 써 줘. 매체마다 말이 다르면 다르다고 써 줘.'},
+  law:    {note: '개정 내용을 정리한 초안입니다. 쉬운 설명과 실무 포인트까지 담으려면 요청문으로 Claude에게 맡겨 보세요.', what: '법령 개정', size: '1,800~2,300자',
+    order: '제목 후보 3개, 세 줄 요약, 무엇이 바뀌나, 왜 바꾸나, 누구에게 언제부터 적용되나, 회사와 근로자가 각각 챙길 점, 자주 묻는 질문 3개와 답, 출처, 태그 10개',
+    rule: '자료에 없는 조문 번호, 금액, 날짜는 만들지 마. 정확한 내용은 원문을 확인하라는 문장을 끝에 넣어 줘.'},
+};
+function postPrompt(opinion) {
+  const post = posts[postTopic];
+  if (post.ask?.doc) return laborPrompt(post.ask, opinion);
+  const a = POST_ASKS[postTopic], view = postView[0]?.text.trim() || (['flow', 'market', 'apt'].includes(postTopic) ? POST_VIEW_MONEY : POST_VIEW_BASE), box = document.createElement('div');
+  box.innerHTML = post.parts.map(p => p.html || '').join('');
+  const imgs = post.parts.filter(p => p.img).map(p => p.name), lead = postTopic === 'news' ? topNews(7).map(g => `- ${g.lead.title}\n  ${newsText(g.lead).slice(0, 300)}`).join('\n') : '';
+  return `아래 자료로 네이버 블로그에 올릴 "${a.what}" 글을 써 줘.
+
+내 관점과 말투: ${view}
+내 의견: ${opinion.trim() || '따로 없음. 내 관점에 맞는 의견을 제안해 줘.'}
+
+지킬 것
+1. 숫자는 아래 자료에 있는 것만 써 줘. 다른 자료를 더하려면 직접 확인하고 링크를 달아 줘.
+2. 순서: ${a.order}
+3. ${a.rule}
+4. ${imgs.length ? `그림은 이미 만들어 두었어. 들어갈 자리에 [이미지: 이름]이라고 적어 줘. 이름: ${imgs.join(', ')}` : '그림이 들어가면 좋은 자리를 알려 줘.'}
+5. 본문은 ${a.size} 존댓말로, 블로그에 그대로 붙여 넣게 마크다운 기호 없이 써 줘.
+
+${POST_GUIDE}
+
+[자료]
+${postTopic === 'flow' ? flowFacts() : postClip(box).plain}${lead ? `\n\n[기사 앞부분, 내용 파악용]\n${lead}` : ''}`;
+}
+function drawPostSize() {
+  const el = document.getElementById('post-size'), post = posts[postTopic];
+  if (!el) return;
+  const box = document.createElement('div');
+  box.innerHTML = post.parts.map(p => p.html || '').join('');
+  box.querySelectorAll('.post-ask').forEach(p => { if (!p.textContent.trim()) p.remove(); });
+  const n = [[box.textContent.replace(/\s+/g, ' ').trim().length, '자', '본문'], [post.parts.filter(p => p.img).length, '장', '이미지'], [box.querySelectorAll('h3').length, '개', '소제목'], [box.querySelectorAll('a').length, '곳', '출처 링크']];
+  el.textContent = n.filter(x => x[0]).map(([v, u, l]) => `${l} ${v.toLocaleString('ko-KR')}${u}`).join(', ');
+}
 
 /* 주요 뉴스 */
 async function buildNewsPost() {
@@ -6747,6 +6999,7 @@ async function buildNewsPost() {
   const list = topNews(7), now = new Date(), day = `${now.getMonth() + 1}월 ${now.getDate()}일`;
   if (!list.length) throw new Error('뉴스를 불러오지 못했습니다');
   const press = g => [...new Set([g.lead, ...g.others].map(newsPress))], width = POST_W - POST_PAD * 2 - 66;
+  const busy = Object.entries(flowMatch(FLOW_TOPICS, flowDay(allNews))).map(([k, v]) => [k, v.length]).filter(x => x[1] >= 5).sort((a, b) => b[1] - a[1]).slice(0, 3);
   let rows = [];
   const img = await postImage({title: `${day} 주요 뉴스`, sub: '', foot: '제목과 매체는 각 언론사 기사 기준', height: x => { rows = list.map(g => postWrap(x, g.lead.title, 36, 700, width)); return rows.reduce((t, r) => t + r.length * 50 + 86, 24); },
     paint: (x, top, c) => {
@@ -6761,7 +7014,7 @@ async function buildNewsPost() {
     }});
   return {title: `${day} 주요 뉴스 ${list.length}가지`, tags: '오늘의뉴스 주요뉴스 뉴스요약 경제뉴스', parts: [
     {img, name: '주요 뉴스'},
-    {html: `<p>${day} 여러 매체가 다룬 소식을 골랐습니다.</p>${list.map((g, i) => `<h3>${i + 1}. ${escapeHtml(g.lead.title)}</h3><p>${escapeHtml(newsPress(g.lead))}, <a href="${escapeHtml(g.lead.link)}" target="_blank" rel="noopener">기사 보기</a></p>`).join('')}${POST_NOTE}`},
+    {html: `<p>${day} 여러 매체가 다룬 소식을 골랐습니다.${busy.length ? ` 오늘은 ${busy.map(([k, n]) => `${k}(${n}건)`).join(', ')} 기사가 많았습니다.` : ''}</p>${list.map((g, i) => `<h3>${i + 1}. ${escapeHtml(g.lead.title)}</h3><p>${press(g).length > 1 ? `매체 ${press(g).length}곳이 다뤘습니다. ` : ''}${[g.lead, ...g.others.filter((n, k, l) => newsPress(n) !== newsPress(g.lead) && l.findIndex(y => newsPress(y) === newsPress(n)) === k).slice(0, 2)].map(n => `<a href="${escapeHtml(n.link)}" target="_blank" rel="noopener">${escapeHtml(newsPress(n))} 기사</a>`).join(', ')}</p>`).join('')}${POST_NOTE}`},
   ]};
 }
 
@@ -6786,7 +7039,7 @@ function essayPrompt(g, opinion) {
   return `아래 기사를 읽고 네이버 블로그에 올릴 글을 써 줘.
 
 기사: ${it.title} (${newsPress(it)})
-링크: ${it.link}
+링크: ${it.link}${g.others.slice(0, 3).map(n => `\n같은 일을 다룬 기사: ${n.title} (${newsPress(n)}) ${n.link}`).join('')}
 
 내 관점과 말투: ${essayView().trim() || POST_VIEW_BASE}
 내 의견: ${opinion.trim() || '따로 없음. 내 관점에 맞는 의견을 제안해 줘.'}
@@ -6794,8 +7047,10 @@ function essayPrompt(g, opinion) {
 지킬 것
 1. 링크를 열어 본문을 먼저 읽어 줘. 열리지 않으면 같은 일을 다룬 다른 보도를 찾고, 그래도 확인되지 않으면 쓰지 말고 본문을 붙여 달라고 해 줘.
 2. 기사 문장을 옮기지 말고 사실만 새로 풀어 써 줘. 확인하지 못한 숫자나 발언은 넣지 마.
-3. 순서: 제목 후보 3개, 무슨 일인지, 왜 중요한지, 내 생각, 실무에서 챙길 점, 출처 링크, 태그 10개
-4. 본문은 1,200~1,500자 존댓말로, 블로그에 그대로 붙여 넣게 마크다운 기호 없이 써 줘.`;
+3. 순서: 제목 후보 3개, 세 줄 요약, 무슨 일인지, 여기까지 온 배경, 왜 중요한지, 반대로 볼 점, 내 생각, 실무에서 챙길 점, 출처 링크, 태그 10개
+4. 본문은 1,800~2,300자 존댓말로, 블로그에 그대로 붙여 넣게 마크다운 기호 없이 써 줘.
+
+${POST_GUIDE}`;
 }
 
 async function makeEssay() {
@@ -7065,7 +7320,9 @@ ${src.map(x => `- [${x.kind}] ${x.title}${x.url ? `\n  ${x.url}` : ''}`).join('\
 2. 참고 자료의 링크를 열어 확인하고, 검색어와 맞지 않는 자료는 빼 줘. 열리지 않으면 공식 자료나 다른 보도로 확인하고, 확인하지 못한 숫자나 날짜는 넣지 마.
 3. 제목 후보 3개는 검색어를 앞쪽에 자연스럽게 넣고, 본문에는 억지로 반복하지 마.
 4. 순서: 제목 후보 3개, 핵심 답, 자세한 설명, 내 생각, 실무에서 챙길 점, 출처 링크, 태그 10개
-5. 문장을 옮기지 말고 새로 풀어 써 줘. 본문은 1,200~1,500자 존댓말로, 블로그에 그대로 붙여 넣게 마크다운 기호 없이 써 줘.`;
+5. 문장을 옮기지 말고 새로 풀어 써 줘. 본문은 1,800~2,300자 존댓말로, 블로그에 그대로 붙여 넣게 마크다운 기호 없이 써 줘.
+
+${POST_GUIDE}`;
 }
 
 function drawTrendReq() {
@@ -7111,7 +7368,7 @@ async function makePost() {
   if (topic === 'trend') return makeTrend();
   posts[topic]?.parts.forEach(p => p.url && URL.revokeObjectURL(p.url));
   delete posts[topic];
-  box.innerHTML = loadingBox(topic === 'apt' ? '25개 자치구의 실거래를 모으는 중…' : '글과 이미지를 만드는 중…');
+  box.innerHTML = loadingBox({apt: '25개 자치구의 실거래를 모으는 중…', flow: '기사, 주가, 통계를 모아 정리하는 중…'}[topic] || '글과 이미지를 만드는 중…');
   try {
     if (topic === 'law') {
       const sel = document.getElementById('post-pick');
@@ -7123,7 +7380,7 @@ async function makePost() {
       postPick ||= postChoices[0];
       sel.value = postChoices.indexOf(postPick);
     }
-    const post = await {market: buildMarketPost, apt: buildAptPost, law: buildLawPost, news: buildNewsPost}[topic]();
+    const post = await {flow: buildFlowPost, market: buildMarketPost, apt: buildAptPost, law: buildLawPost, news: buildNewsPost}[topic]();
     if (req !== postReq) return;
     // 이어지는 글은 한 번에 복사하도록 합친다
     post.parts = post.parts.reduce((out, p) => { if (p.html && out.at(-1)?.html) out.at(-1).html += p.html; else out.push(p); return out; }, []);
@@ -7141,10 +7398,10 @@ function drawPost() {
   const post = posts[postTopic], row = (i, label, body, btns) => `<section class="post-part" data-i="${i}"><div class="post-act"><h2>${label}</h2><div>${btns}</div></div>${body}</section>`;
   const copy = (i, what) => `<button class="btn btn-primary" onclick="copyPost(this,${i})">${what} 복사</button>`;
   let n = 1;
-  document.getElementById('post-body').innerHTML = `<div class="post-cols"><div class="post-edit">` + (post.ask ? `<section class="post-part post-claude"><div class="post-act"><h2>해설 글로 쓰기</h2><div><a class="btn btn-primary" href="https://claude.ai/new" target="_blank" rel="noopener" onclick="goLabor(this)">Claude로 쓰기</a></div></div>
-      <p class="note">아래 글은 원문을 정리한 것입니다. 쉬운 설명과 실무 포인트까지 담으려면 자료 본문을 넣은 요청문으로 Claude에게 맡겨 보세요.</p>
+  document.getElementById('post-body').innerHTML = `<div class="post-cols"><div class="post-edit"><section class="post-part post-claude"><div class="post-act"><h2>${post.ask?.doc ? '해설 글로 쓰기' : '더 깊은 글로 쓰기'}</h2><div><a class="btn btn-primary" href="https://claude.ai/new" target="_blank" rel="noopener" onclick="goLabor(this)">Claude로 쓰기</a></div></div>
+      <p class="note">${post.ask?.doc ? '아래 글은 원문을 정리한 것입니다. 쉬운 설명과 실무 포인트까지 담으려면 자료 본문을 넣은 요청문으로 Claude에게 맡겨 보세요.' : POST_ASKS[postTopic].note}</p>
       <input class="field" id="labor-opinion" maxlength="150" placeholder="한 줄 의견 (비워 두면 Claude가 제안합니다)" aria-label="한 줄 의견" oninput="drawLaborReq()">
-      <details><summary>요청문 보기</summary><div class="essay-req" id="labor-req"></div></details></section>` : '')
+      <details><summary>요청문 보기</summary><div class="essay-req" id="labor-req"></div></details></section><p class="note post-size">바로 쓸 수 있는 초안: <span id="post-size"></span></p>`
     + row('title', `${n++}. 제목`, `<div class="post-text post-title" contenteditable="true" role="textbox" aria-label="제목" oninput="editPost('title',this)">${escapeHtml(post.title)}</div>`, copy("'title'", '제목'))
     + post.parts.map((p, i) => p.img
       ? row(i, `${n++}. 이미지`, `<img src="${p.url}" alt="${escapeHtml(p.name)}">`, `<button class="btn" onclick="savePostImage(${i})">저장</button>${copy(i, '이미지')}`)
@@ -7153,7 +7410,7 @@ function drawPost() {
     + `</div><aside class="post-preview" tabindex="0" aria-label="미리보기"><div class="hd"><h2>미리보기</h2><span class="sub">누르면 그 부분을 고칩니다</span></div>
       <div class="post-paper" onclick="editFromPreview(event)">${['title', ...post.parts.keys(), 'tags'].map(i => `<div data-pv="${i}"></div>`).join('')}</div></aside></div>`;
   ['title', ...post.parts.keys(), 'tags'].forEach(drawPreview);
-  drawLaborReq();
+  drawLaborReq(); drawPostSize();
   document.querySelector('.post-edit').addEventListener('focusin', e => markPreview(e.target.closest('.post-part')?.dataset.i));
 }
 
@@ -7190,7 +7447,7 @@ function editPost(i, el) {
   const post = posts[postTopic];
   post.edited = true;
   if (typeof i === 'number') post.parts[i].html = el.innerHTML; else post[i] = el.innerText.trim();
-  drawPreview(i);
+  drawPreview(i); drawPostSize(); drawLaborReq();
 }
 
 // 블로그 편집기는 스타일시트를 가져가지 않으므로 표와 제목 모양을 태그에 직접 넣는다
@@ -7840,7 +8097,7 @@ const FLOW_GAUGES = [
   {name:'구리/금 비율',   syms:['HG=F','GC=F'], f:(a, b) => a / b * 1000, dp:2, help:'경기 기대가 크면 오르고, 안전 자산을 찾으면 내립니다', hi:'경기 기대가 큰 편입니다', lo:'안전 자산을 찾는 편입니다'},
 ];
 const FLOW_TTL = 30 * 60000, FLOW_DAYS_KEY = 'ns_news_days', FLOW_DAYS_KEEP = 180;
-let newsDays = lsGetJSON(FLOW_DAYS_KEY, []);   // [{d, at, n 기사 수, s: {업종: 건수}, t: {주제: 건수}, top: {title, link, n 매체 수}}]
+let newsDays = lsGetJSON(FLOW_DAYS_KEY, []);   // [{d, at, n 기사 수, s: {업종: 건수}, t: {주제: 건수}, top: {title, link, n 매체 수}, ev: [{d 방향, k 종류, l 링크, n 매체, s 업종, t 제목}]}]
 let flowYear = {}, flowYearAt = 0, flowBusy = false, flowPeriod = 1, flowSector = null, flowTopic = '', flowPts = [], flowTable = false;
 
 // 한국은행 ECOS. is: 받은 통계의 이름이 다르면 쓰지 않는다. yoy: 1년 전과 견준 증감률로 바꾼다
@@ -7936,7 +8193,9 @@ function recordNewsDay() {
   topNews(1);
   const press = g => new Set([g.lead, ...g.others].map(newsPress)).size;
   const top = topNews.groups.reduce((a, b) => !a || press(b) > press(a) ? b : a, null);
-  newsDays = [...newsDays.filter(x => x.d !== d), {d, at: Date.now(), n: day.length, s: count(FLOW_SECTORS), t: count(FLOW_TOPICS),
+  const ev = Object.values(sectorEvents(day)).flatMap(list => list.slice(0, 5)).map(({d, k, l, n, s, t}) => ({d, k, l, n, s, t}));
+  // 사건은 제목과 링크까지 담겨 크므로 최근 것만 남긴다
+  newsDays = [...newsDays.filter(x => x.d !== d).map((x, i, list) => { if (!x.ev || i >= list.length - 20) return x; const {ev, ...rest} = x; return rest; }), {d, at: Date.now(), n: day.length, s: count(FLOW_SECTORS), t: count(FLOW_TOPICS), ev,
     top: top && {title: top.lead.title, link: top.lead.link, n: press(top)}}].slice(-FLOW_DAYS_KEEP);
   lsSetJSON(FLOW_DAYS_KEY, newsDays);
   syncSoon('news_days');
@@ -7952,6 +8211,236 @@ function flowUsual(kind, name, count, total) {
 }
 const flowUsualText = v => v == null ? '' : v >= 1.5 ? `평소의 ${v.toFixed(1)}배` : v <= .6 ? '평소보다 적음' : '평소 수준';
 
+/* ── 업종 분석 ───────────────────────────────────────────────
+   기사 내용(사건), 코스피 대비 주가, 이어진 통계를 겹쳐 근거와 걸리는 점을 나눈다 */
+const EV_NUM = '(?:영업이익|순이익|매출|실적|수출액?|판매량?|점유율|수주 ?잔고|거래액?|주문|출하량)';
+// [종류, 방향(0은 단정하지 않음), 규칙, 다음에 확인할 것]. 앞에 있을수록 먼저 본다
+const EV_RULES = [
+  ['정책 완화',      1, /(?:규제|제재|통제|관세)[^.,…]{0,12}(?:완화|해제|철폐|유예|면제|인하|제동)/, '시행일과 적용 대상이 정해졌는지'],
+  ['수주·계약',      1, /수주(?!전|\s?잔고|난)|납품 ?계약|(?:^|[^성])공급 ?계약|낙찰|양산 ?공급|품질 ?승인|우선협상대상/, '계약 금액이 지난해 매출의 몇 %인지 (전자공시 DART)'],
+  ['실적 개선',      1, new RegExp(EV_NUM + '[^.…]{0,22}(?:증가|급증|늘[어었려]|최대|최고|개선|호조|껑충|웃돌|상회|성장|넘어[서섰])|흑자 ?전환|어닝 ?서프라이즈'), '한 번뿐인 이익은 아닌지, 다음 분기 전망도 함께 오르는지'],
+  ['투자·증설',      1, /증설|착공|(?:공장|라인|생산기지)[^.…]{0,14}(?:건설|짓|설립|신설|가동)|\d(?:억|조)\s?(?:원|달러|유로)?[^.…]{0,12}(?:투자|출자|베팅)|\d\s?억 ?달러[^.…]{0,20}(?:투자|출자|베팅)|지분[^.…]{0,12}인수|인수(?:한다|하기로|했다|완료|합병)/, '투자금을 어디서 마련하는지, 매출로 이어지는 때가 언제인지'],
+  ['승인·개발',      1, /(?:품목|판매|사용)\s?(?:허가|승인)[를을]? ?(?:받았|획득|취득)|신약[^.…]{0,10}(?:허가|승인|눈앞)|임상[^.…]{0,10}(?:성공|통과|유효성|입증)|효능 ?확인|세계 ?최초/, '실제 판매가 시작되는 때와 시장 크기'],
+  ['수요·가격 상승', 1, /수요[^.…]{0,10}(?:급증|증가|폭발|늘[어었]|확대)|품귀|공급 ?부족|(?:판매가|단가|운임|D램 가격|제품 가격)[^.…]{0,10}(?:인상|상승|급등|반등)/, '다음 달 수출 통계에서도 이어지는지'],
+  ['실적 부진',     -1, new RegExp(EV_NUM + '[^.…]{0,22}(?:감소|급감|줄[어었]|부진|악화|둔화|하락|쇼크|밑돌)|적자 ?(?:전환|확대|지속)|어닝 ?쇼크'), '일시적인 부진인지, 회사가 전망을 낮췄는지'],
+  ['사고·유출',     -1, /화재|폭발(?! ?적)|해킹|(?:정보|기술)[^.…]{0,8}유출|침해 ?사고|리콜|결함|침수/, '피해 규모와 과징금·배상 여부'],
+  ['소송·제재',     -1, /과징금|제재(?! ?(?:해제|완화))|벌금|과태료|소송|압수수색|기소|횡령|배임|담합|부당대출/, '금액이 이익에 견주어 큰지, 최종 결론이 언제인지'],
+  ['감원·철수',     -1, /파업|희망퇴직|(?:^|[^금])감원|구조조정|(?:사업|시장|매장|편집숍)[^.…]{0,8}철수|상장폐지/, '비용을 줄이는 조치인지, 사업이 줄어드는 것인지'],
+  ['수요·가격 하락',-1, /수요[^.…]{0,10}(?:둔화|감소|부진|주춤|위축)|공급 ?과잉|시장 ?잃/, '재고와 판매 가격이 함께 내려가는지'],
+  ['규제·통제',      0, /규제(?! ?(?:완화|해제|개선|혁신|샌드박스))|수출 ?(?:통제|금지|제한)|관세[^.…]{0,8}(?:부과|인상|폭탄)|판매 ?금지/, '대상 품목과 예외, 시행 시기'],
+];
+const EV_ASK = Object.fromEntries(EV_RULES.map(x => [x[0], x[3]]));
+// 함께 나오면 방향을 말할 수 없는 말
+const EV_SKIP  = /^\[?(?:인사|부고|포토|사진|ET포토)|승진|선임|내정|연임|취임|날씨|운세|칼럼|사설|증시|(?:코스피|코스닥|나스닥).*(?:마감|출발|혼조)/;
+const EV_OLD   = /\d+(?:년|개월) ?전|지난해|작년|이후|당시|과거/;
+const EV_GUARD = /방지|예방|대비|대응|막기|차단|시정|승소|무혐의|무죄|취하|기각|합의|해소|극복/;
+const EV_WORRY = /우려|위기|위험|피해|불투명|난항|차질|늦출|지연|무산|불허|금지|거품|의존/;
+const FLOW_ALIAS = {'삼성전자':'삼성전자|삼전(?=[·\\s\'’,]|$)', 'SK하이닉스':'하이닉스|SK하닉', '기아':'(?:^|[\\s·\'"‘“,])기아(?=[\\s·\'"’”,…]|$)', 'LG엔솔':'LG엔솔|LG에너지솔루션', '한화에어로':'한화에어로', 'LIG넥스원':'LIG', '한국항공우주':'한국항공우주|KAI(?![A-Z])', 'HD현대일렉트릭':'HD현대일렉',
+  'LS일렉트릭':'LS일렉', '효성중공업':'효성중공업|효성重', '한국전력':'한국전력|한전(?!KPS|기술|KDN)', 'NAVER':'NAVER|네이버(?!에 따르면| ?뉴스)', '카카오':'카카오(?!뱅크|페이)', '하이브':'하이브(?!리드)', '하나금융':'하나금융|하나은행', 'KB금융':'KB금융|KB국민은행', '신한지주':'신한(?:지주|금융|은행)', '우리금융':'우리(?:금융|은행)', '메리츠금융':'메리츠', '아모레퍼시픽':'아모레', '삼성바이오':'삼성바이오'};
+// 업종과 이어진 지표. d는 지표가 좋을 때(또는 높을 때) 업종에 보탬이면 1, 부담이면 -1
+const FLOW_LINKS = {
+  '반도체·부품':   [['eco', '반도체 수출', 1, '반도체 수출은 업종 매출과 함께 움직입니다']],
+  '자동차':        [['eco', '수출', 1, '완성차는 수출 비중이 큽니다'], ['gauge', '원/달러', 1, '원화가 약하면 수출 대금의 원화 값이 커집니다']],
+  '2차전지·화학':  [['eco', '수출', 1, '수출 비중이 큰 업종입니다'], ['gauge', 'WTI 원유', -1, '원유는 화학 제품의 원료입니다']],
+  '조선·방산':     [['gauge', '원/달러', 1, '배와 무기 값은 주로 달러로 받습니다']],
+  '전력·원전':     [['gauge', 'WTI 원유', -1, '연료비가 오르면 전기를 만드는 비용이 늘어납니다']],
+  '금융':          [['rate', '기준금리', 1, '은행은 금리가 오를 때 이자 이익이 늘어나는 편입니다']],
+  '바이오':        [['rate', '기준금리', -1, '연구비를 빌려 쓰는 기업이 많아 금리에 민감합니다']],
+  '인터넷·게임':   [['rate', '기준금리', -1, '먼 미래 이익의 가치는 금리가 낮을수록 커집니다'], ['eco', '소비심리', 1, '광고와 소비가 매출로 이어집니다']],
+  '소비·운송':     [['eco', '소비심리', 1, '소비가 매출로 이어집니다'], ['gauge', 'WTI 원유', -1, '항공·해운은 연료비 비중이 큽니다']],
+};
+const FLOW_BACK = 55, FLOW_EV_DAYS = 14;
+let flowCase = null;
+
+const sectorNames = s => sectorNames[s] ||= MARKET_MAP.kr.sectors[s].map(([sym, name]) => ({sym, name, re: new RegExp(FLOW_ALIAS[name] || name)}));
+const newsText = n => n.lead || n.snippet || '';
+// 숫자의 소수점은 건드리지 않고 문장 끝에서만 나눈다
+const newsLines = n => newsText(n).replace(/([다요음임함됨죠까][.!?])\s*/g, '$1\n').split('\n').map(t => t.trim()).filter(t => t.length > 12 && t.length < 260);
+
+function lineEvent(text, body) {
+  for (const [k, d, re] of EV_RULES) {
+    if (!re.test(text)) continue;
+    if (d < 0 && (EV_GUARD.test(text) || body && EV_OLD.test(text))) continue;
+    if (d > 0 && EV_WORRY.test(text)) continue;
+    return {k, d};
+  }
+}
+// 기사 한 건에서 업종별로 사건을 하나씩만 찾는다
+function newsEvents(n) {
+  const title = n.title || '';
+  if (EV_SKIP.test(title)) return [];
+  const lines = newsLines(n), out = [];
+  for (const [s, re] of Object.entries(FLOW_SECTORS)) {
+    const inTitle = re.test(title), named = t => sectorNames(s).some(x => x.re.test(t));
+    let hit = inTitle && lineEvent(title);
+    // 본문은 제목이 그 업종 이야기이거나, 첫머리에 회사 이름이 나올 때만 본다
+    if (!hit) for (const t of lines.slice(0, inTitle ? 3 : 2)) if (inTitle ? re.test(t) : named(t)) { hit = lineEvent(t, true); if (hit) break; }
+    if (hit) out.push({s, ...hit, n});
+  }
+  return out;
+}
+// 말만 다른 같은 소식은 한 건으로 센다
+function sameEvent(a, b) {
+  if (a.l && a.l === b.l) return true;
+  if (a.k !== b.k) return false;
+  const co = t => sectorNames(a.s).filter(x => x.re.test(t)).map(x => x.name), ca = co(a.t), cb = co(b.t);
+  if (ca.length && cb.length) return ca.some(x => cb.includes(x));
+  const wa = new Set(rawWords(a.t).map(w => w.slice(0, 3))), both = new Set(rawWords(b.t).map(w => w.slice(0, 3)).filter(w => wa.has(w))).size;
+  return both >= 2;
+}
+function sectorEvents(items) {
+  const out = Object.fromEntries(Object.keys(FLOW_SECTORS).map(k => [k, []]));
+  items.forEach(n => newsEvents(n).forEach(e => {
+    const x = {s: e.s, d: e.d, k: e.k, l: n.link, n: newsPress(n), t: n.title}, old = out[e.s].find(y => sameEvent(y, x));
+    if (old) old.press.add(x.n); else out[e.s].push({...x, press: new Set([x.n])});
+  }));
+  // 업종을 대표하는 회사의 소식, 여러 매체가 다룬 소식을 앞에 둔다
+  const weight = e => e.press.size + (sectorNames(e.s).some(x => x.re.test(e.t)) ? 3 : 0);
+  Object.values(out).forEach(list => list.sort((a, b) => weight(b) - weight(a)));
+  return out;
+}
+// 지난 2주 기록을 더한다. 하루치로는 우연한 소식에 휘둘린다
+function eventsWithPast(items) {
+  const now = sectorEvents(items), from = new Date(Date.now() - FLOW_EV_DAYS * 24 * HOUR_MS).toLocaleDateString('sv-SE');
+  newsDays.filter(x => x.ev && x.d >= from && x.d < todayStr()).reverse().forEach(day => day.ev.forEach(e => {
+    if (now[e.s] && !now[e.s].some(y => sameEvent(y, e))) now[e.s].push({...e, day: day.d, press: new Set([e.n])});
+  }));
+  return now;
+}
+let evMemo = {};
+function flowEvents() {
+  if (evMemo.src !== allNews || evMemo.n !== allNews.length || evMemo.days !== newsDays) evMemo = {src: allNews, n: allNews.length, days: newsDays, out: eventsWithPast(flowDay(allNews))};
+  return evMemo.out;
+}
+
+// 업종 기사에 유난히 자주 나온 말. docs: 기사 → 낱말 모음
+const wordDocs = all => { const keys = all.map(n => ({title: `${n.title} ${newsText(n).slice(0, 220)}`})), words = titleWords(keys); return new Map(all.map((n, i) => [n, words.get(keys[i])])); };
+function sectorWords(name, list, docs, total) {
+  if (list.length < 3) return [];
+  const here = new Map(), need = Math.max(2, Math.ceil(list.length * .15));
+  list.forEach(n => docs.get(n).forEach(w => here.set(w, (here.get(w) || 0) + 1)));
+  const words = [...here.keys()], own = sectorNames(name), re = FLOW_SECTORS[name];
+  // 업종을 고르는 데 쓴 말과 회사 이름은 당연히 나오므로 뺀다
+  return [...here].filter(([w, n]) => n >= need && !WORD_VERB.test(w) && !WORD_DULL.has(w) && !re.test(w) && !own.some(x => x.re.test(w)) && !words.some(v => v !== w && v.length > 1 && w.startsWith(v) && w.length - v.length <= 2) && n / list.length >= 3 * total.get(w) / docs.size).sort((a, b) => b[1] - a[1] || b[0].length - a[0].length).slice(0, 6).map(([w, n]) => ({w, n}));
+}
+const WORD_DULL = new Set('속도 공략 변화 중심 업계 것으로 규모 기업 시장 사업 회사 제품 서비스 기술 기준 이상 이하 가운데 대비 수준 관계자 설명 예정 계획 결과 가능성 분야 확보 위한 새로운 다양한 주요 글로벌 대상 진행 제공 선정 운영 구축 출시 개발 강조 평가 필요 상황 당시 전년 가장 처음 최근 현재 함께 모두 이후 앞서'.split(' '));
+const WORD_VERB = /(?:다|한|했|된|된다|다고|등을|있|하는|하고|하며|되는|으로|기자|뉴시스|따르면|밝혔|이번|지난|통해|관련|위해)$/;
+
+const signOf = (v, by) => v >= by ? 1 : v <= -by ? -1 : 0;
+function sectorLink([kind, name, d, why]) {
+  if (kind === 'gauge') {
+    const g = FLOW_GAUGES.find(x => x.name === name), v = flowGauge(g);
+    if (!v || v.pos > 25 && v.pos < 75) return null;
+    return {d: v.pos >= 75 ? d : -d, t: `${name} ${v.text}, 1년 중 ${v.word}입니다. ${why}.`};
+  }
+  const v = ecosKey() && ecoValue(ECO.find(x => x.name === name));
+  if (!v) return null;
+  const now = v.vals.at(-1);
+  if (kind === 'rate') {
+    const i = v.vals.findLastIndex(x => x !== now);
+    return i < v.vals.length - 13 ? null : {d: now > v.vals[i] ? d : -d, t: `기준금리 ${v.text}(${v.when}), 최근 1년 안에 ${now > v.vals[i] ? '올렸습니다' : '내렸습니다'}. ${why}.`};
+  }
+  const was = v.vals.at(-4), base = name === '소비심리' ? 100 : 0, slow = was != null && now > base && now < was * .7;
+  return {d: Math.sign(now - base) * d, slow, t: `${name} ${v.text}(${v.when}), ${v.say}. ${slow ? `다만 석 달 전(${was > 0 && !base ? '+' : ''}${was}${base ? '' : '%'})보다 힘이 약해졌습니다` : why}.`};
+}
+
+const CASES = {
+  both:  ['근거가 겹침',          'good', '좋은 소식과 주가가 같은 방향입니다. 이미 오른 만큼, 소식이 실적으로 이어지는지가 중요합니다.'],
+  early: ['소식이 주가보다 앞섬', 'good', '좋은 소식이 더 많은데 주가는 아직 코스피를 뚜렷하게 앞서지 못했습니다. 시장이 놓쳤는지, 다른 걱정이 있는지 살펴볼 만합니다.'],
+  run:   ['주가가 소식보다 앞섬', 'mid',  '주가는 코스피를 앞섰지만 기사에서는 이를 받쳐 주는 소식을 충분히 찾지 못했습니다. 무엇이 올렸는지부터 확인해야 합니다.'],
+  weak:  ['부담이 큼',            'bad',  '나쁜 소식이 더 많고 주가도 코스피를 앞서지 못하고 있습니다.'],
+  clash: ['엇갈림',               'mid',  '소식과 주가가 반대로 움직이거나 근거가 서로 부딪칩니다. 한쪽만 보고 판단하기 어렵습니다.'],
+  down:  ['이유 모를 약세',       'bad',  '주가가 코스피에 뒤처졌는데 기사에서는 뚜렷한 이유를 찾지 못했습니다.'],
+  wait:  ['주가 확인 중',         'mid',  '주가를 받으면 소식과 함께 견주어 봅니다.'],
+  none:  ['뚜렷한 방향 없음',     'mid',  '방향을 말할 만한 근거가 모이지 않았습니다.'],
+};
+function sectorCases() {
+  const all = flowDay(allNews), lists = flowMatch(FLOW_SECTORS, all), ev = flowEvents(), kospi = n => marketChg('^KS11', n);
+  return caseKeep(all, () => {
+  const docs = wordDocs(all), count = new Map();
+  docs.forEach(set => set.forEach(w => count.set(w, (count.get(w) || 0) + 1)));
+  return Object.keys(FLOW_SECTORS).map(name => {
+    const list = lists[name], evs = ev[name], good = evs.filter(e => e.d > 0), bad = evs.filter(e => e.d < 0), open = evs.filter(e => !e.d);
+    const stocks = MARKET_MAP.kr.sectors[name].map(([sym, label, shares]) => ({sym, name: label, cap: marketCharts[sym] ? marketCharts[sym].price * shares : 0})).filter(x => x.cap);
+    const perf = n => weightedChg(stocks, n), rel = n => perf(n) == null || kospi(n) == null ? null : perf(n) - kospi(n);
+    const rel1 = rel(21), rel3 = rel(FLOW_BACK), moved = stocks.map(x => ({...x, chg: marketChg(x.sym, 21)})).filter(x => x.chg != null), up = moved.filter(x => x.chg > 0).length;
+    const links = (FLOW_LINKS[name] || []).map(sectorLink).filter(Boolean), stat = Math.sign(links.reduce((t, x) => t + x.d, 0));
+    const news = Math.sign(good.length - bad.length), price = rel1 == null ? 0 : signOf(rel1, 2), usual = flowUsual('s', name, list.length, all.length);
+    const key = rel1 == null ? 'wait' : news > 0 ? (price > 0 ? 'both' : 'early') : news < 0 ? (price > 0 ? 'clash' : 'weak') : price > 0 ? 'run' : price < 0 ? (stat > 0 ? 'clash' : 'down') : 'none';
+    const pp = v => `${Math.abs(v).toFixed(1)}%p`, item = e => ({t: e.t, k: e.k, l: e.l, press: e.press.size > 1 ? `${e.n} 외 ${e.press.size - 1}곳` : e.n, day: e.day});
+    const why = good.slice(0, 4).map(item), risk = bad.slice(0, 4).map(item), hot = rel3 != null && rel3 >= 20;
+    if (rel1 != null) {
+      const t = `1개월 동안 업종 주가 ${chgText(perf(21))}, 코스피 ${chgText(kospi(21))}입니다. ${Math.abs(rel1) < 2 ? '코스피와 비슷하게 움직였습니다' : `코스피보다 ${pp(rel1)} ${rel1 > 0 ? '앞섰습니다' : '뒤처졌습니다'}`}.`;
+      if (price > 0) why.push({k: '주가', t}); else if (price < 0) risk.push({k: '주가', t});
+      if (price > 0 && up * 2 < moved.length) risk.push({k: '주가', t: `주요 ${moved.length}종목 가운데 ${up}종목만 올랐습니다. 업종 전체가 아니라 일부 종목의 움직임입니다.`});
+      else if (price > 0) why.at(-1).t += ` 주요 ${moved.length}종목 가운데 ${up}종목이 올랐습니다.`;
+    }
+    links.forEach(x => { if (x.d > 0) why.push({k: '통계', t: x.t}); else if (x.d < 0) risk.push({k: '통계', t: x.t}); });
+    if (hot) risk.push({k: '주가', t: `약 11주 동안 코스피보다 ${pp(rel3)} 앞섰습니다. 기대가 이미 주가에 들어갔을 수 있습니다.`});
+    open.slice(0, 2).forEach(e => risk.push({...item(e), open: true}));
+    if (news > 0 && good.length + bad.length < 2) risk.push({k: '근거', t: '확인된 소식이 한 건뿐이라 근거가 얇습니다.'});
+    const ask = [...new Set(evs.map(e => e.k))].slice(0, 3).map(k => ({k, t: EV_ASK[k]}));
+    if (key === 'run' || key === 'down') ask.unshift({k: '주가', t: `${key === 'run' ? '오름세' : '내림세'}를 이끈 종목의 최근 공시와 실적 발표`});
+    const named = sectorNames(name).map(x => ({name: x.name, n: all.filter(a => x.re.test(a.title)).length, chg: marketChg(x.sym, 21)})).filter(x => x.n).sort((a, b) => b.n - a.n).slice(0, 5);
+    const score = news * 2 + stat + (price > 0 ? 1 : 0) - (good.length + bad.length < 2 ? .5 : 0) - (hot ? .5 : 0) + Math.min(good.length, 5) / 10;
+    return {name, key, label: CASES[key][0], tone: CASES[key][1], say: key === 'down' && open.length ? '주가가 코스피에 뒤처졌습니다. 기사에는 방향이 정해지지 않은 변수가 함께 나옵니다.' : CASES[key][2], n: list.length, good: good.length, bad: bad.length, open: open.length, rel1, rel3, stat, links, usual, why, risk, ask, named, words: sectorWords(name, list, docs, count), score};
+  }).sort((a, b) => b.score - a.score || b.n - a.n);
+  });
+}
+// 한 번 그릴 때마다 다시 계산하지 않도록 재료가 같으면 앞의 결과를 쓴다
+let caseMemo = {};
+function caseKeep(all, make) {
+  const syms = Object.keys(marketCharts), key = [all.length, allNews.length, newsDays.length, syms.length, syms.reduce((t, s) => t + (marketCharts[s].price || 0), 0), flowYearAt, Object.keys(flowYear).length, ecoAt, Object.keys(ecoRows).length].join();
+  if (caseMemo.key !== key || caseMemo.src !== allNews) caseMemo = {key, src: allNews, out: make()};
+  return caseMemo.out;
+}
+function sectorLine(name) {
+  const k = marketCharts['^KS11']?.closes, stocks = MARKET_MAP.kr.sectors[name].map(([sym, , shares]) => ({c: marketCharts[sym]?.closes, shares})).filter(x => x.c?.length > FLOW_BACK);
+  if (!k || k.length <= FLOW_BACK || !stocks.length) return null;
+  const at = (c, i) => c[c.length - 1 - FLOW_BACK + i], sum = i => stocks.reduce((t, x) => t + at(x.c, i) * x.shares, 0), idx = [...Array(FLOW_BACK + 1).keys()];
+  return {sector: idx.map(i => (sum(i) / sum(0) - 1) * 100), kospi: idx.map(i => (at(k, i) / at(k, 0) - 1) * 100)};
+}
+
+function caseChart(name) {
+  const v = sectorLine(name);
+  if (!v) return '';
+  const W = 440, H = 176, L = 40, R = 86, T = 12, B = 22, all = [...v.sector, ...v.kospi, 0], lo = Math.min(...all), hi = Math.max(...all), span = hi - lo || 1;
+  const X = i => L + i / FLOW_BACK * (W - L - R), Y = y => T + (hi - y) / span * (H - T - B), line = a => a.map((y, i) => `${X(i).toFixed(1)},${Y(y).toFixed(1)}`).join(' ');
+  let a = Y(v.sector.at(-1)), b = Y(v.kospi.at(-1));
+  if (Math.abs(a - b) < 30) { const mid = Math.min(H - B - 14, Math.max(T + 18, (a + b) / 2)), s = a <= b ? -1 : 1; a = mid + s * 15; b = mid - s * 15; }
+  const end = (y, label, val, cls) => `<text class="${cls}" x="${W - R + 8}" y="${y}">${label}</text><text class="${cls}" x="${W - R + 8}" y="${y + 13}">${chgText(val)}</text>`;
+  return `<figure class="case-fig"><figcaption>약 11주 동안의 등락률</figcaption><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${name} 업종 ${chgText(v.sector.at(-1))}, 코스피 ${chgText(v.kospi.at(-1))}">
+    ${[...new Set([hi, 0, lo].map(y => +y.toFixed(1)))].filter((y, i, l) => !i || Math.abs(Y(y) - Y(l[i - 1])) > 14).map(y => `<line x1="${L}" x2="${W - R}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(${y ? '--line' : '--fg-3'})"/><text x="${L - 6}" y="${Y(y) + 4}" text-anchor="end">${y.toFixed(0)}%</text>`).join('')}
+    <polyline points="${line(v.kospi)}" stroke="var(--fg-3)"/><polyline points="${line(v.sector)}" stroke="var(--s1)" stroke-width="2.4"/>
+    <circle cx="${X(FLOW_BACK)}" cy="${Y(v.kospi.at(-1))}" r="4" fill="var(--fg-3)"/><circle cx="${X(FLOW_BACK)}" cy="${Y(v.sector.at(-1))}" r="4" fill="var(--s1)"/>
+    ${end(a, '업종', v.sector.at(-1), 'on')}${end(b, '코스피', v.kospi.at(-1), '')}</svg></figure>`;
+}
+const caseItem = x => `<li><span class="k">${x.k}</span><span>${x.l ? `<a href="${escapeHtml(x.l)}" target="_blank" rel="noopener">${escapeHtml(x.t)}</a><small>${escapeHtml(x.press)}${x.day ? `, ${+x.day.slice(5, 7)}월 ${+x.day.slice(8)}일` : ''}${x.open ? ', 방향이 정해지지 않은 변수' : ''}</small>` : escapeHtml(x.t)}</span></li>`;
+function caseBody(x) {
+  const list = (title, cls, items, none) => `<section class="${cls}"><h4>${title}</h4>${items.length ? `<ul>${items.map(caseItem).join('')}</ul>` : `<p class="note">${none}</p>`}</section>`;
+  return `<div class="case-body"><p class="case-say">${x.say}</p>
+    <div class="case-two">${list('받쳐 주는 근거', 'good', x.why, '찾지 못했습니다.')}${list('걸리는 점', 'bad', x.risk, '기사와 통계에서는 찾지 못했습니다. 없다는 뜻은 아닙니다.')}</div>
+    <div class="case-two">${caseChart(x.name)}<section>${x.ask.length ? `<h4>다음에 확인할 것</h4><ul>${x.ask.map(caseItem).join('')}</ul>` : ''}
+      ${x.named.length ? `<h4>기사에 나온 종목</h4><p class="case-tags">${x.named.map(s => `<span>${s.name} ${s.n}건${s.chg == null ? '' : ` <b class="${chgCls(s.chg)}">${chgText(s.chg)}</b>`}</span>`).join('')}</p>` : ''}
+      ${x.words.length ? `<h4>이 업종 기사에 자주 나온 말</h4><p class="case-tags">${x.words.map(w => `<span>${escapeHtml(w.w)} ${w.n}건</span>`).join('')}</p>` : ''}</section></div></div>`;
+}
+function caseTable(cases, total) {
+  if (!getWorkerUrl()) return setupBox('Worker URL');
+  if (!total) return loadingBox('기사를 모으는 중…');
+  if (flowCase == null) flowCase = cases[0].name;
+  const count = x => [x.good && `좋은 소식 ${x.good}`, x.bad && `나쁜 소식 ${x.bad}`, x.open && `변수 ${x.open}`].filter(Boolean).join(', ') || '뚜렷한 소식 없음';
+  return '<div class="case-head" aria-hidden="true"><span>업종</span><span>판단</span><span>2주 동안의 소식</span><span>1개월 주가, 코스피 대비</span></div>' + cases.map(x => {
+    const on = x.name === flowCase, w = x.rel1 == null ? 0 : Math.min(50, Math.abs(x.rel1) * 2.5);
+    return `<div class="case ${on ? 'on' : ''}"><button aria-expanded="${on}" onclick="pickFlowCase('${x.name}')"><b>${x.name}</b><span class="tone ${x.tone}">${x.label}</span><span class="ev">${count(x)}</span>
+      <span class="rel">${x.rel1 == null ? '주가 자료 없음' : `<i><u class="${x.rel1 > 0 ? 'up' : 'dn'}" style="width:${w.toFixed(1)}%"></u></i><em>${x.rel1 > 0 ? '+' : ''}${x.rel1.toFixed(1)}%p</em>`}</span></button>${on ? caseBody(x) : ''}</div>`;
+  }).join('');
+}
+function pickFlowCase(name) {
+  flowCase = flowCase === name ? '' : name;
+  renderFlow();
+  [...document.querySelectorAll('.case button[aria-expanded]')].find(b => b.firstChild.textContent === name)?.focus({preventScroll: true});
+}
+
 async function loadFlow(force = false) {
   renderFlow();
   if (!getWorkerUrl() || flowBusy) return;
@@ -7959,7 +8448,7 @@ async function loadFlow(force = false) {
   const btn = document.getElementById('flow-refresh');
   btn.classList.add('spinning');
   if (force) { chart60Cache.clear(); flowYearAt = 0; ecoAt = 0; }
-  const syms = Object.keys(FLOW_SECTORS).flatMap(k => MARKET_MAP.kr.sectors[k].map(x => x[0]));
+  const syms = ['^KS11', ...Object.keys(FLOW_SECTORS).flatMap(k => MARKET_MAP.kr.sectors[k].map(x => x[0]))];
   await Promise.all([eachLimit(syms, 6, loadMarketSymbol).then(flowSoon), loadFlowYear().then(flowSoon), loadEco().then(flowSoon)]);
   btn.classList.remove('spinning');
   flowBusy = false;
@@ -8007,7 +8496,9 @@ function renderFlow() {
   document.getElementById('flow-sub').textContent = [total && `기사 ${total.toLocaleString('ko-KR')}건`, time > 1e9 && `주가 ${new Date(time * 1000).toLocaleDateString('ko-KR', {month: 'numeric', day: 'numeric'})} 기준`].filter(Boolean).join(', ');
   if (flowSector == null && sectors[0]?.n) flowSector = sectors[0].name;
   setHtml(document.getElementById('flow-period'), Object.entries(MARKET_PERIODS).map(([n, p]) => `<button class="${+n === flowPeriod ? 'active' : ''}" aria-pressed="${+n === flowPeriod}" onclick="setFlowPeriod(${n})">${p.label}</button>`).join(''));
-  setHtml(document.getElementById('flow-read'), flowRead(sectors, topics, gauges, total));
+  const cases = sectorCases();
+  setHtml(document.getElementById('flow-cases'), caseTable(cases, total));
+  setHtml(document.getElementById('flow-read'), flowRead(sectors, topics, gauges, total, cases));
   drawFlowMap(sectors, total);
   setHtml(document.getElementById('flow-sectors'), flowSectorTable(sectors));
   setHtml(document.getElementById('flow-topics'), flowTopicBars(topics, total));
@@ -8018,9 +8509,14 @@ function setFlowPeriod(n) { flowPeriod = n; renderFlow(); }
 function pickFlowSector(name) { flowSector = flowSector === name ? '' : name; renderFlow(); }
 function pickFlowTopic(name) { flowTopic = flowTopic === name ? '' : name; renderFlow(); }
 
-function flowRead(sectors, topics, gauges, total) {
+function flowRead(sectors, topics, gauges, total, cases) {
   if (!total) return `<dt>뉴스</dt><dd>기사를 모으는 중입니다.</dd>`;
   const out = [], when = {1: '마지막 거래일에', 5: '1주 동안', 21: '1개월 동안'}[flowPeriod], pct = v => `<b class="${chgCls(v)}">${chgText(v)}</b>`;
+  const best = flowBest(cases), worst = flowWorst(cases);
+  const story = bigPicture();
+  if (story.length) out.push(['큰 그림', story.join('<br>')]);
+  if (best.length) out.push(['살펴볼 업종', best.map(x => `<b>${x.name}</b> ${x.label}`).join(', ')]);
+  if (worst.length) out.push(['조심할 업종', worst.map(x => `<b>${x.name}</b> ${x.label}`).join(', ')]);
   const top = sectors[0], counts = sectors.map(x => x.n).sort((a, b) => a - b), mid = counts[counts.length >> 1], big = MARKET_PERIODS[flowPeriod].steps[1];
   if (top?.n) out.push(['업종 뉴스', `기사가 가장 많은 업종은 <b>${top.name}</b>(${top.n}건)입니다.${top.chg == null ? '' : ` 주가는 ${when} ${pct(top.chg)} 움직였습니다.`}`]);
   const quiet = sectors.filter(x => x.n <= mid && x !== top && x.chg != null && Math.abs(x.chg) >= big).sort((a, b) => Math.abs(b.chg) - Math.abs(a.chg))[0];
@@ -8032,7 +8528,7 @@ function flowRead(sectors, topics, gauges, total) {
   if (far.length) out.push(['눈에 띄는 지표', far.map(({g, v}) => `<b>${g.name}</b> ${v.text}, 1년 중 ${v.word}. ${v.pos >= 90 ? g.hi : g.lo}.`).join('<br>')]);
   else if (gauges.some(x => x.v)) out.push(['시장 지표', '1년 범위의 끝에 가 있는 지표는 없습니다.']);
   const eco = ['소비자물가', '수출', '경기 선행지수'].map(n => { const v = ecoValue(ECO.find(x => x.name === n)); return v && `<b>${n}</b> ${v.text}, ${v.say}.`; }).filter(Boolean);
-  if (ecosKey() && eco.length) out.push(['실물 경제', eco.join('<br>')]);
+  if (!story.length && ecosKey() && eco.length) out.push(['실물 경제', eco.join('<br>')]);
   return out.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
 }
 
