@@ -417,6 +417,13 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .labor-text section,.labor-text details{padding:20px 0;border-bottom:1px solid var(--line);scroll-margin-top:0;}
 .labor-text h2,.labor-text summary{font-size:17px;font-weight:700;margin-bottom:6px;} .labor-text summary{cursor:pointer;}
 .labor-text p{white-space:pre-line;overflow-wrap:anywhere;}
+.labor-facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px 24px;margin:18px 0 0;padding:16px 18px;border-radius:8px;background:var(--surface);border:1px solid var(--line);font-size:14px;} .labor-facts dt{font-size:12px;color:var(--fg-3);} .labor-facts dd{margin:0;overflow-wrap:anywhere;}
+.labor-qa+.labor-qa{margin-top:22px;} .labor-qa h3{font-size:14px;color:var(--brand);margin-bottom:4px;} .labor-qa .q{font-weight:650;margin-bottom:8px;}
+.labor-text ul{margin:0;padding-left:20px;} .labor-text li+li{margin-top:8px;}
+.labor-text .labor-jo{padding:14px 0 0;border-bottom:0;} .labor-jo summary{font-size:15px;margin-bottom:4px;} .labor-jo p{font-size:15px;}
+.labor-text .rows{margin-top:8px;font-size:14px;line-height:1.5;} .labor-text .note{font-size:13px;}
+.post-claude .field{margin:10px 0;} .post-claude details{margin-top:12px;} .post-claude summary{cursor:pointer;font-size:14px;color:var(--fg-2);} .post-claude .essay-req{margin-top:10px;padding:14px 0 0;max-height:320px;overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.7;color:var(--fg-2);}
+.post-text ul{padding-left:20px;} .post-text li+li{margin-top:8px;}
 
 /* ── 법령 개정 비교 ── */
 .law-chg{font-size:12px;font-weight:650;color:var(--brand);background:var(--brand-soft);border-radius:5px;padding:1px 7px;margin-left:8px;white-space:nowrap;}
@@ -5356,13 +5363,13 @@ function laborText(v) {
   if (Array.isArray(v)) return v.map(laborText).filter(Boolean).join('\n');
   if (typeof v === 'object') return laborText(Object.values(v));
   const doc = new DOMParser().parseFromString(String(v)
-    .replace(/<각주>\s*(\d+)\s*<\/각주>/g, '[각주$1]').replace(/<img\b[^>]*>/gi, '[이미지]').replace(/<br\s*\/?>|<\/p>/gi, '\n'), 'text/html');
+    .replace(/<각주>\s*(\d+)\s*<\/각주>/g, '[각주$1]').replace(/<img\b[^>]*>/gi, '[이미지]').replace(/<br\s*\/?>|<\/(?:p|div|tr|li|h\d)>/gi, '\n').replace(/<\/t[dh]>/gi, ' '), 'text/html');
   doc.querySelectorAll('[style*="display:none"],[style*="display: none"]').forEach(x => x.remove());
   return doc.body.textContent.replace(/[ \t\u00a0]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 }
 
 const LABOR_PARTS = [
-  ['판정결과','판정결과'], ['판시사항','판시사항'], ['판결요지','판결요지'], ['판정사항','판정사항'], ['판정요지','판정요지','결정요지','요지'],
+  ['판시사항','판시사항'], ['판결요지','판결요지'], ['판정사항','판정사항'], ['판정요지','판정요지','결정요지','요지'],
   ['질의요지','질의요지'], ['회답','회답'], ['주문','주문'], ['재결요지','재결요지'], ['청구취지','청구취지'], ['쟁점','쟁점'], ['개요','개요'],
   ['참조조문','참조조문'], ['참조판례','참조판례'], ['관련법령','관련법령'],
   ['이유','이유'], ['전문','판례내용','결정내용','전문','내용','의결문','주요내용'],
@@ -5370,47 +5377,212 @@ const LABOR_PARTS = [
 const LABOR_GIST = ['판시사항','판결요지','판정사항','판정요지','회답','재결요지','쟁점','개요'];
 const LABOR_LINK = {prec:'precInfoP.do?precSeq=', expc:'expcInfoP.do?expcSeq=', decc:'deccInfoP.do?deccSeq='};
 
-async function fetchLaborParts(it) {
+const LABOR_FACTS = [
+  ['사건 종류','사건종류명'], ['판결 유형','판결유형'], ['업무 분야','업무분야'], ['질의 기관','질의기관명'], ['해석 기관','해석기관명'],
+  ['처분청','처분청'], ['처분일','처분일자'], ['원처분 기관','원처분기관'], ['결정 유형','결정유형','결정구분','회의종류','재결례유형명','의결서종류'],
+  ['자료 구분','자료구분'], ['판정 결과','판정결과'],
+];
+const LABOR_CASE = /\d{2,4}(?:구합|구단|가합|가단|가소|고합|고단|카합|재두|재다|재누|다|도|두|누|나|노|마|모|므|스|후|추)\d+/g;
+const laborDocs = new Map(), laborLaws = new Map();
+
+// 판결 전문은 【주 문】【이 유】 같은 머리말로 나뉜다
+function splitRuling(text) {
+  const heads = [...text.matchAll(/【([^】\n]{1,60})】/g)], out = {rest: ''};
+  heads.forEach((m, i) => {
+    const name = m[1].replace(/\s/g, ''), body = text.slice(m.index + m[0].length, heads[i+1]?.index).trim();
+    const key = name === '주문' ? '주문' : /^이유/.test(name) ? '이유' : /청구취지|항소취지/.test(name) ? '청구취지' : '';
+    if (key && !out[key]) out[key] = body; else out.rest += `${m[0]} ${body}\n`;
+  });
+  return out.이유?.length > 80 ? out : null;
+}
+
+// "[1] … [2] …"로 번호를 매긴 글을 나눈다
+function numbered(text) {
+  const heads = [...text.matchAll(/(?:^|\n)\s*\[(\d+)\]\s*/g)];
+  return new Map(heads.map((m, i) => [m[1], text.slice(m.index + m[0].length, heads[i+1]?.index).trim()]));
+}
+
+function laborPairs(parts) {
+  const at = l => numbered(parts.find(p => p.label === l)?.text || ''), q = at('판시사항'), a = at('판결요지');
+  return q.size > 1 && q.size === a.size && [...q].every(([k, t]) => t && a.get(k)) ? [...q].map(([k, t]) => ({q: t, a: a.get(k)})) : null;
+}
+
+// 긴 이유에서 결론을 말하는 문장을 원문 그대로 고른다
+function laborPoints(text, max = 5) {
+  const list = text.replace(/(다|참조\))\.\s+/g, '$1.\n').split('\n').map(t => t.trim()).filter(t => t.length >= 30 && t.length <= 400 && /(다|참조\))\.$/.test(t));
+  const score = (t, i) => (/^(?:[가-하\d]+[.)]\s*)?(?:따라서|그러므로|결국|그렇다면|이러한 |위와 같은 |이와 같)/.test(t) ? 2 : 0)
+    + (/(타당|정당|위법|부당|적법)하(다|지 않다|지 아니하다)|인정(된다|되지|하기 어렵|할 수 없)|보아야 한다|볼 수 (없|있)다|보기 어렵다|봄이|해당(한다|하지|된다)|하여야 한다|해야 한다/.test(t) ? 2 : 0) + i / list.length;
+  return list.map((t, i) => ({t, i, s: score(t, i)})).filter(x => x.s >= 2 && !/소송비용|관여 (대법관|법관)|주문과 같이|상고이유서|일치된 의견|(상고|항소|청구)[를은]?\s*(모두 )?(기각|인용)|이유 없(다|어)/.test(x.t))
+    .sort((a, b) => b.s - a.s).slice(0, max).sort((a, b) => a.i - b.i).map(x => x.t);
+}
+
+function fetchLaborDoc(it) {
+  const key = laborKey(it);
+  if (!laborDocs.has(key)) {
+    const job = loadLaborDoc(it);
+    laborDocs.set(key, job);
+    job.catch(() => laborDocs.delete(key));
+  }
+  return laborDocs.get(key);
+}
+
+async function loadLaborDoc(it) {
   const json = await lawApi('lawService', {target: it.t, ID: it.id});
   const root = Object.values(json || {}).find(v => v && typeof v === 'object'), rec = root?.의결서 || root;
-  const parts = LABOR_PARTS.map(([label, ...keys]) => ({label, text: laborText(pickField(rec, keys))})).filter(x => x.text);
+  let parts = LABOR_PARTS.map(([label, ...keys]) => ({label, text: laborText(pickField(rec, keys))})).filter(x => x.text);
   if (!parts.length) console.log('[노동 자료] 본문 원본 응답:', json);
-  return parts;
+  const whole = parts.find(p => p.label === '전문'), split = whole && splitRuling(whole.text);
+  if (split) {
+    const have = new Set(parts.map(p => p.label));
+    parts = parts.filter(p => p !== whole);
+    ['주문','청구취지','이유'].forEach(l => { if (split[l] && !have.has(l)) parts.push({label: l, text: split[l]}); });
+    if (split.rest.trim()) parts.push({label: '당사자·원심', text: split.rest.trim()});
+    const order = l => ['판시사항','판결요지','판정사항','판정요지','주문','청구취지','참조조문','참조판례','이유','당사자·원심'].indexOf(l);
+    parts.sort((a, b) => order(a.label) - order(b.label));
+  }
+  const list = v => (Array.isArray(v) ? v : v == null ? [] : [v]).map(laborText), foot = rec?.각주목록 || root?.각주목록, no = list(foot?.각주번호);
+  const notes = list(foot?.각주내용).map((t, i) => t && `[각주${no[i] || i + 1}] ${t}`).filter(Boolean).join('\n');
+  if (notes) parts.push({label: '각주', text: notes});
+
+  const known = new Set([it.org, it.no, it.res].filter(Boolean));
+  const facts = LABOR_FACTS.map(([label, ...keys]) => [label, laborText(pickField(rec, keys))]);
+  facts.push(['사건 분류', ['사건대분류','사건중분류','사건소분류'].map(k => laborText(rec?.[k])).filter(Boolean).join(' > ') || laborText(rec?.사건의분류)]);
+  const text = l => parts.find(p => p.label === l)?.text || '';
+  const refs = lawRefs(text('참조조문') || text('관련법령')) , more = refs.length ? refs : lawRefs([it.title, text('질의요지'), text('회답')].join('\n'));
+  return {
+    parts, refs: more, pairs: laborPairs(parts),
+    no: it.no || laborText(pickField(rec, ['사건번호','안건번호','의안번호'])),
+    facts: facts.map(([l, v]) => [l, l === '처분일' && v.replace(/\D/g, '').length === 8 ? fmtLawDate(v.replace(/\D/g, '')) : v]).filter(([, v]) => v && v.length < 120 && !known.has(v)),
+  };
+}
+
+// "근로기준법 제23조 제1항, 제24조, 같은 법 시행령 제5조"에서 법령과 조를 뽑는다
+function lawRefs(text) {
+  const out = new Map(), clean = text.replace(/\([^()]*(?:법률|대통령령|부령|개정)[^()]*\)/g, '');
+  const re = /「([^」\n]{2,60})」|(같은 (?:법|영)(?: 시행령| 시행규칙)?)|제\s*\d+\s*(?:항|호|목)|제\s*(\d+)\s*조(?:의\s*(\d+))?|([가-힣ㆍ·]+(?: [가-힣ㆍ·]+){0,8}?(?:법률|법|시행령|시행규칙|규칙|규정))(?= *제 *\d+ *조)/g;
+  let name = '', base = '';
+  for (const [, quoted, same, jo, sub, plain] of clean.matchAll(re)) {
+    if (quoted || plain) {
+      name = (quoted || plain).replace(/^(?:(?:및|또는|구|와|과) )+/, '').trim();
+      base = name.replace(/ (시행령|시행규칙)$/, '');
+    } else if (same) name = base && base + (same.match(/ 시행(?:령|규칙)$/)?.[0] || '');
+    else if (jo && name) out.set(`${name}|${jo}|${sub || ''}`, {name, jo: `제${+jo}조${sub ? `의${+sub}` : ''}`});
+  }
+  return [...out.values()];
+}
+
+function laborLaw(name) {
+  if (!laborLaws.has(name)) {
+    const job = (async () => {
+      const law = lawQuick[name] || await findLaw(name);
+      return law ? lawJoMap(await fetchLawBody(law)) : null;
+    })();
+    laborLaws.set(name, job);
+    job.catch(() => laborLaws.delete(name));
+  }
+  return laborLaws.get(name);
+}
+
+// 참조조문의 현행 조문을 가져온다
+async function laborArticles(doc, max = 4) {
+  const refs = doc.refs.slice(0, max), out = [];
+  await eachLimit([...new Set(refs.map(x => x.name))], 2, async name => {
+    try {
+      const map = await laborLaw(name);
+      refs.forEach((x, i) => { const a = x.name === name && map?.get(x.jo); if (a?.text) out[i] = {name, heading: a.heading, text: a.text}; });
+    } catch(e) { console.warn('[관련 조문]', name, e.message); }
+  });
+  return out.filter(Boolean);
+}
+
+function laborTopic(it, doc) {
+  const gist = doc.parts.filter(p => LABOR_GIST.includes(p.label) || p.label === '질의요지').map(p => p.text).join(' ');
+  const hits = Object.entries(LABOR_TOPICS).map(([name, t]) => {
+    const words = [...new Set([...t.labor, ...t.gen])];
+    return {name, n: words.reduce((n, w) => n + (it.title.includes(w) ? 5 : 0) + (gist.includes(w) ? 1 : 0), 0)};
+  }).sort((a, b) => b.n - a.n);
+  return hits[0].n ? hits[0].name : '';
+}
+
+async function laborRelated(it, doc) {
+  const topic = laborTopic(it, doc);
+  if (!topic) return {topic, list: []};
+  const groups = await Promise.all(['prec', 'expc'].map(k => laborGroup(k, topic, '')));
+  return {topic, list: groups.flatMap(g => laborMerge(g).list.filter(x => laborKey(x) !== laborKey(it) && x.title !== it.title).slice(0, 3))};
+}
+
+async function openLaborCase(no) {
+  const from = lawCurrentDetail;
+  showToast(`${no} 판결을 찾는 중입니다`);
+  try {
+    const {items} = laborListOf(await lawApi('lawSearch', {target: 'prec', nb: no, display: 20}), 'prec');
+    if (lawCurrentDetail !== from) return;
+    const it = items.find(x => x.no.replace(/\s/g, '').split(/[,(]/).includes(no));
+    if (!it) { showToast(`${no} 판결은 법제처 판례 목록에 없습니다`); return; }
+    laborItems.set(laborKey(it), it);
+    openLabor(laborKey(it));
+  } catch(e) { showToast(`판결을 찾지 못했습니다 (${e.message})`); }
 }
 
 async function openLabor(key) {
   const it = laborItems.get(key) || laborSaved.find(x => laborKey(x) === key);
   if (!it) return;
   openLawPanel(it, '자료를 불러오는 중…', () => openLabor(key));
-  let parts = [], fail = '';
+  let doc = {parts: [], facts: [], refs: [], pairs: null, no: it.no}, fail = '';
   try {
-    parts = await fetchLaborParts(it);
+    doc = await fetchLaborDoc(it);
   } catch(e) {
     console.warn('[노동 자료 본문]', e.message);
     fail = e.message;
   }
   if (lawCurrentDetail !== it) return;
-  // 요지가 있으면 긴 이유와 전문은 접어 둔다
-  const gist = parts.some(x => LABOR_GIST.includes(x.label));
-  const html = t => escapeHtml(t).replace(/^(【[^】\n]{1,60}】)/gm, '<b>$1</b>');
-  const link = LABOR_LINK[it.t];
+  const {parts, pairs} = doc, link = LABOR_LINK[it.t];
+  const html = t => escapeHtml(t).replace(/^(【[^】\n]{1,60}】)/gm, '<b>$1</b>').replace(/^((?:\d{1,2}|[가-하])\. ?[^\n]{2,60})$/gm, (m, h) => /다\.$/.test(h) ? m : `<b>${h}</b>`)
+    .replace(LABOR_CASE, no => `<button class="link" onclick="openLaborCase('${no}')">${no}</button>`);
+  // 요지가 있으면 긴 이유와 전문은 접어 둔다. 행정해석은 이유가 곧 내용이라 웬만하면 펼친다
+  const gist = parts.some(x => LABOR_GIST.includes(x.label)), long = /expc$/i.test(it.t) ? 5000 : 600;
+  const reason = parts.find(x => ['이유','전문'].includes(x.label)), points = !gist && reason?.text.length > 1500 ? laborPoints(reason.text) : [];
+  const rows = [];
+  if (pairs) rows.push({label: '쟁점과 판단', html: pairs.map((x, i) => `<div class="labor-qa"><h3>쟁점 ${i + 1}</h3><p class="q">${html(x.q)}</p><p>${html(x.a)}</p></div>`).join('')});
+  if (points.length) rows.push({label: '이유에서 고른 문장', html: `<ul>${points.map(t => `<li>${html(t)}</li>`).join('')}</ul><p class="note" style="margin-top:10px">요지가 없는 자료라 결론을 말하는 문장을 자동으로 골랐습니다. 아래 원문과 함께 봐 주세요.</p>`});
+  parts.forEach(x => {
+    if (pairs && ['판시사항','판결요지'].includes(x.label)) return;
+    const fold = x.label === '당사자·원심' || (gist || points.length) && x === reason && x.text.length > long;
+    rows.push({label: x.label, fold: fold && `${x.label} 펼치기 (${x.text.length.toLocaleString('ko-KR')}자)`, html: `<p>${html(x.text)}</p>`});
+  });
+  const toc = (id, label) => `<a href="#${id}" onclick="openLaborPart('${id}')">${label}</a>`;
   document.getElementById('law-detail-content').innerHTML = `
     <div class="law-doc">
-      <aside class="law-toc">${parts.length > 2 ? `<details ${innerWidth > 1080 ? 'open' : ''}><summary>목차</summary><nav>${parts.map((x, i) => `<a href="#labor-p-${i}" onclick="openLaborPart(${i})">${x.label}</a>`).join('')}</nav></details>` : ''}</aside>
+      <aside class="law-toc">${rows.length ? `<details ${innerWidth > 1080 ? 'open' : ''}><summary>목차</summary><nav id="labor-toc">${rows.map((x, i) => toc(`labor-p-${i}`, x.label)).join('')}</nav></details>` : ''}</aside>
       <article>
         <div class="hd" style="margin-bottom:4px"><h1 class="detail-title">${escapeHtml(it.title)}</h1><div class="end"><button class="btn" onclick="postFromDetail()">블로그 글로</button>${laborSaveButton(it)}</div></div>
-        <div class="facts">${[it.org, it.no, it.date && fmtLawDate(it.date), it.res].filter(Boolean).map(x => `<span>${escapeHtml(x)}</span>`).join('')}
+        <div class="facts">${[it.org, doc.no, it.date && fmtLawDate(it.date), it.res].filter(Boolean).map(x => `<span>${escapeHtml(x)}</span>`).join('')}
           ${link ? `<span><a class="link" href="https://www.law.go.kr/LSW/${link}${it.id}" target="_blank" rel="noopener">법제처 원문${icon('out')}</a></span>` : ''}</div>
-        <div class="labor-text">${parts.map((x, i) => gist && ['이유','전문'].includes(x.label) && x.text.length > 600
-          ? `<details id="labor-p-${i}"><summary>${x.label} 펼치기</summary><p>${html(x.text)}</p></details>`
-          : `<section id="labor-p-${i}"><h2>${x.label}</h2><p>${html(x.text)}</p></section>`).join('')
+        ${doc.facts.length ? `<dl class="labor-facts">${doc.facts.map(([l, v]) => `<div><dt>${l}</dt><dd>${escapeHtml(v)}</dd></div>`).join('')}</dl>` : ''}
+        <div class="labor-text">${rows.map((x, i) => x.fold
+          ? `<details id="labor-p-${i}"><summary>${x.fold}</summary>${x.html}</details>`
+          : `<section id="labor-p-${i}"><h2>${x.label}</h2>${x.html}</section>`).join('')
           || (fail ? stateBox(`본문을 불러오지 못했습니다 (${escapeHtml(fail)})`, '잠시 뒤 다시 열어 주세요.', 'err')
-                   : stateBox('본문이 제공되지 않는 자료입니다', link ? '위의 법제처 원문 링크에서 확인해 주세요.' : '법제처 국가법령정보센터에서 사건번호로 찾아 주세요.'))}</div>
+                   : stateBox('법제처가 본문을 제공하지 않는 자료입니다', link ? '위의 법제처 원문 링크에서 확인해 주세요.' : '법제처 국가법령정보센터에서 사건번호로 찾아 주세요.'))}
+          <section id="labor-jo" hidden></section><section id="labor-rel" hidden></section></div>
       </article>
     </div>`;
+  if (!rows.length) return;
+  const show = (id, label, body) => {
+    const el = document.getElementById(id);
+    if (lawCurrentDetail !== it || !el || !body) return;
+    el.innerHTML = `<h2>${label}</h2>${body}`;
+    el.hidden = false;
+    document.getElementById('labor-toc').insertAdjacentHTML('beforeend', toc(id, label));
+  };
+  const jo = await laborArticles(doc);
+  show('labor-jo', '관련 조문', jo.length && `<p class="note">지금 시행 중인 조문입니다. 당시 조문과 다를 수 있습니다.</p>${jo.map((a, i) => `<details class="labor-jo" ${i ? '' : 'open'}><summary>${escapeHtml(`${a.name} ${a.heading}`)}</summary><p>${escapeHtml(a.text)}</p><button class="link" data-law="${escapeHtml(a.name)}" onclick="openLawByName(this.dataset.law)">법령 전체 보기</button></details>`).join('')}`);
+  if (lawCurrentDetail !== it) return;
+  const rel = await laborRelated(it, doc).catch(() => ({list: []}));
+  show('labor-rel', '같은 주제 자료', rel.list.length && `<p class="note">${rel.topic} 주제의 최근 판례와 행정해석입니다.</p><div class="rows">${rel.list.map(x => laborRow(x)).join('')}</div>`);
 }
 
-function openLaborPart(i) { const d = document.getElementById(`labor-p-${i}`); if (d?.tagName === 'DETAILS') d.open = true; }
+function openLaborPart(id) { const d = document.getElementById(id); if (d?.tagName === 'DETAILS') d.open = true; }
 
 /* 저장 */
 function laborSaveButton(it) {
@@ -6327,12 +6499,17 @@ function postCut(text, max) {
   return (end > max * .4 ? cut.slice(0, cut[end] === '다' ? end + 2 : end + 1).trim() : cut.trim()) + ' …';
 }
 
-function postQuoteImage(title, sub, label, text, foot) {
-  let lines = [];
-  return postImage({title, sub, foot, height: x => { lines = postWrap(x, postCut(text, 420), 36, 400, POST_W - POST_PAD * 2); return 120 + lines.length * 60; },
+// blocks: [[머리말, 글]]
+function postQuoteImage(title, sub, blocks, foot) {
+  let rows = [];
+  const max = i => blocks.length === 1 ? 420 : i ? 300 : 170;
+  return postImage({title, sub, foot, height: x => { rows = blocks.map(([, t], i) => postWrap(x, postCut(t, max(i)), 36, 400, POST_W - POST_PAD * 2)); return rows.reduce((h, r) => h + 90 + r.length * 60, 30); },
     paint: (x, top, c) => {
-      postText(x, label, POST_PAD, top + 62, {size: 34, weight: 700, color: c.brand});
-      lines.forEach((t, i) => postText(x, t, POST_PAD, top + 134 + i * 60, {size: 36, color: c.fg}));
+      rows.reduce((y, lines, i) => {
+        postText(x, blocks[i][0], POST_PAD, y + 62, {size: 34, weight: 700, color: c.brand});
+        lines.forEach((t, k) => postText(x, t, POST_PAD, y + 134 + k * 60, {size: 36, color: c.fg}));
+        return y + 90 + lines.length * 60;
+      }, top);
     }});
 }
 
@@ -6344,22 +6521,78 @@ async function buildLawPost() {
     const root = await fetchLawBody(it), info = root?.기본정보, reason = extractRevisionReason(root);
     const prom = it.promDate || pickField(info, ['공포일자']), dept = it.dept || '';
     const facts = [['법령', it.name], ['시행일', fmtLawDate(it.effDate)], prom && ['공포일', fmtLawDate(prom)], it.kind && ['구분', it.kind], dept && ['소관 부처', dept]].filter(Boolean);
-    const parts = reason ? [{img: await postQuoteImage(it.name, `${fmtLawDate(it.effDate)} 시행`, '개정 이유', reason, '자료: 법제처 국가법령정보센터'), name: '개정 이유'}] : [];
+    const parts = reason ? [{img: await postQuoteImage(it.name, `${fmtLawDate(it.effDate)} 시행`, [['개정 이유', reason]], '자료: 법제처 국가법령정보센터'), name: '개정 이유'}] : [];
     parts.push({html: `<h3>${escapeHtml(it.name)}</h3>${postTable(['항목', '내용'], facts)}${reason ? `<h3>개정 이유</h3>${postParas(reason)}` : ''}${POST_NOTE}<p>자료: 법제처 국가법령정보센터. 정확한 내용은 법령 원문을 확인해 주세요.</p>`});
     return {title: `${it.name} ${it.kind || '개정'} 내용 정리 (${fmtLawDate(it.effDate)} 시행)`, tags: `${it.name.replace(/\s/g, '')} 법령개정 노동법 인사노무`, parts};
   }
-  const all = await fetchLaborParts(it), parts = all.filter(p => !['이유','전문','참조조문','참조판례','관련법령'].includes(p.label));
-  const refs = all.filter(p => ['참조조문','관련법령'].includes(p.label));
-  if (!all.length) throw new Error('본문이 제공되지 않는 자료입니다');
-  const kind = {prec: '판례', nlrc: '노동위원회 판정', decc: '행정심판 재결'}[it.t] || (/Cgm|expc/.test(it.t) ? '행정해석' : '심사 결정');
-  const facts = [['제목', it.title], it.no && ['번호', it.no], it.org && ['기관', it.org], it.date && ['날짜', fmtLawDate(it.date)], it.res && ['결과', it.res]].filter(Boolean);
-  const key = ['판결요지','판정요지','회답','재결요지','판정사항','판시사항'].map(l => parts.find(p => p.label === l)).find(Boolean) || parts[0];
-  const sub = [it.org, it.no, it.date && fmtLawDate(it.date)].filter(Boolean).join(', '), foot = `자료: 법제처 국가법령정보센터`;
-  const out = key ? [{img: await postQuoteImage(it.title, sub, key.label, key.text, foot), name: key.label}] : [];
-  out.push({html: `${postTable(['항목', '내용'], facts)}${parts.map(p => `<h3>${p.label}</h3>${postParas(p.text)}`).join('') || '<p>요지가 제공되지 않는 자료입니다. 원문을 읽고 핵심을 적어 주세요.</p>'}
-    ${refs.map(p => `<h3>${p.label}</h3>${postParas(p.text)}`).join('')}${POST_NOTE}<p>자료: 법제처 국가법령정보센터. 개별 사건의 결론은 사실관계에 따라 달라질 수 있습니다.</p>`});
-  return {title: `[${kind}] ${it.title}${it.no ? ` (${it.no})` : ''}`, tags: `노동법 ${kind.replace(/\s/g, '')} 인사노무 근로기준법`, parts: out};
+  return buildLaborPost(it);
 }
+
+const laborKindName = it => ({prec: '판례', nlrc: '노동위원회 판정', decc: '행정심판 재결'}[it.t] || (/expc$/i.test(it.t) ? '행정해석' : '심사 결정'));
+const laborUrl = it => LABOR_LINK[it.t] ? `https://www.law.go.kr/LSW/${LABOR_LINK[it.t]}${it.id}` : '';
+// 받침에 맞춰 조사를 붙인다
+const withJosa = (w, a, b) => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return w + (c >= 0 && c < 11172 && c % 28 ? a : b); };
+
+async function buildLaborPost(it) {
+  const doc = await fetchLaborDoc(it), {parts, pairs} = doc, text = l => parts.find(p => p.label === l)?.text || '';
+  if (!parts.length) throw new Error('법제처가 본문을 제공하지 않는 자료입니다');
+  const [jo, rel] = await Promise.all([laborArticles(doc, 3), laborRelated(it, doc).catch(() => ({list: []}))]);
+  const kind = laborKindName(it), date = it.date && fmtLawDate(it.date), first = labels => labels.map(l => [l, text(l)]).find(x => x[1]);
+  const ask = first(['판시사항','질의요지','쟁점','판정사항','청구취지']), say = first(['판결요지','회답','판정요지','재결요지','주문']);
+  const reason = text('이유') || text('전문'), points = reason.length > 1500 ? laborPoints(reason) : [];
+  const facts = [['제목', it.title], doc.no && ['번호', doc.no], it.org && ['기관', it.org], date && ['날짜', date], it.res && ['결과', it.res], ...doc.facts].filter(Boolean);
+  const sub = [it.org, doc.no, date].filter(Boolean).join(', '), blocks = [ask, say].filter(Boolean);
+  const lead = blocks.length ? blocks : [[parts[0].label, points[0] || parts[0].text]];
+  const box = (label, body) => body ? `<h3>${label}</h3>${body}` : '', used = new Set(['참조조문','관련법령','참조판례','이유','전문','당사자·원심','각주']);
+  const out = [{img: await postQuoteImage(it.title, sub, lead, '자료: 법제처 국가법령정보센터'), name: lead.map(b => b[0]).join('과 ')}];
+  if (pairs) ['판시사항','판결요지'].forEach(l => used.add(l));
+  const yesNo = /\((?:한정 ?)?(?:적극|소극)\)/.test(text('판시사항')) ? '<p>쟁점 끝의 적극은 "그렇다", 소극은 "아니다"라는 뜻입니다.</p>' : '';
+  const who = [it.org && withJosa(it.org, '이', '가'), date && `${date}에`].filter(Boolean).join(' ');
+  out.push({html: `<p>${escapeHtml(who ? `${who} ${it.t === 'prec' ? '선고한 판결' : `내놓은 ${kind}`}${doc.no ? `(${doc.no})` : ''}의 쟁점과 결론을 정리했습니다.` : `${kind}의 쟁점과 결론을 정리했습니다.`)}</p>
+    ${postTable(['항목', '내용'], facts)}
+    ${pairs ? pairs.map((x, i) => `<h3>쟁점 ${i + 1}</h3><p><b>${escapeHtml(x.q)}</b></p>${postParas(x.a)}`).join('') + yesNo : ''}
+    ${parts.filter(p => !used.has(p.label)).map(p => box(p.label, postParas(p.text)) + (p.label === '판시사항' ? yesNo : '')).join('')}
+    ${points.length ? box('판단 이유에서 고른 문장', `<ul>${points.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>`) : box('이유', postParas(reason))}
+    ${jo.length ? box('관련 조문', jo.map(a => `<p><b>${escapeHtml(`${a.name} ${a.heading}`)}</b></p>${postParas(postCut(a.text, 700))}`).join('') + '<p>지금 시행 중인 조문이며, 당시 조문과 다를 수 있습니다.</p>') : box('관련 조문', postParas(text('참조조문') || text('관련법령')))}
+    ${box('참조판례', postParas(text('참조판례')))}
+    ${POST_NOTE}
+    ${rel.list.length ? box('함께 볼 자료', `<ul>${rel.list.map(x => { const t = escapeHtml([`[${laborKindName(x)}] ${x.title}`, x.no, x.date && fmtLawDate(x.date)].filter(Boolean).join(', ')), u = laborUrl(x); return `<li>${u ? `<a href="${u}" target="_blank" rel="noopener">${t}</a>` : t}</li>`; }).join('')}</ul>`) : ''}
+    <p>자료: 법제처 국가법령정보센터${laborUrl(it) ? ` (<a href="${laborUrl(it)}" target="_blank" rel="noopener">원문 보기</a>)` : ''}. 개별 사건의 결론은 사실관계에 따라 달라질 수 있습니다.</p>`});
+  const tags = ['노동법', kind.replace(/\s/g, ''), ...(rel.topic ? rel.topic.split('·') : []), ...new Set(jo.map(a => a.name.replace(/\s/g, ''))), '인사노무'];
+  return {title: `[${kind}] ${it.title}${doc.no ? ` (${doc.no})` : ''}`, tags: [...new Set(tags)].join(' '), parts: out, ask: {it, doc, jo, facts}};
+}
+
+// 해설은 Claude가 쓴다. 자료를 열지 못해도 쓸 수 있게 본문을 요청문에 담는다
+function laborPrompt({it, doc, jo, facts}, opinion) {
+  const kind = laborKindName(it), REASON = 6000, body = p => {
+    const t = p.text;
+    return ['이유','전문'].includes(p.label) && t.length > REASON ? `${t.slice(0, REASON * .4)}\n(가운데 ${(t.length - REASON).toLocaleString('ko-KR')}자 생략)\n${t.slice(-REASON * .6)}` : t;
+  };
+  return `아래 ${withJosa(kind, '을', '를')} 바탕으로 네이버 블로그에 올릴 해설 글을 써 줘.
+
+내 관점과 말투: ${essayView().trim() || POST_VIEW_BASE}
+내 의견: ${opinion.trim() || '따로 없음. 내 관점에 맞는 의견을 제안해 줘.'}
+
+지킬 것
+1. 사실은 아래 자료에 있는 것만 써 줘. 자료에 없는 사건번호, 금액, 날짜, 통계는 만들지 마. 다른 자료를 더하려면 직접 확인하고 링크를 달아 줘.
+2. 원문을 길게 옮기지 말고 노동법을 모르는 사람도 알아듣게 풀어 써 줘. 어려운 말은 처음 나올 때 짧게 설명해 줘.
+3. 순서: 제목 후보 3개, 세 줄 요약, 무슨 일이 있었나, 무엇이 문제였나, 어떻게 판단했고 이유는 무엇인가, 관련 조문 풀이, 회사와 근로자가 각각 챙길 점, 자주 묻는 질문 3개와 답, 출처, 태그 10개
+4. 관련 조문은 지금 시행 중인 것이라 당시와 다를 수 있어. 다를 수 있다는 점을 한 번 밝혀 줘.
+5. 사실관계에 따라 결론이 달라질 수 있다는 말을 끝에 한 문장 넣어 줘.
+6. 본문은 2,000~2,500자 존댓말로, 블로그에 그대로 붙여 넣게 마크다운 기호 없이 써 줘.
+
+[자료]
+${facts.map(([l, v]) => `${l}: ${v}`).join('\n')}${laborUrl(it) ? `\n원문: ${laborUrl(it)}` : ''}
+
+${doc.parts.filter(p => p.label !== '당사자·원심').map(p => `[${p.label}]\n${body(p)}`).join('\n\n')}${jo.length ? `\n\n[관련 조문, 현행]\n${jo.map(a => `${a.name} ${a.heading}\n${postCut(a.text, 1200)}`).join('\n\n')}` : ''}`;
+}
+
+function drawLaborReq() {
+  const el = document.getElementById('labor-req');
+  if (el) el.textContent = laborPrompt(posts.law.ask, document.getElementById('labor-opinion').value);
+}
+
+function goLabor(a) { openClaude(a, laborPrompt(posts.law.ask, document.getElementById('labor-opinion').value)); }
 
 /* 주요 뉴스 */
 async function buildNewsPost() {
@@ -6481,7 +6714,14 @@ function copyNow(text) {
 }
 
 function openClaude(a, text) {
-  a.href = 'https://claude.ai/new?q=' + encodeURIComponent(text);
+  const url = 'https://claude.ai/new?q=' + encodeURIComponent(text);
+  // 주소가 너무 길면 열리지 않으므로 복사한 글을 붙여 넣게 한다
+  if (url.length > 14000) {
+    a.href = 'https://claude.ai/new';
+    showToast(copyNow(text) ? '요청문을 복사했습니다. Claude 입력창에 붙여 넣어 주세요.' : '요청문을 복사하지 못했습니다. 화면의 요청문을 직접 선택해 복사해 주세요.');
+    return;
+  }
+  a.href = url;
   showToast(copyNow(text) ? '요청문을 복사했습니다. Claude 입력창이 비어 있으면 붙여 넣어 주세요.' : '요청문을 복사하지 못했습니다. Claude 입력창에 채워졌는지 확인해 주세요.');
 }
 
@@ -6755,7 +6995,11 @@ function drawPost() {
   const post = posts[postTopic], row = (i, label, body, btns) => `<section class="post-part" data-i="${i}"><div class="post-act"><h2>${label}</h2><div>${btns}</div></div>${body}</section>`;
   const copy = (i, what) => `<button class="btn btn-primary" onclick="copyPost(this,${i})">${what} 복사</button>`;
   let n = 1;
-  document.getElementById('post-body').innerHTML = `<div class="post-cols"><div class="post-edit">` + row('title', `${n++}. 제목`, `<div class="post-text post-title" contenteditable="true" role="textbox" aria-label="제목" oninput="editPost('title',this)">${escapeHtml(post.title)}</div>`, copy("'title'", '제목'))
+  document.getElementById('post-body').innerHTML = `<div class="post-cols"><div class="post-edit">` + (post.ask ? `<section class="post-part post-claude"><div class="post-act"><h2>해설 글로 쓰기</h2><div><a class="btn btn-primary" href="https://claude.ai/new" target="_blank" rel="noopener" onclick="goLabor(this)">Claude로 쓰기</a></div></div>
+      <p class="note">아래 글은 원문을 정리한 것입니다. 쉬운 설명과 실무 포인트까지 담으려면 자료 본문을 넣은 요청문으로 Claude에게 맡겨 보세요.</p>
+      <input class="field" id="labor-opinion" maxlength="150" placeholder="한 줄 의견 (비워 두면 Claude가 제안합니다)" aria-label="한 줄 의견" oninput="drawLaborReq()">
+      <details><summary>요청문 보기</summary><div class="essay-req" id="labor-req"></div></details></section>` : '')
+    + row('title', `${n++}. 제목`, `<div class="post-text post-title" contenteditable="true" role="textbox" aria-label="제목" oninput="editPost('title',this)">${escapeHtml(post.title)}</div>`, copy("'title'", '제목'))
     + post.parts.map((p, i) => p.img
       ? row(i, `${n++}. 이미지`, `<img src="${p.url}" alt="${escapeHtml(p.name)}">`, `<button class="btn" onclick="savePostImage(${i})">저장</button>${copy(i, '이미지')}`)
       : row(i, `${n++}. 글`, `<div class="post-text" contenteditable="true" role="textbox" aria-multiline="true" aria-label="글" oninput="editPost(${i},this)">${p.html}</div>`, copy(i, '글'))).join('')
@@ -6763,6 +7007,7 @@ function drawPost() {
     + `</div><aside class="post-preview" tabindex="0" aria-label="미리보기"><div class="hd"><h2>미리보기</h2><span class="sub">누르면 그 부분을 고칩니다</span></div>
       <div class="post-paper" onclick="editFromPreview(event)">${['title', ...post.parts.keys(), 'tags'].map(i => `<div data-pv="${i}"></div>`).join('')}</div></aside></div>`;
   ['title', ...post.parts.keys(), 'tags'].forEach(drawPreview);
+  drawLaborReq();
   document.querySelector('.post-edit').addEventListener('focusin', e => markPreview(e.target.closest('.post-part')?.dataset.i));
 }
 
@@ -6806,8 +7051,9 @@ function editPost(i, el) {
 function postClip(el) {
   const box = el.cloneNode(true);
   box.querySelectorAll('.post-ask').forEach(p => { if (!p.textContent.trim()) p.remove(); else { p.removeAttribute('class'); p.removeAttribute('data-ask'); } });
-  const plain = [...box.children].map(n => n.tagName === 'TABLE' ? [...n.rows].map(r => [...r.cells].map(c => c.textContent.trim()).join('\t')).join('\n')
-    : (n.querySelector('a') ? `${n.textContent.trim()} ${n.querySelector('a').href}` : n.textContent.trim())).filter(Boolean).join('\n\n') || box.textContent.trim();
+  const line = n => n.querySelector('a') ? `${n.textContent.trim()} ${n.querySelector('a').href}` : n.textContent.trim();
+  const plain = [...box.children].map(n => n.tagName === 'UL' ? [...n.children].map(li => `- ${line(li)}`).join('\n') : n.tagName === 'TABLE' ? [...n.rows].map(r => [...r.cells].map(c => c.textContent.trim()).join('\t')).join('\n')
+    : line(n)).filter(Boolean).join('\n\n') || box.textContent.trim();
   box.querySelectorAll('table').forEach(t => t.setAttribute('style', 'border-collapse:collapse;width:100%;'));
   box.querySelectorAll('th,td').forEach(c => c.setAttribute('style', `border:1px solid #d5dcd8;padding:8px 10px;text-align:left;${c.tagName === 'TH' ? 'background:#f1f5f3;color:#15201b;font-weight:bold;' : ''}`));
   box.querySelectorAll('h3').forEach(h => { const p = document.createElement('p'); p.innerHTML = `<b><span style="font-size:19px;">${h.innerHTML}</span></b>`; h.replaceWith(p); });
