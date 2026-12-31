@@ -1,0 +1,27 @@
+{
+ "topics": {
+  "관세": "tariff",
+  "반도체": "semiconductor",
+  "금리": "\"interest rate\"",
+  "환율": "\"exchange rate\"",
+  "물가": "inflation",
+  "전쟁·미사일": "(war OR missile OR airstrike)",
+  "유가": "(\"oil price\" OR \"oil prices\")",
+  "인공지능": "\"artificial intelligence\"",
+  "배터리": "battery",
+  "원전·전력망": "(\"nuclear power\" OR \"power grid\")",
+  "방산·조선": "(\"defense industry\" OR shipbuilding)",
+  "경기 침체": "(recession OR \"economic crisis\")",
+  "부동산·가계 빚": "(\"household debt\" OR \"real estate\")",
+  "신약·임상": "(\"new drug\" OR \"clinical trial\")"
+ },
+ "indicators": {
+  "금리": "^TNX",
+  "환율": "KRW=X",
+  "유가": "CL=F",
+  "VIX": "^VIX"
+ },
+ "stocks": {
+  "IONQ": "IONQ", "RGTI": "RGTI", "QBTS": "QBTS", "NVDA": "NVDA", "AVGO": "AVGO", "AMD": "AMD", "MU": "MU", "INTC": "INTC", "QCOM": "QCOM", "005930": "005930.KS", "000660": "000660.KS", "402340": "402340.KS", "AMAT": "AMAT", "LRCX": "LRCX", "KLAC": "KLAC", "403870": "403870.KQ", "042700": "042700.KS", "058470": "058470.KQ", "095340": "095340.KQ", "FN": "FN", "007660": "007660.KS", "009150": "009150.KS", "MSFT": "MSFT", "IBM": "IBM", "PLTR": "PLTR", "ORCL": "ORCL", "CRM": "CRM", "NOW": "NOW", "ADBE": "ADBE", "AAPL": "AAPL", "CEG": "CEG", "GEV": "GEV", "NEE": "NEE", "034020": "034020.KS", "267260": "267260.KS", "010120": "010120.KS", "298040": "298040.KS", "015760": "015760.KS", "373220": "373220.KS", "006400": "006400.KS", "051910": "051910.KS", "096770": "096770.KS", "247540": "247540.KQ", "086520": "086520.KQ", "003670": "003670.KS", "066970": "066970.KS", "TSLA": "TSLA", "RIVN": "RIVN", "LCID": "LCID", "005380": "005380.KS", "000270": "000270.KS", "012330": "012330.KS", "RTX": "RTX", "012450": "012450.KS", "042660": "042660.KS", "329180": "329180.KS", "010140": "010140.KS", "009540": "009540.KS", "064350": "064350.KS", "079550": "079550.KS", "047810": "047810.KS", "035420": "035420.KS", "035720": "035720.KS", "259960": "259960.KS", "036570": "036570.KS", "263750": "263750.KQ", "293490": "293490.KQ", "352820": "352820.KS", "GOOGL": "GOOGL", "META": "META", "AMZN": "AMZN", "NFLX": "NFLX", "DIS": "DIS", "LLY": "LLY", "PFE": "PFE", "MRK": "MRK", "MRNA": "MRNA", "JNJ": "JNJ", "ABBV": "ABBV", "UNH": "UNH", "207940": "207940.KS", "068270": "068270.KS", "196170": "196170.KQ", "000100": "000100.KS", "326030": "326030.KS", "128940": "128940.KS", "028300": "028300.KQ", "105560": "105560.KS", "055550": "055550.KS", "086790": "086790.KS", "316140": "316140.KS", "138040": "138040.KS", "032830": "032830.KS", "000810": "000810.KS", "323410": "323410.KS", "JPM": "JPM", "BAC": "BAC", "GS": "GS", "V": "V", "MA": "MA", "BRK-B": "BRK-B", "PYPL": "PYPL", "090430": "090430.KS", "003230": "003230.KS", "278470": "278470.KS", "033780": "033780.KS", "066570": "066570.KS", "003490": "003490.KS", "011200": "011200.KS", "KO": "KO", "PEP": "PEP", "WMT": "WMT", "COST": "COST", "MCD": "MCD", "SBUX": "SBUX", "NKE": "NKE", "PG": "PG"
+ }
+}

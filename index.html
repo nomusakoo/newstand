@@ -8861,7 +8861,7 @@ let past = null, pastBusy = false, pastTopic = '', pastNear = false, pastKr = tr
 async function loadPast() {
   if (past || pastBusy) return;
   pastBusy = true;
-  try { const res = await fetch('history.json'); if (!res.ok) throw new Error(`HTTP ${res.status}`); past = await res.json(); }
+  try { const res = await fetch('history.json', {cache: 'no-cache'}); if (!res.ok) throw new Error(`HTTP ${res.status}`); past = await res.json(); }
   catch(e) { past = {err: true}; console.warn('[비슷했던 과거]', e.message); }
   pastBusy = false; flowSoon();
 }
@@ -8919,7 +8919,7 @@ function flowPastBox() {
     ${!use.length ? '<p class="note">조건에 맞는 과거가 없습니다.</p>' : !rows.length ? '<p class="note">13주가 지난 사례가 없습니다.</p>' : `<div class="past-rows"><div class="past-row past-ends"><span></span><span class="ends"><span>${idx}보다 -${wide.toFixed(0)}%p</span><span>같음</span><span>+${wide.toFixed(0)}%p${rows.some(x => x.v.some(v => Math.abs(v) > wide)) ? ' 이상' : ''}</span></span><span></span></div>
       ${rows.map(x => `<button class="past-row ${x === pick ? 'on' : ''}" aria-expanded="${x === pick}" data-t="${escapeHtml(x.k)}" onclick="setPast('theme',this.dataset.t)"><b>${escapeHtml(x.k)}</b><span class="past-strip" aria-hidden="true">${x.v.map(v => `<i class="${v > 0 ? 'up' : 'dn'}" style="left:${at(v)}%"></i>`).join('')}<u style="left:${at(x.mid)}%"></u></span><span class="past-n">${x.n}번 중 ${x.win}번 앞섬<small>평소 ${Math.round(x.base.win / x.base.n * 100)}%, 중간 ${pastPp(x.mid)}</small></span></button>${x === pick ? pastDetail(t, use, x, mk, idx) : ''}`).join('')}</div>
       <p class="note">점 하나가 과거 한 번이고, 세로줄은 중간값입니다. 테마를 누르면 그때의 날짜와 종목이 나옵니다.${use.length < 5 ? ' <b>사례가 5번도 안 되어 판단하기에는 이릅니다.</b>' : ''}</p>`}
-    <details class="hold-how"><summary>어떻게 계산했고 무엇을 조심해야 하나</summary><p>기사량은 전 세계 기사를 모으는 GDELT에서 한국어 기사를 주제별로 센 값입니다. 최근 4주 비중이 앞선 1년 중간값의 1.5배를 넘고 1년 중 상위 10%에 들면 크게 늘어난 때로 보고, 석 달 안에 겹친 것은 한 번으로 셉니다. 2018년 7월에 집계 방식이 바뀐 흔적이 있어 그 전 기사량은 쓰지 않았고, 모으는 한국어 기사 수가 해마다 줄어 건수 대신 비중으로 견주었습니다. 테마 수익은 지금 있는 종목들의 중간값이라 사라진 회사가 빠져 있어 실제보다 좋게 보일 수 있습니다. 자료는 ${past.to.replace(/-/g, '.')}까지입니다.</p></details>`;
+    <details class="hold-how"><summary>어떻게 계산했고 무엇을 조심해야 하나</summary><p>기사량은 전 세계 기사를 모으는 GDELT에서 한국어 기사를 주제별로 센 값입니다. 최근 4주 비중이 앞선 1년 중간값의 1.5배를 넘고 1년 중 상위 10%에 들면 크게 늘어난 때로 보고, 석 달 안에 겹친 것은 한 번으로 셉니다. 2018년 7월에 집계 방식이 바뀐 흔적이 있어 그 전 기사량은 쓰지 않았고, 모으는 한국어 기사 수가 해마다 줄어 건수 대신 비중으로 견주었습니다. 테마 수익은 지금 있는 종목들의 중간값이라 사라진 회사가 빠져 있어 실제보다 좋게 보일 수 있습니다. 자료는 ${past.to.replace(/-/g, '.')}까지이고 매주 토요일에 갱신합니다. 위의 시험은 2026년 12월까지의 자료로 한 번 한 것입니다.</p></details>`;
 }
 function pastDetail(t, use, x, mk, idx) {
   const v = past.themes[mk + x.k], q = encodeURIComponent(PAST_ASK[t] || t), day = (i, n) => { const d = pastDate(i); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10).replace(/-/g, '.'); };
@@ -9132,7 +9132,7 @@ function renderFlow() {
   const x = cases.find(c => c.name === flowCase);
   setHtml(el('flow-case'), x && total && getWorkerUrl() ? caseBody(x) : '');
   setHtml(el('flow-past'), flowPastBox());
-  if (past?.to) el('past-sub').textContent = `기사량 ${+past.to.slice(5, 7)}월 ${+past.to.slice(8)}일까지`;
+  if (past?.to) { const late = Math.floor((Date.now() - new Date(past.to)) / 6048e5); el('past-sub').textContent = `기사량 ${+past.to.slice(5, 7)}월 ${+past.to.slice(8)}일까지${late >= 3 ? `, ${late}주째 갱신되지 않음` : ''}`; }
   setHtml(el('flow-checks'), flowChecks(cases, total));
   setHtml(el('flow-big'), bigPicture().map(t => `<li>${escapeHtml(t)}</li>`).join(''));
   setHtml(el('flow-eco'), ecoTable());
