@@ -747,7 +747,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
   .world-head{font-size:19px;} .wpair,.pair-ends{grid-template-columns:98px minmax(0,1fr) 62px;gap:8px;} .wpair .gap{font-size:12px;} .pair-ends .ends{font-size:11px;white-space:nowrap;} .wbar{grid-template-columns:104px minmax(0,1fr) 62px;} #flow-world h3 small{display:block;margin:2px 0 0;}
   .case-two,#flow-checks{grid-template-columns:minmax(0,1fr);} .case-body li{grid-template-columns:minmax(0,1fr);gap:0;} .todo{grid-template-columns:96px minmax(0,1fr);}
   .flow-g{grid-template-columns:minmax(0,1fr) 72px 84px;gap:6px 12px;} .flow-g .spark{width:72px;} .flow-g .pos{grid-column:1/3;} .flow-g .word{text-align:right;} .flow-g.eco{grid-template-columns:minmax(0,1fr) 72px 84px;} .flow-g.eco .say{grid-column:1/-1;} .flow-g.eco .say small{display:inline;margin-left:8px;}
-  .cloud{padding-bottom:10px;} .cloud-words{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--gutter)*-1);padding:0 calc(var(--gutter) - 8px);} .cloud-words button{flex-shrink:0;} .story{padding:16px 0 10px;} .eng-story{grid-template-columns:minmax(0,1fr);}
+  .cloud{padding-bottom:10px;} .cloud-words{display:block;overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--gutter)*-1);padding:0 calc(var(--gutter) - 8px);} .cloud-words::-webkit-scrollbar{display:none;} .cloud-words>div{display:flex;align-items:center;gap:2px;width:max-content;} .cloud-words>div+div{margin-top:4px;} .cloud-words button{flex-shrink:0;min-height:38px;} .story{padding:16px 0 10px;} .eng-story{grid-template-columns:minmax(0,1fr);}
   .insight-grid{grid-template-columns:1fr;}
   .journal-entry{grid-template-columns:1fr auto;} .journal-when{grid-column:1/-1;display:flex;gap:8px;}
   .trio{grid-template-columns:1fr;} .trio>*{border-left:0;padding:12px 0;border-top:1px solid var(--line);} .trio>:first-child{border-top:0;padding-top:0;} .trio>:last-child{padding-bottom:0;}
@@ -3520,6 +3520,15 @@ function cloudWords(items) {
   return {words, kept, size: pool.length};
 }
 
+// 휴대폰은 두 줄로 나눠 옆으로 민다. 많이 나온 말부터 짧은 줄에 넣어 두 줄의 길이를 맞춘다
+const PHONE = matchMedia('(max-width:720px)');
+PHONE.addEventListener('change', () => renderNews());
+function twoRows(list, width) {
+  const rows = [[], []], w = [0, 0];
+  for (const x of list) { const i = w[0] <= w[1] ? 0 : 1; rows[i].push(x); w[i] += width(x); }
+  return rows;
+}
+
 function renderCloud(items) {
   const box = document.getElementById('news-cloud'), {words, kept} = cloudWords(items);
   const hits = newsWord ? [...words].filter(([, set]) => set.has(newsWord)).map(([n]) => n) : [];
@@ -3532,7 +3541,7 @@ function renderCloud(items) {
     box.addEventListener('toggle', () => box.open ? localStorage.removeItem(CLOUD_KEY) : localStorage.setItem(CLOUD_KEY, '1'));
   }
   const max = Math.sqrt(kept[0]?.list.length || 1), min = Math.sqrt(kept[kept.length - 1]?.list.length || 1);
-  const size = n => (14 + 14 * (max > min ? (Math.sqrt(n) - min) / (max - min) : 0)).toFixed(1);
+  const size = n => (14 + (PHONE.matches ? 7 : 14) * (max > min ? (Math.sqrt(n) - min) / (max - min) : 0)).toFixed(1);
   const button = (w, n, up, style = '') => `<button class="${up ? 'up ' : ''}${w === newsWord ? 'active' : ''}" aria-pressed="${w === newsWord}" data-word="${escapeHtml(w)}"${style} title="기사 ${n}건${up ? ', 최근 3시간에 늘어난 말' : ''}">${escapeHtml(w)}<small>${n}</small></button>`;
   let near = '';
   if (newsWord) {
@@ -3542,8 +3551,10 @@ function renderCloud(items) {
     near = `<div class="cloud-pick"><b>${escapeHtml(newsWord)}</b><span>기사 ${hits.length}건</span>${list.length ? `<span>함께 나온 말</span><span class="cloud-near">${list.map(([w, n]) => button(w, n)).join('')}</span>` : ''}
       <span class="end">${newsKeywords.includes(newsWord) ? '' : '<button class="link" data-keep>내 키워드에 추가</button>'}<button class="link" data-word="">전체 보기</button></span></div>`;
   }
+  const word = x => button(x.word, x.list.length, x.up, ` style="font-size:${size(x.list.length)}px"`), left = box.querySelector('.cloud-words')?.scrollLeft;
   box.innerHTML = `<summary>많이 나오는 말${kept.some(x => x.up) ? '<small><i></i>최근 3시간에 늘어난 말</small>' : ''}</summary>
-    <div class="cloud-words">${kept.map(x => button(x.word, x.list.length, x.up, ` style="font-size:${size(x.list.length)}px"`)).join('')}</div>${near}`;
+    <div class="cloud-words">${PHONE.matches ? twoRows(kept, x => (x.word.length + 1) * size(x.list.length) + 20).map(row => `<div>${row.map(word).join('')}</div>`).join('') : kept.map(word).join('')}</div>${near}`;
+  if (left) box.querySelector('.cloud-words').scrollLeft = left;
   return hits;
 }
 
