@@ -11,7 +11,7 @@ OUT = os.path.join(ROOT, 'history.json')
 CFG = json.load(open(os.path.join(HERE, 'config.json'), encoding='utf-8'))
 FIRST = dt.date(2017, 1, 6)
 BREAK = dt.date(2018, 7, 20)   # 이 무렵 GDELT 집계 방식이 바뀌어 그 전 기사량은 쓰지 않는다
-AHEAD, MIN_ARTICLES, MIN_STOCKS = 13, 40, 3
+AHEAD, SOON, MIN_ARTICLES, MIN_STOCKS = 13, 4, 40, 3   # 결과는 석 달 뒤와 한 달 뒤, 두 번 본다
 UA = {'User-Agent': 'Mozilla/5.0 (compatible; weekly-history-update)'}
 
 
@@ -108,9 +108,9 @@ def spikes(share, count, start):
     return out
 
 
-def ahead(price, index, i):
-    """13주 뒤까지의 수익률에서 지수 수익률을 뺀 값"""
-    j = i + AHEAD
+def ahead(price, index, i, n):
+    """n주 뒤까지의 수익률에서 지수 수익률을 뺀 값"""
+    j = i + n
     if j >= len(price) or None in (price[i], price[j], index[i], index[j]):
         return None
     return (price[j] / price[i] - index[j] / index[i]) * 100
@@ -138,16 +138,20 @@ def build(news, prices, end, test):
     ev = sorted({i for t in topics.values() for i in t['e']})
     P = {k: weekly_price(v, weeks) for k, v in prices.items()}
     is_kr = lambda c: bool(re.fullmatch(r'\d{6}', c))
-    rel = {c: [ahead(P[s], P['^KS11' if is_kr(c) else '^GSPC'], i) for i in range(len(weeks))] for c, s in CFG['stocks'].items() if s in P}
-    themes = {}
-    for name, codes in app_themes().items():
-        for kr in (True, False):
-            group = [rel[c] for c in codes if c in rel and is_kr(c) == kr]
-            if len(group) >= MIN_STOCKS:
-                rows = [[x for x in col if x is not None] for col in zip(*group)]
-                themes[('국내 ' if kr else '해외 ') + name] = [r1(st.median(v)) if len(v) >= 2 else None for v in rows]
+
+    def results(n):
+        rel = {c: [ahead(P[s], P['^KS11' if is_kr(c) else '^GSPC'], i, n) for i in range(len(weeks))] for c, s in CFG['stocks'].items() if s in P}
+        themes = {}
+        for name, codes in app_themes().items():
+            for kr in (True, False):
+                group = [rel[c] for c in codes if c in rel and is_kr(c) == kr]
+                if len(group) >= MIN_STOCKS:
+                    rows = [[x for x in col if x is not None] for col in zip(*group)]
+                    themes[('국내 ' if kr else '해외 ') + name] = [r1(st.median(v)) if len(v) >= 2 else None for v in rows]
+        return {'themes': themes, 'stocks': {c: [r1(v[i]) for i in ev] for c, v in rel.items()}}
+
     return {'topics': topics, 'ind': {k: [None if x is None else round(x, 2) for x in P[s]] for k, s in CFG['indicators'].items()},
-            'themes': themes, 'ev': ev, 'stocks': {c: [r1(v[i]) for i in ev] for c, v in rel.items()}, 'test': test,
+            **results(AHEAD), 'soon': results(SOON), 'ev': ev, 'test': test,
             'last': last, 'n': len(weeks), 'from': FIRST.isoformat(), 'to': weeks[-1].isoformat()}
 
 
@@ -159,6 +163,8 @@ def problems(new, old):
     for k in ('topics', 'themes', 'ind'):
         if set(old[k]) - set(new[k]):
             out.append(f'{k} 누락: {sorted(set(old[k]) - set(new[k]))}')
+    if set(old.get('soon', {}).get('themes', {})) - set(new['soon']['themes']):
+        out.append('한 달 뒤 테마 누락')
     if len(new['stocks']) < len(old['stocks']) - 3:
         out.append(f"종목 {len(old['stocks'])} -> {len(new['stocks'])}")
     same = kept = 0
