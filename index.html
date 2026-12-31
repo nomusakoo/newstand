@@ -531,6 +531,13 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 /* ── 법령 ── */
 .law-home{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start;}
 .law-doc{display:grid;grid-template-columns:260px minmax(0,46rem);gap:48px;align-items:start;}
+.labor-rel{grid-column:2;} .labor-rel h2{font-size:17px;} .labor-rel .note{margin-top:2px;} .labor-rel h3{font-size:13px;color:var(--brand);margin:18px 0 2px;}
+.labor-rel .rows{border-top:0;} .labor-rel .row{grid-template-columns:minmax(0,1fr);} .labor-rel .row .t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.45;} .labor-rel .row .m.r{order:3;text-align:left;}
+@media (min-width:1241px){
+  .law-doc.with-rel{grid-template-columns:190px minmax(0,46rem) minmax(280px,340px);gap:36px;}
+  .labor-rel{grid-column:3;position:sticky;top:calc(var(--head-h) + 20px);max-height:calc(100vh - var(--head-h) - 40px);overflow-y:auto;}
+}
+@media (min-width:721px) and (max-width:1240px){.labor-rel .groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 36px;}}
 .law-toc{position:sticky;top:calc(var(--head-h) + 20px);max-height:calc(100vh - var(--head-h) - 40px);overflow-y:auto;font-size:13px;}
 .law-toc summary{font-weight:700;font-size:14px;cursor:pointer;padding:4px 0;}
 .law-toc a{display:block;padding:4px 8px;border-radius:5px;color:var(--fg-2);}
@@ -629,7 +636,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
   .kw-box{display:flex;flex-wrap:wrap;gap:6px;} #my-keywords:not(:empty){margin:0;} .kw-form .field{width:130px;}
   .mm-board{grid-template-columns:repeat(2,minmax(0,1fr));}
   #law-home{grid-template-rows:none;} .law-side{grid-column:1;grid-row:auto;}
-  .law-doc{grid-template-columns:1fr;gap:16px;} .law-quick{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));}
+  .law-doc{grid-template-columns:minmax(0,1fr);gap:16px;} .labor-rel{grid-column:1;margin-top:12px;} .law-quick{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));}
   .law-toc{position:static;max-height:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;}
   .law-toc nav{max-height:50vh;overflow-y:auto;}
   .pf-row{grid-template-columns:minmax(110px,1.3fr) .5fr 1fr 1.1fr 1.1fr 1fr 76px;}
@@ -5552,7 +5559,7 @@ async function openLabor(key) {
   });
   const toc = (id, label) => `<a href="#${id}" onclick="openLaborPart('${id}')">${label}</a>`;
   document.getElementById('law-detail-content').innerHTML = `
-    <div class="law-doc">
+    <div class="law-doc with-rel">
       <aside class="law-toc">${rows.length ? `<details ${innerWidth > 1080 ? 'open' : ''}><summary>목차</summary><nav id="labor-toc">${rows.map((x, i) => toc(`labor-p-${i}`, x.label)).join('')}</nav></details>` : ''}</aside>
       <article>
         <div class="hd" style="margin-bottom:4px"><h1 class="detail-title">${escapeHtml(it.title)}</h1><div class="end"><button class="btn" onclick="postFromDetail()">블로그 글로</button>${laborSaveButton(it)}</div></div>
@@ -5564,8 +5571,9 @@ async function openLabor(key) {
           : `<section id="labor-p-${i}"><h2>${x.label}</h2>${x.html}</section>`).join('')
           || (fail ? stateBox(`본문을 불러오지 못했습니다 (${escapeHtml(fail)})`, '잠시 뒤 다시 열어 주세요.', 'err')
                    : stateBox('법제처가 본문을 제공하지 않는 자료입니다', link ? '위의 법제처 원문 링크에서 확인해 주세요.' : '법제처 국가법령정보센터에서 사건번호로 찾아 주세요.'))}
-          <section id="labor-jo" hidden></section><section id="labor-rel" hidden></section></div>
+          <section id="labor-jo" hidden></section></div>
       </article>
+      <aside class="panel labor-rel" id="labor-rel" aria-label="같은 주제 자료" hidden></aside>
     </div>`;
   if (!rows.length) return;
   const show = (id, label, body) => {
@@ -5579,7 +5587,8 @@ async function openLabor(key) {
   show('labor-jo', '관련 조문', jo.length && `<p class="note">지금 시행 중인 조문입니다. 당시 조문과 다를 수 있습니다.</p>${jo.map((a, i) => `<details class="labor-jo" ${i ? '' : 'open'}><summary>${escapeHtml(`${a.name} ${a.heading}`)}</summary><p>${escapeHtml(a.text)}</p><button class="link" data-law="${escapeHtml(a.name)}" onclick="openLawByName(this.dataset.law)">법령 전체 보기</button></details>`).join('')}`);
   if (lawCurrentDetail !== it) return;
   const rel = await laborRelated(it, doc).catch(() => ({list: []}));
-  show('labor-rel', '같은 주제 자료', rel.list.length && `<p class="note">${rel.topic} 주제의 최근 판례와 행정해석입니다.</p><div class="rows">${rel.list.map(x => laborRow(x)).join('')}</div>`);
+  const groups = [['판례', rel.list.filter(x => x.t === 'prec')], ['행정해석', rel.list.filter(x => x.t !== 'prec')]].filter(([, list]) => list.length);
+  show('labor-rel', '같은 주제 자료', groups.length && `<p class="note">${rel.topic} 주제의 최근 자료</p><div class="groups">${groups.map(([name, list]) => `<div><h3>${name}</h3><div class="rows">${list.map(x => laborRow(x)).join('')}</div></div>`).join('')}</div>`);
 }
 
 function openLaborPart(id) { const d = document.getElementById(id); if (d?.tagName === 'DETAILS') d.open = true; }
