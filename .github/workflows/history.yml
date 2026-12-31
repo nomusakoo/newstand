@@ -1,0 +1,59 @@
+name: 비슷했던 과거 자료 갱신
+
+on:
+  schedule:
+    # 한국 시간 토요일 12:17. 다 받지 못하면 일요일과 월요일에 다시 한다
+    - cron: '17 3 * * 6'
+    - cron: '17 3 * * 0'
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+  pull_request:
+    paths: ['tools/history/**', '.github/workflows/history.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: history-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+
+jobs:
+  check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: 자료를 받을 수 있는지 확인
+        run: python3 tools/history/update.py --check --minutes 12
+
+  update:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 290
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: 받아서 계산
+        id: run
+        run: |
+          code=0; python3 tools/history/update.py --minutes 240 || code=$?
+          if [ "$code" = 3 ]; then
+            echo "::warning::이번에는 갱신하지 못해 이전 자료를 그대로 둡니다"
+            # 월요일까지 실패하거나 손으로 돌렸을 때만 실패로 알린다
+            case "${{ github.event.schedule }}" in '17 3 * * 6'|'17 3 * * 0') exit 0;; esac
+          fi
+          exit $code
+      - name: 바뀌었으면 올리고 사이트 배포
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- history.json; then echo '바뀐 것이 없습니다'; exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add history.json
+          git commit -m '비슷했던 과거 자료 갱신'
+          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break; [ "$i" = 3 ] && exit 1; sleep 10; done
+          # 자동 실행이 올린 커밋은 Pages 배포를 스스로 시작시키지 않는다
+          gh api -X POST "repos/${{ github.repository }}/pages/builds"
