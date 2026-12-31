@@ -369,6 +369,16 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .pf-row>:first-child{text-align:left;}
 .pf-row.head{font-size:12px;font-weight:600;color:var(--fg-3);padding:6px 0;border-color:var(--line-2);}
 .pf-row.head button{font:inherit;color:inherit;background:none;border:0;padding:6px 0;margin:-6px 0;cursor:pointer;white-space:nowrap;} .pf-row.head button:hover,.pf-row.head button.on{color:var(--fg);}
+.tone.solid{background:var(--warn);color:var(--bg);}
+#hold-wrap{scroll-margin-top:calc(var(--head-h) + 60px);} .hold-stats{margin:16px 0 0;} .hold-themes{margin:20px 0 22px;max-width:760px;} .hold-themes h3{font-size:14px;margin:0 0 2px;} .hold-themes>.note{margin:0 0 8px;} .hold-themes>div{display:grid;grid-template-columns:132px minmax(0,1fr) 56px;gap:12px;align-items:center;min-height:28px;font-size:14px;} .hold-themes b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;} .tbar{position:relative;height:10px;} .tbar i{position:absolute;left:0;top:0;height:100%;border-radius:0 3px 3px 0;background:var(--fg-3);} .tbar i.over{background:var(--warn);} .tbar u{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--fg);}
+.hold-cols{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:0 36px;align-items:start;} .hold-row{display:grid;grid-template-columns:minmax(0,1fr) auto 64px 34px;gap:4px 12px;align-items:center;width:100%;min-height:54px;padding:6px 0;text-align:left;border-top:1px solid var(--line);font-size:14px;} .hold-row .nm b{display:block;font-weight:650;overflow-wrap:anywhere;} .hold-row small{font-size:12px;color:var(--fg-3);} .hold-row .tone{justify-self:end;font-size:12px;} .hold-row .pt{text-align:right;font-weight:650;font-variant-numeric:tabular-nums;} .hold-row:hover b,.hold-row.on b{color:var(--brand);} .hold-row.on{box-shadow:inset 0 -2px 0 var(--brand);} .hold-row{scroll-margin-top:calc(var(--head-h) + 60px);}
+.hold-one{scroll-margin-top:calc(var(--head-h) + 60px);min-width:0;} .hold-one .case-body{margin-top:0;} .hold-sum{font-size:14px;font-weight:600;color:var(--fg-2);font-variant-numeric:tabular-nums;} .lens-bar{position:relative;display:block;height:8px;background:var(--sunken);border-radius:3px;} .lens-bar::after{content:'';position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--fg-3);} .lens-bar i{position:absolute;top:0;height:100%;background:var(--brand);border-radius:0 3px 3px 0;} .lens-bar i.bad{background:var(--warn);border-radius:3px 0 0 3px;}
+.hold-do{margin:0 0 22px;} .hold-do>div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line);} .hold-do dt{font-size:13px;color:var(--fg-3);line-height:1.7;} .hold-do dd{margin:0;font-size:14px;line-height:1.65;} .hold-do dd>b{font-size:16px;} .hold-do p{margin:2px 0 0;} .hold-do li,.hold-news li{display:block!important;} .hold-do li{padding:0!important;border:0!important;} .hold-do li+li{margin-top:4px;}
+.lens{margin-bottom:22px;} .lens>div{display:grid;grid-template-columns:120px 120px 72px minmax(0,1fr);gap:4px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:14px;} .lens .n{font-weight:650;} .lens .n small{display:block;font-size:12px;font-weight:400;color:var(--fg-3);} .lens .w{font-size:13px;font-weight:600;} .lens .w.na{font-weight:400;color:var(--fg-3);} .lens p{margin:0;line-height:1.6;color:var(--fg-2);font-size:13px;}
+.hold-key{margin-top:4px;font-size:12px;} .hold-key i{display:inline-block;width:14px;height:2px;margin-right:5px;vertical-align:middle;} .hold-theme{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--fg-3);} .hold-theme .field{margin:0;max-width:190px;} .hold-body-end{margin-top:18px;} .hold-how{margin-top:20px;border-top:1px solid var(--line-2);font-size:14px;line-height:1.7;color:var(--fg-2);max-width:860px;} .hold-how summary{cursor:pointer;font-weight:600;padding:12px 0;} .hold-how p{margin:0 0 10px;} .hold-how ul{margin:0 0 10px;padding:0;list-style:none;} .hold-how li{padding:3px 0;} .hold-how b{color:var(--fg);margin-right:6px;}
+@media (max-width:1080px){.hold-cols{grid-template-columns:minmax(0,1fr);} .hold-in{padding-bottom:10px;}}
+@media (max-width:359px){.jump button{font-size:12px!important;padding:0 5px!important;}}
+@media (max-width:720px){.jump{justify-content:space-between;} #stock-jump button{font-size:13px;padding:0 8px;} .hold-row{grid-template-columns:minmax(0,1fr) auto 34px;} .hold-row>.lens-bar{display:none;} .hold-do>div{grid-template-columns:minmax(0,1fr);gap:2px;} .lens>div{grid-template-columns:84px minmax(0,1fr) 62px;} .lens p{grid-column:1/-1;} .hold-themes>div{grid-template-columns:112px minmax(0,1fr) 48px;gap:10px;}}
 .pf-sort{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:14px 0 6px;} .pf-sort[hidden]{display:none;} .pf-sort label{font-size:13px;color:var(--fg-3);} .pf-sort .field{width:auto;margin:0;}
 .pf-row .t{font-size:15px;font-weight:650;}
 .pf-row small{display:block;font-size:12px;color:var(--fg-3);}
@@ -399,7 +409,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 /* ── 주식: 바로가기 ── */
 #tab-stock{--jump-h:52px;} #tab-stock>.panel{scroll-margin-top:calc(var(--jump-h) - 12px);}
 .jump{position:sticky;top:var(--head-h);z-index:6;display:flex;gap:4px;height:var(--jump-h);align-items:center;margin:-20px calc(var(--gutter)*-1) 0;padding:0 var(--gutter);background:var(--bg);}
-.jump button{min-height:36px;padding:0 14px;border-radius:7px;font-size:14px;font-weight:600;color:var(--fg-2);} .jump button:hover{background:var(--sunken);color:var(--fg);} .jump .active{color:var(--brand);background:var(--brand-soft);}
+.jump button{white-space:nowrap;min-height:36px;padding:0 14px;border-radius:7px;font-size:14px;font-weight:600;color:var(--fg-2);} .jump button:hover{background:var(--sunken);color:var(--fg);} .jump .active{color:var(--brand);background:var(--brand-soft);}
 #tab-stock>.jump+*{margin-top:4px;}
 
 /* ── 주식: 종목 표 ── */
@@ -987,7 +997,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 <!-- 주식 -->
 <section class="tab-panel stack" id="tab-stock">
   <nav class="jump" id="stock-jump" aria-label="주식 화면 안에서 이동">
-    <button data-to="market-wrap">시장</button><button data-to="watch-wrap">관심 종목</button><button data-to="div-calendar-wrap">배당</button><button data-to="portfolio-wrap">보유 종목</button>
+    <button data-to="market-wrap">시장</button><button data-to="watch-wrap">관심 종목</button><button data-to="div-calendar-wrap">배당</button><button data-to="portfolio-wrap">보유 종목</button><button data-to="hold-wrap" id="hold-jump" hidden>보유 진단</button>
   </nav>
   <div class="panel" id="market-wrap">
     <div class="hd">
@@ -1080,6 +1090,19 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
         <div id="pf-trend-chart"></div>
       </div>
     </div>
+  </div>
+
+  <div class="panel" id="hold-wrap" hidden>
+    <div class="hd">
+      <h2>보유 종목 진단</h2>
+      <span class="sub" id="hold-sub" role="status"></span>
+      <div class="end">
+        <div class="seg" id="hold-style" role="group" aria-label="투자 성향"></div>
+        <button class="btn icon" id="hold-refresh" onclick="loadHold(true)" title="자료 새로 모으기" aria-label="보유 종목 자료 새로 모으기"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+      </div>
+    </div>
+    <p class="note">종목마다 기사, 테마 소식, 분기 실적, 주가 추세를 모아 정해 둔 규칙으로 판단합니다. 투자 권유가 아니라 스스로 정할 때 보는 점검표입니다.</p>
+    <div id="hold-body"></div>
   </div>
 </section>
 
@@ -3605,6 +3628,7 @@ const SYNC_STORES = {
   portfolio:     {label:'보유 종목',     ls:'ns_portfolio',     id: p => p.code,                             get: () => pfDocs(),       set: v => setPfDocs(v),            render: () => { renderPortfolio(); fetchPortfolioPrices(); }},
   news_days:     {label:'뉴스 주제 기록', ls:'ns_news_days',    id: x => x.d,                                get: () => newsDays,       set: v => { newsDays = v.sort((a,b) => a.d.localeCompare(b.d)); }, render: () => flowSoon()},
   pf_history:    {label:'자산 기록',     ls:'ns_pf_history',    id: h => h.d,                                get: () => pfHistory,      set: v => { pfHistory = v.sort((a,b) => a.d.localeCompare(b.d)); }, render: () => renderPfTrend()},
+  hold_log:      {label:'보유 진단 기록', ls:'ns_hold_log',     id: x => x.k,                                get: () => holdLog,        set: v => { holdLog = v.sort((a,b) => a.d.localeCompare(b.d)); }, render: () => { renderHold(); todaySoon(); }},
   journal:       {label:'투자일지',      ls:'ns_journal',       id: j => String(j.id),                      get: () => journalEntries, set: v => { journalEntries = v; }, render: () => renderJournal()},
 };
 const syncTimers = {}, syncChains = {}, syncErrs = {};
@@ -7845,7 +7869,7 @@ function markStockJump() {
   let on = null;
   [...stockJump.children].forEach(b => {
     const box = document.getElementById(b.dataset.to);
-    b.hidden = box.style.display === 'none';
+    b.hidden = box.hidden || box.style.display === 'none';
     if (!b.hidden && (!on || end || box.getBoundingClientRect().top <= line)) on = b;
   });
   [...stockJump.children].forEach(b => { b.classList.toggle('active', b === on); if (b === on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
@@ -9254,6 +9278,8 @@ function drawPfSort() {
 }
 
 function renderPortfolio() {
+  renderHold();
+  if (holdAt && portfolio.some(p => !holdData[p.code])) loadHold();   // 진단을 본 뒤에 종목을 더했을 때
   renderPfTrend();
   drawPfSort();
   const cardsEl   = document.getElementById('pf-cards');
@@ -9941,6 +9967,7 @@ function todayChecks() {
   const since = Date.now() - TODAY_NEW_DAYS * 86400000, out = keyChecks();
   watchedApts.forEach((w, i) => { if (w.newAt > since) out.push({t: `${w.name} 새 거래 ${fmtPrice(w.lastAmount)}`, m: `${w.guName} ${w.dong}, ${fmtYmd(w.lastDealDate)} 계약`, go: `switchTab('realestate');openWatchedAptDetail(${i})`}); });
   lawFavorites.forEach((f, i) => { if (f.amendedAt && !f.seen) out.push({t: `${f.name} 개정`, m: `${fmtLawDate(f.effDate)} 시행${f.kind ? `, ${f.kind}` : ''}`, go: `switchTab('law');openLawFavorite(${i})`}); });
+  holdTurned().forEach(x => out.push({t: `${holdName(x.p)} 진단이 바뀌었습니다`, m: `${HOLD_VERDICT[x.was]?.[0]}에서 ${withJosa(HOLD_VERDICT[x.v]?.[0], '으로', '로')}`, go: `openHold('${String(x.p.code).replace(/[^\w.^=-]/g, '')}')`}));
   laborSeen.forEach(x => {
     const news = x.seen ? [] : x.news.filter(n => n.at > since), kind = LABOR_KINDS.find(k => k.id === x.k);
     if (news.length && kind) out.push({t: `새 ${kind.label} 자료 ${news.length}건`, m: news[0].title + (news.length > 1 ? ` 외 ${news.length - 1}건` : ''), go: `openLaborKind('${x.k}')`});
@@ -10563,6 +10590,443 @@ function setRePyeong(p) {
   if (!reCurrentApt) return;
   loadPriceTrend(reCurrentApt.name, reSelectedGu?.code, rePeriod);
 }
+
+/* ── 보유 종목 진단 ─────────────────────────────────────────
+   추세, 상대 강도, 실적, 재무·가치, 소식을 -1~1로 매겨 합치고, 비중과 변동성으로 양을 정한다.
+   평균 단가는 판단에 넣지 않는다. 내가 산 값은 앞으로의 주가와 상관이 없다 */
+const clamp1 = v => Math.max(-1, Math.min(1, v)), mean = a => a.reduce((t, v) => t + v, 0) / a.length;
+const HOLD_LENS = {trend: ['추세', 30, '추세추종'], power: ['상대 강도', 15, '모멘텀'], earn: ['실적', 25, '성장주 투자'], safe: ['재무·가치', 15, '가치투자'], news: ['소식', 15, '사건 분석']};
+const HOLD_STYLE = {safe: ['안정', 15, 25, 1.25], mid: ['보통', 20, 35, 1.5], bold: ['공격', 25, 45, 1.75]};   // [이름, 한 종목 상한 %, 한 테마 상한 %, 고르게 나눈 비중의 몇 배까지]
+
+// b: {c 종가, h 고가, l 저가} 오래된 날부터. base: 같은 날짜로 맞춘 지수 종가
+function holdPrice(b, base) {
+  const c = b.c, n = c.length, p = c[n - 1], sma = (k, back = 0) => n >= k + back ? mean(c.slice(n - k - back, n - back)) : null;
+  if (n < 60) return {p, n};
+  const chg = (a, from, to = 0) => a && a.length > from ? a[a.length - 1 - to] / a[a.length - 1 - from] - 1 : null, rel = (from, to) => { const x = chg(c, from, to), y = chg(base, from, to); return x == null || y == null ? null : (x - y) * 100; };
+  const tr = c.map((v, i) => i ? Math.max(b.h[i] - b.l[i], Math.abs(b.h[i] - c[i - 1]), Math.abs(b.l[i] - c[i - 1])) : 0), atr = mean(tr.slice(-22));
+  const day = c.slice(-127).map((v, i, a) => i ? Math.log(v / a[i - 1]) : null).slice(1), m = mean(day), year = c.slice(-252), hi = Math.max(...b.h.slice(-252)), lo = Math.min(...b.l.slice(-252));
+  const s50 = sma(50), s200 = sma(200), was200 = sma(200, 21), was50 = sma(50, 21);
+  return {p, n, s50, s200, up200: was200 && s200 / was200 - 1, up50: was50 && s50 / was50 - 1, rel3: rel(Math.min(63, n - 1)), rel6: n > 147 ? rel(147, 21) : null,
+    atr, vol: Math.sqrt(mean(day.map(v => (v - m) ** 2)) * 252) * 100, hi, lo, off: (p / hi - 1) * 100, at: hi > lo ? (p - lo) / (hi - lo) * 100 : 50, rsi: calcRSI(c), stop: Math.max(...b.h.slice(-22)) - 3 * atr, year};
+}
+// 200일이 안 되는 새 종목은 50일선만으로 본다
+const holdTrend = x => x.s200 ? clamp1((x.p > x.s200 ? .4 : -.4) + (x.up200 == null ? 0 : x.up200 > 0 ? .2 : -.2) + (x.p > x.s50 ? .2 : -.2) + (x.s50 > x.s200 ? .2 : -.2)) : x.s50 ? (x.p > x.s50 ? .3 : -.3) + (x.up50 > 0 ? .2 : -.2) : null;
+const holdPower = (x, theme) => { const a = [[x.rel6, 30, .5], [x.rel3, 20, .3], [theme, 15, .2]].filter(y => y[0] != null), w = a.reduce((t, y) => t + y[2], 0); return x.rel3 == null ? null : clamp1(a.reduce((t, [v, by, k]) => t + clamp1(v / by) * k, 0) / w); };
+const holdBroken = x => x.s200 ? x.p < x.s200 && x.up200 < 0 : x.s50 ? x.p < x.s50 && x.up50 < 0 : false;
+const holdHot = x => x.rsi >= 75 || x.s50 && x.p > x.s50 * 1.25;
+const holdSum = lens => { const on = Object.entries(HOLD_LENS).filter(([k]) => lens[k] != null), w = on.reduce((t, [, x]) => t + x[1], 0); return {cover: w, total: w ? Math.round(on.reduce((t, [k, x]) => t + lens[k] * x[1], 0) / w * 100) : 0}; };
+// 많이 흔들리는 종목일수록 적게 담는다. 연 변동성 35%를 기준으로 상한을 줄이되,
+// 종목마다 위험을 똑같이 나눈 비중(even)의 1.25~1.75배보다 낮추지는 않는다. 그러지 않으면 모든 종목이 상한을 넘는다
+const holdCap = (x, style, even) => { const [, top, , k] = HOLD_STYLE[style]; return Math.max(Math.min(1, 35 / x.vol) * top, Math.min(even * k, top * 2)); };
+
+// 테마: [찾을 말, 기사 제목 규칙, 견줄 ETF, {코드: 한글 이름}]. 종목마다 기사 찾기와 쏠림 계산에 쓴다
+const HOLD_THEMES = {
+  '양자컴퓨팅':        ['양자컴퓨터', /양자|quantum/i, 'QTUM', {IONQ:'아이온큐', RGTI:'리게티', QBTS:'디웨이브', QUBT:'퀀텀컴퓨팅', QNT:'퀀티넘', ARQQ:'아르킷', LAES:'실스크', '032820':'우리기술', '046970':'우리로'}],
+  'AI 반도체':         ['AI 반도체', /반도체|HBM|D램|chip|memory/i, 'SMH', {NVDA:'엔비디아', AVGO:'브로드컴', AMD:'AMD', TSM:'TSMC', MU:'마이크론', ARM:'ARM', INTC:'인텔', QCOM:'퀄컴', MRVL:'마벨', '005930':'삼성전자', '000660':'SK하이닉스', '402340':'SK스퀘어'}],
+  '반도체 장비·부품':  ['반도체 장비', /반도체|소부장|파운드리|chip|wafer/i, 'SMH', {AMAT:'어플라이드 머티어리얼즈', LRCX:'램리서치', KLAC:'KLA', ASML:'ASML', TER:'테라다인', '403870':'HPSP', '042700':'한미반도체', '058470':'리노공업', '095340':'ISC', '240810':'원익IPS', '036930':'주성엔지니어링', '039030':'이오테크닉스', '357780':'솔브레인', '005290':'동진쎄미켐', '140860':'파크시스템스'}],
+  'AI 네트워크·기판':  ['AI 데이터센터 광통신', /광통신|기판|MLB|네트워크|데이터센터|optic|data ?center/i, 'SMH', {FN:'패브리넷', ANET:'아리스타', COHR:'코히런트', LITE:'루멘텀', CIEN:'시에나', CRDO:'크레도', AAOI:'어플라이드 옵토', SMCI:'슈퍼마이크로', DELL:'델', VRT:'버티브', '007660':'이수페타시스', '353200':'대덕전자', '009150':'삼성전기', '011070':'LG이노텍', '222800':'심텍'}],
+  'AI·소프트웨어':     ['AI 소프트웨어 기업', /AI|인공지능|클라우드|software|cloud/i, 'IGV', {MSFT:'마이크로소프트', IBM:'IBM', PLTR:'팔란티어', ORCL:'오라클', CRM:'세일즈포스', NOW:'서비스나우', ADBE:'어도비', SNOW:'스노우플레이크', AAPL:'애플', CRWD:'크라우드스트라이크', PANW:'팔로알토', DDOG:'데이터독', AI:'C3.ai', SOUN:'사운드하운드'}],
+  '전력·원전':         ['AI 전력 원전', /원전|원자력|전력|SMR|변압기|nuclear|power|grid/i, 'NLR', {CEG:'컨스텔레이션', VST:'비스트라', GEV:'GE버노바', NEE:'넥스트에라', OKLO:'오클로', SMR:'뉴스케일', CCJ:'카메코', TLN:'탈렌', NRG:'NRG', '034020':'두산에너빌리티', '267260':'HD현대일렉트릭', '010120':'LS일렉트릭', '298040':'효성중공업', '015760':'한국전력', '052690':'한전기술', '051600':'한전KPS'}],
+  '2차전지':           ['2차전지', /배터리|[2이]차전지|ESS|양극재|음극재|리튬|전고체|batter|lithium/i, '305720.KS', {'373220':'LG에너지솔루션', '006400':'삼성SDI', '051910':'LG화학', '096770':'SK이노베이션', '247540':'에코프로비엠', '086520':'에코프로', '003670':'포스코퓨처엠', '066970':'엘앤에프', '450080':'에코프로머티', ALB:'앨버말', QS:'퀀텀스케이프', ENVX:'에노빅스'}],
+  '자동차':            ['자동차 전기차', /자동차|전기차|완성차|자율주행|vehicle|\bEV\b|\bauto/i, '^GSPC', {TSLA:'테슬라', RIVN:'리비안', LCID:'루시드', GM:'GM', F:'포드', '005380':'현대차', '000270':'기아', '012330':'현대모비스', '204320':'HL만도'}],
+  '방산·우주·조선':    ['방산 조선', /방산|조선|우주|함정|미사일|defense|space|shipbuild/i, '449450.KS', {LMT:'록히드마틴', RTX:'RTX', NOC:'노스럽그루먼', RKLB:'로켓랩', ASTS:'AST 스페이스모바일', '012450':'한화에어로스페이스', '042660':'한화오션', '329180':'HD현대중공업', '010140':'삼성중공업', '009540':'HD한국조선해양', '064350':'현대로템', '079550':'LIG넥스원', '047810':'한국항공우주', '272210':'한화시스템'}],
+  '인터넷·콘텐츠':     ['플랫폼 기업', /플랫폼|커머스|검색|콘텐츠|게임|웹툰|광고|platform|streaming|advertis/i, 'IGV', {'035420':'네이버', '035720':'카카오', '259960':'크래프톤', '036570':'엔씨소프트', '251270':'넷마블', '263750':'펄어비스', '293490':'카카오게임즈', '352820':'하이브', '041510':'에스엠', '035900':'JYP', GOOGL:'알파벳', GOOG:'알파벳', META:'메타', AMZN:'아마존', NFLX:'넷플릭스', DIS:'디즈니'}],
+  '바이오':            ['바이오 제약', /바이오|제약|신약|임상|비만|biotech|drug|FDA/i, 'XBI', {LLY:'일라이릴리', NVO:'노보노디스크', PFE:'화이자', MRK:'머크', MRNA:'모더나', JNJ:'존슨앤드존슨', ABBV:'애브비', UNH:'유나이티드헬스', '207940':'삼성바이오로직스', '068270':'셀트리온', '196170':'알테오젠', '000100':'유한양행', '326030':'SK바이오팜', '128940':'한미약품', '028300':'HLB', '141080':'리가켐바이오', '145020':'휴젤'}],
+  '금융':              ['은행 증권 보험', /은행|증권|보험|금융|bank|insur/i, 'XLF', {'105560':'KB금융', '055550':'신한지주', '086790':'하나금융지주', '316140':'우리금융지주', '138040':'메리츠금융지주', '032830':'삼성생명', '000810':'삼성화재', '323410':'카카오뱅크', '006800':'미래에셋증권', JPM:'JP모건', BAC:'뱅크오브아메리카', GS:'골드만삭스', V:'비자', MA:'마스터카드', 'BRK-B':'버크셔', PYPL:'페이팔', SOFI:'소파이'}],
+  '가상자산':          ['비트코인 가상자산', /비트코인|가상자산|코인|스테이블|bitcoin|crypto/i, 'BTC-USD', {COIN:'코인베이스', MSTR:'스트래티지', MARA:'마라', RIOT:'라이엇', IREN:'아이렌', CRCL:'서클', HOOD:'로빈후드'}],
+  '소비·유통':         ['소비 유통 화장품', /소비|유통|화장품|식품|항공|면세|consumer|retail/i, 'XLP', {'090430':'아모레퍼시픽', '003230':'삼양식품', '278470':'에이피알', '033780':'KT&G', '066570':'LG전자', '003490':'대한항공', '011200':'HMM', KO:'코카콜라', PEP:'펩시코', WMT:'월마트', COST:'코스트코', MCD:'맥도날드', SBUX:'스타벅스', NKE:'나이키', PG:'P&G'}],
+};
+const HOLD_THEME_KEY = 'ns_hold_theme', HOLD_STYLE_KEY = 'ns_hold_style', HOLD_LOG_KEY = 'ns_hold_log';
+let holdThemePick = lsGetJSON(HOLD_THEME_KEY, {}), holdStyle = localStorage.getItem(HOLD_STYLE_KEY), holdLog = lsGetJSON(HOLD_LOG_KEY, []);   // holdLog: [{k, c 코드, d 날짜, v 판단, p 그때 주가}]
+if (!Object.keys(HOLD_STYLE).includes(holdStyle)) holdStyle = 'mid';
+const isKrStock = c => /^\d{6}$/.test(c);
+const holdTheme = c => holdThemePick[c] ?? (Object.keys(HOLD_THEMES).find(k => Object.hasOwn(HOLD_THEMES[k][3], c)) || '');
+function holdName(p) {
+  for (const k in HOLD_THEMES) if (Object.hasOwn(HOLD_THEMES[k][3], p.code)) return HOLD_THEMES[k][3][p.code];
+  return [...STOCK_LIST.kr, ...STOCK_LIST.us].find(s => s.code === p.code && /[가-힣]/.test(s.name))?.name || p.name;
+}
+
+// 종목 기사에서만 보는 사건. [종류, 방향, 한글 규칙, 영어 규칙, 무게]
+const HOLD_RULES = [
+  ['거래 무산',     -1, /(?:합병|결합|인수|계약|매각|빅딜|투자 ?유치)[^.]{0,16}(?:무산|불발|결렬|철회|불허|해지|취소|금지)|(?:수주전?|입찰)[^.]{0,12}(?:실패|패배|역전패|탈락|고배)/, /\b(?:deal|merger|acquisition|contract)\b.{0,30}\b(?:collapses?|blocked|terminated|cancell?ed|scrapped)\b/i, 1],
+  ['주식 발행',     -1, /유상증자|전환사채|신주인수권|블록딜|오버행|\d+만 ?주[^.]{0,8}(?:매각|처분)/, /\b(?:stock|share|equity) (?:offering|sale)\b|at-the-market|convertible (?:notes|debt)|\bdiluti|cost is new shares/i, 1],
+  ['신용 강등',     -1, /신용 ?등급[^.]{0,14}(?:강등|하향)/, /credit (?:rating )?(?:cut|downgrade)/i, .7],
+  ['목표가 하향',   -1, /목표(?:주)?가[^.]{0,26}(?:하향|낮[춰추췄춘]|떨어뜨|내[려렸린리])|투자의견[^.]{0,10}하향/, /\bdowngrade[sd]?\b|\b(?:cuts?|lowers?|slashes|trims?)\b.{0,24}\btarget/i, .6],
+  ['목표가 상향',    1, /목표(?:주)?가[^.]{0,26}(?:상향|올[려렸린리])|투자의견[^.]{0,10}상향/, /\bupgrade[sd]?\b|\b(?:raises?|hikes?|lifts?|boosts?)\b.{0,24}\btarget/i, .6],
+  ['주주환원',       1, /자사주[^.]{0,10}(?:매입|소각|취득)|배당[^.]{0,8}(?:확대|늘[린려]|인상|증액)|특별 ?배당/, /\b(?:buyback|repurchase)|\b(?:raises?|hikes?|boosts?)\b.{0,12}dividend/i, .6],
+  ['지수 편출',     -1, /(?:MSCI|코스피 ?200|S&P|나스닥|지수)[^.]{0,16}(?:편출|제외)/, /removed from.{0,20}(?:S&P|Nasdaq|index)/i, .5],
+  ['지수 편입',      1, /(?:MSCI|코스피 ?200|S&P|나스닥|지수)[^.]{0,16}편입/, /\b(?:join\w*|added to|inclusion|addition)\b.{0,30}(?:S&P|Nasdaq-?100|Russell)|(?:S&P|Nasdaq-?100)[^.]{0,24}\b(?:inclusion|addition)\b/i, .5],
+  ['실적 부진',     -1, null, /\bmiss(?:es|ed)?\b.{0,24}(?:estimates|expectations|earnings|forecasts)|\bfalls? short\b|\b(?:cuts?|lowers?|slashes)\b.{0,24}(?:guidance|outlook|forecast)|loss(?:es)? widen|declining (?:revenue|sales|profit)/i, 1],
+  ['실적 개선',      1, null, /\b(?:beats?|tops?|exceeds?)\b.{0,24}(?:estimates|expectations|earnings|forecasts)|\brecord (?:revenue|sales|profit|quarter|bookings|results)|\b(?:raises?|boosts?|lifts?)\b.{0,24}(?:guidance|outlook|forecast)|guidance raise|profit (?:rose|jumped|surged)/i, 1],
+  ['수주·계약',      1, /납품 ?완료|구축 ?완료|검수 ?(?:끝|완료)|계약(?:으로| 체결|을? 따내)/, /\b(?:wins?|winning|won|secures?|lands?|awarded)\b.{0,40}(?:contract|deal|order|award|system)|\bsigns?\b.{0,30}(?:agreement|deal|contract)/i, 1],
+  ['승인·개발',      1, /(?:국내|유럽|美|미국|FDA|식약처|EMA)[^.]{0,14}(?:허가|승인)(?! ?(?:신청|지연|정지|불))/, /\bFDA (?:approves|approval)|\bapproved by\b/i, 1],
+  ['소송·제재',     -1, null, /\b(?:sued|probes?|investigat\w+|fraud|short[- ]seller|subpoena|charges)\b|\blawsuit\b/i, .8],
+  ['사고·유출',     -1, /(?:절차|가동|생산|승인)[^.]{0,8}(?:정지|중단)/, /\b(?:recalls?|outage|data breach|hacked)\b/i, .8],
+  ['감원·철수',     -1, null, /\blay(?:s|ing)? ?offs?\b|\bcuts?\b.{0,12}\bjobs\b/i, .6],
+  ['규제·통제',      0, null, /\bexport (?:bill|ban|curbs?|controls?)|\btariffs?\b|\brule puts\b/i, 1],
+];
+// 소식 종류마다 이어서 확인할 것. 나머지는 흐름 화면의 EV_ASK를 쓴다
+const HOLD_ASK = {
+  '거래 무산': '돌려받거나 물어 줄 돈이 있는지, 대신할 계획이 나왔는지', '주식 발행': '새로 찍는 주식이 전체의 몇 %인지, 돈을 어디에 쓰는지', '신용 강등': '이자 부담이 얼마나 늘어나는지', '목표가 하향': '낮춘 까닭이 실적 전망인지 시장 분위기인지',
+  '목표가 상향': '올린 까닭이 실적 전망인지, 이미 주가에 담겼는지', '주주환원': '한 번으로 끝나는지 해마다 이어지는지', '지수 편입': '편입 날짜가 지난 뒤에도 거래가 이어지는지', '지수 편출': '편출 날짜 앞뒤로 매물이 얼마나 나오는지',
+};
+const HOLD_GRAVE = new Set(['거래 무산', '주식 발행', '실적 부진', '소송·제재', '사고·유출', '신용 강등']);
+// 자동으로 쓴 시세 기사, 개인 글, 광고성 글
+const HOLD_JUNK = /^#|주가 ?[\d,]+원 (?:상승|하락)|주가 (?:상승|하락) 중|장중수급포착|장 ?마감$|채용|연봉|class action|(?:shareholder|investor) alert|law firm|deadline|lost money|stock market today|should you|should i|better buy|better .{0,20}stock|prediction|if you (?:had )?invest|could be worth|millionaire|billionaire|\btrending stock|take profits|ranked|what you should know|here'?s (?:why|my)|\?$/i;
+const HOLD_JUNK_FROM = /네이버 ?(?:프리미엄|블로그|페이)|브런치|티스토리|tistory|다나와|TradingView|YouTube|나무위키|디시|클리앙/i;
+const holdNewsDate = n => { const t = +new Date(n.pubDate); return isNaN(t) ? 0 : t; };
+
+function parseHoldNews(xml) {
+  const doc = new DOMParser().parseFromString(xml, 'text/xml'), seen = new Set();
+  return [...doc.querySelectorAll('item')].map(it => {
+    const g = t => it.querySelector(t)?.textContent?.trim() || '', full = plainText(g('title')), from = plainText(g('source'));
+    return {title: from && full.endsWith(' - ' + from) ? full.slice(0, -from.length - 3) : full, from, link: g('link'), pubDate: g('pubDate'), en: !/[가-힣]/.test(full)};
+  }).filter(n => {
+    const id = n.title.replace(/[^가-힣A-Za-z0-9]/g, '').slice(0, 24);
+    if (!n.title || !/^https?:/.test(n.link) || HOLD_JUNK_FROM.test(n.from + n.title.slice(-12)) || HOLD_JUNK.test(n.title) || isNoiseNews(n.title) || Date.now() - holdNewsDate(n) > 15 * 24 * HOUR_MS || seen.has(id)) return false;
+    return seen.add(id);
+  });
+}
+function holdEvent(n, re) {
+  let t = n.title.replace(/^(?:\[[^\]]*\]\s*)+/, '');
+  if (!n.en && EV_SKIP.test(t)) return null;
+  if (re && n.en) t = t.split(/ as (?!it\b)| while /i).find(x => re.test(x)) || '';   // "A가 올랐다, B가 편입돼서"에서 B의 소식을 A로 읽지 않는다
+  else if (re) { const at = t.search(re), cut = t.search(/[,…]/); if (cut >= 0 && at > cut && !(at < 24 && /^.{0,14}(?:증권|투자|운용)/.test(t))) return null; }
+  for (const [k, d, ko, en, w] of HOLD_RULES) if ((n.en ? en : ko)?.test(t)) return {k, d, w};
+  const e = n.en ? null : lineEvent(t);
+  if (!e || e.k === '사고·유출' && /(?:주가|기대감?|수요|인기|관심)[^.]{0,4}폭발|급등|강세/.test(t) || e.k === '실적 개선' && /부진|순손실|우려|쇼크|기대는 하향|약세/.test(t) || e.k === '실적 부진' && !/실적|이익|매출|적자|어닝|판매|점유율|수주/.test(t)) return null;
+  return {...e, w: 1};
+}
+const holdEsc = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// 제목에 회사 이름이 있는 기사만 그 회사 이야기로 본다. 협력사나 관련주 기사는 뺀다
+function holdNameRe(p) {
+  const kr = holdName(p), en = p.name.replace(/[,.]/g, ' ').replace(/\b(?:inc|corp|corporation|co|ltd|company|holdings?|group|plc|technologies|computing|the)\b/gi, ' ').trim().split(/\s+/)[0] || '';
+  const alias = {'373220':'LG엔솔', '006800':'미래에셋', '012450':'한화에어로', '207940':'삼성바이오|삼바', '005930':'삼전(?!닉스)', '000660':'하이닉스', '086790':'하나금융', '316140':'우리금융', '138040':'메리츠', QBTS:'D-Wave|디웨이브', CEG:'Constellation', GOOGL:'Google|구글', GOOG:'Google|구글', '035420':'NAVER'}[p.code];
+  const words = [holdEsc(kr), alias, isKrStock(p.code) ? '' : `\\b${holdEsc(p.code)}\\b`, /^[A-Za-z][A-Za-z-]{2,}$/.test(en) && !(isKrStock(p.code) && /^(?:LG|SK|KB|Samsung|Hyundai)$/i.test(en)) ? `\\b${en}\\b` : ''].filter(Boolean);
+  return new RegExp(`(?:${words.join('|')})(?! ?(?:파트너|협력사|관련주|출신|벤더))`, isKrStock(p.code) ? '' : 'i');
+}
+// 같은 종류의 소식은 여러 매체가 써도 한 번으로 세고, 세 곳 넘게 다루면 조금 더 친다
+function holdEvents(list, re) {
+  const by = {};
+  list.forEach(n => { const e = holdEvent(n, re); if (!e) return; (by[e.k] ||= {...e, items: []}).items.push(n); });
+  return Object.values(by).map(e => ({...e, w: e.w * (e.items.length >= 3 ? 1.3 : 1)})).sort((a, b) => b.w * b.items.length - a.w * a.items.length);
+}
+const holdNewsScore = (evs, by) => clamp1(evs.reduce((t, e) => t + e.d * e.w, 0) / by);
+
+/* 분기 실적: 매출·이익의 1년 전 대비, 빚과 현금, 주식 수 */
+const FUND_TYPES = {rev: 'quarterlyOperatingRevenue', op: 'quarterlyOperatingIncome', net: 'quarterlyNetIncome', eq: 'quarterlyStockholdersEquity', debt: 'quarterlyTotalDebt', cash: 'quarterlyCashCashEquivalentsAndShortTermInvestments', fcf: 'quarterlyFreeCashFlow', sh: 'quarterlyOrdinarySharesNumber'};
+async function holdFetch(url, type = 'json', tries = 3) {
+  for (let i = 0; ; i++) {
+    const res = await fetchFinanceWithTimeout(`${getWorkerUrl()}?url=${encodeURIComponent(url)}`, {}, 10000);
+    if (res.ok) return res[type]();
+    const text = await res.text().catch(() => '');
+    if (/not allowed/.test(text)) throw Object.assign(new Error('Worker가 이전 코드입니다'), {old: true});
+    if (res.status !== 429 || i + 1 >= tries) throw new Error(`HTTP ${res.status}`);
+    await new Promise(r => setTimeout(r, 1500 * (i + 1)));   // 시세 서버는 요청이 몰리면 잠시 거절한다
+  }
+}
+async function holdFund(sym, force) {
+  const key = `ns_fund_${sym}`, kept = !force && getTTLCache(key, 24 * HOUR_MS);
+  if (kept) return kept;
+  const now = Math.floor(Date.now() / 1000), json = await holdFetch(`https://query1.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/${encodeURIComponent(sym)}?symbol=${encodeURIComponent(sym)}&type=${Object.values(FUND_TYPES).join(',')}&period1=${now - 700 * 86400}&period2=${Math.ceil(now / 86400) * 86400}`), out = {};
+  (json?.timeseries?.result || []).forEach(x => {
+    const type = x.meta?.type?.[0], k = Object.keys(FUND_TYPES).find(y => FUND_TYPES[y] === type), rows = (x[type] || []).filter(Boolean);
+    if (k && rows.length) { out[k] = rows.map(y => [y.asOfDate, y.reportedValue.raw]).sort((a, b) => a[0] < b[0] ? -1 : 1); if (k !== 'sh') out.cur = rows.at(-1).currencyCode; }
+  });
+  setTTLCache(key, out);
+  return out;
+}
+const holdMoney = (v, cur) => { const a = Math.abs(v), s = v < 0 ? '-' : ''; return s + (cur === 'KRW' ? a >= 1e12 ? `${(a / 1e12).toFixed(1)}조원` : `${Math.round(a / 1e8).toLocaleString('ko-KR')}억원` : a >= 1e8 ? `${(a / 1e8).toFixed(a < 1e9 ? 1 : 0)}억 달러` : `${Math.round(a / 1e4).toLocaleString('ko-KR')}만 달러`); };
+const fundYear = rows => { const a = rows?.at(-1), b = a && rows.find(x => x[0].slice(0, 7) === `${a[0].slice(0, 4) - 1}${a[0].slice(4, 7)}`); return a && b ? [a[1], b[1], a[0]] : null; };
+const fundSum = rows => rows?.length >= 4 ? rows.slice(-4).reduce((t, x) => t + x[1], 0) : null;
+const pct1 = v => `${v > 0 ? '+' : ''}${Math.abs(v) >= 100 ? Math.round(v) : v.toFixed(1)}%`;
+
+function readFund(f, price, cur, code) {
+  const last = f.rev?.at(-1)?.[0] || f.net?.at(-1)?.[0], out = {last};
+  if (!last || Date.now() - new Date(last) > 215 * 86400000) return out;
+  const q = `${last.slice(2, 4)}년 ${+last.slice(5, 7)}월로 끝난 분기`, rev = fundYear(f.rev), op = fundYear(f.op) || fundYear(f.net), name = f.op ? '영업' : '순', t = [];
+  let s = 0;
+  if (rev && rev[1] > 0) { const g = (rev[0] / rev[1] - 1) * 100; s += clamp1(g / 25) * .4; t.push(`${q} 매출은 ${withJosa(holdMoney(rev[0], f.cur), '으로', '로')} 1년 전보다 ${pct1(g)}입니다`); }
+  if (op) {
+    const [a, b] = op, g = (a / b - 1) * 100;
+    if (a > 0 && b > 0) { s += clamp1(g / 40) * .6; t.push(`${name}이익은 ${withJosa(holdMoney(a, f.cur), '으로', '로')} 1년 전보다 ${pct1(g)}입니다`); }
+    else if (a > 0) { s += .6; t.push(`${name}이익이 흑자로 돌아섰습니다(${holdMoney(a, f.cur)})`); }
+    else if (b > 0) { s -= .6; t.push(`${name}이익이 적자로 돌아섰습니다(${holdMoney(a, f.cur)})`); }
+    else { s += a > b * .8 ? .1 : a < b * 1.2 ? -.5 : -.3; t.push(`${name}손실 ${holdMoney(-a, f.cur)}, 1년 전 ${holdMoney(-b, f.cur)}입니다`); }
+  }
+  if (t.length) out.earn = {s: clamp1(s), t: t.join('. ') + '.'};
+  out.loss = ((f.op || f.net)?.at(-1)?.[1] ?? 1) < 0;
+  // 재무와 가치
+  const fin = holdTheme(code) === '금융', net4 = fundSum(f.net), op4 = fundSum(f.op), rev4 = fundSum(f.rev), fcf4 = fundSum(f.fcf), eq = f.eq?.at(-1)?.[1], debt = f.debt?.at(-1)?.[1], cash = f.cash?.at(-1)?.[1], sh = f.sh?.at(-1)?.[1], v = [];
+  const cap = sh && f.cur === cur ? sh * price : null, shs = (f.sh || []).map(x => x[1]);
+  let k = 0;
+  if (net4 > 0 && op4 < 0) { k -= .4; v.push(`최근 1년 영업손실 ${holdMoney(-op4, f.cur)}(순이익은 영업 밖에서 생긴 것이라 PER은 쓰지 않음)`); }
+  else if (cap && net4 > 0) { const per = cap / net4; k += per <= 12 ? .3 : per <= 25 ? .1 : per <= 50 ? -.1 : -.3; v.push(`PER ${per.toFixed(1)}배`); }
+  else if (net4 != null && net4 <= 0) { k -= .4; v.push(`최근 1년 순손실 ${holdMoney(-net4, f.cur)}`); if (cap && rev4 > 0) { const psr = cap / rev4; if (psr > 15) k -= .2; v.push(`시가총액이 1년 매출의 ${psr.toFixed(psr < 10 ? 1 : 0)}배`); } }
+  if (cap && eq > 0 && (net4 == null || net4 > 0)) { const pbr = cap / eq; if (pbr < 1) k += .1; v.push(`PBR ${pbr.toFixed(1)}배`); }
+  if (!fin && eq > 0 && debt != null) { const d = debt / eq; k += d <= .5 ? .2 : d > 3 ? -.3 : d > 1.5 ? -.2 : 0; v.push(`빚은 자기자본의 ${Math.round(d * 100)}%`); }
+  if (!fin && fcf4 != null) {
+    if (fcf4 > 0) { k += .3; v.push('사업에서 현금이 남음'); }
+    else if (cash != null) { const y = cash / -fcf4; k -= y < 2 ? .5 : y < 4 ? .25 : 0; v.push(`쓰는 속도로는 현금이 ${y >= 10 ? '10년 넘게' : `약 ${y.toFixed(1)}년`} 버팀`); }
+  }
+  // 우선주를 함께 세는 분기가 섞이는 회사가 있어, 꾸준히 늘 때만 주식 발행으로 본다
+  const y = fundYear(f.sh), up = y ? (y[0] / y[1] - 1) * 100 : 0;
+  if (up > 5 && shs.slice(-5).every((x, i, a) => !i || x >= a[i - 1])) { k -= up > 15 ? .4 : .2; v.push(`1년 동안 주식 수 ${pct1(up)}(내 몫이 묽어짐)`); }
+  if (v.length) out.safe = {s: clamp1(k), t: v.join(', ') + '.'};
+  return out;
+}
+
+/* 자료 모으기 */
+let holdData = {}, holdBusy = false, holdAt = 0, holdOpen = '', holdOld = false, holdThemes = {}, holdTimer = null;
+const isoDay = t => new Date(t * 1000).toISOString().slice(0, 10);
+async function holdBars(sym) {
+  const r = await fetchYahooChart(sym, '1y').catch(async e => { if (!/429/.test(e.message)) throw e; await new Promise(k => setTimeout(k, 2500)); return fetchYahooChart(sym, '1y'); }), q = r.indicators?.quote?.[0] || {}, out = {t: [], c: [], h: [], l: [], cur: r.meta.currency};
+  (r.timestamp || []).forEach((t, i) => { if (q.close?.[i] == null) return; out.t.push(isoDay(t)); out.c.push(q.close[i]); out.h.push(q.high?.[i] ?? q.close[i]); out.l.push(q.low?.[i] ?? q.close[i]); });
+  return out;
+}
+const holdMemo = {};
+const holdOnce = (sym, force) => { const m = holdMemo[sym]; if (m && !force && Date.now() - m.at < 30 * 60000) return m.job; const job = holdBars(sym); holdMemo[sym] = {at: Date.now(), job}; job.catch(() => delete holdMemo[sym]); return job; };
+function alignTo(days, bars) { const by = new Map(bars.t.map((t, i) => [t, bars.c[i]])); let last = bars.c[0]; return days.map(t => last = by.get(t) ?? last); }
+
+async function holdSearch(q, days) {
+  const url = `https://news.google.com/rss/search?q=${encodeURIComponent(`${q} when:${days}d`)}&hl=ko&gl=KR&ceid=KR:ko`;
+  return parseHoldNews(await holdFetch(url, 'text', 1));
+}
+async function holdNews(p, sym, force) {
+  const key = `ns_hnews_${p.code}`, kept = !force && getTTLCache(key, 2 * HOUR_MS);
+  if (kept) return kept;
+  const name = holdName(p), re = holdNameRe(p), jobs = [];
+  if (!holdOld) jobs.push(holdSearch(`"${name}" (주가 OR 실적 OR 목표주가 OR 수주 OR 계약 OR 공시)`, 14).then(async a => a.length < 5 ? [...a, ...await holdSearch(`"${name}"`, 14)] : a).catch(e => { if (e.old) holdOld = true; throw e; }));
+  jobs.push(holdFetch(`https://feeds.finance.yahoo.com/rss/2.0/headline?s=${encodeURIComponent(sym)}&region=US&lang=en-US`, 'text', 2).then(parseHoldNews));
+  const got = await Promise.allSettled(jobs), ok = got.some(x => x.status === 'fulfilled'), seen = new Set();
+  const all = [...got.flatMap(x => x.value || []), ...allNews.map(n => ({title: n.title, from: newsPress(n), link: n.link, pubDate: n.pubDate}))].filter(n => re.test(n.title) && !seen.has(n.title) && seen.add(n.title)).sort((a, b) => holdNewsDate(b) - holdNewsDate(a)).slice(0, 40);
+  if (ok) setTTLCache(key, all);
+  return all;
+}
+async function holdThemeNews(name, force) {
+  const [q, re] = HOLD_THEMES[name], key = `ns_hnews_t_${name}`, kept = !force && getTTLCache(key, 2 * HOUR_MS);
+  if (kept) return kept;
+  const got = holdOld ? [] : await holdSearch(`${q} (투자 OR 수요 OR 정책 OR 실적 OR 규제)`, 7).catch(e => { if (e.old) holdOld = true; return []; }), seen = new Set();
+  const all = [...got, ...allNews.map(n => ({title: n.title, from: newsPress(n), link: n.link, pubDate: n.pubDate}))].filter(n => re.test(n.title) && !seen.has(n.title) && seen.add(n.title)).slice(0, 40);
+  if (got.length) setTTLCache(key, all);
+  return all;
+}
+
+async function loadHold(force = false) {
+  if (!getWorkerUrl() || !portfolio.length || holdBusy) return renderHold();
+  if (!force && Date.now() - holdAt < 30 * 60000 && portfolio.every(p => holdData[p.code])) return renderHold();
+  holdBusy = true; holdOld = false;
+  if (force) holdData = {};
+  renderHold();
+  try {
+    if (portfolio.some(p => p.currentPriceKrw == null)) await fetchPortfolioPrices();
+    const themes = [...new Set(portfolio.map(p => holdTheme(p.code)).filter(Boolean))];
+    await eachLimit([...portfolio], 2, async p => {
+      const d = {}, kr = isKrStock(p.code);
+      try {
+        const sym = kr ? (await resolveKrSymbol(p.code)).symbol : p.code, [bars, base] = await Promise.all([holdOnce(sym, force), holdOnce(kr ? '^KS11' : '^GSPC')]);
+        d.sym = sym; d.cur = bars.cur; d.x = holdPrice(bars, alignTo(bars.t, base)); d.days = bars.t;
+        const [fund, news] = await Promise.allSettled([holdFund(sym, force), holdNews(p, sym, force)]);
+        d.fund = fund.value; d.news = news.value;
+      } catch(e) { d.err = e.message; console.warn(`[보유 진단] ${p.code}:`, e.message); }
+      holdData[p.code] = d;
+      renderHold();
+    });
+    await eachLimit(themes, 2, async name => {
+      const sym = HOLD_THEMES[name][2], t = {};
+      if (sym) try { const b = await holdOnce(sym), base = await holdOnce(/\.K[SQ]$/.test(sym) ? '^KS11' : '^GSPC'); t.rel = holdPrice(b, alignTo(b.t, base)).rel3; } catch(e) {}
+      t.news = await holdThemeNews(name, force);
+      holdThemes[name] = t;
+      renderHold();
+    });
+    holdAt = Date.now();
+  } finally { holdBusy = false; }
+  recordHold(judgeHold());
+  renderHold();
+}
+
+/* 판단 */
+const HOLD_VERDICT = {sell: ['매도 검토', 'solid'], trim: ['비중 줄이기', 'bad'], add: ['추가매수 검토', 'good'], hold: ['보유', ''], wait: ['판단 보류', '']};
+function judgeHold() {
+  const total = portfolio.reduce((t, p) => t + (p.currentPriceKrw || 0) * p.qty, 0), [, , themeCap] = HOLD_STYLE[holdStyle], themeW = {};
+  portfolio.forEach(p => { const k = holdTheme(p.code); if (k && total) themeW[k] = (themeW[k] || 0) + (p.currentPriceKrw || 0) * p.qty / total * 100; });
+  const vols = portfolio.map(p => holdData[p.code]?.x?.vol).filter(Boolean), risk = vols.reduce((t, v) => t + 1 / v, 0) * portfolio.length / (vols.length || 1);
+  const list = portfolio.map(p => {
+    const d = holdData[p.code] || {}, x = d.x, theme = holdTheme(p.code), th = holdThemes[theme] || {}, w = total && p.currentPriceKrw ? p.currentPriceKrw * p.qty / total * 100 : null;
+    const o = {p, d, x, theme, w, name: holdName(p), ready: !!holdData[p.code], themeW: themeW[theme] || 0, themeCap};
+    if (!x?.s50) return {...o, v: 'wait', lens: {}, sum: {cover: 0, total: 0}, evs: [], tevs: []};
+    const fund = d.fund ? readFund(d.fund, x.p, d.cur, p.code) : {}, evs = holdEvents(d.news || [], holdNameRe(p)), tevs = holdEvents(th.news || []);
+    const lens = {trend: holdTrend(x), power: holdPower(x, th.rel), earn: fund.earn?.s ?? null, safe: fund.safe?.s ?? null, news: (d.news || []).length >= 3 ? clamp1(holdNewsScore(evs, 3) * .75 + (th.news?.length ? holdNewsScore(tevs, 6) * .25 : 0)) : null};
+    const sum = holdSum(lens), cap = holdCap(x, holdStyle, 100 / x.vol / risk), broken = holdBroken(x), hot = holdHot(x), grave = evs.filter(e => e.d < 0 && HOLD_GRAVE.has(e.k)), weak = ['earn', 'safe', 'news'].filter(k => lens[k] != null && lens[k] <= -.2), over = w != null && w > cap * 1.2;
+    const v = sum.cover < 55 || x.n < 120 ? 'wait' : broken && sum.total <= -30 && weak.length ? 'sell' : over || broken && sum.total <= -30 ? 'trim'
+      : sum.total >= 30 && x.p > x.s50 && (!x.s200 || x.p > x.s200) && !hot && !grave.length && w != null && w < cap * .8 && o.themeW < themeCap * .9 ? 'add' : 'hold';
+    return {...o, fund, evs, tevs, th, lens, sum, cap, broken, hot, grave, weak, over, v};
+  });
+  // 한 테마가 상한을 넘으면 그 안에서 가장 약한 종목부터 줄인다
+  Object.entries(themeW).filter(([, w]) => w > themeCap * 1.1).forEach(([k]) => {
+    const in1 = list.filter(o => o.theme === k);
+    if (in1.length < 2 || in1.some(o => o.v === 'sell' || o.v === 'trim')) return;
+    const o = in1.filter(y => y.v !== 'wait').sort((a, b) => a.sum.total - b.sum.total)[0];
+    if (o) { o.v = 'trim'; o.byTheme = true; }
+  });
+  list.forEach(o => { o.act = holdAct(o, total); });
+  const rank = Object.keys(HOLD_VERDICT);
+  return list.sort((a, b) => rank.indexOf(a.v) - rank.indexOf(b.v) || a.sum.total - b.sum.total);
+}
+// 몇 주인지까지 계산한다. 1주 단위로만 살 수 있다고 본다
+function holdAct(o, total) {
+  const {p, x, w, v, cap} = o, price = p.currentPriceKrw, won = n => `약 ${Math.round(n * price).toLocaleString('ko-KR')}원`, down = to => Math.min(p.qty, Math.ceil((price * p.qty - to / 100 * total) / (price * (1 - to / 100))));
+  if (v === 'wait' || !price) return {t: '지금은 정하지 않기', d: x?.n < 120 ? `상장한 지 ${x.n}거래일이라 추세를 판단하기에 짧습니다.` : '판단에 필요한 자료가 모자랍니다.'};
+  if (v === 'sell') { const n = Math.ceil(p.qty / 2); return p.qty <= 1 ? {t: '1주를 계속 들고 갈지 정하기', d: '나눠 팔 수 없으니 아래 조건을 보고 한 번에 정합니다.'} : {t: `먼저 ${n.toLocaleString()}주 줄이기 (${won(n)})`, d: `한 번에 다 팔지 않고 절반부터 줄입니다. 나머지 ${(p.qty - n).toLocaleString()}주는 아래 조건에서 다시 봅니다.`}; }
+  if (v === 'trim') {
+    const to = o.over ? cap : o.byTheme ? w - (o.themeW - o.themeCap) : w * .67, all = to > 0 ? down(to) : p.qty, half = Math.max(1, Math.floor(p.qty / 2)), n = Math.min(all, half);
+    if (n >= p.qty) return {t: '더 사지 않기', d: '1주만 줄여도 남는 주식이 없어, 다른 종목을 살 때 비중을 맞춥니다.'};
+    return {t: `${n < all ? '먼저 ' : ''}${n.toLocaleString()}주 줄이기 (${won(n)})`, d: `비중이 ${w.toFixed(1)}%에서 ${((p.qty - n) * price / (total - n * price) * 100).toFixed(1)}%로 내려갑니다. ${o.over ? `흔들림과 종목 수를 고려한 상한은 ${cap.toFixed(1)}%입니다.${n < all ? ' 한 번에 맞추지 않고 나눠 줄입니다.' : ''}` : o.byTheme ? `${o.theme} 테마가 ${o.themeW.toFixed(0)}%로 상한 ${o.themeCap}%를 넘어, 그 안에서 점수가 가장 낮은 종목부터 줄입니다.` : '추세가 꺾였지만 실적이나 소식까지 나쁘지는 않아 일부만 줄입니다.'}`};
+  }
+  if (v === 'add') {
+    // 한 번 틀려도 전체의 1%만 잃게 하는 양과 비중 상한 가운데 작은 쪽
+    const room = (cap / 100 * total - price * p.qty) / price, risk = x.p > x.stop ? total * .01 / (price * (x.p - x.stop) / x.p) : room, n = Math.floor(Math.min(room, risk));
+    if (n < 1) return {t: '지금 수량 유지', d: `조건은 좋지만 1주만 더 사도 알맞은 비중 ${cap.toFixed(1)}%나 손실 한도를 넘습니다.`};
+    const one = Math.max(1, Math.floor(n / 3));
+    return {t: n < 3 ? `${n}주까지 (${won(n)})` : `${one.toLocaleString()}주씩 세 번에 나눠 (${won(one * 3)})`, d: `사고 나서 ${fmtHold(x.stop, o.d.cur)} 아래로 내려가면 잘못 본 것으로 치고 멈춥니다. 비중은 ${cap.toFixed(1)}%를 넘기지 않습니다.`};
+  }
+  return {t: '사고팔지 않기', d: o.broken ? '200일 평균 아래에서 내려가는 중이라 평균 단가를 낮추려는 추가매수는 하지 않습니다.' : o.hot ? '짧은 기간에 많이 올라 쫓아 사지 않습니다.' : o.grave.length ? '나쁜 소식이 정리되기 전에는 더 사지 않습니다.' : w > cap * .8 ? '비중이 이미 상한에 가까워 더 사지 않습니다.' : o.themeW >= o.themeCap * .9 ? `${o.theme} 테마 비중이 이미 커서 더 사지 않습니다.` : '더 살 만큼 근거가 뚜렷하지 않고, 줄일 이유도 없습니다.'};
+}
+const fmtHold = (v, cur) => cur === 'KRW' ? `${Math.round(v).toLocaleString('ko-KR')}원` : `$${v.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+function holdSay(o) {
+  if (o.v === 'wait') return !o.ready ? '자료를 불러오는 중입니다.' : o.d.err ? '시세를 받지 못했습니다. 잠시 뒤 새로고침을 눌러 주세요.' : '기록이 짧거나 자료가 모자라 판단하지 않았습니다.';
+  const good = Object.keys(HOLD_LENS).filter(k => o.lens[k] >= .3), bad = Object.keys(HOLD_LENS).filter(k => o.lens[k] != null && o.lens[k] <= -.3), names = a => a.map(k => HOLD_LENS[k][0]).join(', ');
+  const mix = good.length && bad.length ? `${names(good)}은(는) 좋고 ${names(bad)}은(는) 나쁩니다.`.replace(/(\S)은\(는\)/g, (_, c) => withJosa(c, '은', '는')) : good.length ? `${withJosa(names(good), '이', '가')} 받쳐 줍니다.` : bad.length ? `${withJosa(names(bad), '이', '가')} 나쁩니다.` : '어느 쪽으로도 뚜렷하지 않습니다.';
+  return `${mix}${o.v === 'trim' && o.over ? ' 비중이 큽니다.' : ''}`;
+}
+function holdWatch(o) {
+  const {x, d, fund} = o, out = [], gap = v => pct1((v / x.p - 1) * 100), long = x.s200 || x.s50, days = x.s200 ? 200 : 50, f = v => fmtHold(v, d.cur);
+  if (x.p < long) out.push(['다시 좋아지는 신호', `${days}일 평균 ${f(long)} 위로 올라서는지 (지금보다 ${gap(long)})`]);
+  else { out.push(['추세가 꺾이는 신호', `${days}일 평균 ${f(long)} 아래로 내려가는지 (지금보다 ${gap(long)})`]); if (x.stop < x.p && x.stop > long) out.push(['먼저 볼 가격', `${f(x.stop)} (최근 한 달 고점에서 하루 변동폭의 3배를 뺀 값)`]); }
+  if (fund?.last) { const n = new Date(fund.last); n.setUTCDate(1); n.setUTCMonth(n.getUTCMonth() + 3); out.push(['다음 실적', `${n.getUTCFullYear()}년 ${n.getUTCMonth() + 1}월로 끝나는 분기에 ${fund.loss ? '적자가 줄어드는지' : o.lens.earn < 0 ? '매출과 이익이 다시 늘어나는지' : '늘어난 이익이 이어지는지'}`]); }
+  o.evs.map(e => [e.k, HOLD_ASK[e.k] || EV_ASK[e.k]]).filter(x => x[1]).slice(0, 2).forEach(x => out.push(x));
+  return out;
+}
+function recordHold(list) {
+  const d = todayStr(); let on = false;
+  list.forEach(o => {
+    if (o.sum.cover < 70 || o.v === 'wait') return;
+    const last = holdLog.findLast(y => y.c === o.p.code);
+    if (last?.v === o.v) return;
+    if (last?.d === d) holdLog = holdLog.filter(y => y !== last);
+    const was = holdLog.findLast(y => y.c === o.p.code);
+    if (was?.v !== o.v) holdLog.push({k: `${o.p.code}|${d}`, c: o.p.code, d, v: o.v, p: +o.x.p.toFixed(2)});
+    on = true;
+  });
+  if (!on) return;
+  holdLog = holdLog.slice(-200);
+  lsSetJSON(HOLD_LOG_KEY, holdLog);
+  syncSoon('hold_log');
+  todaySoon();
+}
+// 최근 사흘 안에 판단이 바뀐 종목
+const holdTurned = () => { const from = new Date(Date.now() - 2 * 86400000).toLocaleDateString('sv-SE'); return portfolio.map(p => { const a = holdLog.filter(y => y.c === p.code); return a.length > 1 && a.at(-1).d >= from ? {p, was: a.at(-2).v, v: a.at(-1).v} : null; }).filter(Boolean); };
+
+async function openHold(code) {
+  switchTab('stock');
+  await loadHold();
+  holdOpen = code;
+  drawHold();
+  (matchMedia('(min-width:1081px)').matches ? document.getElementById('hold-wrap') : document.querySelector(`.hold-row[data-code="${CSS.escape(code)}"]`))?.scrollIntoView({block: 'start'});
+}
+
+/* 화면 */
+const lensBar = s => `<span class="lens-bar" aria-hidden="true"><i class="${s > 0 ? 'good' : 'bad'}" style="${s > 0 ? 'left:50%' : `right:50%`};width:${(Math.abs(s) * 50).toFixed(0)}%"></i></span>`;
+const lensWord = s => s >= .65 ? '아주 좋음' : s >= .2 ? '좋음' : s > -.2 ? '보통' : s > -.65 ? '나쁨' : '아주 나쁨';
+function lensText(o, k) {
+  const {x, d, fund, th, theme} = o, f = v => fmtHold(v, d.cur), idx = isKrStock(o.p.code) ? '코스피' : 'S&P 500', pp = v => `${v > 0 ? '+' : ''}${v.toFixed(1)}%p`;
+  if (k === 'trend') return x.s200 ? `주가 ${f(x.p)}, 50일 평균 ${f(x.s50)}, 200일 평균 ${f(x.s200)}. 200일 평균은 한 달 전보다 ${x.up200 > 0 ? '올랐습니다' : '내렸습니다'}. 1년 고점에서 ${x.off.toFixed(0)}%입니다.` : `상장 기간이 짧아 50일 평균 ${f(x.s50)}만으로 봤습니다.`;
+  if (k === 'power') return `${idx}보다 3개월 ${pp(x.rel3)}${x.rel6 == null ? '' : `, 그 앞 6개월 ${pp(x.rel6)}`}.${th?.rel == null ? '' : ` ${theme} 테마 전체는 3개월 동안 지수보다 ${pp(th.rel)}입니다.`}`;
+  if (k === 'earn' || k === 'safe') return fund?.[k]?.t || '분기 실적 자료를 받지 못해 점수에서 뺐습니다.';
+  const g = o.evs.filter(e => e.d > 0).length, b = o.evs.filter(e => e.d < 0).length;
+  return o.lens.news == null ? '최근 2주 기사가 세 건보다 적어 점수에서 뺐습니다.' : `2주 동안 이름이 나온 기사 ${d.news.length}건에서 좋은 소식 ${g}가지, 나쁜 소식 ${b}가지를 찾았습니다.`;
+}
+function holdChart(o) {
+  const c = o.x.year, W = 520, H = 150, sma = (k) => { const all = c; return all.map((_, i) => i >= k - 1 ? mean(all.slice(i - k + 1, i + 1)) : null); }, a = sma(50), b = sma(200), vals = [...c, ...a, ...b].filter(v => v != null), lo = Math.min(...vals), hi = Math.max(...vals);
+  const X = i => 4 + i / (c.length - 1) * (W - 8), Y = v => 8 + (1 - (v - lo) / (hi - lo || 1)) * (H - 28), line = (s, col, dash = '') => `<polyline points="${s.map((v, i) => v == null ? '' : `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).filter(Boolean).join(' ')}" stroke="${col}" ${dash}/>`, day = i => { const t = o.d.days.slice(-c.length)[i]; return `${t.slice(2, 4)}.${+t.slice(5, 7)}월`; };
+  return `<figure class="case-fig"><figcaption>1년 주가</figcaption><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(o.name)} 1년 주가와 평균선">${line(b, 'var(--warn)', 'stroke-dasharray="5 4"')}${line(a, 'var(--fg-3)')}${line(c, 'var(--fg)')}<text x="4" y="${H - 2}">${day(0)}</text><text x="${W - 4}" y="${H - 2}" text-anchor="end">${day(c.length - 1)}</text></svg>
+    <p class="case-tags hold-key"><span><i style="background:var(--fg)"></i>주가</span><span><i style="background:var(--fg-3)"></i>50일 평균</span>${o.x.s200 ? '<span><i style="background:var(--warn)"></i>200일 평균</span>' : ''}</p></figure>`;
+}
+const holdLink = n => `<a href="${escapeHtml(n.link)}" target="_blank" rel="noopener">${escapeHtml(n.title)}</a><small>${escapeHtml([n.from, holdNewsDate(n) ? new Date(n.pubDate).toLocaleDateString('ko-KR', {month: 'long', day: 'numeric'}) : ''].filter(Boolean).join(', '))}</small>`;
+function holdBody(o) {
+  const {p, x, d} = o, [label, tone] = HOLD_VERDICT[o.v], won = v => `${v > 0 ? '+' : ''}${v.toFixed(1)}%`, avg = p.currentPrice != null ? (p.currentPrice / p.avg - 1) * 100 : null;
+  const evList = (title, dir) => { const l = o.evs.filter(e => dir > 0 ? e.d > 0 : e.d < 0); return `<section class="${dir > 0 ? 'good' : 'bad'}"><h4>${title}</h4>${l.length ? `<ul>${l.slice(0, 4).map(e => `<li><span class="k">${e.k}</span><span>${holdLink(e.items[0])}${e.items.length > 1 ? `<small>비슷한 기사 ${e.items.length - 1}건</small>` : ''}</span></li>`).join('')}</ul>` : '<p class="note">찾지 못했습니다.</p>'}</section>`; };
+  const used = new Set(o.evs.filter(e => e.d).flatMap(e => e.items)), rest = (d.news || []).filter(n => !used.has(n)).slice(0, 5), tn = [...o.tevs.flatMap(e => e.items.slice(0, 1)), ...(o.th?.news || [])].filter((n, i, a) => a.indexOf(n) === i).slice(0, 5), past = holdLog.filter(y => y.c === p.code).slice(-4).reverse();
+  const themes = `<label class="hold-theme">테마 <select class="field" data-code="${escapeHtml(p.code)}" onchange="setHoldTheme(this.dataset.code,this.value)"><option value="">없음</option>${Object.keys(HOLD_THEMES).map(k => `<option ${k === o.theme ? 'selected' : ''}>${k}</option>`).join('')}</select></label>`;
+  return `<div class="case-body"><h3>${escapeHtml(o.name)}<span class="tone ${tone}">${label}</span>${o.v !== 'wait' ? `<span class="hold-sum">종합 ${o.sum.total > 0 ? '+' : ''}${o.sum.total}점</span>` : ''}</h3><p class="case-say">${holdSay(o)}</p>
+    <dl class="hold-do"><div><dt>지금 할 일</dt><dd><b>${o.act.t}</b><p>${o.act.d}</p>${avg != null && avg <= -20 && o.v !== 'wait' ? `<p class="note">산 값보다 ${won(avg)}입니다. 이 돈이 지금 현금이라면 이 종목을 다시 살지 생각해 보세요.</p>` : ''}</dd></div>
+    ${x?.s50 ? `<div><dt>판단을 다시 볼 때</dt><dd><ul>${holdWatch(o).map(([k, t]) => `<li><b>${k}</b> ${t}</li>`).join('')}</ul></dd></div>` : ''}
+    ${past.length && x ? `<div><dt>지난 판단</dt><dd><ul>${past.map(y => `<li>${+y.d.slice(5, 7)}월 ${+y.d.slice(8)}일 <b>${HOLD_VERDICT[y.v]?.[0] || ''}</b>, 그때 ${fmtHold(y.p, d.cur)}${y.d === todayStr() ? '' : ` → 지금 ${won((x.p / y.p - 1) * 100)}`}</li>`).join('')}</ul></dd></div>` : ''}</dl>
+    ${x?.s50 ? `<h4>근거</h4><div class="lens">${Object.entries(HOLD_LENS).map(([k, [n, , by]]) => `<div><span class="n">${n}<small>${by}</small></span>${o.lens[k] == null ? '<span class="lens-bar"></span><span class="w na">자료 없음</span>' : `${lensBar(o.lens[k])}<span class="w">${lensWord(o.lens[k])}</span>`}<p>${lensText(o, k)}</p></div>`).join('')}</div>
+    <div class="case-two">${holdChart(o)}<section><h4>비중</h4><p class="case-tags"><span>지금 ${o.w == null ? '–' : o.w.toFixed(1) + '%'}</span><span>알맞은 상한 ${o.cap.toFixed(1)}%</span><span>연 변동성 ${x.vol.toFixed(0)}%</span></p><p class="note">많이 흔들리는 종목일수록 상한이 낮고, 보유 종목이 적으면 높아집니다.</p>${themes}</section></div>
+    <div class="case-two">${evList('좋은 소식', 1)}${evList('나쁜 소식', -1)}</div>
+    <div class="case-two"><section><h4>그 밖의 최근 기사</h4>${rest.length ? `<ul class="hold-news">${rest.map(n => `<li>${holdLink(n)}</li>`).join('')}</ul>` : '<p class="note">없습니다.</p>'}</section><section><h4>${o.theme ? `${o.theme} 테마 소식` : '테마 소식'}</h4>${tn.length ? `<ul class="hold-news">${tn.map(n => `<li>${holdLink(n)}</li>`).join('')}</ul>` : `<p class="note">${o.theme ? '찾지 못했습니다.' : '테마를 고르면 관련 기사를 모읍니다.'}</p>`}</section></div>
+    <p class="hold-body-end"><a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener" data-code="${escapeHtml(p.code)}" onclick="openClaude(this, holdPrompt(this.dataset.code))">Claude로 깊이 분석</a> <span class="note">수량, 평균 단가, 비중은 보내지 않습니다.</span></p>` : themes}</div>`;
+}
+function holdRow(o) {
+  const [label, tone] = HOLD_VERDICT[o.v], s = o.sum.total / 100;
+  return `<button class="hold-row ${o.p.code === holdOpen ? 'on' : ''}" aria-pressed="${o.p.code === holdOpen}" data-code="${escapeHtml(o.p.code)}" onclick="pickHold(this.dataset.code)"><span class="nm"><b>${escapeHtml(o.name)}</b><small>${o.theme || '테마 없음'}</small></span><span class="tone ${tone}">${o.ready ? label : '확인 중'}</span>${o.v !== 'wait' ? lensBar(s) : '<span class="lens-bar"></span>'}<span class="pt">${o.v !== 'wait' ? `${s > 0 ? '+' : ''}${o.sum.total}` : '–'}</span></button>`;
+}
+function renderHold() { clearTimeout(holdTimer); holdTimer = setTimeout(drawHold, 50); }
+function drawHold() {
+  const box = document.getElementById('hold-body'), sub = document.getElementById('hold-sub');
+  document.getElementById('hold-wrap').hidden = document.getElementById('hold-jump').hidden = !portfolio.length;
+  document.getElementById('hold-refresh').classList.toggle('spinning', holdBusy);
+  setHtml(document.getElementById('hold-style'), Object.entries(HOLD_STYLE).map(([k, [n]]) => `<button class="${k === holdStyle ? 'active' : ''}" aria-pressed="${k === holdStyle}" onclick="setHoldStyle('${k}')">${n}</button>`).join(''));
+  if (!portfolio.length) return;
+  if (!getWorkerUrl()) { setHtml(box, setupBox('Worker URL')); return; }
+  const list = judgeHold(), done = list.filter(o => o.ready).length, wide = matchMedia('(min-width:1081px)').matches, n = v => list.filter(o => o.ready && o.v === v).length;
+  sub.textContent = holdBusy ? `${list.length}종목 가운데 ${done}종목 확인` : holdAt ? `${new Date(holdAt).toLocaleTimeString('ko-KR', {hour: '2-digit', minute: '2-digit'})} 기준` : '';
+  if (!done) { setHtml(box, loadingBox('종목마다 시세, 실적, 기사를 모으는 중…')); return; }
+  if (wide && !list.some(o => o.p.code === holdOpen)) holdOpen = list.find(o => o.ready)?.p.code || '';
+  const themes = Object.entries(list.reduce((t, o) => { if (o.w) t[o.theme || '그 밖'] = (t[o.theme || '그 밖'] || 0) + o.w; return t; }, {})).sort((a, b) => (a[0] === '그 밖') - (b[0] === '그 밖') || b[1] - a[1]), cap = HOLD_STYLE[holdStyle][2], over = themes.filter(([k, w]) => k !== '그 밖' && w > cap), top = Math.max(cap * 1.3, ...themes.map(x => x[1]));
+  const cur = list.find(o => o.p.code === holdOpen), body = cur ? holdBody(cur) : '';
+  const at = document.activeElement?.closest?.('.hold-row')?.dataset.code;
+  setHtml(box, `<dl class="stats hold-stats">${Object.entries(HOLD_VERDICT).filter(([k]) => k !== 'wait' || n('wait')).map(([k, [l]]) => `<div><dt>${l}</dt><dd>${n(k)}<small class="na">종목</small></dd></div>`).join('')}</dl>
+    ${holdOld ? '<p class="note">Worker가 이전 코드라 한글 종목 기사를 찾지 못했습니다. 최신 코드로 다시 배포하면 소식 판단이 정확해집니다.</p>' : ''}
+    <div class="hold-themes"><h3>테마 쏠림</h3><p class="note">${over.length ? `${over.map(([k, w]) => `${k} ${w.toFixed(0)}%`).join(', ')}로 한 테마 상한 ${cap}%를 넘었습니다. 같은 테마는 함께 오르내리기 쉽습니다.` : `한 테마 상한 ${cap}%를 넘은 곳이 없습니다.`}</p>${themes.map(([k, w]) => `<div><span>${k}</span><span class="tbar"><i class="${k !== '그 밖' && w > cap ? 'over' : ''}" style="width:${(w / top * 100).toFixed(1)}%"></i>${k === '그 밖' ? '' : `<u style="left:${(cap / top * 100).toFixed(1)}%"></u>`}</span><b>${w.toFixed(1)}%</b></div>`).join('')}</div>
+    <div class="hold-cols"><div class="hold-list">${list.map(o => holdRow(o) + (!wide && o === cur ? `<div class="hold-in">${body}</div>` : '')).join('')}</div>${wide ? `<div class="hold-one" aria-live="polite">${body}</div>` : ''}</div>
+    <details class="hold-how"><summary>판단하는 방법과 한계</summary>
+      <p>다섯 가지를 따로 매긴 뒤 추세 30, 실적 25, 상대 강도·재무·소식 15씩의 비율로 합칩니다. 받지 못한 자료는 빼고 계산하며, 절반 넘게 비면 판단하지 않습니다.</p>
+      <ul><li><b>매도 검토</b> 200일 평균 아래에서 내려가는 중이고, 실적·재무·소식 가운데 하나라도 나쁘고, 종합 -30점 이하일 때</li><li><b>비중 줄이기</b> 흔들림에 견주어 비중이 크거나, 추세만 꺾였거나, 한 테마에 몰렸을 때</li><li><b>추가매수 검토</b> 종합 +30점 이상이고 오르는 추세이며 나쁜 소식과 과열이 없고 비중에 여유가 있을 때. 내려가는 종목의 평균 단가를 낮추려는 매수는 권하지 않습니다</li><li><b>보유</b> 나머지</li></ul>
+      <p><b>과거로 시험한 결과</b> 가격으로 매기는 두 항목만 국내외 158종목의 2018년 이후 자료로 시험했습니다. 가격 점수가 40점 이상일 때와 -40점 이하일 때, 그 뒤 3개월 수익률을 지수와 견준 중간값은 +0.3%p와 -0.9%p로 차이가 작았습니다. 석 달 안에 20% 넘게 떨어진 적은 15%와 25%였고, 변동성이 낮은 종목(35% 미만)은 9%, 높은 종목(60% 이상)은 46%였습니다. 짧은 기간에 많이 오른 종목은 그 뒤로도 평균 수익이 더 높았지만 크게 떨어진 적도 더 많았습니다. 그래서 이 진단은 오를 종목을 맞히는 도구가 아니라 <b>크게 잃을 위험을 줄이는 도구</b>에 가깝습니다. 지금까지 살아남은 종목으로만 시험해 실제보다 좋게 나왔을 수 있고, 실적·재무·소식 항목은 과거 자료가 없어 시험하지 못했습니다.</p>
+      <p>비중은 여기에 등록한 종목만으로 계산하며 현금과 다른 자산은 모릅니다. 세금과 수수료, 목표 기간도 넣지 않았습니다. 기사는 제목으로만 판단해 틀릴 수 있습니다. 마지막 결정은 원문과 공시를 확인한 뒤 직접 내려 주세요.</p></details>`);
+  if (at) document.querySelector(`.hold-row[data-code="${CSS.escape(at)}"]`)?.focus({preventScroll: true});
+}
+function pickHold(code) {
+  const wide = matchMedia('(min-width:1081px)').matches;
+  holdOpen = !wide && holdOpen === code ? '' : code;
+  drawHold();
+  const row = document.querySelector(`.hold-row[data-code="${CSS.escape(code)}"]`), one = document.querySelector('.hold-one');
+  if (!wide) { const y = row.getBoundingClientRect().top; if (y < 60 || y > innerHeight - 200) row.scrollIntoView({block: 'start'}); }
+  else if (one && one.getBoundingClientRect().top < 0) one.scrollIntoView({block: 'start'});
+}
+function setHoldStyle(k) { holdStyle = k; localStorage.setItem(HOLD_STYLE_KEY, k); drawHold(); }
+function setHoldTheme(code, name) { holdThemePick[code] = name; lsSetJSON(HOLD_THEME_KEY, holdThemePick); holdAt = 0; drawHold(); loadHold(); }
+function holdPrompt(code) {
+  const o = judgeHold().find(y => y.p.code === code), x = o.x, line = e => `- [${e.k}] ${e.items[0].title}${e.items[0].from ? ` (${e.items[0].from})` : ''}${e.items[0].link.length < 200 ? ` ${e.items[0].link}` : ''}`;
+  return `${o.name}(${code}) 주식을 이미 가지고 있어. 계속 들고 갈지, 더 살지, 줄일지, 팔지 판단할 수 있게 분석해 줘.
+
+내가 만든 규칙의 결과: ${HOLD_VERDICT[o.v][0]} (종합 ${o.sum.total}점, -100~100)
+${Object.entries(HOLD_LENS).map(([k, [n]]) => `- ${n}: ${o.lens[k] == null ? '자료 없음' : lensWord(o.lens[k])}. ${lensText(o, k)}`).join('\n')}
+
+최근 2주 소식
+${o.evs.slice(0, 8).map(line).join('\n') || '- 찾은 소식 없음'}
+${o.theme ? `\n${o.theme} 테마 소식\n${(o.th?.news || []).slice(0, 5).map(n => `- ${n.title} (${n.from})`).join('\n')}\n` : ''}
+부탁
+- 최신 공시, 실적 발표, 회사 전망을 직접 찾아 확인하고 출처와 날짜를 적어 줘. 위 숫자가 틀렸으면 바로잡아 줘.
+- 사는 쪽의 근거와 파는 쪽의 근거를 같은 무게로 세 가지씩 써 줘.
+- 추세추종, 성장주 투자, 가치투자의 눈으로 보면 각각 어떤 결론인지 한 줄씩 써 줘.
+- 내 규칙의 결과에 동의하는지, 아니라면 어디가 잘못됐는지 말해 줘.
+- 마지막에 결론 하나와, 그 결론이 틀렸다고 볼 조건 두 가지를 숫자로 적어 줘. 모르는 것은 모른다고 써 줘.`;
+}
+// 화면에 가까워지면 모으기 시작한다
+new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && activeTab() === 'stock') loadHold(); }, {rootMargin: '300px'}).observe(document.getElementById('hold-wrap'));
 
 // role="button" 요소를 키보드로도 누를 수 있게 하고, Esc로 모달을 닫는다
 document.addEventListener('keydown', e => {
