@@ -376,6 +376,8 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .hold-one{min-width:0;} .hold-one .case-body{margin-top:0;} .hold-sum{font-size:14px;font-weight:600;color:var(--fg-2);font-variant-numeric:tabular-nums;} .lens-bar{position:relative;display:block;height:8px;background:var(--sunken);border-radius:3px;} .lens-bar::after{content:'';position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--fg-3);} .lens-bar i{position:absolute;top:0;height:100%;background:var(--brand);border-radius:0 3px 3px 0;} .lens-bar i.bad{background:var(--warn);border-radius:3px 0 0 3px;}
 .hold-do{margin:0 0 22px;} .hold-do>div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line);} .hold-do dt{font-size:13px;color:var(--fg-3);line-height:1.7;} .hold-do dd{margin:0;font-size:14px;line-height:1.65;} .hold-do dd>b{font-size:16px;} .hold-do p{margin:2px 0 0;} .hold-do li,.hold-news li{display:block!important;} .hold-do li{padding:0!important;border:0!important;} .hold-do li+li{margin-top:4px;}
 .lens{margin-bottom:22px;} .lens>div{display:grid;grid-template-columns:120px 120px 72px minmax(0,1fr);gap:4px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:14px;} .lens .n{font-weight:650;} .lens .n small{display:block;font-size:12px;font-weight:400;color:var(--fg-3);} .lens .w{font-size:13px;font-weight:600;} .lens .w.na{font-weight:400;color:var(--fg-3);} .lens p{margin:0;line-height:1.6;color:var(--fg-2);font-size:13px;}
+.hold-past dd>p{margin:0;} .hold-past small{display:block;font-size:13px;color:var(--fg-3);line-height:1.6;} .hold-past em{font-style:normal;font-weight:600;color:var(--fg-2);} .hold-past h5{margin:12px 0 2px;font-size:13px;color:var(--fg-3);font-weight:600;} .hold-do .hold-past ul{list-style:none;margin:0;padding:0;} .hold-do .hold-past li{display:grid!important;grid-template-columns:auto minmax(0,1fr);gap:0 10px;padding:4px 0!important;} .hold-past li .d{min-width:74px;} .hold-past li .d{color:var(--fg-3);} .hold-past summary{cursor:pointer;font-size:13px;color:var(--fg-2);padding:6px 0;}
+.hold-review{margin:26px 0 0;} .hold-review h3{font-size:14px;margin:0 0 6px;} .hold-review .tbl{width:100%;max-width:640px;} .hold-review .tbl b{font-weight:600;} .hold-review .tbl small{display:block;color:var(--fg-3);} .hold-review .note{margin-top:8px;}
 .swap{margin:0 0 24px;padding:14px 16px 4px;border:1px solid var(--line-2);border-radius:10px;} .case-body .swap>h4{font-size:15px;} .swap p{margin:0 0 6px;font-size:14px;line-height:1.65;} .swap .note{font-size:13px;} .swap-t{border-top:1px solid var(--line);padding:12px 0 8px;margin-top:10px;} .swap-t h5{margin:0 0 2px;font-size:15px;font-weight:650;} .swap-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 28px;margin:8px 0 4px;} .swap-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;} .swap-h b{font-size:15px;} .swap-h small{font-size:12px;color:var(--fg-3);} .swap .hold-news .k{margin-right:4px;} .swap .hold-how{margin-top:8px;font-size:13px;}
 .hold-key{margin-top:4px;font-size:12px;} .hold-key i{display:inline-block;width:14px;height:2px;margin-right:5px;vertical-align:middle;} .hold-theme{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--fg-3);} .hold-theme .field{margin:0;max-width:190px;} .hold-body-end{margin-top:18px;} .hold-how{margin-top:20px;border-top:1px solid var(--line-2);font-size:14px;line-height:1.7;color:var(--fg-2);max-width:860px;} .hold-how summary{cursor:pointer;font-weight:600;padding:12px 0;} .hold-how p{margin:0 0 10px;} .hold-how ul{margin:0 0 10px;padding:0;list-style:none;} .hold-how li{padding:3px 0;} .hold-how b{color:var(--fg);margin-right:6px;}
 @media (min-width:1081px){
@@ -3722,6 +3724,7 @@ const SYNC_STORES = {
   news_days:     {label:'뉴스 주제 기록', ls:'ns_news_days',    id: x => x.d,                                get: () => newsDays,       set: v => { newsDays = v.sort((a,b) => a.d.localeCompare(b.d)); }, render: () => flowSoon()},
   pf_history:    {label:'자산 기록',     ls:'ns_pf_history',    id: h => h.d,                                get: () => pfHistory,      set: v => { pfHistory = v.sort((a,b) => a.d.localeCompare(b.d)); }, render: () => renderPfTrend()},
   hold_log:      {label:'보유 진단 기록', ls:'ns_hold_log',     id: x => x.k,                                get: () => holdLog,        set: v => { holdLog = v.sort((a,b) => a.d.localeCompare(b.d)); }, render: () => { renderHold(); todaySoon(); }},
+  hold_set:      {label:'보유 진단 설정', ls:'ns_hold_set',     id: x => x.k,                                get: () => holdSet,        set: v => { holdSet = v; applyHoldSet(); }, render: () => { renderHold(); if (holdAt) { holdAt = 0; loadHold(); } }},
   journal:       {label:'투자일지',      ls:'ns_journal',       id: j => String(j.id),                      get: () => journalEntries, set: v => { journalEntries = v; }, render: () => renderJournal()},
 };
 const syncTimers = {}, syncChains = {}, syncErrs = {};
@@ -4386,12 +4389,14 @@ function initApp() {
   renderLaborSaved();
   // Supabase 설정 동기화 (비동기 — UI 블로킹 없이 백그라운드 실행)
   syncSettingsFromSb();
+  setTimeout(autoHold, 8000);
 }
 
+let syncFirst = null;
 async function syncSettingsFromSb() {
   renderSyncStatus();
   if (!getSbCfg()) return;
-  importOldPf().then(syncAll);
+  syncFirst = importOldPf().then(syncAll).catch(() => {});
   try {
     const [stockUpdated, guUpdated] = await Promise.all([
       syncStockListFromSb(),
@@ -10703,9 +10708,25 @@ const HOLD_THEMES = {
   '가상자산':          ['비트코인 가상자산', /비트코인|가상자산|코인|스테이블|bitcoin|crypto/i, 'BTC-USD', {COIN:'코인베이스', MSTR:'스트래티지', MARA:'마라', RIOT:'라이엇', IREN:'아이렌', CRCL:'서클', HOOD:'로빈후드'}],
   '소비·유통':         ['소비 유통 화장품', /소비|유통|화장품|식품|항공|면세|consumer|retail/i, 'XLP', {'090430':'아모레퍼시픽', '003230':'삼양식품', '278470':'에이피알', '033780':'KT&G', '066570':'LG전자', '003490':'대한항공', '011200':'HMM', KO:'코카콜라', PEP:'펩시코', WMT:'월마트', COST:'코스트코', MCD:'맥도날드', SBUX:'스타벅스', NKE:'나이키', PG:'P&G'}],
 };
-const HOLD_THEME_KEY = 'ns_hold_theme', HOLD_STYLE_KEY = 'ns_hold_style', HOLD_LOG_KEY = 'ns_hold_log';
-let holdThemePick = lsGetJSON(HOLD_THEME_KEY, {}), holdStyle = localStorage.getItem(HOLD_STYLE_KEY), holdLog = lsGetJSON(HOLD_LOG_KEY, []);   // holdLog: [{k, c 코드, d 날짜, v 판단, p 그때 주가}]
-if (!Object.keys(HOLD_STYLE).includes(holdStyle)) holdStyle = 'mid';
+const HOLD_SET_KEY = 'ns_hold_set', HOLD_LOG_KEY = 'ns_hold_log', HOLD_DAY_KEY = 'ns_hold_day';
+// holdLog: 판단이 바뀐 날만 [{k, c 코드, d 날짜, v 판단, p 그때 주가, s 종합 점수, l 항목별 점수, r 비중 때문인지, y 성향, th 테마, w 바뀐 이유, set 설정을 바꿔서인지, a 나온 결과 {일수: [수익률, 지수와의 차이]}}]
+let holdSet = lsGetJSON(HOLD_SET_KEY, null), holdLog = lsGetJSON(HOLD_LOG_KEY, []), holdStyle, holdThemePick, holdSeen = false;   // holdSet: [{k: 'style' 또는 't|코드', v}]
+if (!holdSet) {   // 기기마다 따로 두던 예전 설정을 옮긴다
+  const y = localStorage.getItem('ns_hold_style');
+  holdSet = [...(y ? [{k: 'style', v: y}] : []), ...Object.entries(lsGetJSON('ns_hold_theme', {})).map(([c, v]) => ({k: `t|${c}`, v}))];
+}
+function applyHoldSet() {
+  const y = holdSet.find(x => x.k === 'style')?.v;
+  holdStyle = Object.hasOwn(HOLD_STYLE, y || '') ? y : 'mid';
+  holdThemePick = Object.fromEntries(holdSet.filter(x => x.k.startsWith('t|') && (!x.v || Object.hasOwn(HOLD_THEMES, x.v))).map(x => [x.k.slice(2), x.v]));
+}
+applyHoldSet();
+function saveHoldSet(k, v) {
+  holdSet = [...holdSet.filter(x => x.k !== k), {k, v}];
+  applyHoldSet();
+  lsSetJSON(HOLD_SET_KEY, holdSet);
+  syncSoon('hold_set');
+}
 const isKrStock = c => /^\d{6}$/.test(c);
 const holdTheme = c => holdThemePick[c] ?? (Object.keys(HOLD_THEMES).find(k => Object.hasOwn(HOLD_THEMES[k][3], c)) || '');
 function holdName(p) {
@@ -10892,7 +10913,7 @@ async function loadHold(force = false) {
       const d = {}, kr = isKrStock(p.code);
       try {
         const sym = kr ? (await resolveKrSymbol(p.code)).symbol : p.code, [bars, base] = await Promise.all([holdOnce(sym, force), holdOnce(kr ? '^KS11' : '^GSPC')]);
-        d.sym = sym; d.cur = bars.cur; d.x = holdPrice(bars, alignTo(bars.t, base)); d.days = bars.t;
+        d.sym = sym; d.cur = bars.cur; d.bars = bars; d.base = alignTo(bars.t, base); d.x = holdPrice(bars, d.base); d.days = bars.t;
         const [fund, news] = await Promise.allSettled([holdFund(sym, force), holdNews(p, sym, force)]);
         d.fund = fund.value; d.news = news.value;
       } catch(e) { d.err = e.message; console.warn(`[보유 진단] ${p.code}:`, e.message); }
@@ -10977,28 +10998,99 @@ function holdWatch(o) {
   o.evs.map(e => [e.k, HOLD_ASK[e.k] || EV_ASK[e.k]]).filter(x => x[1]).slice(0, 2).forEach(x => out.push(x));
   return out;
 }
+const HOLD_RANK = {sell: 0, trim: 1, hold: 2, add: 3};
+function holdWhy(was, o) {
+  const up = HOLD_RANK[o.v] > HOLD_RANK[was.v];
+  if (o.byTheme) return `${o.theme} 테마 비중이 상한을 넘음`;
+  if (o.v === 'trim' && o.over) return '종목 비중이 상한을 넘음';
+  if (was.r && up) return '비중이 상한 안으로 들어옴';
+  if (was.v === 'add' && o.hot) return '짧은 기간에 많이 오름';
+  if (!up && o.grave.length) return `나쁜 소식(${o.grave[0].k})`;
+  const top = Object.keys(HOLD_LENS).filter(k => o.lens[k] != null && was.l?.[k] != null).map(k => [k, (o.lens[k] - was.l[k]) * HOLD_LENS[k][1] * (up ? 1 : -1)]).sort((a, b) => b[1] - a[1])[0];
+  return top?.[1] >= 2 ? `${HOLD_LENS[top[0]][0]} 점수가 ${up ? '오름' : '내림'}` : '';
+}
 function recordHold(list) {
-  const d = todayStr(); let on = false;
-  list.forEach(o => {
-    if (o.sum.cover < 70 || o.v === 'wait') return;
-    const last = holdLog.findLast(y => y.c === o.p.code);
-    if (last?.v === o.v) return;
-    if (last?.d === d) holdLog = holdLog.filter(y => y !== last);
-    const was = holdLog.findLast(y => y.c === o.p.code);
-    if (was?.v !== o.v) holdLog.push({k: `${o.p.code}|${d}`, c: o.p.code, d, v: o.v, p: +o.x.p.toFixed(2)});
+  if (portfolio.some(p => p.currentPriceKrw == null)) return;   // 비중이 틀려지므로 기록하지 않는다
+  const d = todayStr(), lastOf = c => holdLog.findLast(y => y.c === c); let on = false;
+  const judged = list.filter(o => o.sum.cover >= 70 && o.v !== 'wait');
+  judged.forEach(o => {
+    const c = o.p.code, last = lastOf(c), now = {y: holdStyle, th: o.theme}, same = y => y.y === now.y && y.th === now.th;
+    const snap = {s: o.sum.total, l: Object.fromEntries(Object.entries(o.lens).filter(x => x[1] != null).map(([k, v]) => [k, +v.toFixed(2)])), ...(o.v === 'trim' && (o.over || o.byTheme) ? {r: 1} : {})};
+    const keep = y => { if (same(y) && y.l) return; holdLog = holdLog.map(x => x === y ? {...snap, ...y, ...now} : x); on = true; };
+    if (last?.v === o.v) return keep(last);
+    if (last?.d === d) { holdLog = holdLog.filter(y => y !== last); on = true; }
+    const was = lastOf(c);
+    if (was?.v === o.v) return keep(was);
+    const set = !!was?.y && !same(was);
+    const w = !was ? '' : !set ? holdWhy(was, o) : was.y !== now.y ? `투자 성향을 ${withJosa(HOLD_STYLE[now.y][0], '으로', '로')} 바꿈` : now.th ? `테마를 ${withJosa(now.th, '으로', '로')} 바꿈` : '테마를 뺌';
+    holdLog.push({k: `${c}|${d}`, c, d, v: o.v, p: +o.x.p.toFixed(2), ...snap, ...now, ...(w ? {w} : {}), ...(set ? {set: 1} : {})});
     on = true;
   });
+  holdLog = holdLog.map(y => {
+    const a = holdAfter(y, holdData[y.c]).filter(r => !y.a?.[r.n]);
+    if (!a.length) return y;
+    on = true;
+    return {...y, a: {...y.a, ...Object.fromEntries(a.map(r => [r.n, [+r.me.toFixed(1), +r.gap.toFixed(1)]]))}};
+  });
+  if (judged.length) localStorage.setItem(HOLD_DAY_KEY, d);
   if (!on) return;
-  holdLog = holdLog.slice(-200);
+  holdLog = holdLog.slice(-400);
   lsSetJSON(HOLD_LOG_KEY, holdLog);
   syncSoon('hold_log');
   todaySoon();
 }
+// 하루 한 번은 진단 화면을 열지 않아도 기록한다
+let holdTry = 0;
+async function autoHold() {
+  if (document.hidden || !getWorkerUrl() || !portfolio.length || localStorage.getItem(HOLD_DAY_KEY) === todayStr() || Date.now() - holdTry < 60 * 60000) return;
+  holdTry = Date.now();
+  await syncFirst;
+  await loadHold();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(autoHold, 8000); });
+
+// 판단한 날부터 1개월, 3개월 뒤의 수익률과 지수와의 차이
+const HOLD_SPAN = [[30, '1개월'], [91, '3개월']], dayAfter = (d, n) => new Date(Date.parse(d) + n * 86400000).toISOString().slice(0, 10);
+function holdAfter(y, d) {
+  const t = d?.bars?.t, at = day => t.findLastIndex(x => x <= day);
+  if (!t || y.d < t[0]) return HOLD_SPAN.filter(([n]) => y.a?.[n]).map(([n, l]) => ({n, l, me: y.a[n][0], gap: y.a[n][1]}));
+  const i = at(y.d), chg = (c, j) => (c[j] / c[i] - 1) * 100;
+  return HOLD_SPAN.filter(([n]) => y.a?.[n] || t.at(-1) >= dayAfter(y.d, n)).map(([n, l]) => { if (y.a?.[n]) return {n, l, me: y.a[n][0], gap: y.a[n][1]}; const j = at(dayAfter(y.d, n)), me = chg(d.bars.c, j); return {n, l, me, gap: me - chg(d.base, j)}; });
+}
+const holdDay = d => `${d.slice(0, 4) === todayStr().slice(0, 4) ? '' : `${d.slice(0, 4)}년 `}${+d.slice(5, 7)}월 ${+d.slice(8)}일`;
+function holdPast(o) {
+  const all = holdLog.filter(y => y.c === o.p.code), cur = all.at(-1), {x, d} = o, pc = (v, u = '%') => `${v > 0 ? '+' : ''}${v.toFixed(1)}${u}`, name = v => HOLD_VERDICT[v]?.[0] || '';
+  if (!cur || !x) return '';
+  const why = (y, was) => { const t = [y.w, was && y.s != null && was.s != null && y.s !== was.s ? `종합 ${was.s > 0 ? '+' : ''}${was.s}점에서 ${y.s > 0 ? '+' : ''}${y.s}점` : ''].filter(Boolean).join(', '); return t ? `<small>${y.set ? '<em>설정 변경</em> ' : ''}${escapeHtml(t)}</small>` : ''; };
+  const after = y => { const a = holdAfter(y, d); return a.length ? `<small>${a.map(r => `${r.l} 뒤 ${pc(r.me)} (지수와 차이 ${pc(r.gap, '%p')})`).join(', ')}</small>` : ''; };
+  const li = (y, i) => `<li><span class="d">${holdDay(y.d)}</span><span><b>${name(y.v)}</b> ${fmtHold(y.p, d.cur)}${why(y, all[i - 1])}${after(y)}</span></li>`;
+  const q = d.bars.c[d.bars.t.findLastIndex(t => t <= cur.d)], from = q && Math.abs(q / cur.p - 1) > .35 ? q : cur.p;   // 액면분할로 과거 시세가 바뀐 경우
+  const now = cur.v === o.v ? `<p><b>${holdDay(cur.d)}부터 ${name(cur.v)}</b>${cur.d === todayStr() ? '' : `, 그때 ${fmtHold(from, d.cur)}에서 지금 ${pc((x.p / from - 1) * 100)}`}</p>${why(cur, all.at(-2))}${after(cur)}` : `<p>지금 판단은 아직 기록하지 않았습니다. 마지막 기록은 ${holdDay(cur.d)} <b>${name(cur.v)}</b>입니다.</p>`;
+  const past = all.map(li).slice(0, cur.v === o.v ? -1 : undefined).reverse();
+  return `<div class="hold-past"><dt>판단 기록</dt><dd>${now}${past.length ? `<h5>이전 판단</h5><ul>${past.slice(0, 3).join('')}</ul>${past.length > 3 ? `<details><summary>${past.length - 3}건 더 보기</summary><ul>${past.slice(3).join('')}</ul></details>` : ''}` : ''}</dd></div>`;
+}
+// 판단이 맞았는지 되짚는다. 설정을 바꿔서 달라진 기록은 뺀다
+const HOLD_MANY = 20;
+function holdReview() {
+  const all = holdLog.filter(y => !y.set), held = new Set(portfolio.map(p => p.code));
+  if (!all.length) return '';
+  const got = all.map(y => ({y, a: holdAfter(y, holdData[y.c])})), any = got.some(g => g.a.length), wait = all.filter(y => held.has(y.c)).map(y => dayAfter(y.d, 30)).filter(d => d > todayStr()).sort()[0];
+  const cell = (v, n) => {
+    const a = got.filter(g => g.y.v === v).map(g => g.a.find(r => r.n === n)?.gap).filter(g => g != null), low = v === 'sell' || v === 'trim', hit = a.filter(g => low ? g < 0 : g > 0).length;
+    if (!a.length) return '<span class="na">아직 없음</span>';
+    const m = [...a].sort((p, q) => p - q), mid = (m[(m.length - 1) >> 1] + m[m.length >> 1]) / 2;
+    return `${a.length}건 중 ${hit}건${a.length >= HOLD_MANY ? `<small>${Math.round(hit / a.length * 100)}%, 중간값 ${mid > 0 ? '+' : ''}${mid.toFixed(1)}%p</small>` : ''}`;
+  };
+  const rows = ['sell', 'trim', 'add', 'hold'].filter(v => all.some(y => y.v === v));
+  return `<section class="hold-review"><h3>판단 되짚기</h3>${any ? `<table class="tbl"><thead><tr><th>판단과 맞았다고 보는 기준</th>${HOLD_SPAN.map(x => `<th>${x[1]} 뒤</th>`).join('')}</tr></thead><tbody>${rows.map(v => `<tr><td><b>${HOLD_VERDICT[v][0]}</b><small>지수보다 ${v === 'sell' || v === 'trim' ? '덜' : '더'} 오름</small></td>${HOLD_SPAN.map(x => `<td>${cell(v, x[0])}</td>`).join('')}</tr>`).join('')}</tbody></table><p class="note">판 종목은 갖고 있는 동안 나온 결과까지만 셉니다. 설정을 바꿔서 달라진 판단은 뺐습니다. ${HOLD_MANY}건이 모이기 전에는 우연일 수 있어 비율을 보여 주지 않습니다.</p>`
+    : `<p class="note">기록 ${all.length}건을 모았습니다. 1개월이 지난 판단부터 지수와 비교합니다.${wait ? ` 첫 결과는 ${holdDay(wait)} 이후에 나옵니다.` : ''}</p>`}</section>`;
+}
 // 최근 사흘 안에 판단이 바뀐 종목
-const holdTurned = () => { const from = new Date(Date.now() - 2 * 86400000).toLocaleDateString('sv-SE'); return portfolio.map(p => { const a = holdLog.filter(y => y.c === p.code); return a.length > 1 && a.at(-1).d >= from ? {p, was: a.at(-2).v, v: a.at(-1).v} : null; }).filter(Boolean); };
+const holdTurned = () => { const from = new Date(Date.now() - 2 * 86400000).toLocaleDateString('sv-SE'); return portfolio.map(p => { const a = holdLog.filter(y => y.c === p.code); return a.length > 1 && !a.at(-1).set && a.at(-1).d >= from ? {p, was: a.at(-2).v, v: a.at(-1).v} : null; }).filter(Boolean); };
 
 async function openHold(code) {
   switchTab('stock');
+  holdSeen = true;
   await loadHold();
   holdOpen = code;
   drawHold();
@@ -11111,12 +11203,12 @@ const holdLink = n => `<a href="${escapeHtml(n.link)}" target="_blank" rel="noop
 function holdBody(o, list) {
   const {p, x, d} = o, [label, tone] = HOLD_VERDICT[o.v], won = v => `${v > 0 ? '+' : ''}${v.toFixed(1)}%`, avg = p.currentPrice != null ? (p.currentPrice / p.avg - 1) * 100 : null;
   const evList = (title, dir) => { const l = o.evs.filter(e => dir > 0 ? e.d > 0 : e.d < 0); return `<section class="${dir > 0 ? 'good' : 'bad'}"><h4>${title}</h4>${l.length ? `<ul>${l.slice(0, 4).map(e => `<li><span class="k">${e.k}</span><span>${holdLink(e.items[0])}${e.items.length > 1 ? `<small>비슷한 기사 ${e.items.length - 1}건</small>` : ''}</span></li>`).join('')}</ul>` : '<p class="note">찾지 못했습니다.</p>'}</section>`; };
-  const used = new Set(o.evs.filter(e => e.d).flatMap(e => e.items)), rest = (d.news || []).filter(n => !used.has(n)).slice(0, 5), tn = [...o.tevs.flatMap(e => e.items.slice(0, 1)), ...(o.th?.news || [])].filter((n, i, a) => a.indexOf(n) === i).slice(0, 5), past = holdLog.filter(y => y.c === p.code).slice(-4).reverse();
+  const used = new Set(o.evs.filter(e => e.d).flatMap(e => e.items)), rest = (d.news || []).filter(n => !used.has(n)).slice(0, 5), tn = [...o.tevs.flatMap(e => e.items.slice(0, 1)), ...(o.th?.news || [])].filter((n, i, a) => a.indexOf(n) === i).slice(0, 5);
   const themes = `<label class="hold-theme">테마 <select class="field" data-code="${escapeHtml(p.code)}" onchange="setHoldTheme(this.dataset.code,this.value)"><option value="">없음</option>${Object.keys(HOLD_THEMES).map(k => `<option ${k === o.theme ? 'selected' : ''}>${k}</option>`).join('')}</select></label>`;
   return `<div class="case-body"><h3>${escapeHtml(o.name)}<span class="tone ${tone}">${label}</span>${o.v !== 'wait' ? `<span class="hold-sum">종합 ${o.sum.total > 0 ? '+' : ''}${o.sum.total}점</span>` : ''}</h3><p class="case-say">${holdSay(o)}</p>
     <dl class="hold-do"><div><dt>지금 할 일</dt><dd><b>${o.act.t}</b><p>${o.act.d}</p>${avg != null && avg <= -20 && o.v !== 'wait' ? `<p class="note">산 값보다 ${won(avg)}입니다. 이 돈이 지금 현금이라면 이 종목을 다시 살지 생각해 보세요.</p>` : ''}</dd></div>
     ${x?.s50 ? `<div><dt>판단을 다시 볼 때</dt><dd><ul>${holdWatch(o).map(([k, t]) => `<li><b>${k}</b> ${t}</li>`).join('')}</ul></dd></div>` : ''}
-    ${past.length && x ? `<div><dt>지난 판단</dt><dd><ul>${past.map(y => `<li>${+y.d.slice(5, 7)}월 ${+y.d.slice(8)}일 <b>${HOLD_VERDICT[y.v]?.[0] || ''}</b>, 그때 ${fmtHold(y.p, d.cur)}${y.d === todayStr() ? '' : ` → 지금 ${won((x.p / y.p - 1) * 100)}`}</li>`).join('')}</ul></dd></div>` : ''}</dl>
+    ${holdPast(o)}</dl>
     ${o.v === 'sell' ? swapBox(o, list) : ''}
     ${x?.s50 ? `<h4>근거</h4><div class="lens">${Object.entries(HOLD_LENS).map(([k, [n, , by]]) => `<div><span class="n">${n}<small>${by}</small></span>${o.lens[k] == null ? '<span class="lens-bar"></span><span class="w na">자료 없음</span>' : `${lensBar(o.lens[k])}<span class="w">${lensWord(o.lens[k])}</span>`}<p>${lensText(o, k)}</p></div>`).join('')}</div>
     <div class="case-two">${holdChart(o)}<section><h4>비중</h4><p class="case-tags"><span>지금 ${o.w == null ? '–' : o.w.toFixed(1) + '%'}</span><span>알맞은 상한 ${o.cap.toFixed(1)}%</span><span>연 변동성 ${x.vol.toFixed(0)}%</span></p><p class="note">많이 흔들리는 종목일수록 상한이 낮고, 보유 종목이 적으면 높아집니다.</p>${themes}</section></div>
@@ -11142,12 +11234,14 @@ function drawHold() {
   if (wide && !list.some(o => o.p.code === holdOpen)) holdOpen = list.find(o => o.ready)?.p.code || '';
   const themes = Object.entries(list.reduce((t, o) => { if (o.w) t[o.theme || '그 밖'] = (t[o.theme || '그 밖'] || 0) + o.w; return t; }, {})).sort((a, b) => (a[0] === '그 밖') - (b[0] === '그 밖') || b[1] - a[1]), cap = HOLD_STYLE[holdStyle][2], over = themes.filter(([k, w]) => k !== '그 밖' && w > cap), top = Math.max(cap * 1.3, ...themes.map(x => x[1]));
   const cur = list.find(o => o.p.code === holdOpen), body = cur ? holdBody(cur, list) : '';
-  if (!holdBusy && list.some(o => o.v === 'sell')) loadSwap(list);
+  if (holdSeen && !holdBusy && list.some(o => o.v === 'sell')) loadSwap(list);
   const at = document.activeElement?.closest?.('.hold-row')?.dataset.code, listTop = document.querySelector('.hold-list')?.scrollTop || 0;
   setHtml(box, `<dl class="stats hold-stats">${Object.entries(HOLD_VERDICT).filter(([k]) => k !== 'wait' || n('wait')).map(([k, [l]]) => `<div><dt>${l}</dt><dd>${n(k)}<small class="na">종목</small></dd></div>`).join('')}</dl>
     ${holdOld ? '<p class="note">Worker가 이전 코드라 한글 종목 기사를 찾지 못했습니다. 최신 코드로 다시 배포하면 소식 판단이 정확해집니다.</p>' : ''}
+    ${holdAt && portfolio.some(p => p.currentPriceKrw == null) ? '<p class="note">현재가를 받지 못한 종목이 있어 비중이 정확하지 않습니다. 이번 판단은 기록하지 않습니다.</p>' : ''}
     <div class="hold-themes"><h3>테마 쏠림</h3><p class="note">${over.length ? `${over.map(([k, w]) => `${k} ${w.toFixed(0)}%`).join(', ')}로 한 테마 상한 ${cap}%를 넘었습니다. 같은 테마는 함께 오르내리기 쉽습니다.` : `한 테마 상한 ${cap}%를 넘은 곳이 없습니다.`}</p>${themes.map(([k, w]) => `<div><span>${k}</span><span class="tbar"><i class="${k !== '그 밖' && w > cap ? 'over' : ''}" style="width:${(w / top * 100).toFixed(1)}%"></i>${k === '그 밖' ? '' : `<u style="left:${(cap / top * 100).toFixed(1)}%"></u>`}</span><b>${w.toFixed(1)}%</b></div>`).join('')}</div>
     <div class="hold-cols"><div class="hold-list">${list.map(o => holdRow(o) + (!wide && o === cur ? `<div class="hold-in">${body}</div>` : '')).join('')}</div>${wide ? `<div class="hold-one" aria-live="polite">${body}</div>` : ''}</div>
+    ${holdReview()}
     <details class="hold-how"><summary>판단하는 방법과 한계</summary>
       <p>다섯 가지를 따로 매긴 뒤 추세 30, 실적 25, 상대 강도·재무·소식 15씩의 비율로 합칩니다. 받지 못한 자료는 빼고 계산하며, 절반 넘게 비면 판단하지 않습니다.</p>
       <ul><li><b>매도 검토</b> 200일 평균 아래에서 내려가는 중이고, 실적·재무·소식 가운데 하나라도 나쁘고, 종합 -30점 이하일 때</li><li><b>비중 줄이기</b> 흔들림에 견주어 비중이 크거나, 추세만 꺾였거나, 한 테마에 몰렸을 때</li><li><b>추가매수 검토</b> 종합 +30점 이상이고 오르는 추세이며 나쁜 소식과 과열이 없고 비중에 여유가 있을 때. 내려가는 종목의 평균 단가를 낮추려는 매수는 권하지 않습니다</li><li><b>보유</b> 나머지</li><li><b>교체 후보</b> 매도 검토가 나온 종목에만 붙습니다. 200일 평균 위에서 지수보다 앞서는 테마 세 곳을 고르고, 그 안에서 추세·상대 강도·실적이 좋고 나쁜 소식과 과열이 없으며 덜 흔들리는 종목을 두 개까지 보여 줍니다</li></ul>
@@ -11174,8 +11268,14 @@ function showHoldOne() {
   const a = row.getBoundingClientRect(), b = list.getBoundingClientRect();
   if (a.top < b.top) list.scrollTop -= b.top - a.top; else if (a.bottom > b.bottom) list.scrollTop += a.bottom - b.bottom;
 }
-function setHoldStyle(k) { holdStyle = k; localStorage.setItem(HOLD_STYLE_KEY, k); drawHold(); }
-function setHoldTheme(code, name) { holdThemePick[code] = name; lsSetJSON(HOLD_THEME_KEY, holdThemePick); holdAt = 0; drawHold(); loadHold(); }
+function setHoldStyle(k) {
+  const live = holdAt && !holdBusy;
+  if (live) recordHold(judgeHold());   // 바꾸기 전 판단부터 남겨 시장 변화와 섞이지 않게 한다
+  saveHoldSet('style', k);
+  if (live) recordHold(judgeHold());
+  drawHold();
+}
+function setHoldTheme(code, name) { if (holdAt && !holdBusy) recordHold(judgeHold()); saveHoldSet(`t|${code}`, name); holdAt = 0; drawHold(); loadHold(); }
 function holdPrompt(code) {
   const o = judgeHold().find(y => y.p.code === code), x = o.x, line = e => `- [${e.k}] ${e.items[0].title}${e.items[0].from ? ` (${e.items[0].from})` : ''}${e.items[0].link.length < 200 ? ` ${e.items[0].link}` : ''}`;
   return `${o.name}(${code}) 주식을 이미 가지고 있어. 계속 들고 갈지, 더 살지, 줄일지, 팔지 판단할 수 있게 분석해 줘.
@@ -11194,7 +11294,7 @@ ${o.theme ? `\n${o.theme} 테마 소식\n${(o.th?.news || []).slice(0, 5).map(n 
 ${o.v === 'sell' && swap?.groups.some(g => g.picks.length) ? `- 판다면 바꿀 후보로 ${swap.groups.flatMap(g => g.picks).map(c => `${c.name}(${c.code})`).join(', ')}를 보고 있어. 이 종목을 그대로 두는 것, 현금으로 두는 것과 견주어 줘.\n` : ''}- 마지막에 결론 하나와, 그 결론이 틀렸다고 볼 조건 두 가지를 숫자로 적어 줘. 모르는 것은 모른다고 써 줘.`;
 }
 // 화면에 가까워지면 모으기 시작한다
-new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && activeTab() === 'stock') loadHold(); }, {rootMargin: '300px'}).observe(document.getElementById('hold-wrap'));
+new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && activeTab() === 'stock') { holdSeen = true; loadHold(); } }, {rootMargin: '300px'}).observe(document.getElementById('hold-wrap'));
 
 // role="button" 요소를 키보드로도 누를 수 있게 하고, Esc로 모달을 닫는다
 document.addEventListener('keydown', e => {
