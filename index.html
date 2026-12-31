@@ -375,6 +375,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .hold-one{min-width:0;} .hold-one .case-body{margin-top:0;} .hold-sum{font-size:14px;font-weight:600;color:var(--fg-2);font-variant-numeric:tabular-nums;} .lens-bar{position:relative;display:block;height:8px;background:var(--sunken);border-radius:3px;} .lens-bar::after{content:'';position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--fg-3);} .lens-bar i{position:absolute;top:0;height:100%;background:var(--brand);border-radius:0 3px 3px 0;} .lens-bar i.bad{background:var(--warn);border-radius:3px 0 0 3px;}
 .hold-do{margin:0 0 22px;} .hold-do>div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line);} .hold-do dt{font-size:13px;color:var(--fg-3);line-height:1.7;} .hold-do dd{margin:0;font-size:14px;line-height:1.65;} .hold-do dd>b{font-size:16px;} .hold-do p{margin:2px 0 0;} .hold-do li,.hold-news li{display:block!important;} .hold-do li{padding:0!important;border:0!important;} .hold-do li+li{margin-top:4px;}
 .lens{margin-bottom:22px;} .lens>div{display:grid;grid-template-columns:120px 120px 72px minmax(0,1fr);gap:4px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:14px;} .lens .n{font-weight:650;} .lens .n small{display:block;font-size:12px;font-weight:400;color:var(--fg-3);} .lens .w{font-size:13px;font-weight:600;} .lens .w.na{font-weight:400;color:var(--fg-3);} .lens p{margin:0;line-height:1.6;color:var(--fg-2);font-size:13px;}
+.swap{margin:0 0 24px;padding:14px 16px 4px;border:1px solid var(--line-2);border-radius:10px;} .case-body .swap>h4{font-size:15px;} .swap p{margin:0 0 6px;font-size:14px;line-height:1.65;} .swap .note{font-size:13px;} .swap-t{border-top:1px solid var(--line);padding:12px 0 8px;margin-top:10px;} .swap-t h5{margin:0 0 2px;font-size:15px;font-weight:650;} .swap-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 28px;margin:8px 0 4px;} .swap-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;} .swap-h b{font-size:15px;} .swap-h small{font-size:12px;color:var(--fg-3);} .swap .hold-news .k{margin-right:4px;} .swap .hold-how{margin-top:8px;font-size:13px;}
 .hold-key{margin-top:4px;font-size:12px;} .hold-key i{display:inline-block;width:14px;height:2px;margin-right:5px;vertical-align:middle;} .hold-theme{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--fg-3);} .hold-theme .field{margin:0;max-width:190px;} .hold-body-end{margin-top:18px;} .hold-how{margin-top:20px;border-top:1px solid var(--line-2);font-size:14px;line-height:1.7;color:var(--fg-2);max-width:860px;} .hold-how summary{cursor:pointer;font-weight:600;padding:12px 0;} .hold-how p{margin:0 0 10px;} .hold-how ul{margin:0 0 10px;padding:0;list-style:none;} .hold-how li{padding:3px 0;} .hold-how b{color:var(--fg);margin-right:6px;}
 @media (min-width:1081px){
   .hold-list{position:sticky;top:calc(var(--head-h) + var(--jump-h));max-height:calc(100vh - var(--head-h) - var(--jump-h) - 16px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent;padding-right:10px;}
@@ -10800,7 +10801,7 @@ async function loadHold(force = false) {
   if (!getWorkerUrl() || !portfolio.length || holdBusy) return renderHold();
   if (!force && Date.now() - holdAt < 30 * 60000 && portfolio.every(p => holdData[p.code])) return renderHold();
   holdBusy = true; holdOld = false;
-  if (force) { holdData = {}; chartYearCache.clear(); }
+  if (force) { holdData = {}; swap = null; chartYearCache.clear(); Object.keys(holdMemo).forEach(k => delete holdMemo[k]); }
   renderHold();
   try {
     if (portfolio.some(p => p.currentPriceKrw == null)) await fetchPortfolioPrices();
@@ -10831,6 +10832,11 @@ async function loadHold(force = false) {
 
 /* 판단 */
 const HOLD_VERDICT = {sell: ['매도 검토', 'solid'], trim: ['비중 줄이기', 'bad'], add: ['추가매수 검토', 'good'], hold: ['보유', ''], wait: ['판단 보류', '']};
+function holdRead(p, d, th) {
+  const x = d.x, fund = d.fund ? readFund(d.fund, x.p, d.cur, p.code) : {}, evs = holdEvents(d.news || [], holdNameRe(p)), tevs = holdEvents(th.news || []);
+  const lens = {trend: holdTrend(x), power: holdPower(x, th.rel), earn: fund.earn?.s ?? null, safe: fund.safe?.s ?? null, news: (d.news || []).length >= 3 ? clamp1(holdNewsScore(evs, 3) * .75 + (th.news?.length ? holdNewsScore(tevs, 6) * .25 : 0)) : null};
+  return {fund, evs, tevs, lens, sum: holdSum(lens), broken: holdBroken(x), hot: holdHot(x), grave: evs.filter(e => e.d < 0 && HOLD_GRAVE.has(e.k)), weak: ['earn', 'safe', 'news'].filter(k => lens[k] != null && lens[k] <= -.2)};
+}
 function judgeHold() {
   const total = portfolio.reduce((t, p) => t + (p.currentPriceKrw || 0) * p.qty, 0), [, , themeCap] = HOLD_STYLE[holdStyle], themeW = {};
   portfolio.forEach(p => { const k = holdTheme(p.code); if (k && total) themeW[k] = (themeW[k] || 0) + (p.currentPriceKrw || 0) * p.qty / total * 100; });
@@ -10839,12 +10845,10 @@ function judgeHold() {
     const d = holdData[p.code] || {}, x = d.x, theme = holdTheme(p.code), th = holdThemes[theme] || {}, w = total && p.currentPriceKrw ? p.currentPriceKrw * p.qty / total * 100 : null;
     const o = {p, d, x, theme, w, name: holdName(p), ready: !!holdData[p.code], themeW: themeW[theme] || 0, themeCap};
     if (!x?.s50) return {...o, v: 'wait', lens: {}, sum: {cover: 0, total: 0}, evs: [], tevs: []};
-    const fund = d.fund ? readFund(d.fund, x.p, d.cur, p.code) : {}, evs = holdEvents(d.news || [], holdNameRe(p)), tevs = holdEvents(th.news || []);
-    const lens = {trend: holdTrend(x), power: holdPower(x, th.rel), earn: fund.earn?.s ?? null, safe: fund.safe?.s ?? null, news: (d.news || []).length >= 3 ? clamp1(holdNewsScore(evs, 3) * .75 + (th.news?.length ? holdNewsScore(tevs, 6) * .25 : 0)) : null};
-    const sum = holdSum(lens), cap = holdCap(x, holdStyle, 100 / x.vol / risk), broken = holdBroken(x), hot = holdHot(x), grave = evs.filter(e => e.d < 0 && HOLD_GRAVE.has(e.k)), weak = ['earn', 'safe', 'news'].filter(k => lens[k] != null && lens[k] <= -.2), over = w != null && w > cap * 1.2;
+    const {fund, evs, tevs, lens, sum, broken, hot, grave, weak} = holdRead(p, d, th), cap = holdCap(x, holdStyle, 100 / x.vol / risk), over = w != null && w > cap * 1.2;
     const v = sum.cover < 55 || x.n < 120 ? 'wait' : broken && sum.total <= -30 && weak.length ? 'sell' : over || broken && sum.total <= -30 ? 'trim'
       : sum.total >= 30 && x.p > x.s50 && (!x.s200 || x.p > x.s200) && !hot && !grave.length && w != null && w < cap * .8 && o.themeW < themeCap * .9 ? 'add' : 'hold';
-    return {...o, fund, evs, tevs, th, lens, sum, cap, broken, hot, grave, weak, over, v};
+    return {...o, fund, evs, tevs, th, lens, sum, cap, broken, hot, grave, weak, over, v, risk, total};
   });
   // 한 테마가 상한을 넘으면 그 안에서 가장 약한 종목부터 줄인다
   Object.entries(themeW).filter(([, w]) => w > themeCap * 1.1).forEach(([k]) => {
@@ -10861,7 +10865,7 @@ function judgeHold() {
 function holdAct(o, total) {
   const {p, x, w, v, cap} = o, price = p.currentPriceKrw, won = n => `약 ${Math.round(n * price).toLocaleString('ko-KR')}원`, down = to => Math.min(p.qty, Math.ceil((price * p.qty - to / 100 * total) / (price * (1 - to / 100))));
   if (v === 'wait' || !price) return {t: '지금은 정하지 않기', d: x?.n < 120 ? `상장한 지 ${x.n}거래일이라 추세를 판단하기에 짧습니다.` : '판단에 필요한 자료가 모자랍니다.'};
-  if (v === 'sell') { const n = Math.ceil(p.qty / 2); return p.qty <= 1 ? {t: '1주를 계속 들고 갈지 정하기', d: '나눠 팔 수 없으니 아래 조건을 보고 한 번에 정합니다.'} : {t: `먼저 ${n.toLocaleString()}주 줄이기 (${won(n)})`, d: `한 번에 다 팔지 않고 절반부터 줄입니다. 나머지 ${(p.qty - n).toLocaleString()}주는 아래 조건에서 다시 봅니다.`}; }
+  if (v === 'sell') { const n = Math.ceil(p.qty / 2); return p.qty <= 1 ? {n: p.qty, t: '1주를 계속 들고 갈지 정하기', d: '나눠 팔 수 없으니 아래 조건을 보고 한 번에 정합니다.'} : {n, t: `먼저 ${n.toLocaleString()}주 줄이기 (${won(n)})`, d: `한 번에 다 팔지 않고 절반부터 줄입니다. 나머지 ${(p.qty - n).toLocaleString()}주는 아래 조건에서 다시 봅니다.`}; }
   if (v === 'trim') {
     const to = o.over ? cap : o.byTheme ? w - (o.themeW - o.themeCap) : w * .67, all = to > 0 ? down(to) : p.qty, half = Math.max(1, Math.floor(p.qty / 2)), n = Math.min(all, half);
     if (n >= p.qty) return {t: '더 사지 않기', d: '1주만 줄여도 남는 주식이 없어, 다른 종목을 살 때 비중을 맞춥니다.'};
@@ -10920,6 +10924,90 @@ async function openHold(code) {
   else holdRowOf(code)?.scrollIntoView({block: 'start'});
 }
 
+/* 교체 후보: 매도 검토가 나왔을 때만 찾는다.
+   오르는 테마 세 곳을 ETF로 먼저 고르고, 그 안에서 추가매수 검토와 같은 조건을 통과한 종목을 두 개까지 뽑는다 */
+const SWAP_ETF = {'자동차': '091180.KS', '인터넷·콘텐츠': 'XLC'};
+const SWAP_NOT = new Set(['011200', '003490']);   // 해운·항공은 소비 ETF로 견줄 수 없다
+const SWAP_NAME = {SMH: '미국 반도체 ETF', IGV: '미국 소프트웨어 ETF', XLC: '미국 인터넷·미디어 ETF', NLR: '미국 원자력 ETF', XBI: '미국 바이오 ETF', XLF: '미국 금융 ETF', XLP: '미국 필수소비재 ETF', '305720.KS': 'KODEX 2차전지산업', '449450.KS': 'PLUS K방산', '091180.KS': 'KODEX 자동차'};
+const SWAP_VOL = {safe: 35, mid: 45, bold: 60};
+const SWAP_TEST = {safe: [1.1, 14, 73, .2], mid: [1.3, 15, 68, 2.1], bold: [1.9, 16, 68, 4.2]};   // [3개월 뒤 지수 대비 중간값 %p, 석 달 안에 20% 넘게 떨어진 비율, 매도 상태 종목보다 나았던 달의 비율, 평균 %p]
+let swap = null;
+const swapSyms = () => swapSyms.map ||= new Map(Object.values(MARKET_MAP).flatMap(m => Object.values(m.sectors).flat()).map(([s]) => [s.replace(/\.K[SQ]$/, ''), s]));
+const swapFull = list => [...new Set(list.filter(o => o.theme && o.themeW >= o.themeCap * .9).map(o => o.theme))];
+const swapKey = list => [holdStyle, ...portfolio.map(p => p.code).sort(), '|', ...swapFull(list).sort()].join();
+async function holdBarsX(sym) {
+  const kr = /\.K[SQ]$/.test(sym), [b, base] = await Promise.all([holdOnce(sym), holdOnce(kr ? '^KS11' : '^GSPC')]);
+  return {sym, cur: b.cur, x: holdPrice(b, alignTo(b.t, base))};
+}
+async function loadSwap(list) {
+  const key = swapKey(list);
+  if (swap?.key === key && (swap.busy || Date.now() - swap.at < 30 * 60000)) return;
+  const me = swap = {key, busy: true, at: Date.now(), step: '오르는 테마를 찾는 중', groups: [], full: swapFull(list), noFund: 0, failed: 0}, held = new Set(portfolio.map(p => p.code)), by = {}, style = holdStyle;
+  const live = () => swap === me, say = t => { me.step = t; if (live()) renderHold(); };
+  try {
+    for (const [k, [, , etf, names]] of Object.entries(HOLD_THEMES)) {
+      const sym = SWAP_ETF[k] || etf, list = Object.keys(names).filter(c => swapSyms().has(c) && !held.has(c) && !SWAP_NOT.has(c)).map(c => ({code: c, name: names[c], theme: k, sym: swapSyms().get(c)}));
+      if (!SWAP_NAME[sym] || !list.length || me.full.includes(k)) continue;
+      (by[sym] ||= {sym, list: []}).list.push(...list);
+    }
+    const all = Object.values(by);
+    say(me.step);
+    await eachLimit(all, 3, async g => { if (live()) try { Object.assign(g, await holdBarsX(g.sym)); } catch(e) { me.failed++; } });
+    const top = all.filter(g => g.x?.s200 && holdTrend(g.x) > 0 && g.x.rel3 > 0).sort((a, b) => b.x.rel3 - a.x.rel3).slice(0, 3), jobs = top.flatMap(g => g.list);
+    me.noPrice = all.length > 0 && !all.some(g => g.x);
+    let done = 0;
+    await eachLimit(jobs, 3, async c => {
+      if (!live()) return;
+      try { c.d = await holdBarsX(c.sym); } catch(e) { me.failed++; }
+      say(`종목 ${jobs.length}개 가운데 ${++done}개 확인`);
+    });
+    const score = c => holdSum({trend: holdTrend(c.d.x), power: holdPower(c.d.x, null)}).total;
+    await eachLimit(top, 2, async g => {
+      const pass = g.list.filter(({d}) => d?.x.s200 && holdTrend(d.x) >= .6 && holdPower(d.x, null) > 0 && !holdHot(d.x) && d.x.vol <= SWAP_VOL[style]).sort((a, b) => score(b) - score(a) || a.d.x.vol - b.d.x.vol);
+      g.picks = [];
+      for (const c of pass.slice(0, 6)) {
+        if (g.picks.length === 2 || !live()) break;
+        say('실적과 기사를 확인하는 중');
+        const [fund, news] = await Promise.allSettled([holdFund(c.sym), holdNews(c, c.sym)]);
+        c.d.fund = fund.value; c.d.news = news.value;
+        const y = holdRead(c, c.d, {rel: g.x.rel3});
+        if (y.lens.earn == null) { me.noFund++; continue; }
+        if (y.sum.total >= 30 && !y.weak.length && !y.grave.length) g.picks.push({...c, ...y});
+      }
+      if (!live()) return;
+      g.themes = [...new Set((g.picks.length ? g.picks : g.list).map(c => c.theme))];
+      const news = await holdThemeNews(g.themes[0]).catch(() => []), evs = holdEvents(news || []);
+      g.good = evs.find(e => e.d > 0)?.items[0]; g.bad = evs.find(e => e.d < 0)?.items[0];
+    });
+    me.fx = await getUsdKrw();
+    me.groups = top;
+  } catch(e) { me.err = true; console.warn('[교체 후보]', e.message); }
+  finally { me.busy = false; me.at = Date.now(); if (live()) renderHold(); }
+}
+// 판 돈, 비중 상한, 한 번 틀려도 전체의 1%만 잃는 양 가운데 가장 작은 쪽
+function swapBuy(o, c) {
+  const x = c.d.x, cash = (o.act.n || 0) * o.p.currentPriceKrw, one = x.p * (c.d.cur === 'KRW' ? 1 : swap.fx), cap = holdCap(x, holdStyle, 100 / x.vol / o.risk);
+  const n = Math.floor(Math.min(cash, cap / 100 * o.total, x.p > x.stop ? o.total * .01 / (1 - x.stop / x.p) : cash) / one), won = v => `약 ${Math.round(v).toLocaleString('ko-KR')}원`;
+  const stop = x.stop < x.p ? ` ${fmtHold(x.stop, c.d.cur)} 아래로 내려가면 잘못 본 것으로 치고 멈춥니다.` : '';
+  return n < 1 ? `<b>지금은 살 수 있는 수량이 없습니다</b> 1주가 ${won(one)}이라 판 돈이나 손실 한도를 넘습니다.` : `<b>${n.toLocaleString()}주까지 (${won(n * one)})</b> ${n >= 3 ? '세 번에 나눠 삽니다.' : ''}${stop}`;
+}
+function swapBox(o, list) {
+  const w = swap, pp = v => `${v > 0 ? '+' : ''}${v.toFixed(1)}%p`, idx = sym => /\.K[SQ]$/.test(sym) ? '코스피' : 'S&P 500', more = list.filter(y => y.v === 'add').map(y => escapeHtml(y.name)), [gain, drop, won, avg] = SWAP_TEST[holdStyle];
+  const head = '<section class="swap"><h4>교체 후보</h4>';
+  if (!w || w.busy) return `${head}<p class="note" role="status">${w?.step || '오르는 테마를 찾는 중'}…</p></section>`;
+  if (w.err || w.noPrice) return `${head}<p class="note">시세를 받지 못해 후보를 찾지 못했습니다. 잠시 뒤 새로고침을 눌러 주세요.</p></section>`;
+  const one = c => `<div class="swap-one"><p class="swap-h"><b>${escapeHtml(c.name)}</b><small>${c.code}, ${isKrStock(c.code) ? '국내' : '미국'}</small><span class="hold-sum">종합 +${c.sum.total}점</span></p>
+      <p class="case-tags"><span>${idx(c.sym)}보다 3개월 ${pp(c.d.x.rel3)}</span><span>연 변동성 ${c.d.x.vol.toFixed(0)}%</span><span>1년 고점에서 ${c.d.x.off.toFixed(0)}%</span></p>
+      <p>${c.fund.earn.t}</p><p>${swapBuy(o, c)}</p>${c.lens.news == null ? '<p class="note">최근 기사가 적어 소식은 확인하지 못했습니다.</p>' : ''}</div>`;
+  return `${head}<p>${w.groups.length ? '팔고 나서 꼭 바로 살 필요는 없습니다. 바꾼다면 지금 지수보다 앞서 오르는 테마에서 추세와 실적이 함께 좋은 종목부터 보세요.' : `지금은 ${w.full.length ? '여유가 있는 테마 가운데 ' : ''}지수보다 앞서 오르는 곳을 찾지 못했습니다. 판 돈을 현금으로 두고 기다리는 것도 선택입니다.`}</p>
+    ${more.length ? `<p class="note">이미 가진 종목 중 ${more.join(', ')}에 추가매수 검토가 나왔습니다. 새 종목보다 먼저 견주어 보세요.</p>` : ''}
+    ${w.groups.map(g => `<div class="swap-t"><h5>${g.themes.join(', ')}</h5><p class="note">${SWAP_NAME[g.sym]}(${g.sym.replace(/\.K[SQ]$/, '')})가 ${idx(g.sym)}보다 3개월 ${pp(g.x.rel3)} 앞섰습니다. 테마 전체를 사려면 이 ETF를 볼 수 있습니다.</p>
+      ${g.picks.length ? `<div class="swap-two">${g.picks.map(one).join('')}</div>` : '<p>조건을 모두 통과한 종목이 없습니다.</p>'}
+      ${g.good || g.bad ? `<ul class="hold-news">${[['좋은 소식', g.good], ['살필 소식', g.bad]].filter(y => y[1]).map(([k, n]) => `<li><span class="k">${k}</span> ${holdLink(n)}</li>`).join('')}</ul>` : ''}</div>`).join('')}
+    ${w.full.length ? `<p class="note">${w.full.join(', ')} 테마는 이미 상한에 가까워 뺐습니다.</p>` : ''}${w.noFund ? `<p class="note">실적 자료를 받지 못한 ${w.noFund}종목은 뺐습니다.</p>` : ''}${w.failed ? `<p class="note">시세를 받지 못한 ${w.failed}곳은 확인하지 못했습니다.</p>` : ''}
+    <details class="hold-how"><summary>이 후보를 얼마나 믿을 수 있나</summary><p>2018년 이후 국내외 158종목으로 가격 조건만 시험했습니다. 이 방법으로 고른 종목은 3개월 뒤 지수와 견준 수익률의 중간값이 ${pp(gain)}, 내려가는 상태의 종목은 -1.3%p였습니다. 평균은 ${pp(avg)}와 +1.0%p${avg < 1 ? '로 오히려 낮았습니다. 내려가던 종목 가운데 크게 반등한 것이 있기 때문입니다' : '입니다'}. 석 달 안에 20% 넘게 떨어진 비율은 ${drop}%와 27%였습니다.</p><p>달마다 견주면 ${won}%의 달에서 후보 쪽이 나았습니다. <b>나머지 ${100 - won}%의 달에는 바꾸지 않는 편이 나았습니다.</b> 지금까지 살아남은 종목으로만 시험해 실제보다 좋게 나왔을 수 있고, 실적과 소식 조건은 시험하지 못했습니다. 세금, 수수료, 환전 비용도 넣지 않았습니다.</p></details></section>`;
+}
+
 /* 화면 */
 const lensBar = s => `<span class="lens-bar" aria-hidden="true"><i class="${s > 0 ? 'good' : 'bad'}" style="${s > 0 ? 'left:50%' : `right:50%`};width:${(Math.abs(s) * 50).toFixed(0)}%"></i></span>`;
 const lensWord = s => s >= .65 ? '아주 좋음' : s >= .2 ? '좋음' : s > -.2 ? '보통' : s > -.65 ? '나쁨' : '아주 나쁨';
@@ -10938,7 +11026,7 @@ function holdChart(o) {
     <p class="case-tags hold-key"><span><i style="background:var(--fg)"></i>주가</span><span><i style="background:var(--fg-3)"></i>50일 평균</span>${o.x.s200 ? '<span><i style="background:var(--warn)"></i>200일 평균</span>' : ''}</p></figure>`;
 }
 const holdLink = n => `<a href="${escapeHtml(n.link)}" target="_blank" rel="noopener">${escapeHtml(n.title)}</a><small>${escapeHtml([n.from, holdNewsDate(n) ? new Date(n.pubDate).toLocaleDateString('ko-KR', {month: 'long', day: 'numeric'}) : ''].filter(Boolean).join(', '))}</small>`;
-function holdBody(o) {
+function holdBody(o, list) {
   const {p, x, d} = o, [label, tone] = HOLD_VERDICT[o.v], won = v => `${v > 0 ? '+' : ''}${v.toFixed(1)}%`, avg = p.currentPrice != null ? (p.currentPrice / p.avg - 1) * 100 : null;
   const evList = (title, dir) => { const l = o.evs.filter(e => dir > 0 ? e.d > 0 : e.d < 0); return `<section class="${dir > 0 ? 'good' : 'bad'}"><h4>${title}</h4>${l.length ? `<ul>${l.slice(0, 4).map(e => `<li><span class="k">${e.k}</span><span>${holdLink(e.items[0])}${e.items.length > 1 ? `<small>비슷한 기사 ${e.items.length - 1}건</small>` : ''}</span></li>`).join('')}</ul>` : '<p class="note">찾지 못했습니다.</p>'}</section>`; };
   const used = new Set(o.evs.filter(e => e.d).flatMap(e => e.items)), rest = (d.news || []).filter(n => !used.has(n)).slice(0, 5), tn = [...o.tevs.flatMap(e => e.items.slice(0, 1)), ...(o.th?.news || [])].filter((n, i, a) => a.indexOf(n) === i).slice(0, 5), past = holdLog.filter(y => y.c === p.code).slice(-4).reverse();
@@ -10947,6 +11035,7 @@ function holdBody(o) {
     <dl class="hold-do"><div><dt>지금 할 일</dt><dd><b>${o.act.t}</b><p>${o.act.d}</p>${avg != null && avg <= -20 && o.v !== 'wait' ? `<p class="note">산 값보다 ${won(avg)}입니다. 이 돈이 지금 현금이라면 이 종목을 다시 살지 생각해 보세요.</p>` : ''}</dd></div>
     ${x?.s50 ? `<div><dt>판단을 다시 볼 때</dt><dd><ul>${holdWatch(o).map(([k, t]) => `<li><b>${k}</b> ${t}</li>`).join('')}</ul></dd></div>` : ''}
     ${past.length && x ? `<div><dt>지난 판단</dt><dd><ul>${past.map(y => `<li>${+y.d.slice(5, 7)}월 ${+y.d.slice(8)}일 <b>${HOLD_VERDICT[y.v]?.[0] || ''}</b>, 그때 ${fmtHold(y.p, d.cur)}${y.d === todayStr() ? '' : ` → 지금 ${won((x.p / y.p - 1) * 100)}`}</li>`).join('')}</ul></dd></div>` : ''}</dl>
+    ${o.v === 'sell' ? swapBox(o, list) : ''}
     ${x?.s50 ? `<h4>근거</h4><div class="lens">${Object.entries(HOLD_LENS).map(([k, [n, , by]]) => `<div><span class="n">${n}<small>${by}</small></span>${o.lens[k] == null ? '<span class="lens-bar"></span><span class="w na">자료 없음</span>' : `${lensBar(o.lens[k])}<span class="w">${lensWord(o.lens[k])}</span>`}<p>${lensText(o, k)}</p></div>`).join('')}</div>
     <div class="case-two">${holdChart(o)}<section><h4>비중</h4><p class="case-tags"><span>지금 ${o.w == null ? '–' : o.w.toFixed(1) + '%'}</span><span>알맞은 상한 ${o.cap.toFixed(1)}%</span><span>연 변동성 ${x.vol.toFixed(0)}%</span></p><p class="note">많이 흔들리는 종목일수록 상한이 낮고, 보유 종목이 적으면 높아집니다.</p>${themes}</section></div>
     <div class="case-two">${evList('좋은 소식', 1)}${evList('나쁜 소식', -1)}</div>
@@ -10970,7 +11059,8 @@ function drawHold() {
   if (!done) { setHtml(box, loadingBox('종목마다 시세, 실적, 기사를 모으는 중…')); return; }
   if (wide && !list.some(o => o.p.code === holdOpen)) holdOpen = list.find(o => o.ready)?.p.code || '';
   const themes = Object.entries(list.reduce((t, o) => { if (o.w) t[o.theme || '그 밖'] = (t[o.theme || '그 밖'] || 0) + o.w; return t; }, {})).sort((a, b) => (a[0] === '그 밖') - (b[0] === '그 밖') || b[1] - a[1]), cap = HOLD_STYLE[holdStyle][2], over = themes.filter(([k, w]) => k !== '그 밖' && w > cap), top = Math.max(cap * 1.3, ...themes.map(x => x[1]));
-  const cur = list.find(o => o.p.code === holdOpen), body = cur ? holdBody(cur) : '';
+  const cur = list.find(o => o.p.code === holdOpen), body = cur ? holdBody(cur, list) : '';
+  if (!holdBusy && list.some(o => o.v === 'sell')) loadSwap(list);
   const at = document.activeElement?.closest?.('.hold-row')?.dataset.code, listTop = document.querySelector('.hold-list')?.scrollTop || 0;
   setHtml(box, `<dl class="stats hold-stats">${Object.entries(HOLD_VERDICT).filter(([k]) => k !== 'wait' || n('wait')).map(([k, [l]]) => `<div><dt>${l}</dt><dd>${n(k)}<small class="na">종목</small></dd></div>`).join('')}</dl>
     ${holdOld ? '<p class="note">Worker가 이전 코드라 한글 종목 기사를 찾지 못했습니다. 최신 코드로 다시 배포하면 소식 판단이 정확해집니다.</p>' : ''}
@@ -10978,7 +11068,7 @@ function drawHold() {
     <div class="hold-cols"><div class="hold-list">${list.map(o => holdRow(o) + (!wide && o === cur ? `<div class="hold-in">${body}</div>` : '')).join('')}</div>${wide ? `<div class="hold-one" aria-live="polite">${body}</div>` : ''}</div>
     <details class="hold-how"><summary>판단하는 방법과 한계</summary>
       <p>다섯 가지를 따로 매긴 뒤 추세 30, 실적 25, 상대 강도·재무·소식 15씩의 비율로 합칩니다. 받지 못한 자료는 빼고 계산하며, 절반 넘게 비면 판단하지 않습니다.</p>
-      <ul><li><b>매도 검토</b> 200일 평균 아래에서 내려가는 중이고, 실적·재무·소식 가운데 하나라도 나쁘고, 종합 -30점 이하일 때</li><li><b>비중 줄이기</b> 흔들림에 견주어 비중이 크거나, 추세만 꺾였거나, 한 테마에 몰렸을 때</li><li><b>추가매수 검토</b> 종합 +30점 이상이고 오르는 추세이며 나쁜 소식과 과열이 없고 비중에 여유가 있을 때. 내려가는 종목의 평균 단가를 낮추려는 매수는 권하지 않습니다</li><li><b>보유</b> 나머지</li></ul>
+      <ul><li><b>매도 검토</b> 200일 평균 아래에서 내려가는 중이고, 실적·재무·소식 가운데 하나라도 나쁘고, 종합 -30점 이하일 때</li><li><b>비중 줄이기</b> 흔들림에 견주어 비중이 크거나, 추세만 꺾였거나, 한 테마에 몰렸을 때</li><li><b>추가매수 검토</b> 종합 +30점 이상이고 오르는 추세이며 나쁜 소식과 과열이 없고 비중에 여유가 있을 때. 내려가는 종목의 평균 단가를 낮추려는 매수는 권하지 않습니다</li><li><b>보유</b> 나머지</li><li><b>교체 후보</b> 매도 검토가 나온 종목에만 붙습니다. 200일 평균 위에서 지수보다 앞서는 테마 세 곳을 고르고, 그 안에서 추세·상대 강도·실적이 좋고 나쁜 소식과 과열이 없으며 덜 흔들리는 종목을 두 개까지 보여 줍니다</li></ul>
       <p><b>과거로 시험한 결과</b> 가격으로 매기는 두 항목만 국내외 158종목의 2018년 이후 자료로 시험했습니다. 가격 점수가 40점 이상일 때와 -40점 이하일 때, 그 뒤 3개월 수익률을 지수와 견준 중간값은 +0.3%p와 -0.9%p로 차이가 작았습니다. 석 달 안에 20% 넘게 떨어진 적은 15%와 25%였고, 변동성이 낮은 종목(35% 미만)은 9%, 높은 종목(60% 이상)은 46%였습니다. 짧은 기간에 많이 오른 종목은 그 뒤로도 평균 수익이 더 높았지만 크게 떨어진 적도 더 많았습니다. 그래서 이 진단은 오를 종목을 맞히는 도구가 아니라 <b>크게 잃을 위험을 줄이는 도구</b>에 가깝습니다. 지금까지 살아남은 종목으로만 시험해 실제보다 좋게 나왔을 수 있고, 실적·재무·소식 항목은 과거 자료가 없어 시험하지 못했습니다.</p>
       <p>비중은 여기에 등록한 종목만으로 계산하며 현금과 다른 자산은 모릅니다. 세금과 수수료, 목표 기간도 넣지 않았습니다. 기사는 제목으로만 판단해 틀릴 수 있습니다. 마지막 결정은 원문과 공시를 확인한 뒤 직접 내려 주세요.</p></details>`);
   if (listTop) document.querySelector('.hold-list').scrollTop = listTop;   // 다시 그려도 목록이 맨 위로 튀지 않게 한다
@@ -11019,7 +11109,7 @@ ${o.theme ? `\n${o.theme} 테마 소식\n${(o.th?.news || []).slice(0, 5).map(n 
 - 사는 쪽의 근거와 파는 쪽의 근거를 같은 무게로 세 가지씩 써 줘.
 - 추세추종, 성장주 투자, 가치투자의 눈으로 보면 각각 어떤 결론인지 한 줄씩 써 줘.
 - 내 규칙의 결과에 동의하는지, 아니라면 어디가 잘못됐는지 말해 줘.
-- 마지막에 결론 하나와, 그 결론이 틀렸다고 볼 조건 두 가지를 숫자로 적어 줘. 모르는 것은 모른다고 써 줘.`;
+${o.v === 'sell' && swap?.groups.some(g => g.picks.length) ? `- 판다면 바꿀 후보로 ${swap.groups.flatMap(g => g.picks).map(c => `${c.name}(${c.code})`).join(', ')}를 보고 있어. 이 종목을 그대로 두는 것, 현금으로 두는 것과 견주어 줘.\n` : ''}- 마지막에 결론 하나와, 그 결론이 틀렸다고 볼 조건 두 가지를 숫자로 적어 줘. 모르는 것은 모른다고 써 줘.`;
 }
 // 화면에 가까워지면 모으기 시작한다
 new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && activeTab() === 'stock') loadHold(); }, {rootMargin: '300px'}).observe(document.getElementById('hold-wrap'));
