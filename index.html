@@ -89,7 +89,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;}
   border-radius:8px 8px 0 0;white-space:nowrap;transition:color .15s,background .15s;
 }
 .tab-btn:hover{color:#fff;background:rgba(255,255,255,.08);}
-.tab-btn.active{background:var(--surface);color:var(--fg);}
+.tab-btn.active{color:var(--fg);background:none;}
 .mast-tools{margin-left:auto;display:flex;align-items:center;gap:4px;}
 .mast-tools button{height:36px;min-width:36px;padding:0 9px;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px;color:var(--on-mast-2);}
 .mast-tools button:hover{color:#fff;background:rgba(255,255,255,.1);}
@@ -145,7 +145,6 @@ main{max-width:1440px;margin:0 auto;padding:24px var(--gutter);}
 .btn-danger:hover{color:var(--danger);background:var(--up-soft);}
 .btn-quiet{border-color:transparent;background:transparent;}
 .btn:disabled{opacity:.45;cursor:not-allowed;}
-.btn:active:not(:disabled),.chip:active,.seg button:active,.jump button:active,.bnav-btn:active,.src-list button:active,.row:active{opacity:.65;}
 .btn.icon{width:34px;padding:0;}
 .btn.on{color:var(--warn);background:var(--warn-soft);border-color:transparent;}
 .btn.on .i{fill:currentColor;}
@@ -171,7 +170,7 @@ select.field{width:auto;min-height:34px;padding:4px 8px;font-size:13px;}
 .seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:9px;background:var(--sunken);border:1px solid var(--line);}
 .seg button{min-height:30px;padding:0 12px;border-radius:6px;font-size:13px;font-weight:600;color:var(--fg-2);white-space:nowrap;}
 .seg button:hover{color:var(--fg);}
-.seg button.active{background:var(--surface);color:var(--fg);box-shadow:0 0 0 1px var(--line-2);}
+.seg button.active{color:var(--fg);}
 .chips{display:flex;flex-wrap:wrap;gap:6px;}
 .chip{min-height:30px;padding:0 11px;border-radius:7px;font-size:13px;color:var(--fg-2);border:1px solid var(--line);background:var(--surface);white-space:nowrap;}
 .chip:hover{border-color:var(--line-2);color:var(--fg);}
@@ -431,7 +430,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 /* ── 주식: 바로가기 ── */
 #tab-stock{--jump-h:52px;} #tab-stock>.panel{scroll-margin-top:calc(var(--jump-h) - 12px);}
 .jump{position:sticky;top:var(--head-h);z-index:6;display:flex;gap:4px;height:var(--jump-h);align-items:center;margin:-20px calc(var(--gutter)*-1) 0;padding:0 var(--gutter);background:var(--bg);}
-.jump button{white-space:nowrap;min-height:36px;padding:0 14px;border-radius:7px;font-size:14px;font-weight:600;color:var(--fg-2);} .jump button:hover{background:var(--sunken);color:var(--fg);} .jump .active{color:var(--brand);background:var(--brand-soft);}
+.jump button{white-space:nowrap;min-height:36px;padding:0 14px;border-radius:7px;font-size:14px;font-weight:600;color:var(--fg-2);} .jump button:hover{background:var(--sunken);color:var(--fg);} .jump .active{color:var(--brand);background:none;}
 #tab-stock>.jump+*{margin-top:4px;}
 
 /* ── 주식: 종목 표 ── */
@@ -498,7 +497,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 #law-compare{scroll-margin-top:0;}
 #law-home{grid-template-rows:auto 1fr;} .law-side{grid-column:2;grid-row:1/3;}
 #law-quick h3{font-size:14px;color:var(--fg-2);margin:20px 0 8px;} #law-quick h3:first-child{margin-top:0;} .law-quick{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;}
-.law-quick button{display:flex;flex-direction:column;gap:2px;min-height:58px;padding:9px 12px;text-align:left;border:1px solid var(--line);border-radius:8px;} .law-quick button:hover{border-color:var(--brand);} .law-quick button:active{opacity:.65;}
+.law-quick button{display:flex;flex-direction:column;gap:2px;min-height:58px;padding:9px 12px;text-align:left;border:1px solid var(--line);border-radius:8px;} .law-quick button:hover{border-color:var(--brand);}
 .law-quick b{font-size:15px;font-weight:650;} .law-quick span{font-size:12px;color:var(--fg-3);min-height:18px;} .law-quick i{font-style:normal;margin-left:6px;}
 .law-diff{margin:0 0 32px;padding:20px;border-radius:10px;background:var(--surface);border:1px solid var(--line-2);}
 .law-diff article{padding:18px 0;border-top:1px solid var(--line);} .law-diff h3{font-size:16px;margin-bottom:8px;}
@@ -811,7 +810,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
   --bevel:inset 0 1px 1px rgba(255,255,255,.22),inset 0 -6px 14px -8px rgba(255,255,255,.16),inset 0 0 18px rgba(255,255,255,.05);
   --wash:radial-gradient(52vw 60vh at 4% -6%,rgba(18,184,150,.5),transparent 72%),radial-gradient(50vw 62vh at 102% 12%,rgba(43,108,255,.46),transparent 72%),radial-gradient(48vw 56vh at 82% 104%,rgba(136,72,240,.4),transparent 72%),radial-gradient(46vw 48vh at 12% 106%,rgba(14,130,170,.4),transparent 72%);
   --lift:0 14px 38px rgba(0,0,0,.42),0 2px 6px rgba(0,0,0,.3); --shadow:0 28px 80px rgba(0,0,0,.6);
-  --gap:8px; --side:12px; --head-h:calc(var(--gap) + var(--tick-h) + var(--mast-h) + var(--strip-h)); --lens:blur(0); --spring:cubic-bezier(.3,1.42,.5,1);
+  --gap:8px; --side:12px; --head-h:calc(var(--gap) + var(--tick-h) + var(--mast-h) + var(--strip-h)); --lens:blur(0);
 }
 [data-look="glass"][data-theme="light"]{
   --bg:#e3ebf2; --surface:#fff; --sunken:rgba(24,48,72,.065); --line:rgba(24,48,72,.13); --line-2:rgba(24,48,72,.27);
@@ -842,7 +841,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 /* 메뉴: 고른 자리로 미끄러지는 물방울 */
 [data-look="glass"] .tabs{position:relative;align-items:center;gap:0;padding:3px;border-radius:99px;background:var(--sunken);box-shadow:inset 0 1px 3px rgba(0,0,0,.12),inset 0 0 0 1px var(--line);}
 [data-look="glass"] :is(.tabs,.jump,.bottom-nav)::before{content:'';position:absolute;left:0;top:var(--ty,0);width:var(--tw,0);height:var(--th,0);translate:var(--tx,0) 0;border-radius:99px;background:var(--thumb);box-shadow:inset 0 1px 1px rgba(255,255,255,.5),inset 0 -3px 6px -3px rgba(255,255,255,.35),0 3px 10px rgba(0,0,0,.2),0 0 0 .5px var(--line);pointer-events:none;}
-[data-look="glass"] .glide::before{transition:translate .5s var(--spring),width .42s var(--spring);}
+[data-look="glass"] .glide::before{transition:translate .6s var(--glide),width .6s var(--glide);}
 [data-look="glass"] :is(.tab-btn,.jump button,.bnav-btn){position:relative;background:none;}
 [data-look="glass"] .tab-btn{height:36px;border-radius:99px;color:var(--fg-2);} [data-look="glass"] :is(.tab-btn:hover,.tab-btn.active){color:var(--fg);}
 [data-look="glass"] .mast-tools button{border-radius:99px;color:var(--fg-2);} [data-look="glass"] .mast-tools button:hover{color:var(--fg);background:var(--sunken);} [data-look="glass"] #mast-radio{color:var(--fg);background:var(--ctl);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 0 .5px var(--line);} [data-look="glass"] #clock{color:var(--fg-2);}
@@ -859,10 +858,10 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 [data-look="glass"] .field{border-radius:12px;} [data-look="glass"] textarea.field{border-radius:14px;} [data-look="glass"] .search .field{border-radius:99px;}
 [data-look="glass"] select.field option{background:var(--surface);}
 [data-look="glass"] .seg{border-radius:20px;border-color:transparent;box-shadow:inset 0 1px 3px rgba(0,0,0,.1),inset 0 0 0 1px var(--line);} [data-look="glass"] .seg button{border-radius:99px;}
-[data-look="glass"] .seg button.active{background:var(--thumb);box-shadow:inset 0 1px 1px rgba(255,255,255,.5),0 2px 7px rgba(0,0,0,.18),0 0 0 .5px var(--line);}
+[data-look="glass"] .seg button.active::before{background:var(--thumb);box-shadow:inset 0 1px 1px rgba(255,255,255,.5),0 2px 7px rgba(0,0,0,.18),0 0 0 .5px var(--line);}
 [data-look="glass"] :is(.stock-tbl thead th,.scroll-y .tbl th,.hold-top,.post-preview>.hd){background:color-mix(in srgb,var(--surface) 78%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);}
 [data-look="glass"] .swap{border-radius:16px;}
-[data-look="glass"] #ns-toast{--glass:color-mix(in srgb,var(--surface) 66%,transparent);--blur:16px;color:var(--fg);border-radius:99px;padding:13px 22px;scale:.94;transition:opacity .2s,scale .4s var(--spring);} [data-look="glass"] #ns-toast.show{scale:1;}
+[data-look="glass"] #ns-toast{--glass:color-mix(in srgb,var(--surface) 66%,transparent);--blur:16px;color:var(--fg);border-radius:99px;padding:13px 22px;}
 [data-look="glass"] .modal-bg{background:rgba(6,12,20,.38);} [data-look="glass"][data-theme="light"] .modal-bg{background:rgba(40,62,86,.26);}
 [data-look="glass"] .modal{--glass:color-mix(in srgb,var(--surface) 80%,transparent);--blur:30px;border-radius:28px;box-shadow:var(--bevel),var(--shadow);}
 [data-look="glass"] #mm-tip{--glass:color-mix(in srgb,var(--surface) 80%,transparent);--blur:22px;border-radius:18px;border-color:var(--line);}
@@ -879,6 +878,28 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 }
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){[data-look="glass"]{--glass:var(--surface);}}
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){[data-look="glass"],[data-look="glass"] :is(.modal,#mm-tip,#ns-toast){--glass:var(--surface)!important;--card:var(--surface)!important;} [data-look="glass"] body::before{display:none;}}
+
+/* ── 탄력: 누르면 눌렸다가 튕겨 돌아오고, 고른 표시는 미끄러지며, 창과 알림은 튀어 오른다 ── */
+:root{--spring:cubic-bezier(.3,1.7,.5,1);--glide:cubic-bezier(.3,1.2,.4,1);}
+@supports (transition-timing-function:linear(0,1)){:root{--spring:linear(0,.123,.405,.725,.996,1.173,1.249,1.24,1.18,1.099,1.024,.969,.941,.936,.948,.967,.987,1.003,1.013,1.016,1.015,1.01,1.005,1,.997,.996,1);--glide:linear(0,.056,.189,.354,.521,.673,.8,.897,.967,1.013,1.04,1.052,1.054,1.05,1.042,1.033,1.024,1.016,1.009,1.004,1.001,.999,.998,.997,.997,.997,1);}}
+:is(.btn,.chip,.tab-btn,.bnav-btn,.jump button,.mast-tools button,.logo,.src-list button,.law-quick button,.radio-shows button,.looks button,.row,.insight-card,.case,.hold-row,.mm-cell){
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  transition:scale .6s var(--spring),background-color .15s,color .15s,border-color .15s,box-shadow .15s;
+}
+/* 두 값은 가로와 세로다. 버튼은 납작하게 눌린다 */
+:where(.btn,.chip,.logo){--press:.97 .85;} :where(.tab-btn,.bnav-btn,.jump button){--press:.94 .84;} :where(.btn.icon,.mast-tools button){--press:.8;} :where(.law-quick button,.radio-shows button,.looks button,.src-list button){--press:.97 .92;} :where(.mm-cell){--press:.92;} :where(.row,.insight-card,.case,.hold-row){--press:.98;}
+:is(.btn,.chip,.tab-btn,.bnav-btn,.jump button,.mast-tools button,.logo,.src-list button,.law-quick button,.radio-shows button,.looks button,.row,.insight-card,.case,.hold-row,.mm-cell):active:not(:disabled,:has(:is(button,a):active)){scale:var(--press);transition-duration:.1s;transition-timing-function:ease-out;}
+/* 고른 표시는 글자 밑에 깔린 조각이라, 따로 움직여도 글자는 제자리에 있다 */
+:is(.seg,.tabs,.jump){isolation:isolate;} .seg button{position:relative;-webkit-tap-highlight-color:transparent;touch-action:manipulation;} html:not([data-look="glass"]) :is(.tab-btn,.jump button){position:relative;}
+.seg button.active::before,html:not([data-look="glass"]) :is(.tab-btn,.jump button).active::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--surface);transition:scale .6s var(--spring);}
+.seg button.active::before{box-shadow:0 0 0 1px var(--line-2);} html:not([data-look="glass"]) .jump button.active::before{background:var(--brand-soft);} html:not([data-look="glass"]) .tab-btn{transform-origin:50% 100%;} html:not([data-look="glass"]) .tab-btn.active::before{transform-origin:50% 100%;}
+.seg button.active:active::before{scale:.94 .86;transition-duration:.1s;}
+#ns-toast{translate:-50% 28px;scale:.86;transition:opacity .16s,translate .6s var(--spring),scale .6s var(--spring);} #ns-toast.show{translate:-50% 0;scale:1;}
+@keyframes pop{from{scale:.88;translate:0 26px;}}
+.modal{opacity:0;scale:.95;transition:opacity .16s,scale .16s;} .modal-bg{pointer-events:none;transition:display .16s allow-discrete;} .modal-bg.open{pointer-events:auto;} .modal-bg.open .modal{opacity:1;scale:1;transition:none;animation:pop .6s var(--spring);}
+@keyframes rise{from{translate:0 12px;}}
+.tab-panel.active{animation:rise .6s var(--spring);}
+@media (prefers-reduced-motion:reduce){:is(.btn,.chip,.tab-btn,.bnav-btn,.jump button,.mast-tools button,.logo,.src-list button,.law-quick button,.radio-shows button,.looks button,.row,.insight-card,.case,.hold-row,.mm-cell):active{scale:1!important;opacity:.65;} #ns-toast{translate:-50% 0;scale:1;}}
 </style>
 </head>
 <body>
@@ -2159,6 +2180,37 @@ function setLook(k) {
   glassUp();
 }
 
+/* ── 탄력 ── */
+const [SPRING, GLIDE] = ['--spring', '--glide'].map(k => getComputedStyle(document.documentElement).getPropertyValue(k).trim());
+const isStill = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+// 움직이는 동안 옆으로 늘어났다가 되돌아온다
+const jelly = (el, pseudoElement) => isStill() || el.animate({scale: ['1 1', '1.16 .8', '.95 1.07', '1.02 .98', '1 1']}, {duration: 600, easing: 'ease-out', pseudoElement});
+const thumbAt = box => { const a = box?.querySelector('.active'); return a?.offsetWidth ? {el: a, x: a.offsetLeft, y: a.offsetTop, w: a.offsetWidth, h: a.offsetHeight} : null; };
+function slideThumb(was, now) {
+  if (!was || !now || isStill() || (was.x === now.x && was.y === now.y)) return;
+  now.el.animate([{translate: `${was.x - now.x}px ${was.y - now.y}px`, width: `${was.w}px`, height: `${was.h}px`}, {translate: '0 0', width: `${now.w}px`, height: `${now.h}px`}], {duration: 600, easing: GLIDE, pseudoElement: '::before'});
+  jelly(now.el, '::before');
+}
+document.addEventListener('touchstart', () => {}, {passive: true});   // 아이폰은 이 줄이 있어야 누른 모양(:active)을 보여 준다
+document.addEventListener('click', e => {
+  if (isStill()) return;
+  const hit = e.target.closest?.('button,summary,a.btn');
+  if (!hit) return;
+  const seg = hit.closest('.seg'), was = thumbAt(seg), box = hit.getBoundingClientRect();
+  requestAnimationFrame(() => {
+    // 누른 뒤 새로 그려진 화면이면 같은 자리에 있는 것을 찾는다
+    const now = hit.isConnected ? hit : document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)?.closest('button,summary');
+    if (seg) return slideThumb(was, thumbAt(seg.isConnected ? seg : now?.closest('.seg')));
+    if (!now) return;
+    if (now.matches('summary')) { if (now.parentElement.open) for (const x of now.parentElement.children) if (x !== now) x.animate({translate: ['0 -10px', '0 0']}, {duration: 600, easing: SPRING}); return; }
+    if (now.matches('.btn.icon,.bnav-btn,.mast-tools button,.btn-quiet')) now.querySelector('.i')?.animate({scale: ['1', '.72', '1.26', '.93', '1.03', '1']}, {duration: 600, easing: 'ease-out'});
+  });
+}, true);
+document.querySelectorAll('.tabs,.jump').forEach(box => {
+  let was = thumbAt(box);
+  new MutationObserver(() => { const now = thumbAt(box); if (now && now.el !== was?.el && !isGlass()) slideThumb(was, now); was = now || was; }).observe(box, {subtree: true, attributeFilter: ['class']});
+});
+
 /* ── 리퀴드 글라스의 움직임과 굴절 ── */
 const GLASS_LENS = /Chrome\//.test(navigator.userAgent);   // 다른 브라우저는 backdrop-filter에 SVG 필터를 쓰지 못한다
 const isGlass = () => document.documentElement.dataset.look === 'glass';
@@ -2191,7 +2243,7 @@ function moveThumb(box) {
   for (const [k, v] of [['--tx', x], ['--ty', `${a.offsetTop}px`], ['--tw', `${a.offsetWidth}px`], ['--th', `${a.offsetHeight}px`]]) box.style.setProperty(k, v);
   if (box.scrollWidth > box.clientWidth) box.scrollLeft = a.offsetLeft - (box.clientWidth - a.offsetWidth) / 2;
   if (!moved) return requestAnimationFrame(() => box.classList.add('glide'));
-  if (moved !== x && !matchMedia('(prefers-reduced-motion:reduce)').matches) box.animate({scale: ['1 1', '1.14 .84', '.97 1.04', '1 1']}, {duration: 520, easing: 'ease-out', pseudoElement: '::before'});
+  if (moved !== x) jelly(box, '::before');
 }
 let glassWatch = null;
 function glassUp() {
