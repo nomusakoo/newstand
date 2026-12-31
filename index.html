@@ -368,6 +368,8 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .pf-row>*{text-align:right;min-width:0;}
 .pf-row>:first-child{text-align:left;}
 .pf-row.head{font-size:12px;font-weight:600;color:var(--fg-3);padding:6px 0;border-color:var(--line-2);}
+.pf-row.head button{font:inherit;color:inherit;background:none;border:0;padding:6px 0;margin:-6px 0;cursor:pointer;white-space:nowrap;} .pf-row.head button:hover,.pf-row.head button.on{color:var(--fg);}
+.pf-sort{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:14px 0 6px;} .pf-sort[hidden]{display:none;} .pf-sort label{font-size:13px;color:var(--fg-3);} .pf-sort .field{width:auto;margin:0;}
 .pf-row .t{font-size:15px;font-weight:650;}
 .pf-row small{display:block;font-size:12px;color:var(--fg-3);}
 .pf-row small.up{color:var(--up);} .pf-row small.dn{color:var(--down);}
@@ -1069,6 +1071,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
     <div id="pf-body">
       <dl class="stats" id="pf-summary" style="display:none;"></dl>
       <div class="pf-bar" id="pf-bar" hidden></div>
+      <div class="pf-sort" id="pf-sort" hidden><label for="pf-sort-by">정렬</label><select class="field" id="pf-sort-by" onchange="setPfSort(this.value, true)"></select><button class="btn" id="pf-sort-dir" onclick="setPfSort(pfSort.col)"></button></div>
       <div id="pf-cards"></div>
       <div class="block" id="pf-trend" hidden>
         <div class="hd"><h3>자산 추이</h3><div class="end"><div class="seg" role="group" aria-label="기간">
@@ -9216,8 +9219,43 @@ function pnlBar(v, [lo, hi]) {
   return `<span class="pbar" aria-hidden="true"><u style="left:${zero}%"></u>${v ? `<i class="${v < 0 ? 'dn' : ''}" style="left:${v < 0 ? zero - w : zero}%;width:${w}%"></i>` : ''}</span>`;
 }
 
+// 정렬은 브라우저마다 따로 기억한다. 달러 종목의 단가는 원화로 바꿔 견준다
+const PF_SORT_KEY = 'ns_pf_sort', PF_SORTS = {
+  name: ['종목명', x => x.p.name], qty: ['수량', x => x.p.qty], avg: ['평균 단가', x => x.cost == null ? null : x.cost / x.p.qty], cur: ['현재가', x => x.val == null ? null : x.val / x.p.qty],
+  cost: ['매입 금액', x => x.cost], val: ['평가 금액', x => x.val], pnl: ['평가 손익', x => x.pnl], pct: ['수익률', x => x.pct],
+};
+let pfSort = lsGetJSON(PF_SORT_KEY, null);
+if (!Object.keys(PF_SORTS).includes(pfSort?.col)) pfSort = {col: '', asc: false};
+
+function setPfSort(col, pick) {
+  pfSort = {col, asc: col === pfSort.col && !pick ? !pfSort.asc : col === 'name'};
+  lsSetJSON(PF_SORT_KEY, pfSort);
+  const at = document.activeElement?.dataset?.pf;
+  renderPortfolio();
+  if (at) document.querySelector(`#pf-cards [data-pf="${at}"]`)?.focus();
+}
+
+function sortPf(items) {
+  const get = PF_SORTS[pfSort.col]?.[1], way = pfSort.asc ? 1 : -1;
+  if (!get) return items;
+  return items.sort((a, b) => {
+    const x = get(a), y = get(b);
+    if (x == null || y == null) return (x == null) - (y == null);   // 시세를 못 받은 종목은 늘 아래
+    return way * (typeof x === 'string' ? x.localeCompare(y, 'ko', {numeric: true}) : x - y);
+  });
+}
+
+function drawPfSort() {
+  const dir = document.getElementById('pf-sort-dir');
+  document.getElementById('pf-sort').hidden = portfolio.length < 2;
+  document.getElementById('pf-sort-by').innerHTML = `<option value="">등록한 순서</option>${Object.entries(PF_SORTS).map(([k, [l]]) => `<option value="${k}" ${k === pfSort.col ? 'selected' : ''}>${l}</option>`).join('')}`;
+  dir.hidden = !pfSort.col;
+  dir.textContent = pfSort.asc ? '오름차순 ↑' : '내림차순 ↓';
+}
+
 function renderPortfolio() {
   renderPfTrend();
+  drawPfSort();
   const cardsEl   = document.getElementById('pf-cards');
   const summaryEl = document.getElementById('pf-summary');
   const barEl     = document.getElementById('pf-bar');
@@ -9241,6 +9279,7 @@ function renderPortfolio() {
     if (known) { totalCost += cost; totalVal += val; }
     return {p, i, isKr, cost, val, known, pnl: known ? val - cost : null, pct: known ? (val - cost) / cost * 100 : null};
   });
+  sortPf(items);
   const won  = v => v == null ? '–' : Math.round(v).toLocaleString('ko-KR') + '원';
   const sign = v => v == null ? '–' : (v > 0 ? '+' : '') + Math.round(v).toLocaleString('ko-KR') + '원';
   const unit = (v, isKr) => v == null ? '–' : isKr ? v.toLocaleString('ko-KR') + '원' : '$' + v.toFixed(2);
@@ -9259,8 +9298,12 @@ function renderPortfolio() {
   }
 
   const ends = pnlEnds(known.map(x => x.pnl));
+  const th = (col, label, cls = '', id = col) => {
+    const on = pfSort.col === col;
+    return `<span class="${cls}"><button data-pf="${id}" class="${on ? 'on' : ''}" aria-label="${label}, ${on ? (pfSort.asc ? '오름차순' : '내림차순') : '눌러서 정렬'}" onclick="setPfSort('${col}')">${label}${on ? (pfSort.asc ? ' ↑' : ' ↓') : ''}</button></span>`;
+  };
   cardsEl.innerHTML = `
-    <div class="pf-row head"><span>종목</span><span class="w">수량</span><span class="x">평균 단가</span><span class="cur">현재가</span><span class="x">매입 금액</span><span class="val">평가 금액</span><span class="pnl">평가 손익</span><span class="pbar-h">손익 비교</span><span class="x">비중</span><span></span></div>
+    <div class="pf-row head">${th('name', '종목')}${th('qty', '수량', 'w')}${th('avg', '평균 단가', 'x')}${th('cur', '현재가', 'cur')}${th('cost', '매입 금액', 'x')}${th('val', '평가 금액', 'val')}${th('pnl', '평가 손익', 'pnl')}<span class="pbar-h">손익 비교</span>${th('val', '비중', 'x', 'share')}<span></span></div>
     ${items.map(({p, i, isKr, cost, val, known, pnl, pct}) => `
     <div class="pf-row">
       <span class="nm"><span class="t"><i class="pf-dot" style="background:${PF_COLORS[i % PF_COLORS.length]}"></i>${escapeHtml(p.name)}</span><small>${p.code}<span class="mob">, ${p.qty.toLocaleString()}주</span></small></span>
