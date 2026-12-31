@@ -532,6 +532,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .insight-body{color:var(--fg-2);white-space:pre-line;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;}
 .insight-foot{margin-top:auto;padding-top:6px;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--fg-3);align-items:center;}
 .insight-foot time{margin-left:auto;}
+.site-fix{font-size:16px;margin:26px 0 0;} .site-code{max-height:260px;overflow:auto;margin:10px 0 0;padding:12px 14px;background:var(--sunken);border-radius:8px;font-size:12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;} .site-in{width:100%;min-height:110px;margin:10px 0;font-family:ui-monospace,Menlo,monospace;font-size:13px;} .post-part details summary{cursor:pointer;font-size:14px;color:var(--fg-2);padding:8px 0;} #post-site{margin-right:8px;}
 .post-part{max-width:760px;margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px 18px;}
 .post-act{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;} .post-act h2{font-size:14px;color:var(--fg-2);} .post-act>div{display:flex;gap:8px;}
 .post-act .done{color:var(--brand);background:var(--brand-soft);border-color:transparent;}
@@ -640,6 +641,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 /* 블로그 편집기처럼 테마와 관계없이 흰 바탕에 보여 준다 */
 .post-paper{padding:22px 24px 32px;background:#fff;color:#15201b;font-size:16px;line-height:1.75;overflow-wrap:anywhere;cursor:default;}
 .post-paper>div{padding:8px 10px;margin:0 -10px 14px;border-radius:6px;} .post-paper>div:hover,.post-paper>.on{background:#f1f5f3;} .post-paper img{display:block;width:100%;}
+.post-paper.site h2{font-size:21px;line-height:1.45;margin:26px 0 8px;} .post-paper.site h3{font-size:17px;margin:18px 0 6px;} .post-paper.site p{margin:0 0 12px;} .post-paper.site ul{padding-left:20px;margin:0 0 12px;} .post-paper.site li{list-style:disc;} .post-paper.site :is(th,td){border:1px solid #d5dcd8;padding:6px;}
 .post-paper .pv-title{font-size:24px;font-weight:700;line-height:1.4;padding-bottom:16px;} .post-paper table{font-size:14px;} .post-paper a{color:#0b5c43;text-decoration:underline;} .post-paper .pv-tags{color:#56635c;font-size:14px;}
 @media (max-width:1400px){
   .w52.rsi{display:none;} .stock-tbl .w52.rsi~*{min-width:0;} .w52{width:52px;margin-left:6px;} .stock-tbl .spark{width:52px;} .stock-tbl td,.stock-tbl thead th{padding-inline:6px;}
@@ -1141,7 +1143,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
   <div id="insight-post-panel" style="display:none;">
     <div class="hd">
       <div class="seg" id="post-topics" role="group" aria-label="글 주제"></div>
-      <div class="end"><button class="btn" onclick="remakePost()"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>새로 만들기</button></div>
+      <div class="end"><div class="seg" id="post-site" role="group" aria-label="올릴 곳"></div><button class="btn" onclick="remakePost()"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>새로 만들기</button></div>
     </div>
     <select class="field" id="post-pick" onchange="pickPost(+this.value)" aria-label="글로 만들 자료" hidden></select>
     <p class="note" id="post-help">번호 순서대로 복사해 블로그에 붙여 넣으면 됩니다. 글은 눌러서 고칠 수 있습니다.</p>
@@ -6493,9 +6495,11 @@ function postImage({title, sub, foot, height, paint}) {
   });
 }
 
+// 본문에 있는 글을 그대로 담은 그림
+const wordsOnly = async img => Object.assign(await img, {words: true});
 // 블로그 목록에서 네모로 잘려도 제목이 남도록 정사각형으로 만든다
 function postCover(title, sub) {
-  return postDraw((x, c, resize) => {
+  return wordsOnly(postDraw((x, c, resize) => {
     resize(POST_W);
     x.fillStyle = c.mast; x.fillRect(0, 0, POST_W, POST_W);
     let size = 88, lines;
@@ -6503,7 +6507,35 @@ function postCover(title, sub) {
     const lead = size * 1.36, y = (POST_W - 60 - lines.length * lead) / 2 + lead / 2;
     lines.forEach((t, i) => postText(x, t, 96, y + i * lead, {size, weight: 700, color: c['on-mast']}));
     postText(x, sub, 96, POST_W - 96, {size: 32, color: c['on-mast-2']});
-  });
+  }));
+}
+
+// 캔버스와 같은 명령을 받아 SVG로 적는다. HTML 글에는 이미지를 올리지 않고 이 코드를 넣는다
+function svgPen(real) {
+  const out = [], stack = [], n = v => +v.toFixed(1), esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  let path = '', dash = '', move = '';
+  const put = (tag, attr) => out.push(`<${tag} ${attr}${move ? ` transform="${move.trim()}"` : ''}/>`);
+  const line = () => `stroke="${pen.strokeStyle}" stroke-width="${n(pen.lineWidth)}"${pen.lineJoin === 'round' ? ' stroke-linejoin="round"' : ''}${pen.lineCap === 'round' ? ' stroke-linecap="round"' : ''}${dash ? ` stroke-dasharray="${dash}"` : ''}`;
+  const pen = {
+    fillStyle: '#000', strokeStyle: '#000', lineWidth: 1, lineJoin: '', lineCap: '', font: '', textAlign: 'left', textBaseline: 'middle', out,
+    measureText(t) { real.font = pen.font; return real.measureText(t); },
+    save() { stack.push(move); }, restore() { move = stack.pop() || ''; },
+    translate(x, y) { move += ` translate(${n(x)} ${n(y)})`; }, scale(x, y) { move += ` scale(${x} ${y})`; }, rotate(a) { move += ` rotate(${n(a * 180 / Math.PI)})`; },
+    setLineDash(a) { dash = a.join(' '); },
+    beginPath() { path = ''; }, moveTo(x, y) { path += `M${n(x)} ${n(y)}`; }, lineTo(x, y) { path += `L${n(x)} ${n(y)}`; },
+    arc(x, y, r) { path += `M${n(x - r)} ${n(y)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`; },
+    rect(x, y, w, h) { path += `M${n(x)} ${n(y)}h${n(w)}v${n(h)}h${n(-w)}z`; }, roundRect(x, y, w, h) { pen.rect(x, y, w, h); },
+    fillRect(x, y, w, h) { if (w > 0 && h > 0) put('rect', `x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="${pen.fillStyle}"`); },
+    strokeRect(x, y, w, h) { put('rect', `x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="none" ${line()}`); },
+    fill(p) { put('path', `d="${p?.d || path}" fill="${pen.fillStyle}"`); }, stroke(p) { put('path', `d="${p?.d || path}" fill="none" ${line()}`); },
+    // 블로그 글꼴이 달라도 칸을 넘지 않게 글자 너비를 적어 둔다
+    fillText(t, x, y) {
+      const [, weight, size] = pen.font.match(/^(\d+) ([\d.]+)px/), wide = pen.measureText(t).width;
+      if (!t) return;
+      out.push(`<text x="${n(x)}" y="${n(y + size * .35)}" font-size="${size}"${weight > 400 ? ` font-weight="${weight}"` : ''} fill="${pen.fillStyle}"${{center: ' text-anchor="middle"', right: ' text-anchor="end"'}[pen.textAlign] || ''}${t.length > 1 ? ` textLength="${n(wide)}" lengthAdjust="spacingAndGlyphs"` : ''}${move ? ` transform="${move.trim()}"` : ''}>${esc(t)}</text>`);
+    },
+  };
+  return pen;
 }
 
 // 처음 한 번은 쓰이는 글자를 모으려고 그리고, 글꼴을 받은 뒤 다시 그린다
@@ -6519,6 +6551,10 @@ async function postDraw(render) {
   draw();
   const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
   if (!blob) throw new Error('이미지를 만들지 못했습니다');
+  const pen = svgPen(x);
+  let tall = 0;
+  render(pen, c, h => { tall = h; });
+  blob.svg = {h: Math.round(tall), body: pen.out.join('')};
   return blob;
 }
 
@@ -6625,7 +6661,7 @@ async function buildAptPost() {
       GU_DATA.forEach(g => {
         const d = ranked.find(r => r.code === g.code);
         x.save(); x.translate(ox, oy); x.scale(k, k);
-        const p = new Path2D(g.path);
+        const p = Object.assign(new Path2D(g.path), {d: g.path});
         x.fillStyle = d ? c[`g${level(d.p)}`] : c.sunken; x.fill(p);
         x.strokeStyle = c.surface; x.lineWidth = 1.4; x.stroke(p); x.restore();
       });
@@ -6685,14 +6721,14 @@ function postCut(text, max) {
 function postQuoteImage(title, sub, blocks, foot) {
   let rows = [];
   const max = i => blocks.length === 1 ? 420 : i ? 300 : 170;
-  return postImage({title, sub, foot, height: x => { rows = blocks.map(([, t], i) => postWrap(x, postCut(t, max(i)), 36, 400, POST_W - POST_PAD * 2)); return rows.reduce((h, r) => h + 90 + r.length * 60, 30); },
+  return wordsOnly(postImage({title, sub, foot, height: x => { rows = blocks.map(([, t], i) => postWrap(x, postCut(t, max(i)), 36, 400, POST_W - POST_PAD * 2)); return rows.reduce((h, r) => h + 90 + r.length * 60, 30); },
     paint: (x, top, c) => {
       rows.reduce((y, lines, i) => {
         postText(x, blocks[i][0], POST_PAD, y + 62, {size: 34, weight: 700, color: c.brand});
         lines.forEach((t, k) => postText(x, t, POST_PAD, y + 134 + k * 60, {size: 36, color: c.fg}));
         return y + 90 + lines.length * 60;
       }, top);
-    }});
+    }}));
 }
 
 async function buildLawPost() {
@@ -6750,7 +6786,7 @@ function laborPrompt({it, doc, jo, facts}, opinion) {
     const t = p.text;
     return ['이유','전문'].includes(p.label) && t.length > REASON ? `${t.slice(0, REASON * .4)}\n(가운데 ${(t.length - REASON).toLocaleString('ko-KR')}자 생략)\n${t.slice(-REASON * .6)}` : t;
   };
-  return `아래 ${withJosa(kind, '을', '를')} 바탕으로 네이버 블로그에 올릴 해설 글을 써 줘.
+  return `아래 ${withJosa(kind, '을', '를')} 바탕으로 ${postPlace()}에 올릴 해설 글을 써 줘.
 
 내 관점과 말투: ${essayView().trim() || POST_VIEW_BASE}
 내 의견: ${opinion.trim() || '따로 없음. 내 관점에 맞는 의견을 제안해 줘.'}
@@ -6761,9 +6797,9 @@ function laborPrompt({it, doc, jo, facts}, opinion) {
 3. 순서: 제목 후보 3개, 세 줄 요약, 무슨 일이 있었나, 무엇이 문제였나, 어떻게 판단했고 이유는 무엇인가, 관련 조문 풀이, 회사와 근로자가 각각 챙길 점, 자주 묻는 질문 3개와 답, 출처, 태그 10개
 4. 관련 조문은 지금 시행 중인 것이라 당시와 다를 수 있어. 다를 수 있다는 점을 한 번 밝혀 줘.
 5. 사실관계에 따라 결론이 달라질 수 있다는 말을 끝에 한 문장 넣어 줘.
-6. 본문은 2,000~2,500자 존댓말로, 블로그에 그대로 붙여 넣게 마크다운 기호 없이 써 줘.
+6. ${postBody('2,000~2,500자')}
 
-${POST_GUIDE}
+${POST_GUIDE}${postForm()}
 
 [자료]
 ${facts.map(([l, v]) => `${l}: ${v}`).join('\n')}${laborUrl(it) ? `\n원문: ${laborUrl(it)}` : ''}
@@ -7037,13 +7073,153 @@ const POST_ASKS = {
     order: '제목 후보 3개, 세 줄 요약, 무엇이 바뀌나, 왜 바꾸나, 누구에게 언제부터 적용되나, 회사와 근로자가 각각 챙길 점, 자주 묻는 질문 3개와 답, 출처, 태그 10개',
     rule: '자료에 없는 조문 번호, 금액, 날짜는 만들지 마. 정확한 내용은 원문을 확인하라는 문장을 끝에 넣어 줘.'},
 };
+/* 올릴 곳: 네이버는 조각마다 복사하고, 블로거는 HTML 하나로 묶는다 */
+const POST_SITES = {naver: '네이버', blogger: '블로거'}, POST_SITE_KEY = 'ns_post_site', POST_AD_KEY = 'ns_post_ad';
+let postSite = localStorage.getItem(POST_SITE_KEY) === 'blogger' ? 'blogger' : 'naver';
+const onBlogger = () => postSite === 'blogger';
+const postPlace = () => onBlogger() ? '구글 블로거' : '네이버 블로그';
+const postBody = size => onBlogger() ? '본문은 3,000~6,000자로, 처음부터 끝까지 "~합니다"로 끝나는 문장으로 써 줘.' : `본문은 ${size} 존댓말로, 블로그에 그대로 붙여 넣게 마크다운 기호 없이 써 줘.`;
+const SITE_TABLE = '<table border="1" cellpadding="6" style="border-collapse: collapse; width: 100%; text-align: center;">';
+const postForm = () => !onBlogger() ? '' : `
+
+결과물 형식 (구글 블로거의 HTML 편집창에 붙여 넣을 것)
+- 먼저 제목 후보 3개(40~60자, 핵심 검색어를 앞에), 검색 설명(120~150자), 퍼머링크(영문 소문자와 하이픈), 라벨 3~5개를 적어 줘. 태그 10개는 필요 없어.
+- 그다음 본문 HTML만 코드 블록 하나에 담아 줘. html, head, body, style, script 태그와 마크다운 기호는 넣지 마.
+- 소제목은 <h2>1. 제목</h2>처럼 번호를 붙이고, 더 나눌 때만 <h3>를 써 줘. 문단은 <p>, 목록은 <ul>, 출처는 <a href="주소">로 써 줘.
+- 숫자를 견주는 곳에는 표를 넣어 줘. 표는 ${SITE_TABLE} 로 시작해 줘.
+- 마지막은 <h2>마치며</h2>로 맺고, 일반 정보이며 상황에 따라 다를 수 있다는 문장을 넣어 줘.`;
+
+function setPostSite(s) {
+  postSite = s;
+  localStorage.setItem(POST_SITE_KEY, s);
+  renderPostTopics();
+  if (postTopic === 'essay') return drawEssayReq();
+  if (postTopic === 'trend') return drawTrendReq();
+  if (!posts[postTopic]) return;
+  const say = document.getElementById('labor-opinion')?.value || '';
+  drawPost();
+  document.getElementById('labor-opinion').value = say;
+  drawLaborReq();
+}
+
+const siteChart = p => `<div style="margin: 24px 0;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${POST_W} ${p.img.svg.h}" width="100%" role="img" aria-label="${escapeHtml(p.name)}" style="display: block; width: 100%; height: auto;" font-family="'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">${p.img.svg.body}</svg></div>`;
+
+// 글 조각마다 블로거용 HTML을 만든다. 본문과 같은 글을 담은 그림은 뺀다
+function siteParts(post) {
+  const boxes = post.parts.map(p => { if (!p.html) return null; const b = document.createElement('div'); b.innerHTML = p.html; return b; });
+  const plain = boxes.some(b => b && [...b.querySelectorAll('h3')].some(h => !/^\d+\. /.test(h.textContent)));
+  let no = 0;
+  return post.parts.map((p, i) => {
+    const box = boxes[i];
+    if (!box) return p.img.svg && !p.img.words ? siteChart(p) : '';
+    box.querySelectorAll('.post-ask').forEach(n => { if (!n.textContent.trim()) n.remove(); else { n.removeAttribute('class'); n.removeAttribute('data-ask'); } });
+    box.querySelectorAll('h3').forEach(h => {
+      const t = h.textContent.trim();
+      if (plain && /^\d+\. /.test(t)) { h.textContent = t.replace(/^\d+\. /, ''); return; }
+      const big = document.createElement('h2');
+      big.textContent = !plain || t === '세 줄 요약' ? t : `${++no}. ${t}`;
+      h.replaceWith(big);
+    });
+    box.querySelectorAll('table').forEach(t => {
+      const wrap = document.createElement('div');
+      wrap.innerHTML = SITE_TABLE + t.innerHTML + '</table>';
+      wrap.style.cssText = 'overflow-x: auto; margin: 16px 0;';
+      wrap.querySelectorAll('th').forEach(c => c.style.cssText = 'background: #f1f5f3; color: #15201b;');
+      t.replaceWith(wrap);
+    });
+    return box.innerHTML.replace(/\s*\n\s*/g, ' ').replace(/(<\/(?:p|h2|h3|ul|div)>)\s*(?=<)/g, '$1\n').trim();
+  });
+}
+const siteAd = () => localStorage.getItem(POST_AD_KEY) || '';
+const siteHtml = post => [siteAd(), ...siteParts(post)].filter(Boolean).join('\n');
+
+// 검색 설명, 주소, 라벨의 첫 제안
+function siteInfo(post) {
+  const now = new Date(), day = now.toLocaleDateString('sv-SE'), box = document.createElement('div');
+  if (post.desc != null) return;
+  box.innerHTML = siteParts(post).join('\n');
+  box.querySelectorAll('svg,table,h2,h3').forEach(n => n.remove());
+  const text = [...box.querySelectorAll('p,li')].map(n => n.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean).map(t => /[.!?]$/.test(t) ? t : t + '.').join(' ');
+  let desc = '';
+  for (const s of text.match(/.+?[.!?](?=\s|$)/g) || [text]) { if (desc && (desc + s).length > 150) break; desc += s; if (desc.length >= 120) break; }
+  // 다음 문장이 길어 짧게 끝나면 낱말 단위로 더 담는다
+  desc = desc.trim();
+  if (desc.length < 100 && text.length > desc.length + 10) desc = text.slice(0, 146).replace(/\s+\S*$/, '') + '…';
+  const it = postPick || {}, no = String(post.ask?.no || it.no || it.id || it.mst || '').replace(/[^0-9a-z]+/gi, '-').replace(/^-|-$/g, '').toLowerCase();
+  const month = +(post.title.match(/^(\d+)월/)?.[1] || 0);   // 연초에 쓰는 지난 12월 글은 지난해로 적는다
+  post.btitle = month ? `${now.getFullYear() - (month > now.getMonth() + 1 ? 1 : 0)}년 ${post.title}` : post.title;
+  post.desc = desc.slice(0, 150);
+  post.slug = {flow: `economy-flow-${day}`, market: `stock-market-${day}`, apt: `seoul-apartment-prices-${day.slice(0, 7)}`, news: `daily-news-${day}`, law: it.t ? `labor-case-${no}` : `labor-law-${no}-${it.effDate || day}`}[postTopic];
+  post.labels = [...new Set([...(postTopic === 'law' ? ['근로관계'] : []), ...post.tags.replace(/#/g, '').split(/\s+/)])].filter(Boolean).slice(0, 5).join(', ');
+}
+
+const siteCards = (post, row, copy) => {
+  const field = (k, label) => `<div class="post-text" contenteditable="true" role="textbox" aria-label="${label}" oninput="editPost('${k}',this)">${escapeHtml(post[k])}</div>`;
+  return row('btitle', '1. 제목', `<div class="post-text post-title" contenteditable="true" role="textbox" aria-label="제목" oninput="editPost('btitle',this)">${escapeHtml(post.btitle)}</div>`, copy("'btitle'", '제목'))
+    + `<section class="post-part" data-i="html"><div class="post-act"><h2>2. 본문 HTML</h2><div><button class="btn btn-primary" onclick="copySite(this)">HTML 복사</button></div></div>
+      <p class="note">블로거 편집창을 "HTML 보기"로 바꾼 뒤 붙여 넣으세요. 차트가 함께 들어가 이미지를 따로 올리지 않아도 됩니다.</p>
+      <p class="note post-size">바로 쓸 수 있는 초안: <span id="post-size"></span></p>
+      <details><summary>HTML 보기</summary><pre class="site-code" id="site-code" tabindex="0"></pre></details>
+      <details><summary>본문 위에 넣을 광고 코드</summary><textarea class="field site-in" id="site-ad" aria-label="광고 코드" placeholder="기존 글 맨 위의 광고 코드를 한 번 붙여 두면 복사할 때마다 맨 앞에 들어갑니다" oninput="saveSiteAd(this.value)">${escapeHtml(siteAd())}</textarea><p class="note">이 기기에만 저장합니다.</p></details></section>`
+    + row('desc', '3. 검색 설명', field('desc', '검색 설명') + '<p class="note" id="desc-size"></p>', copy("'desc'", '검색 설명'))
+    + row('slug', '4. 맞춤 퍼머링크', field('slug', '맞춤 퍼머링크'), copy("'slug'", '퍼머링크'))
+    + row('labels', '5. 라벨', field('labels', '라벨'), copy("'labels'", '라벨'))
+    + `<section class="post-part" data-i="thumb"><div class="post-act"><h2>6. 대표 이미지</h2><div><button class="btn" onclick="saveSiteThumb()">저장</button></div></div><p class="note">SVG 차트는 글 목록의 썸네일로 쓰이지 않습니다. 썸네일이 필요하면 이 이미지를 글 맨 위에 올려 주세요.</p></section>
+      <h2 class="site-fix">본문 고치기</h2>`;
+};
+const siteClaude = () => `<details><summary>Claude가 쓴 HTML에 차트 넣기</summary><textarea class="field site-in" id="site-claude" aria-label="Claude가 쓴 HTML" placeholder="Claude의 답을 통째로 붙여 넣으세요. 본문 HTML만 골라 [이미지: 이름] 자리에 차트를 넣습니다."></textarea><button class="btn" onclick="fillSite(this)">차트 넣어 HTML 복사</button></details>`;
+
+function saveSiteAd(v) { localStorage.setItem(POST_AD_KEY, v.trim()); drawSite(); }
+function drawSite() {
+  const post = posts[postTopic], code = document.getElementById('site-code');
+  if (!code) return;
+  const parts = siteParts(post);
+  parts.forEach((h, i) => { const b = document.querySelector(`[data-pv="${i}"]`); if (b) { b.innerHTML = h; b.hidden = !h; } });
+  code.textContent = siteHtml(post);
+  document.getElementById('desc-size').textContent = `${post.desc.length}자. 120~150자가 알맞습니다.`;
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch(e) { return copyNow(text); }
+}
+async function copySite(btn) {
+  if (!await copyText(siteHtml(posts[postTopic]))) { showToast('복사하지 못했습니다. HTML 보기에서 직접 선택해 복사해 주세요.'); return; }
+  btn.classList.remove('btn-primary'); btn.classList.add('done');
+  btn.textContent = '복사됨';
+  showToast('본문 HTML을 복사했습니다. 블로거의 HTML 보기에 붙여 넣어 주세요.');
+}
+// 답에서 본문만 고른다: 코드 블록이 있으면 그 안, 없으면 첫 태그부터 마지막 태그까지
+function fillClaude(text, post) {
+  const block = [...text.matchAll(/```[a-z]*\s*\n([\s\S]*?)```/gi)].map(m => m[1]).filter(t => /<(h2|p)\b/i.test(t)).sort((a, b) => b.length - a.length)[0];
+  const body = (block || text.slice(text.search(/<(?:h[1-6]|p|div|table|ul)\b/i), text.lastIndexOf('>') + 1)).trim(), used = new Set(), lost = [], flat = t => t.replace(/\s/g, '');
+  if (!/<(h2|p)\b/i.test(body)) return null;
+  const html = body.replace(/(?:<p[^>]*>\s*)?\[이미지\s*:\s*([^\]]+)\](?:\s*<\/p>)?/g, (_, name) => {
+    const p = post.parts.find(x => x.img?.svg && !x.img.words && flat(x.name) === flat(name) && !used.has(x));
+    if (!p) { lost.push(name.trim()); return ''; }
+    used.add(p);
+    return siteChart(p);
+  });
+  return {html: [siteAd(), html].filter(Boolean).join('\n'), n: used.size, lost};
+}
+async function fillSite() {
+  const r = fillClaude(document.getElementById('site-claude').value, posts[postTopic]);
+  if (!r) { showToast('본문 HTML을 찾지 못했습니다. Claude의 답을 통째로 붙여 넣어 주세요.'); return; }
+  showToast(await copyText(r.html) ? `차트 ${r.n}개를 넣어 복사했습니다.${r.lost.length ? ` 찾지 못한 그림: ${r.lost.join(', ')}` : ''}` : '복사하지 못했습니다. 다시 눌러 주세요.');
+}
+async function saveSiteThumb() {
+  const post = posts[postTopic];
+  try {
+    const img = await postCover(post.btitle, new Date().toLocaleDateString('sv-SE').replace(/-/g, '.'));
+    await saveImage(img, '대표 이미지', URL.createObjectURL(img));
+  } catch(e) { showToast('이미지를 만들지 못했습니다'); }
+}
+
 function postPrompt(opinion) {
   const post = posts[postTopic];
   if (post.ask?.doc) return laborPrompt(post.ask, opinion);
   const a = POST_ASKS[postTopic], view = postView[0]?.text.trim() || (['flow', 'market', 'apt'].includes(postTopic) ? POST_VIEW_MONEY : POST_VIEW_BASE), box = document.createElement('div');
   box.innerHTML = post.parts.map(p => p.html || '').join('');
-  const imgs = post.parts.filter(p => p.img).map(p => p.name), lead = postTopic === 'news' ? topNews(7).map(g => `- ${g.lead.title}\n  ${newsText(g.lead).slice(0, 300)}`).join('\n') : '';
-  return `아래 자료로 네이버 블로그에 올릴 "${a.what}" 글을 써 줘.
+  const imgs = post.parts.filter(p => p.img && !(onBlogger() && p.img.words)).map(p => p.name), lead = postTopic === 'news' ? topNews(7).map(g => `- ${g.lead.title}\n  ${newsText(g.lead).slice(0, 300)}`).join('\n') : '';
+  return `아래 자료로 ${postPlace()}에 올릴 "${a.what}" 글을 써 줘.
 
 내 관점과 말투: ${view}
 내 의견: ${opinion.trim() || '따로 없음. 내 관점에 맞는 의견을 제안해 줘.'}
@@ -7053,9 +7229,9 @@ function postPrompt(opinion) {
 2. 순서: ${a.order}
 3. ${a.rule}
 4. ${imgs.length ? `그림은 이미 만들어 두었어. 들어갈 자리에 [이미지: 이름]이라고 적어 줘. 이름: ${imgs.join(', ')}` : '그림이 들어가면 좋은 자리를 알려 줘.'}
-5. 본문은 ${a.size} 존댓말로, 블로그에 그대로 붙여 넣게 마크다운 기호 없이 써 줘.
+5. ${postBody(a.size)}
 
-${POST_GUIDE}
+${POST_GUIDE}${postForm()}
 
 [자료]
 ${postTopic === 'flow' ? flowFacts() : postClip(box).plain}${lead ? `\n\n[기사 앞부분, 내용 파악용]\n${lead}` : ''}`;
@@ -7066,7 +7242,7 @@ function drawPostSize() {
   const box = document.createElement('div');
   box.innerHTML = post.parts.map(p => p.html || '').join('');
   box.querySelectorAll('.post-ask').forEach(p => { if (!p.textContent.trim()) p.remove(); });
-  const n = [[box.textContent.replace(/\s+/g, ' ').trim().length, '자', '본문'], [post.parts.filter(p => p.img).length, '장', '이미지'], [box.querySelectorAll('h3').length, '개', '소제목'], [box.querySelectorAll('a').length, '곳', '출처 링크']];
+  const n = [[box.textContent.replace(/\s+/g, ' ').trim().length, '자', '본문'], onBlogger() ? [post.parts.filter(p => p.img && !p.img.words).length, '개', '차트'] : [post.parts.filter(p => p.img).length, '장', '이미지'], [box.querySelectorAll('h3').length, '개', '소제목'], [box.querySelectorAll('a').length, '곳', '출처 링크']];
   el.textContent = n.filter(x => x[0]).map(([v, u, l]) => `${l} ${v.toLocaleString('ko-KR')}${u}`).join(', ');
 }
 
@@ -7079,7 +7255,7 @@ async function buildNewsPost() {
   const press = g => [...new Set([g.lead, ...g.others].map(newsPress))], width = POST_W - POST_PAD * 2 - 66;
   const busy = Object.entries(flowMatch(FLOW_TOPICS, flowDay(allNews))).map(([k, v]) => [k, v.length]).filter(x => x[1] >= 5).sort((a, b) => b[1] - a[1]).slice(0, 3);
   let rows = [];
-  const img = await postImage({title: `${day} 주요 뉴스`, sub: '', foot: '제목과 매체는 각 언론사 기사 기준', height: x => { rows = list.map(g => postWrap(x, g.lead.title, 36, 700, width)); return rows.reduce((t, r) => t + r.length * 50 + 86, 24); },
+  const img = await wordsOnly(postImage({title: `${day} 주요 뉴스`, sub: '', foot: '제목과 매체는 각 언론사 기사 기준', height: x => { rows = list.map(g => postWrap(x, g.lead.title, 36, 700, width)); return rows.reduce((t, r) => t + r.length * 50 + 86, 24); },
     paint: (x, top, c) => {
       let y = top + 24;
       list.forEach((g, i) => {
@@ -7089,7 +7265,7 @@ async function buildNewsPost() {
         postText(x, press(g).slice(0, 3).join(', '), POST_PAD + 66, y + 46 + rows[i].length * 50, {size: 26, color: c['fg-3'], max: width});
         y += rows[i].length * 50 + 86;
       });
-    }});
+    }}));
   return {title: `${day} 주요 뉴스 ${list.length}가지`, tags: '오늘의뉴스 주요뉴스 뉴스요약 경제뉴스', parts: [
     {img, name: '주요 뉴스'},
     {html: `<p>${day} 여러 매체가 다룬 소식을 골랐습니다.${busy.length ? ` 오늘은 ${busy.map(([k, n]) => `${k}(${n}건)`).join(', ')} 기사가 많았습니다.` : ''}</p>${list.map((g, i) => `<h3>${i + 1}. ${escapeHtml(g.lead.title)}</h3><p>${press(g).length > 1 ? `매체 ${press(g).length}곳이 다뤘습니다. ` : ''}${[g.lead, ...g.others.filter((n, k, l) => newsPress(n) !== newsPress(g.lead) && l.findIndex(y => newsPress(y) === newsPress(n)) === k).slice(0, 2)].map(n => `<a href="${escapeHtml(n.link)}" target="_blank" rel="noopener">${escapeHtml(newsPress(n))} 기사</a>`).join(', ')}</p>`).join('')}${POST_NOTE}`},
@@ -7114,7 +7290,7 @@ function saveEssayView(text) {
 
 function essayPrompt(g, opinion) {
   const it = g.lead;
-  return `아래 기사를 읽고 네이버 블로그에 올릴 글을 써 줘.
+  return `아래 기사를 읽고 ${postPlace()}에 올릴 글을 써 줘.
 
 기사: ${it.title} (${newsPress(it)})
 링크: ${it.link}${g.others.slice(0, 3).map(n => `\n같은 일을 다룬 기사: ${n.title} (${newsPress(n)}) ${n.link}`).join('')}
@@ -7126,9 +7302,9 @@ function essayPrompt(g, opinion) {
 1. 링크를 열어 본문을 먼저 읽어 줘. 열리지 않으면 같은 일을 다룬 다른 보도를 찾고, 그래도 확인되지 않으면 쓰지 말고 본문을 붙여 달라고 해 줘.
 2. 기사 문장을 옮기지 말고 사실만 새로 풀어 써 줘. 확인하지 못한 숫자나 발언은 넣지 마.
 3. 순서: 제목 후보 3개, 세 줄 요약, 무슨 일인지, 여기까지 온 배경, 왜 중요한지, 반대로 볼 점, 내 생각, 실무에서 챙길 점, 출처 링크, 태그 10개
-4. 본문은 1,800~2,300자 존댓말로, 블로그에 그대로 붙여 넣게 마크다운 기호 없이 써 줘.
+4. ${postBody('1,800~2,300자')}
 
-${POST_GUIDE}`;
+${POST_GUIDE}${postForm()}`;
 }
 
 async function makeEssay() {
@@ -7384,7 +7560,7 @@ function trendSources(w) {
 
 function trendPrompt() {
   const w = trendRows.find(x => x.k === trendOpen), src = trendSources(w);
-  return `네이버에서 많이 찾는 검색어로 블로그 글을 써 줘.
+  return `네이버에서 많이 찾는 검색어로 ${postPlace()}에 올릴 글을 써 줘.
 
 검색어: ${w.k}
 내 관점과 말투: ${essayView().trim() || POST_VIEW_BASE}
@@ -7398,9 +7574,9 @@ ${src.map(x => `- [${x.kind}] ${x.title}${x.url ? `\n  ${x.url}` : ''}`).join('\
 2. 참고 자료의 링크를 열어 확인하고, 검색어와 맞지 않는 자료는 빼 줘. 열리지 않으면 공식 자료나 다른 보도로 확인하고, 확인하지 못한 숫자나 날짜는 넣지 마.
 3. 제목 후보 3개는 검색어를 앞쪽에 자연스럽게 넣고, 본문에는 억지로 반복하지 마.
 4. 순서: 제목 후보 3개, 핵심 답, 자세한 설명, 내 생각, 실무에서 챙길 점, 출처 링크, 태그 10개
-5. 문장을 옮기지 말고 새로 풀어 써 줘. 본문은 1,800~2,300자 존댓말로, 블로그에 그대로 붙여 넣게 마크다운 기호 없이 써 줘.
+5. 문장을 옮기지 말고 새로 풀어 써 줘. ${postBody('1,800~2,300자')}
 
-${POST_GUIDE}`;
+${POST_GUIDE}${postForm()}`;
 }
 
 function drawTrendReq() {
@@ -7414,7 +7590,10 @@ function setPostTopic(t) { postReq++; postTopic = t; renderPostTopics(); posts[t
 function renderPostTopics() {
   document.getElementById('post-topics').innerHTML = Object.entries(POST_TOPICS).map(([k, l]) => `<button class="${k === postTopic ? 'active' : ''}" aria-pressed="${k === postTopic}" onclick="setPostTopic('${k}')">${l}</button>`).join('');
   document.getElementById('post-pick').hidden = postTopic !== 'law';
-  document.getElementById('post-help').hidden = postAsk(postTopic);
+  document.getElementById('post-site').innerHTML = Object.entries(POST_SITES).map(([k, l]) => `<button class="${k === postSite ? 'active' : ''}" aria-pressed="${k === postSite}" onclick="setPostSite('${k}')">${l}</button>`).join('');
+  const help = document.getElementById('post-help');
+  help.hidden = postAsk(postTopic);
+  help.textContent = onBlogger() ? '제목부터 라벨까지 번호 순서대로 복사해 블로거에 붙여 넣으면 됩니다. 본문은 아래 "본문 고치기"에서 고치면 HTML에 바로 들어갑니다.' : '번호 순서대로 복사해 블로그에 붙여 넣으면 됩니다. 글은 눌러서 고칠 수 있습니다.';
 }
 
 function openPost() { renderPostTopics(); posts[postTopic] && !postAsk(postTopic) ? drawPost() : makePost(); }
@@ -7475,20 +7654,25 @@ async function makePost() {
 function drawPost() {
   const post = posts[postTopic], row = (i, label, body, btns) => `<section class="post-part" data-i="${i}"><div class="post-act"><h2>${label}</h2><div>${btns}</div></div>${body}</section>`;
   const copy = (i, what) => `<button class="btn btn-primary" onclick="copyPost(this,${i})">${what} 복사</button>`;
+  const shown = onBlogger() ? ['btitle', ...post.parts.keys(), 'labels'] : ['title', ...post.parts.keys(), 'tags'];
   let n = 1;
+  if (onBlogger()) siteInfo(post);
   document.getElementById('post-body').innerHTML = `<div class="post-cols"><div class="post-edit"><section class="post-part post-claude"><div class="post-act"><h2>${post.ask?.doc ? '해설 글로 쓰기' : '더 깊은 글로 쓰기'}</h2><div><a class="btn btn-primary" href="https://claude.ai/new" target="_blank" rel="noopener" onclick="goLabor(this)">Claude로 쓰기</a></div></div>
       <p class="note">${post.ask?.doc ? '아래 글은 원문을 정리한 것입니다. 쉬운 설명과 실무 포인트까지 담으려면 자료 본문을 넣은 요청문으로 Claude에게 맡겨 보세요.' : POST_ASKS[postTopic].note}</p>
       <input class="field" id="labor-opinion" maxlength="150" placeholder="한 줄 의견 (비워 두면 Claude가 제안합니다)" aria-label="한 줄 의견" oninput="drawLaborReq()">
-      <details><summary>요청문 보기</summary><div class="essay-req" id="labor-req"></div></details></section><p class="note post-size">바로 쓸 수 있는 초안: <span id="post-size"></span></p>`
-    + row('title', `${n++}. 제목`, `<div class="post-text post-title" contenteditable="true" role="textbox" aria-label="제목" oninput="editPost('title',this)">${escapeHtml(post.title)}</div>`, copy("'title'", '제목'))
+      <details><summary>요청문 보기</summary><div class="essay-req" id="labor-req"></div></details>${onBlogger() ? siteClaude() : ''}</section>${onBlogger() ? '' : '<p class="note post-size">바로 쓸 수 있는 초안: <span id="post-size"></span></p>'}`
+    + (onBlogger() ? siteCards(post, row, copy) + post.parts.map((p, i) => p.img
+      ? p.img.words ? '' : row(i, `차트: ${escapeHtml(p.name)}`, `<img src="${p.url}" alt="${escapeHtml(p.name)}">`, `<button class="btn" onclick="savePostImage(${i})">저장</button>`)
+      : row(i, '글', `<div class="post-text" contenteditable="true" role="textbox" aria-multiline="true" aria-label="글" oninput="editPost(${i},this)">${p.html}</div>`, '')).join('')
+    : row('title', `${n++}. 제목`, `<div class="post-text post-title" contenteditable="true" role="textbox" aria-label="제목" oninput="editPost('title',this)">${escapeHtml(post.title)}</div>`, copy("'title'", '제목'))
     + post.parts.map((p, i) => p.img
       ? row(i, `${n++}. 이미지`, `<img src="${p.url}" alt="${escapeHtml(p.name)}">`, `<button class="btn" onclick="savePostImage(${i})">저장</button>${copy(i, '이미지')}`)
       : row(i, `${n++}. 글`, `<div class="post-text" contenteditable="true" role="textbox" aria-multiline="true" aria-label="글" oninput="editPost(${i},this)">${p.html}</div>`, copy(i, '글'))).join('')
-    + row('tags', `${n++}. 태그`, `<div class="post-text" contenteditable="true" role="textbox" aria-label="태그" oninput="editPost('tags',this)">${post.tags.split(' ').map(t => t.startsWith('#') ? t : '#' + t).join(' ')}</div>`, copy("'tags'", '태그'))
+    + row('tags', `${n++}. 태그`, `<div class="post-text" contenteditable="true" role="textbox" aria-label="태그" oninput="editPost('tags',this)">${post.tags.split(' ').map(t => t.startsWith('#') ? t : '#' + t).join(' ')}</div>`, copy("'tags'", '태그')))
     + `</div><aside class="post-preview" tabindex="0" aria-label="미리보기"><div class="hd"><h2>미리보기</h2><span class="sub">누르면 그 부분을 고칩니다</span></div>
-      <div class="post-paper" onclick="editFromPreview(event)">${['title', ...post.parts.keys(), 'tags'].map(i => `<div data-pv="${i}"></div>`).join('')}</div></aside></div>`;
-  ['title', ...post.parts.keys(), 'tags'].forEach(drawPreview);
-  drawLaborReq(); drawPostSize();
+      <div class="post-paper ${onBlogger() ? 'site' : ''}" onclick="editFromPreview(event)">${shown.map(i => `<div data-pv="${i}"></div>`).join('')}</div></aside></div>`;
+  shown.forEach(drawPreview);
+  drawSite(); drawLaborReq(); drawPostSize();
   document.querySelector('.post-edit').addEventListener('focusin', e => markPreview(e.target.closest('.post-part')?.dataset.i));
 }
 
@@ -7497,9 +7681,10 @@ function drawPreview(i) {
   const box = document.querySelector(`[data-pv="${i}"]`), part = document.querySelector(`.post-part[data-i="${i}"]`);
   if (!box || !part) return;
   const text = part.querySelector('.post-text');
+  if (onBlogger() && /^\d+$/.test(i)) return;   // 번호가 이어지므로 drawSite에서 한꺼번에 그린다
   if (!text) { box.innerHTML = part.querySelector('img').outerHTML; return; }
   if (/^\d+$/.test(i)) { box.innerHTML = postClip(text).html; return; }
-  box.className = 'pv-' + i;
+  box.className = 'pv-' + ({btitle: 'title', labels: 'tags'}[i] || i);
   box.textContent = text.innerText.trim();
 }
 
@@ -7518,14 +7703,14 @@ function editFromPreview(e) {
   if (i == null || getSelection().toString()) return;
   const part = document.querySelector(`.post-part[data-i="${i}"]`);
   part.scrollIntoView({block: 'nearest'});
-  (part.querySelector('.post-text') || part.querySelector('.btn-primary, .done')).focus({preventScroll: true});
+  (part.querySelector('.post-text') || part.querySelector('.btn-primary, .done, .btn')).focus({preventScroll: true});
 }
 
 function editPost(i, el) {
   const post = posts[postTopic];
   post.edited = true;
   if (typeof i === 'number') post.parts[i].html = el.innerHTML; else post[i] = el.innerText.trim();
-  drawPreview(i); drawPostSize(); drawLaborReq();
+  drawPreview(i); drawSite(); drawPostSize(); drawLaborReq();
 }
 
 // 블로그 편집기는 스타일시트를 가져가지 않으므로 표와 제목 모양을 태그에 직접 넣는다
@@ -7560,15 +7745,16 @@ async function copyPost(btn, i) {
   }
 }
 
-async function savePostImage(i) {
-  const p = posts[postTopic].parts[i], d = new Date().toLocaleDateString('sv-SE'), file = new File([p.img], `${d}_${p.name.replace(/\s/g, '_')}.png`, {type: 'image/png'});
+const savePostImage = i => { const p = posts[postTopic].parts[i]; return saveImage(p.img, p.name, p.url); };
+async function saveImage(img, name, url) {
+  const d = new Date().toLocaleDateString('sv-SE'), file = new File([img], `${d}_${name.replace(/\s/g, '_')}.png`, {type: 'image/png'});
   // 휴대폰에서는 공유 창의 이미지 저장으로 사진첩에 넣는다
   if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({files: [file]})) {
     try { await navigator.share({files: [file]}); } catch(e) { if (e.name !== 'AbortError') showToast('이미지를 저장하지 못했습니다'); }
     return;
   }
   const a = document.createElement('a');
-  a.href = p.url; a.download = file.name;
+  a.href = url; a.download = file.name;
   document.body.append(a); a.click(); a.remove();
 }
 
