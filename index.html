@@ -3965,12 +3965,12 @@ function syncHash(str) {
   return (a >>> 0).toString(36) + (b >>> 0).toString(36);
 }
 
-function syncLocalDoc(name) {
+function syncLocalDoc(name, soft) {
   const store = SYNC_STORES[name], meta = lsGetJSON(SYNC_META_KEY, {}), now = Date.now();
   const first = !meta[name], prev = meta[name] || {t: {}, del: {}}, doc = {items: {}, del: {...prev.del}};
   store.get().forEach(d => {
     const id = store.id(d), hash = syncHash(JSON.stringify(d)), old = prev.t[id];
-    doc.items[id] = {t: old && old[1] === hash ? old[0] : first ? 1 : now, d};
+    doc.items[id] = {t: old && old[1] === hash ? old[0] : soft && old ? old[0] + 1 : first ? 1 : now, d};
     delete doc.del[id];
   });
   Object.keys(prev.t).forEach(id => { if (!doc.items[id]) doc.del[id] = now; });
@@ -4045,8 +4045,9 @@ function syncStore(name, got) {
   return syncChains[name] = job;
 }
 
-function syncSoon(name) {
-  syncSaveMeta(name, syncLocalDoc(name));
+// soft: 저절로 바뀐 값(정원의 비). 시각을 거의 올리지 않아 다른 기기에서 직접 바꾼 기록을 이기지 못한다
+function syncSoon(name, soft) {
+  syncSaveMeta(name, syncLocalDoc(name, soft));
   clearTimeout(syncTimers[name]);
   syncTimers[name] = setTimeout(() => syncStore(name), 600);
 }
@@ -4596,7 +4597,7 @@ function scheduleFinance() {
 
 /* ── 새 버전 알림 ──
    이 화면이 배포된 시각(Last-Modified)과 서버의 시각을 견준다. 자료만 갱신된 배포는 코드 지문이 같으므로 알리지 않는다 */
-const UPD_FILES = [location.pathname, 'garden/index.html', 'garden/garden.js', 'garden/scene.js', 'garden/yard.js'];
+const UPD_FILES = [location.pathname, 'garden/index.html', 'garden/garden.js', 'garden/scene.js', 'garden/yard.js', 'garden/walk.js'];
 const updMine = Date.parse(document.lastModified) || 0;
 // lastModified에는 시간대가 적혀 있지 않아, 세계시로 적는 브라우저도 같은 시각으로 알아본다
 const updNewer = t => t - updMine > 1500 && Math.abs(t - Date.parse(document.lastModified + ' UTC')) > 1500;
@@ -10623,7 +10624,7 @@ async function openGarden() {
 }
 function endGarden() { document.body.classList.remove('in-garden'); document.getElementById('garden-modal')?.remove(); renderGardenCard(); }
 function closeGarden() { hideModal('garden-modal'); }
-function gardenSaved() { gardenList = lsGetJSON('ns_garden', []); syncSoon('garden'); renderGardenCard(); }
+function gardenSaved(rain) { gardenList = lsGetJSON('ns_garden', []); syncSoon('garden', rain === true); renderGardenCard(); }
 window.addEventListener('storage', e => { if (e.key === 'ns_garden') gardenSaved(); });
 
 function renderToday() {
