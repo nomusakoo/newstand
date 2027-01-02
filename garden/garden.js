@@ -521,22 +521,38 @@ function tone(f0, f1, t, dur, vol) {
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.25); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.05);
 }
 if (window.MANUAL) window.SND = {on, LOOP, sunTimes, clockOf, low: () => near2.frequency.value};
+// 음악: 길어서 통째로 풀지 않고 흘려 듣는다
+const TUNES = [['satie', '짐노페디 1번', '사티'], ['debussy', '달빛', '드뷔시'], ['bach', '전주곡 C장조', '바흐']], ICON = {play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.500V6l10-2v11.500"/><circle cx="6.500" cy="17.500" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/></svg>', stop: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>'};
+let song = null, songAt = 0, songOn = false;
+function playSong(i) {
+  songAt = (i + TUNES.length) % TUNES.length; if (!song) { song = new Audio(); song.preload = 'none'; song.onended = () => playSong(songAt + 1); song.onerror = () => { if (!songOn) return; stopSong(); toast('음악을 받지 못했어요. 인터넷 연결을 확인해 주세요'); }; song.onpause = () => { if (songOn && !song.ended) { songOn = false; musicBar(); } }; song.onplay = () => { songOn = true; musicBar(); }; }
+  const src = `music/${TUNES[songAt][0]}.mp3`; if (!song.src.endsWith(src)) song.src = src; songOn = true; loudSong(); loud(); musicBar(); song.play().catch(() => { if (songOn && song.paused) { songOn = false; musicBar(); } });
+}
+function stopSong() { songOn = false; if (song) song.pause(); loud(); musicBar(); }
+const loudSong = () => { if (song) song.volume = Math.min(1, 0.25 + 0.75 * Math.pow(ui.vol / 100, 1.3)); };
+function musicBar() {
+  const on = !!W && (W.resting || songOn); $('music').hidden = !on; $('m-play').innerHTML = songOn ? ICON.stop : ICON.play; $('m-play').setAttribute('aria-label', songOn ? '음악 멈추기' : '음악 듣기'); put('m-name', songOn ? TUNES[songAt][1] : '음악 듣기'); $('m-next').hidden = !songOn;
+  $('tunes').innerHTML = `<button data-m="" aria-pressed="${!songOn}">끄기</button>` + TUNES.map(([, t, by], i) => `<button data-m="${i}" aria-pressed="${songOn && i === songAt}">${by} ${t}</button>`).join('');
+}
+$('m-play').onclick = () => songOn ? stopSong() : playSong(songAt); $('m-next').onclick = () => playSong(songAt + 1); $('m-name').onclick = () => $('m-play').click();
+$('tunes').onclick = e => { const k = e.target.dataset.m; if (k === undefined) return; if (k === '') stopSong(); else playSong(+k); $('tunes').querySelector(`[data-m="${k}"]`)?.focus({preventScroll: true}); };
 const heard = () => ac && ui.sound !== 'off';
-const loud = () => { if (out) out.gain.setTargetAtTime(ui.sound === 'off' ? 0 : Math.pow(ui.vol / 100, 1.6) * 0.9, ac.currentTime, 0.25); };
+const loud = () => { if (out) out.gain.setTargetAtTime(ui.sound === 'off' ? 0 : Math.pow(ui.vol / 100, 1.6) * (songOn ? 0.4 : 0.9), ac.currentTime, 0.25); };
 function pourSound() {
   if (!heard()) return; const s = noise(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime; f.type = 'bandpass'; f.frequency.value = 2100; f.Q.value = 0.8; g.gain.setValueAtTime(0, t); g.gain.setTargetAtTime(0.5, t + 1.1, 0.15); g.gain.setTargetAtTime(0, t + 3.1, 0.18); s.connect(f); f.connect(g); g.connect(out); s.start(); s.stop(t + 4.5);
 }
 function moodBox() {
+  musicBar();
   $('sounds').innerHTML = Object.entries(SOUNDS).map(([k, t]) => `<button data-s="${k}" aria-pressed="${ui.sound === k}">${t}</button>`).join('');
   $('tods').innerHTML = Object.entries({auto: '자동', ...TODS}).map(([k, t]) => `<button data-l="${k}" aria-pressed="${ui.tod === k}">${t}</button>`).join('');
   $('wxs').innerHTML = Object.entries(WX).map(([k, t]) => `<button data-w="${k}" aria-pressed="${ui.wx === k}">${t}</button>`).join(''); $('wx-now').textContent = ui.wx !== 'auto' ? '' : D.sky ? D.sky + '. ' : '지금 날씨를 받지 못해 맑은 날로 보여요. ';
-  $('sound-say').hidden = ui.sound !== 'auto'; $('sun-say').textContent = (([a, b]) => `오늘 서울은 ${clockOf(a)}에 해가 뜨고 ${clockOf(b - 12).replace(/^/, '오후 ')}에 져요. 자동은 이 시각에 맞춰 아침, 낮, 저녁, 밤으로 바뀝니다.`)(sunTimes()); $('vol').value = ui.vol; $('vol-row').hidden = ui.sound === 'off';
+  $('sound-say').hidden = ui.sound !== 'auto'; $('sun-say').textContent = (([a, b]) => `오늘 서울은 ${clockOf(a)}에 해가 뜨고 ${clockOf(b - 12).replace(/^/, '오후 ')}에 져요. 자동은 이 시각에 맞춰 아침, 낮, 저녁, 밤으로 바뀝니다.`)(sunTimes()); $('vol').value = ui.vol; $('vol-row').hidden = ui.sound === 'off' && !songOn;
 }
 const refocus = (box, sel) => { moodBox(); box.querySelector(sel)?.focus({preventScroll: true}); };
 $('sounds').onclick = e => { const s = e.target.dataset.s; if (!s) return; ui.sound = s; saveUi(); playSound(); refocus($('sounds'), `[data-s="${s}"]`); };
 $('tods').onclick = e => { const l = e.target.dataset.l; if (!l) return; ui.tod = l; saveUi(); light(); refocus($('tods'), `[data-l="${l}"]`); };
 $('wxs').onclick = e => { const w = e.target.dataset.w; if (!w) return; ui.wx = w; saveUi(); weather(); texts(); fetchWx(); refocus($('wxs'), `[data-w="${w}"]`); };
-$('vol').oninput = e => { ui.vol = +e.target.value; loud(); }; $('vol').onchange = saveUi;
+$('vol').oninput = e => { ui.vol = +e.target.value; loud(); loudSong(); }; $('vol').onchange = saveUi;
 
 /* ── 숨 고르기: 4초 들이마시고 6초 내쉰다 ── */
 const IN = 4000, OUT = 6000;
@@ -588,7 +604,7 @@ function near1(id) {
 }
 D.onWalk = (a, id, place) => {
   nowAct = a; body.classList.toggle('indoor', place !== 'yard'); $('act').hidden = !a; if (a) put('act', a.t); const q = id && near1(id), base = place === 'yard' ? gardenName() : guest ? `${gardenName()} ${place === 'room' ? '방' : '식물원'}` : PLACES[place];
-  if (ui.sound === 'auto') tune(); put('w-name', q ? q[0] : base); put('w-say', q ? q[1] : D.sky || skySay());
+  musicBar(); if (ui.sound === 'auto') tune(); put('w-name', q ? q[0] : base); put('w-say', q ? q[1] : D.sky || skySay());
 };
 function doAct() {
   if (!W || !nowAct) return; const a = nowAct;
@@ -667,9 +683,51 @@ $('see').onclick = () => observe(!body.classList.contains('observe')); $('water'
 document.querySelectorAll('#theme button').forEach(b => { b.onclick = () => { if (D.theme === b.dataset.t || D.busy) return; go(b.dataset.t); saveUi(); }; });
 const box = (id, draw) => { draw(); $(id).showModal(); $(id).scrollTop = 0; };
 $('mood').onclick = () => box('mood-box', moodBox); $('care').onclick = () => { if (!D.busy && !moving) { wish = -1; careOpen(false); } };
+/* ── 사진과 동영상 ── */
+let shot = null, film = null, songNode = null;
+const stamp = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return `garden-${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`; };
+const filmType = () => !window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream ? '' : ['video/mp4;codecs=avc1.640033,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)) || '';
+const canShare = f => matchMedia('(pointer: coarse)').matches && !!navigator.canShare && navigator.canShare({files: [f]});
+function camPick() { dropShot(); $('cam-pick').hidden = false; $('cam-got').hidden = true; $('cam-video').hidden = !filmType(); }
+function dropShot() { if (shot) { URL.revokeObjectURL(shot.url); shot = null; } $('cam-view').textContent = ''; }
+function gotShot(blob, type) {
+  dropShot(); const video = type.startsWith('video'), ext = video ? (type.includes('mp4') ? 'mp4' : 'webm') : 'jpg', file = new File([blob], `${stamp()}.${ext}`, {type: type.split(';')[0]}); shot = {file, url: URL.createObjectURL(file)};
+  const v = document.createElement(video ? 'video' : 'img'); if (video) { v.controls = v.playsInline = v.loop = true; } else v.alt = '방금 찍은 사진'; v.src = shot.url; $('cam-view').append(v);
+  $('cam-how').textContent = canShare(file) ? `저장하기를 누르고 공유 창에서 '${video ? '비디오' : '이미지'} 저장'을 고르면 사진 앱에 들어가요.` : '저장하기를 누르면 다운로드 폴더에 들어가요.'; $('cam-pick').hidden = true; $('cam-got').hidden = false; if (!$('cam-box').open) $('cam-box').showModal();
+}
+function takePhoto() {
+  const c = document.createElement('canvas'), o = document.createElement('canvas'); D.shoot(c); if (!c.width) { toast('지금은 찍을 수 없어요'); return; }
+  o.width = c.width; o.height = c.height; const g = o.getContext('2d'); g.fillStyle = D.tod === 'night' ? '#1c242e' : D.tod === 'dusk' ? '#5a4650' : '#d8d6ca'; g.fillRect(0, 0, o.width, o.height); g.drawImage(c, 0, 0);
+  o.toBlob(b => b ? gotShot(b, 'image/jpeg') : toast('사진을 만들지 못했어요. 다시 찍어 주세요'), 'image/jpeg', 0.93);
+}
+// 들리는 소리를 동영상에도 담는다
+function filmSound(stream) {
+  if (!(ac || songOn)) return null; audio(); ac.resume(); const to = ac.createMediaStreamDestination(); out.connect(to);
+  if (song) { if (!songNode) { songNode = ac.createMediaElementSource(song); songNode.connect(ac.destination); } songNode.connect(to); } to.stream.getAudioTracks().forEach(t => stream.addTrack(t)); return () => { out.disconnect(to); if (songNode) try { songNode.disconnect(to); } catch (e) {} };
+}
+function startFilm() {
+  const type = filmType(); $('cam-box').close(); if (!type || film || !D.ready) return; let quiet = null, stream = null;
+  try {
+    stream = $('c').captureStream(30); quiet = filmSound(stream); const r = new MediaRecorder(stream, {mimeType: type, videoBitsPerSecond: 9e6}), parts = [], t0 = performance.now();
+    film = {r, tick: setInterval(() => { const s = Math.floor((performance.now() - t0) / 1000); camFace(s); if (s >= 60) stopFilm(); }, 250)}; D.rec = true; D.bare(true);
+    r.ondataavailable = e => { if (e.data.size) parts.push(e.data); }; r.onerror = () => stopFilm();
+    r.onstop = () => { clearInterval(film?.tick); film = null; D.rec = false; D.bare(false); if (quiet) quiet(); stream.getTracks().forEach(t => t.stop()); camFace(); const b = new Blob(parts, {type: r.mimeType || type}); if (b.size) gotShot(b, r.mimeType || type); else toast('동영상을 만들지 못했어요. 다시 찍어 주세요'); };
+    r.start(1000); camFace(0);
+  } catch (e) { clearInterval(film?.tick); film = null; D.rec = false; D.bare(false); if (quiet) quiet(); stream?.getTracks().forEach(t => t.stop()); camFace(); console.warn('[정원] 동영상을 찍지 못했습니다:', e); toast('이 기기에서는 동영상을 찍을 수 없어요'); }
+}
+function stopFilm() { if (film && film.r.state !== 'inactive') film.r.stop(); }
+const camIcon = $('cam').innerHTML, camFace = s => { const on = s !== undefined, b = $('cam'); b.classList.toggle('rec', on); b.setAttribute('aria-label', on ? '동영상 그만 찍기' : '사진과 동영상 찍기'); if (on) b.textContent = `그만 찍기 0:${String(Math.min(59, s)).padStart(2, '0')}`; else b.innerHTML = camIcon; };
+$('cam').onclick = () => { if (film) { stopFilm(); return; } if (D.flat || !D.ready) { toast('정원을 불러온 뒤에 찍을 수 있어요'); return; } camPick(); $('cam-box').showModal(); };
+$('cam-photo').onclick = takePhoto; $('cam-video').onclick = startFilm; $('cam-again').onclick = camPick; $('cam-box').addEventListener('close', dropShot);
+$('cam-save').onclick = async () => {
+  if (!shot) return; const {file, url} = shot; if (canShare(file)) { try { await navigator.share({files: [file]}); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const a = document.createElement('a'); a.href = url; a.download = file.name; document.body.append(a); a.click(); a.remove(); toast('저장했어요');
+};
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopFilm(); });
 document.querySelectorAll('dialog').forEach(d => { d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); }); });
 // 손님은 정원 주인의 기록이 없는 손님용 우회로로 간다. 돌아올 초대 주소는 이 창에만 잠깐 적어 둔다
 function leave(home) {
+  if (song) song.pause();
   if (guest) { try { sessionStorage.setItem('ns_visit', location.hash); } catch (e) {} location.href = '../?guest'; return; }
   if (mine) { try { sessionStorage.setItem('ns_visit', '?mine'); } catch (e) {} location.href = '../?guest'; return; }
   const app = parent;   // 닫히고 나면 parent를 부를 수 없다

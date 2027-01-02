@@ -516,12 +516,19 @@ window.startScene = function (D) {
 
   // 첫 화면을 그린 다음 나머지를 가까운 것부터 하나씩 만든다
   fit(); D.enter(); if (out()) D.focus(D.sel); else grow1(D.sel); window.frame(T()); D.ready = true; cv.classList.add("on"); if (!out()) queue(); D.started();
+  // 사진: 잠깐 더 선명하게 그려 옮겨 담고 되돌린다
+  D.bare = (on) => { if (yard) yard.bare(on); };
+  D.shoot = (to) => {
+    if (!D.ready) return; const was = ratio, size = (k) => { ratio = k; st.r.setPixelRatio(k); vw = 0; seen0 = ""; fit(); }, max = Math.min(st.r.capabilities.maxTextureSize, 4096);
+    D.bare(true); try { size(Math.max(was, Math.min(3, Math.max(2, window.devicePixelRatio || 1), max / Math.max(innerWidth, innerHeight)))); D.still(to); } finally { D.bare(!!D.rec); size(was); D.still(document.createElement("canvas")); D.shot = true; D.wake(); }
+  };
   if (window.MANUAL) return;
   // 가만히 바라볼 때는 초당 30번, 움직일 때만 부드럽게 그린다. 느린 기기에서는 해상도를 낮춘다
   let spot = "", prev = 0, held = 0, slow = 0, work = 0, step = 0, before = 0, gaps = []; const LV = [1, 0.87, 0.75], full = ratio;
   const sharp = (i) => { step = i; ratio = Math.max(Math.min(1, full), full * LV[i]); st.r.setPixelRatio(ratio); vw = 0; seen0 = ""; prev = 0; };
   // 늦은 프레임이 잦으면 한 단계씩 낮춘다. 끝까지 낮춰도 그대로면 해상도 탓이 아니니(저전력 모드 등) 처음 선명도로 되돌린다
   const pace = () => {
+    if (D.shot) { D.shot = false; gaps = []; slow = work = 0; return; }
     const at = walk ? walk.place : D.theme; if (!spot) spot = at; if (at !== spot) { spot = at; gaps = []; slow = work = 0; if (step < 0) step = 0; return; }
     const q = gaps.sort((m, n) => m - n)[Math.floor(gaps.length * 0.65)], bad = q > (work > gaps.length * 0.8 ? 20.5 : 27), last = step === LV.length - 1 || ratio <= 1; gaps = []; slow = work = 0;
     if (step < 0 || !bad && !step) return;
@@ -530,7 +537,7 @@ window.startScene = function (D) {
   };
   (function loop(t) {
     requestAnimationFrame(loop); if (document.hidden || !D.ready || D.paused) { prev = held = t; return; }
-    const busy = (walk && walk.busy()) || fingers.size || D.busy || home || slide != null || Math.abs(goal - x) > 0.002 || Math.abs(vx) > 0.01 || Math.abs(spin) > 0.0004 || performance.now() < hot || (out() && !yard.idle()), d = t - held; held = t;
+    const busy = D.rec || (walk && walk.busy()) || fingers.size || D.busy || home || slide != null || Math.abs(goal - x) > 0.002 || Math.abs(vx) > 0.01 || Math.abs(spin) > 0.0004 || performance.now() < hot || (out() && !yard.idle()), d = t - held; held = t;
     if (d > 0 && d < 1000) { gaps.push(d); slow += d; if (busy) work++; if (gaps.length >= 45 || (slow > 1500 && gaps.length >= 5)) pace(); }
     if (!busy && t - prev < 30) return; prev = t; window.frame(clock.getElapsedTime());
   })(0);

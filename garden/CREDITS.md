@@ -16,3 +16,15 @@
 
 ## 빛 (`light/`)
 [pmndrs/assets](https://github.com/pmndrs/assets)에 담긴 Poly Haven의 HDRI(CC0)를 줄이고 밝기를 맞췄습니다. 밝기는 `(값 / 255)^3 * 16`으로 되돌립니다.
+
+## 음악 (`music/`)
+
+악보는 Mutopia Project의 CC0 악보, 소리는 Salamander Grand Piano V3(Alexander Holm, CC BY 3.0)의 녹음을 이어 붙여 연주했습니다.
+
+- `satie.mp3`: 에릭 사티, 짐노페디 1번 (악보 Evin Robertson)
+- `debussy.mp3`: 클로드 드뷔시, 달빛 (악보 Keith OHara)
+- `bach.mp3`: 요한 제바스티안 바흐, 평균율 1권 전주곡 1번 (악보 Tobias Erbsland)
+
+## 알프스 (`light/alps.webp`)
+
+스위스 체르마트 리펠베르크에서 둘러본 산세를 Terrain Tiles(Mapzen, AWS Open Data)의 고도 자료로 그렸습니다. 원자료: SRTM(NASA, USGS), EU-DEM(Copernicus) 등. 색과 눈, 봉우리 끝은 다듬었습니다.
