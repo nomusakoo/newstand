@@ -306,6 +306,9 @@ Scriptable에서 ExportState를 실행해 저장한 my-garden-state.json을 고�
 간식을 기다리고 있어요|Waiting for a treat|おやつを待っています
 킁킁 냄새를 맡고 있어요|Sniffing around|くんくんにおいをかいでいます
 편하게 누워 쉬고 있어요|Lying down for a rest|ゆったり寝そべっています
+친구 곁에서 쉬고 있어요|Resting beside a friend|友だちのそばで休んでいます
+친구와 인사하고 있어요|Saying hello to a friend|友だちにあいさつしています
+친구와 장난치고 있어요|Playing with a friend|友だちとじゃれています
 얌전히 앉아 있어요|Sitting nicely|おとなしく座っています
 정원에서 놀고 있어요|Playing in the garden|庭で遊んでいます
 쓰다듬기|Pet|なでる
