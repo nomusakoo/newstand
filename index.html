@@ -3933,7 +3933,7 @@ function showKeyBar() {
 const keyChecks = () => Object.keys(KEYS).map(k => ({k, left: keyEnded[k] ? Math.min(-1, keyLeft(k) ?? -1) : keyLeft(k)})).filter(x => x.left != null && x.left <= KEY_WARN_DAYS).sort((a, b) => a.left - b.left)
   .map(({k, left}) => ({t: `${KEYS[k].name} 인증키 ${left < 0 ? '만료' : left ? `${left}일 뒤 만료` : '오늘 만료'}`, m: `${keyDate(k).to ? `${keyDay(keyDate(k).to)}까지, ` : ''}${KEYS[k].use} 조회에 씁니다`, go: `openKeySettings('${k}')`}));
 
-let gardenList = lsGetJSON('ns_garden', []);
+let gardenList = lsGetJSON('ns_garden', []), gardenLive = lsGetJSON('ns_garden_live', []);
 const SYNC_STORES = {
   key_dates:     {label:'인증키 기간',   ls:'ns_key_dates',     id: x => x.k,                                get: () => keyDates,       set: v => { keyDates = v; },       render: () => { showKeyBar(); todaySoon(); }},
   watched_apts:  {label:'관심 아파트',   ls:'ns_watched_apts',  id: w => `${w.guCode}|${w.dong}|${w.name}`, get: () => watchedApts,    set: v => { watchedApts = v; },    render: () => renderWatchList()},
@@ -3953,6 +3953,7 @@ const SYNC_STORES = {
   hold_alerts:   {label:'보유 종목 알림', ls:'ns_hold_alerts',  id: x => x.k,                                get: () => holdAlerts,     set: v => { holdAlerts = v; },     render: () => {}},
   hold_set:      {label:'보유 진단 설정', ls:'ns_hold_set',     id: x => x.k,                                get: () => holdSet,        set: v => { holdSet = v; applyHoldSet(); }, render: () => { renderHold(); if (holdAt) { holdAt = 0; loadHold(); } }},
   garden:        {label:'정원',          ls:'ns_garden',        id: p => p.id,                               get: () => gardenList,     set: v => { gardenList = v; },     render: () => { renderGardenCard(); try { gardenFrame()?.contentWindow.gardenPull?.(); } catch(e) {} }},
+  garden_live:   {label:'정원 함께 걷기', ls:'ns_garden_live', id: () => 'live',                            get: () => gardenLive,     set: v => { gardenLive = v.slice(0, 1); }, render: () => { try { gardenFrame()?.contentWindow.gardenLive?.(); } catch(e) {} }},
   journal:       {label:'투자일지',      ls:'ns_journal',       id: j => String(j.id),                      get: () => journalEntries, set: v => { journalEntries = v; }, render: () => renderJournal()},
 };
 const syncTimers = {}, syncChains = {}, syncErrs = {};
@@ -4597,7 +4598,7 @@ function scheduleFinance() {
 
 /* ── 새 버전 알림 ──
    이 화면이 배포된 시각(Last-Modified)과 서버의 시각을 견준다. 자료만 갱신된 배포는 코드 지문이 같으므로 알리지 않는다 */
-const UPD_FILES = [location.pathname, 'garden/index.html', 'garden/garden.js', 'garden/scene.js', 'garden/yard.js', 'garden/walk.js'];
+const UPD_FILES = [location.pathname, 'garden/index.html', 'garden/garden.js', 'garden/scene.js', 'garden/yard.js', 'garden/walk.js', 'garden/live.js'];
 const updMine = Date.parse(document.lastModified) || 0;
 // lastModified에는 시간대가 적혀 있지 않아, 세계시로 적는 브라우저도 같은 시각으로 알아본다
 const updNewer = t => t - updMine > 1500 && Math.abs(t - Date.parse(document.lastModified + ' UTC')) > 1500;
@@ -10625,7 +10626,8 @@ async function openGarden() {
 function endGarden() { document.body.classList.remove('in-garden'); document.getElementById('garden-modal')?.remove(); renderGardenCard(); }
 function closeGarden() { hideModal('garden-modal'); }
 function gardenSaved(rain) { gardenList = lsGetJSON('ns_garden', []); syncSoon('garden', rain === true); renderGardenCard(); }
-window.addEventListener('storage', e => { if (e.key === 'ns_garden') gardenSaved(); });
+function gardenLiveSaved() { gardenLive = lsGetJSON('ns_garden_live', []); syncSoon('garden_live'); }
+window.addEventListener('storage', e => { if (e.key === 'ns_garden') gardenSaved(); if (e.key === 'ns_garden_live') gardenLiveSaved(); });
 
 function renderToday() {
   if (!document.getElementById('tab-today').classList.contains('active')) return;

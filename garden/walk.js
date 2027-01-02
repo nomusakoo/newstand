@@ -185,16 +185,40 @@ const pos = V(-0.6, 0, -2), was = V(0, 0, 0), stick = [0, 0], keys = [0, 0], eye
 function dress(look) { if (me) { me.g.removeFromParent(); shade.removeFromParent(); me.g.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); me.mats.forEach((m) => m.dispose()); } me = makeBody(look); me.g.rotation.order = "YXZ"; shade = makeShade(me); R.scene.add(me.g, shade); }
 // 초대받은 사람을 맞는 주인
 function greet(look) { if (host) return; host = makeBody(look); host.g.position.set(-1.35, 0, -3.35); hostShade = makeShade(host); Y.scene.add(host.g, hostShade); }
+// 함께 걷는 사람들: 받은 자리로 부드럽게 따라간다
+const peers = new Map(); let hostHere = false;
+function nameTag(text) {
+  const c = canvas(512, 128, (g) => { g.font = "600 52px -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif"; const w = Math.min(480, g.measureText(text).width + 64); g.fillStyle = "rgba(24,38,32,.66)"; g.beginPath(); g.moveTo(256 - w / 2 + 42, 22); g.arcTo(256 + w / 2, 22, 256 + w / 2, 106, 42); g.arcTo(256 + w / 2, 106, 256 - w / 2, 106, 42); g.arcTo(256 - w / 2, 106, 256 - w / 2, 22, 42); g.arcTo(256 - w / 2, 22, 256 + w / 2, 22, 42); g.fill(); g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 256, 66, 430); });
+  const q = new T3.Sprite(new T3.SpriteMaterial({ map: tex(c, true), transparent: true, depthWrite: false, toneMapped: false, fog: false })); q.material.userData.snowy = true; q.scale.set(0.84, 0.21, 1); q.renderOrder = 5; return q;
+}
+function wipe(B, S) { B.g.removeFromParent(); S.removeFromParent(); B.g.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); B.mats.forEach((m) => m.dispose()); }
+function dropPeer(id) { const P = peers.get(id); if (!P) return; peers.delete(id); wipe(P.B, P.shade); P.tag.removeFromParent(); P.tag.material.map.dispose(); P.tag.material.dispose(); }
+function peer(id, who, at) {
+  if (!who) { dropPeer(id); D.wake(); return; } const sig = JSON.stringify(who); let P = peers.get(id), old = null; if (P && P.sig !== sig) { old = P; dropPeer(id); P = null; }
+  if (!P) { const B = makeBody(who.me); P = { B, shade: makeShade(B), tag: nameTag(who.name), sig, name: who.name, at: null, x: 0, z: 0, y: 0, head: 0, go: 0, hi: 0 }; if (old) for (const k of ["at", "x", "z", "y", "head"]) P[k] = old[k]; peers.set(id, P); }
+  if (at && (!P.at || P.at.place !== at.place || Math.hypot(at.x - P.x, at.z - P.z) > 3)) { P.x = at.x; P.z = at.z; P.head = at.head; P.y = 0; P.B.sit = at.sit; } P.at = at || null; last = ""; D.wake();
+}
+function movePeers(now, dt, calm) {
+  for (const P of peers.values()) {
+    const on = !!(me && P.at && P.at.place === place), B = P.B; if (!on) { B.g.removeFromParent(); P.shade.removeFromParent(); P.tag.removeFromParent(); continue; } if (B.g.parent !== R.scene) R.scene.add(B.g, P.shade, P.tag);
+    const a = P.at, k = smooth(7, dt), x0 = P.x, z0 = P.z; P.x += (a.x - P.x) * k; P.z += (a.z - P.z) * k; const v = Math.hypot(P.x - x0, P.z - z0) / Math.max(dt, 1e-3); P.go += ((v > 0.06 ? v : 0) - P.go) * smooth(10, dt); P.head += turnTo(P.head, a.head) * smooth(9, dt); B.sit += (a.sit - B.sit) * smooth(7, dt);
+    P.y += ((R === yard && !a.sit && onDeck(P.x, P.z) ? 0.2 : 0) - P.y) * smooth(12, dt); P.hi = Math.max(0, P.hi - dt); B.wave += ((P.hi > 0 ? 1 : 0) - B.wave) * smooth(6, dt); const h = P.y + R.seat.y * B.sit; B.g.position.set(P.x, h, P.z); B.g.rotation.y = P.head; pose(B, dt, now + P.x, a.sit ? 0 : P.go, calm); P.shade.cast(R.toSun, P.y); P.tag.position.set(P.x, h + 1.2, P.z);
+    const d = Math.hypot(P.x - cam.position.x, P.z - cam.position.z); P.tag.material.opacity = clamp((d - 0.35) * 2, 0, 1) * clamp((16 - d) / 4, 0, 1); B.g.visible = d > 0.32; const s = clamp(d / 3.4, 0.55, 1.9); P.tag.scale.set(0.84 * s, 0.21 * s, 1);
+  }
+}
+const moving = () => { if (myHi > 0) return true; for (const P of peers.values()) if (P.at && P.at.place === place && (P.go > 0.03 || P.hi > 0 || P.B.wave > 0.02 || Math.abs(P.at.sit - P.B.sit) > 0.01 || Math.hypot(P.at.x - P.x, P.at.z - P.z) > 0.02 || Math.abs(turnTo(P.head, P.at.head)) > 0.02)) return true; return false; }; let myHi = 0;
 function go(to, from) {
   const back = R === yard ? null : place; place = to; R = to === "room" ? den || (den = makeDen()) : to === "house" ? hall || (hall = makeHall()) : yard; sitting = false; goal = null; vx = vz = 0; me.sit = 0;
   if (to === "yard") { const d = back === "room" ? [HOME[0], HOME[1] + 1.55] : back === "house" ? [GLASS[0], GLASS[1] + 1.6] : from || [-0.75, -1.95]; pos.set(d[0], 0, d[1]); head = back ? 0 : 0.35; } else { pos.set(...R.start); head = R.door.h + (to === "room" ? 0.42 : 0); R.fill(); R.light(); R.dirty = true; }
   was.copy(pos); yaw = head + Math.PI; pit = 0.24; reach = dist = Math.min(R.far, first ? dist : 2.5); R.scene.add(me.g, shade); last = ""; seen = 0; y = 0; if (to === "room") outlook();
 }
 // 창밖 풍경은 들어갈 때와 빛이 바뀔 때 한 장 그린다
-function outlook() { const g = kit.r, t = g.getRenderTarget(); if (host) host.g.visible = hostShade.visible = true; g.shadowMap.needsUpdate = true; g.setRenderTarget(den.view); g.clear(); g.render(Y.scene, den.eye); g.setRenderTarget(t); Y.touch(); }
-const W = { get place() { return place; }, get first() { return first; }, get pos() { return [pos.x, pos.z]; }, get yaw() { return yaw; }, get scene() { return R.scene; }, cam };
-W.start = (to, o) => { first = !!o.first; Y.strolling(true); grass.visible = true; dress(o.me); if (o.host) greet(o.host); else if (host) { host.g.removeFromParent(); hostShade.removeFromParent(); host = null; } R = yard; go(to); };
-W.stop = () => { Y.strolling(false); grass.visible = false; me.g.removeFromParent(); shade.removeFromParent(); stick[0] = stick[1] = keys[0] = keys[1] = 0; for (const q of [den, hall]) if (q) { clearPots(q); q.sig = ""; } };
+function outlook() { const g = kit.r, t = g.getRenderTarget(); if (host) host.g.visible = hostShade.visible = !hostHere; g.shadowMap.needsUpdate = true; g.setRenderTarget(den.view); g.clear(); g.render(Y.scene, den.eye); g.setRenderTarget(t); Y.touch(); }
+const W = { peer, hello(id) { if (id === "me") myHi = 2.4; else { const P = peers.get(id); if (P) P.hi = 2.4; } }, hostHere(on) { hostHere = on; if (host) host.g.visible = hostShade.visible = !on; last = ""; }, get peers() { return peers; },
+  here() { const S = R.seat; return { place, x: sitting ? S.x + Math.sin(S.h) * S.f : pos.x, z: sitting ? S.z + Math.cos(S.h) * S.f : pos.z, head: Math.atan2(Math.sin(head), Math.cos(head)), sit: sitting ? 1 : 0 }; },
+  get place() { return place; }, get first() { return first; }, get pos() { return [pos.x, pos.z]; }, get yaw() { return yaw; }, get scene() { return R.scene; }, cam };
+W.start = (to, o) => { first = !!o.first; Y.strolling(true); grass.visible = true; dress(o.me); if (o.host) greet(o.host); else if (host) { host.g.removeFromParent(); hostShade.removeFromParent(); host = null; } if (host) host.g.visible = hostShade.visible = !hostHere; R = yard; go(to, o.at); };
+W.stop = () => { for (const P of peers.values()) { P.B.g.removeFromParent(); P.shade.removeFromParent(); P.tag.removeFromParent(); } Y.strolling(false); grass.visible = false; me.g.removeFromParent(); shade.removeFromParent(); stick[0] = stick[1] = keys[0] = keys[1] = 0; for (const q of [den, hall]) if (q) { clearPots(q); q.sig = ""; } };
 W.go = (to) => { go(to); D.wake(); }; W.dress = dress; W.view = (f) => { first = f; pit = clamp(pit, f ? -1.1 : -0.08, 1.2); D.wake(); };
 W.sync = () => { if (R !== yard) R.fill(); }; W.relight = () => { R.light(); R.dirty = true; if (R === den) outlook(); };
 W.look = (dx, dy, k) => { yaw -= dx * 0.0052 * (k || 1); pit = clamp(pit + dy * 0.0042 * (k || 1) * (first ? 1 : 1), first ? -1.1 : -0.08, 1.25); D.wake(); };
@@ -213,11 +237,11 @@ function offer() {
   if (nearTo(0.1, 6.2, 1)) return { k: "sit", t: "앉기" }; if (D.fishes().length && (onDeck(pos.x, pos.z) || Y.depth(pos.x, pos.z) < 1.42)) { const c = Y.parts.POND, q = Math.hypot(c[0] - pos.x, c[1] - pos.z) || 1; return { k: "feed", t: "물고기 밥 주기", x: pos.x + (c[0] - pos.x) / q * 1.25, z: pos.z + (c[1] - pos.z) / q * 1.25 }; } return null;
 }
 function beside() {
-  if (R === yard) { if (host && Math.hypot(host.g.position.x - pos.x, host.g.position.z - pos.z) < 1.9) return "host"; let b = null, d = 1.5; for (const P of Y.trees()) { const q = Math.hypot(P.g.position.x - pos.x, P.g.position.z - pos.z); if (q < d) { d = q; b = P.id; } } return b; }
+  if (R === yard) { if (host && !hostHere && Math.hypot(host.g.position.x - pos.x, host.g.position.z - pos.z) < 1.9) return "host"; let b = null, d = 1.5; for (const P of Y.trees()) { const q = Math.hypot(P.g.position.x - pos.x, P.g.position.z - pos.z); if (q < d) { d = q; b = P.id; } } return b; }
   // 바라보는 쪽에 있는 화분을 먼저 고른다
   let b = null, d = 9; const f = first ? yaw + Math.PI : head; for (const q of R.pots) { const dx = q.x - pos.x, dz = q.z - pos.z, l = Math.hypot(dx, dz); if (l > 1.7) continue; const k = l - 0.9 * (dx * Math.sin(f) + dz * Math.cos(f)) / (l || 1); if (k < d) { d = k; b = q.id; } } return b;
 }
-W.busy = () => !!(stick[0] || stick[1] || keys[0] || keys[1] || goal || dragging || Math.hypot(vx, vz) > 0.02 || (me && Math.abs(me.sit - (sitting ? 1 : 0)) > 0.01));
+W.busy = () => moving() || !!(stick[0] || stick[1] || keys[0] || keys[1] || goal || dragging || Math.hypot(vx, vz) > 0.02 || (me && Math.abs(me.sit - (sitting ? 1 : 0)) > 0.01));
 // 카메라가 벽이나 집, 나뭇잎 속으로 들어가지 않게 당긴다
 function room4(from, dir, want) {
   if (R !== yard) { let t = want; const B = R.box, f = [from.x, from.y, from.z], d = [dir.x, dir.y, dir.z], hi = [B[0], B[1], B[2]], lo = [-B[0], 0.12, -B[2]]; for (let i = 0; i < 3; i++) { if (d[i] > 1e-4) t = Math.min(t, (hi[i] - f[i]) / d[i]); else if (d[i] < -1e-4) t = Math.min(t, (lo[i] - f[i]) / d[i]); } return Math.max(0.25, t); }
@@ -235,14 +259,14 @@ W.frame = (now, dt, calm) => {
   // 걷는 동안 시점이 천천히 등 뒤로 따라온다
   if (!dragging && !sitting && !calm) { if (goal) yaw += clamp(turnTo(yaw, head + Math.PI), -1, 1) * smooth(1.1, dt); else if (len > 0.1) yaw -= ix * (first ? 1.15 : 0.95) * dt * (keys[0] ? 0.75 : 1); }
   const wantY = R === yard && onDeck(pos.x, pos.z) ? 0.2 : 0; y += (wantY - y) * smooth(12, dt); me.sit += ((sitting ? 1 : 0) - me.sit) * smooth(7, dt); const S = R.seat, k = me.sit;
-  const px = sitting ? mix(pos.x, S.x + Math.sin(S.h) * S.f, k) : pos.x, pz = sitting ? mix(pos.z, S.z + Math.cos(S.h) * S.f, k) : pos.z; me.g.position.set(px, y + S.y * k, pz); me.g.rotation.y = head; pose(me, dt, now, speed, calm); if (sitting) me.head.rotation.y = clamp(turnTo(head, yaw + Math.PI), -0.9, 0.9) * 0.6;
+  const px = sitting ? mix(pos.x, S.x + Math.sin(S.h) * S.f, k) : pos.x, pz = sitting ? mix(pos.z, S.z + Math.cos(S.h) * S.f, k) : pos.z; me.g.position.set(px, y + S.y * k, pz); me.g.rotation.y = head; myHi = Math.max(0, myHi - dt); me.wave += ((myHi > 0 ? 1 : 0) - me.wave) * smooth(6, dt); pose(me, dt, now, speed, calm); if (sitting) me.head.rotation.y = clamp(turnTo(head, yaw + Math.PI), -0.9, 0.9) * 0.6;
   if (host) { const on = R === yard, d = Math.hypot(pos.x - host.g.position.x, pos.z - host.g.position.z), close = d < 3.2; const t = close ? Math.atan2(pos.x - host.g.position.x, pos.z - host.g.position.z) : 0.3; host.g.rotation.y += turnTo(host.g.rotation.y, t) * smooth(3, dt); host.wave += ((close && d > 1 && !calm ? 1 : 0) - host.wave) * smooth(4, dt); if (on) { pose(host, dt, now + 2, 0, calm); hostShade.cast(R.toSun, 0); } }
   // 시점
   sway += ((first && !calm ? clamp(speed / 1.5, 0, 1) : 0) - sway) * smooth(6, dt); const tall = mix(0.8, 0.8 + S.y - 0.02, k); target.set(px, y + tall + (first ? Math.abs(Math.cos(me.gait)) * 0.014 * sway : 0.06), pz);
   const cp = Math.cos(pit), dir = eye.set(Math.sin(yaw) * cp, Math.sin(pit), Math.cos(yaw) * cp);
   if (first) { cam.position.copy(target).addScaledVector(V(Math.sin(head), 0, Math.cos(head)), 0); hit.copy(target).sub(dir); cam.lookAt(hit); reach = 0.3; } else { const r = room4(target, dir, dist); reach += (r - reach) * (r < reach ? 1 : smooth(3.5, dt)); if (!seen) reach = r; cam.position.copy(target).addScaledVector(dir, reach); cam.lookAt(target); } cam.updateProjectionMatrix(); cam.updateMatrixWorld();
   me.g.visible = !first && reach > 0.72; shade.visible = true; if (first) { me.g.visible = false; }
-  R.light(); shade.cast(R.toSun, y); const dim = D.tod === "night" ? 0.35 : 1 - 0.55 * Y.air.gray; shadeM.opacity = 0.3 * dim; shade.children[0].visible = true;
+  R.light(); shade.cast(R.toSun, y); movePeers(now, dt, calm); const dim = D.tod === "night" ? 0.35 : 1 - 0.55 * Y.air.gray; shadeM.opacity = 0.3 * dim; shade.children[0].visible = true;
   if (R === yard) { const f = Y.scene.fog; f.near = 19 - Y.air.fog * 14; f.far = 68 - Y.air.fog * 44; } else { R.sky?.(now); R.pots.forEach((q, i) => q.P.update(now, calm ? 0.1 : 0.55 + 0.3 * Math.sin(now * 0.17 + i), 1)); }
   seen++; const o = offer(), b = beside(), key = (o ? o.t : "") + "|" + (b || "") + "|" + place; if (key !== last) { last = key; D.onWalk(o, b, place); }
 };
