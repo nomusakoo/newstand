@@ -346,7 +346,29 @@ Scriptable에서 ExportState를 실행해 저장한 my-garden-state.json을 고�
 왈츠 작품 69-2|Waltz Op. 69 No. 2|ワルツ 作品69-2
 쇼팽 왈츠 작품 69-2|Chopin, Waltz Op. 69 No. 2|ショパン ワルツ 作品69-2
 바흐 전주곡 C장조|Bach, Prelude in C|バッハ 前奏曲 ハ長調
-음악 멈추기|Stop music|音楽を止める
+일시정지|Pause|一時停止
+재생|Play|再生
+이전 곡|Previous song|前の曲
+음악 화면 열기|Open the music player|音楽画面を開く
+음악 고르기|Choose music|音楽を選ぶ
+음악 크기|Music volume|音楽の音量
+음악 끄기|Turn music off|音楽を消す
+재생 위치|Playback position|再生位置
+내 노래|My songs|マイソング
+노래 올리기|Add songs|曲を追加
+피아노|Piano|ピアノ
+노래 지우기|Delete song|曲を削除
+내가 만든 노래 파일(MP3, M4A, WAV)을 올리면 여기에 모여요.|Song files you add (MP3, M4A, WAV) appear here.|自分の曲ファイル(MP3、M4A、WAV)を追加すると、ここに並びます。
+올린 노래는 이 기기의 브라우저에만 저장되고, 다른 사람에게는 들리지 않아요.|Your songs stay in this browser on this device. No one else hears them.|追加した曲はこの端末のブラウザにだけ保存され、ほかの人には聞こえません。
+노래를 담는 중이에요|Adding songs|曲を追加しています
+#곡을 담았어요|Added # songs|#曲を追加しました
+노래는 50곡까지 담을 수 있어요|You can keep up to 50 songs|曲は50曲まで保存できます
+100MB가 넘는 파일은 담을 수 없어요|Files over 100 MB cannot be added|100MBを超えるファイルは追加できません
+재생할 수 없는 파일이 있어요. MP3나 M4A 파일로 올려 주세요|Some files cannot be played. Please use MP3 or M4A|再生できないファイルがあります。MP3かM4Aにしてください
+기기에 남은 공간이 모자라요|Not enough space left on this device|端末の空き容量が足りません
+이 브라우저에서는 노래를 저장할 수 없어요|This browser cannot store songs|このブラウザでは曲を保存できません
+이 노래를 재생하지 못했어요|Could not play this song|この曲を再生できませんでした
+노래를 지우지 못했어요|Could not delete the song|曲を削除できませんでした
 음악 듣기|Play music|音楽を聴く
 다음 곡|Next song|次の曲
 지금 날씨를 받지 못해 맑은 날로 보여요|Could not get the weather, so it shows a clear day|今の天気を受け取れないので、晴れの日で表示しています
@@ -561,7 +583,7 @@ W A S D로 걷고, 끌어서 둘러보세요. 바닥이나 문을 누르면 그�
 소리|Sound|音
 지금 있는 곳과 시간, 날씨에 맞는 소리가 저절로 섞여요.|Sounds blend to match where you are, the time and the weather.|今いる場所や時間、天気に合った音が自然に混ざります。
 크기|Volume|音量
-내 방 소파나 침대에서 쉬면서 들을 수 있어요. 열세 곡이 차례로 이어집니다.|Listen while resting on the sofa or bed. Thirteen pieces play in turn.|部屋のソファやベッドで休みながら聴けます。十三曲が順番に流れます。
+내 노래를 올리거나 피아노 열세 곡을 들을 수 있어요.|Add your own songs or listen to thirteen piano pieces.|自分の曲を追加したり、ピアノ13曲を聴いたりできます。
 빛|Light|光
 날씨|Weather|天気
 서울 날씨는 15분마다 새로 받습니다. 서울에 비가 충분히 오면 정원 나무에는 물을 준 것이 됩니다. 나비와 벌은 3월 중순부터 11월 초 사이, 따뜻하고 비바람이 없는 낮에 찾아옵니다. 자료:|Seoul weather refreshes every 15 minutes. Enough rain in Seoul waters the garden trees. Butterflies and bees visit on warm, calm days from mid-March to early November. Data:|ソウルの天気は15分ごとに更新します。ソウルに十分な雨が降ると、庭の木に水をあげたことになります。蝶と蜂は3月中旬から11月初めの、暖かく雨風のない昼に訪れます。データ:
