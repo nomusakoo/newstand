@@ -736,7 +736,7 @@ function near1(id) {
 }
 D.onWalk = (a, id, place) => {
   nowAct = a; body.classList.toggle('indoor', place !== 'yard'); $('act').hidden = !a; if (a) put('act', a.t); const q = id && near1(id), base = place === 'yard' ? gardenName() : guest ? `${gardenName()} ${place === 'room' ? '방' : '식물원'}` : PLACES[place];
-  musicBar(); if (ui.sound === 'auto') tune(); put('w-name', q ? q[0] : base); put('w-say', q ? q[1] : D.sky || skySay());
+  musicBar(); if (ui.sound === 'auto') tune(); put('w-name', a?.say ? '마시멜로' : q ? q[0] : base); put('w-say', a?.say ? a.say : q ? q[1] : D.sky || skySay());
 };
 function doAct() {
   if (!W || !nowAct) return; const a = nowAct;
@@ -789,7 +789,13 @@ function lookBox() {
   for (const k in PICK) $('p-' + k).innerHTML = PICK[k].map((t, i) => `<button data-k="${k}" data-v="${i}" aria-pressed="${ui.me[k] === i}">${t}</button>`).join(''); showMe();
 }
 function wearNow(f) { saveUi(); const top = $('look-box').scrollTop; lookBox(); if (f) $('look-box').querySelector(f)?.focus({preventScroll: true}); $('look-box').scrollTop = top; W?.dress(ui.me); D.live?.me(); D.wake(); }
-$('dress').onclick = () => { pad.clear(); turn = 0.35; box('look-box', lookBox); };
+const dressBox = closet => { pad.clear(); turn = 0.35; $('look-box').classList.toggle('closet', closet); put('look-h', closet ? '옷장' : '내 캐릭터'); box('look-box', lookBox); };
+$('dress').onclick = () => dressBox(false);
+// 방 안의 물건
+D.kept = k => ui[k]; D.keep = (k, v) => { ui[k] = v; saveUi(); }; D.tuned = () => songOn;
+D.onThing = k => { if (k === 'closet') dressBox(true); else if (k === 'radio') { if (songOn) stopSong(); else playSong(firstSong()); musicBar(); } };
+const TASTE = ['아직 말랑하고 달콤해요. 조금 더 구워도 좋아요', '살짝 노릇해요. 부드럽고 달콤해요', '겉은 바삭, 속은 사르르. 딱 좋게 구웠어요', '진한 캐러멜 맛이 나요', '새까맣게 탔어요. 다음에는 조금 일찍 꺼내 보세요'];
+D.onEat = i => toast(TASTE[i]);
 $('look-box').onclick = e => { const b = e.target.closest('button'), {k, v, h} = b?.dataset || {}; if (h) { ui.me.hat = h; wearNow(`[data-h="${h}"]`); } else if (k) { ui.me[k] = +v; wearNow(`[data-k="${k}"][data-v="${v}"]`); } };
 $('me-dice').onclick = () => { const any = n => Math.floor(Math.random() * n); ui.me.top = any(8); ui.me.hat = HATS[any(HATS.length)]; for (const k of LOOK) ui.me[k] = any(LOOK_N[k]); wearNow('#me-dice'); };
 { const c = $('me-pic'); let x = null; c.onpointerdown = e => { x = e.clientX; c.setPointerCapture(e.pointerId); }; c.onpointermove = e => { if (x === null) return; turn += (e.clientX - x) * 0.012; x = e.clientX; showMe(); }; c.onpointerup = c.onpointercancel = () => { x = null; }; }

@@ -42,6 +42,7 @@ footer{position:fixed;left:14px;right:14px;bottom:calc(var(--b) + 14px);display:
 .big{min-height:50px;padding:0 24px;border-radius:25px;font-size:16px;font-weight:700;transition:transform .25s ease,background-color .4s ease}.round{transition:transform .25s ease}.big:active,.round:active{transform:scale(.975)}#theme button,#dock button{transition:background-color .35s ease}
 #water.go{color:#fff;background:#2f6552;box-shadow:inset 0 1px 1px #ffffff40,0 10px 26px #14302633;padding:0 32px;font-size:17px}
 #move{background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);box-shadow:var(--rim)}[hidden]{display:none!important}
+#look-box.closet section:not(.wear),#look-box.closet #me-dice{display:none}
 #side{position:fixed;z-index:1;right:max(14px,env(safe-area-inset-right));top:calc(var(--t) + 64px);display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}#side>*{flex:none;pointer-events:auto}#side>[hidden]{display:none}.walk #side{top:calc(var(--t) + 116px)}.walk #side>:is(#invite,#own,#see){display:none}
 #see{height:38px;padding:0 15px;border-radius:19px;font-size:14px;font-weight:650;transition:opacity .9s ease}#head,#dock,#acts,#theme{transition:opacity .5s ease}.observe #head,.observe #dock,.observe #acts,.observe #theme{opacity:0;pointer-events:none}.observe #dock *,.observe #acts *,.observe #theme *{pointer-events:none}.observe #see{position:fixed;left:50%;translate:-50% 0;bottom:calc(var(--b) + 26px);height:50px;padding:0 24px;border-radius:25px;font-size:16px}#reset{position:absolute;right:0;bottom:calc(100% + 12px);height:44px;padding:0 18px;border-radius:22px;font-size:15px;font-weight:650;display:none}.look #reset{display:block}
 #dock{box-sizing:border-box;max-width:100%;display:flex;gap:2px;overflow-x:auto;padding:7px;border-radius:28px;scrollbar-width:none;min-height:118px}#dock::-webkit-scrollbar{display:none}
@@ -239,10 +240,10 @@ input[type=range]{width:min(52%,230px);height:44px;accent-color:#2c7338}
   <section><h3>피부색</h3><div class="chips dots" id="skins"></div></section>
   <section><h3>머리 모양</h3><div class="chips" id="p-hair"></div></section>
   <section><h3>머리 색</h3><div class="chips dots" id="tints"></div></section>
-  <section><h3>옷</h3><div class="chips" id="p-wear"></div></section>
-  <section><h3>옷 색</h3><div class="chips dots" id="tops"></div></section>
-  <section><h3>모자</h3><div class="chips" id="hats"></div></section>
-  <section><h3>안경</h3><div class="chips" id="p-specs"></div></section>
+  <section class="wear"><h3>옷</h3><div class="chips" id="p-wear"></div></section>
+  <section class="wear"><h3>옷 색</h3><div class="chips dots" id="tops"></div></section>
+  <section class="wear"><h3>모자</h3><div class="chips" id="hats"></div></section>
+  <section class="wear"><h3>안경</h3><div class="chips" id="p-specs"></div></section>
 </div></dialog>
 
 <dialog id="hello" aria-labelledby="hello-h"><div class="sheet">

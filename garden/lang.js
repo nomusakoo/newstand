@@ -498,6 +498,28 @@ W A S D로 걷고, 끌어서 둘러보세요. 바닥이나 문을 누르면 그�
 좌우로 밀면 다른 화분으로 넘어가요|Swipe sideways to see the next pot|左右にスワイプすると次の鉢に移ります
 이 기기에서는 3D를 쓸 수 없어 그림으로 보여 드려요|This device can't show 3D, so here are pictures instead|この端末では3Dが使えないため、絵で表示します
 피아노에 앉기|Sit at the piano|ピアノに座る
+마시멜로 굽기|Roast a marshmallow|マシュマロを焼く
+꺼내 먹기|Take it out and eat|取り出して食べる
+마시멜로|Marshmallow|マシュマロ
+아직 하얘요|Still white|まだ白いです
+노릇노릇해지고 있어요|Turning golden|こんがりしてきました
+지금이 딱 좋아요|Just right now|今がちょうどいいです
+조금 진하게 구워졌어요|A little dark|少し濃く焼けました
+불이 붙었어요|It caught fire|火がつきました
+아직 말랑하고 달콤해요. 조금 더 구워도 좋아요|Still soft and sweet. You could roast it a bit longer|まだふわふわで甘いです。もう少し焼いてもいいですね
+살짝 노릇해요. 부드럽고 달콤해요|Lightly golden, soft and sweet|ほんのりきつね色。やわらかくて甘いです
+겉은 바삭, 속은 사르르. 딱 좋게 구웠어요|Crisp outside, melting inside. Perfectly roasted|外はカリッ、中はとろり。ちょうどよく焼けました
+진한 캐러멜 맛이 나요|It tastes of deep caramel|濃いキャラメルの味がします
+새까맣게 탔어요. 다음에는 조금 일찍 꺼내 보세요|Burnt black. Take it out a little earlier next time|真っ黒に焦げました。次は少し早めに取り出してみてください
+옷 갈아입기|Change clothes|着替える
+옷장|Wardrobe|クローゼット
+커튼 치기|Close the curtains|カーテンを閉める
+커튼 열기|Open the curtains|カーテンを開ける
+불 끄기|Turn off the lights|明かりを消す
+불 켜기|Turn on the lights|明かりをつける
+라디오 켜기|Turn on the radio|ラジオをつける
+라디오 끄기|Turn off the radio|ラジオを消す
+벽난로 켜기|Light the fireplace|暖炉をつける
 소파에 앉기|Sit on the sofa|ソファに座る
 침대에 눕기|Lie on the bed|ベッドに横になる
 일어나기|Get up|立ち上がる
