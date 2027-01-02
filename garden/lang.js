@@ -497,6 +497,7 @@ W A S D로 걷고, 끌어서 둘러보세요. 바닥이나 문을 누르면 그�
 좌우로 끌면 다른 화분으로 넘어가요|Drag sideways to see the next pot|左右にドラッグすると次の鉢に移ります
 좌우로 밀면 다른 화분으로 넘어가요|Swipe sideways to see the next pot|左右にスワイプすると次の鉢に移ります
 이 기기에서는 3D를 쓸 수 없어 그림으로 보여 드려요|This device can't show 3D, so here are pictures instead|この端末では3Dが使えないため、絵で表示します
+피아노에 앉기|Sit at the piano|ピアノに座る
 소파에 앉기|Sit on the sofa|ソファに座る
 침대에 눕기|Lie on the bed|ベッドに横になる
 일어나기|Get up|立ち上がる

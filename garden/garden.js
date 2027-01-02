@@ -605,14 +605,14 @@ const firstSong = () => cur || [...ownList(), ...PIANO].find(q => q.k === ui.son
 function makeSong() {
   song = new Audio(); song.preload = 'none'; song.volume = 0.3; fixed = Math.abs(song.volume - 0.3) > 0.01;
   song.onended = () => step(1); song.onerror = () => { if (!songOn || !song.getAttribute('src')) return; stopSong(); toast(cur.own ? '이 노래를 재생하지 못했어요' : '음악을 받지 못했어요. 인터넷 연결을 확인해 주세요'); };
-  song.onpause = () => { if (songOn && !song.ended) { songOn = false; loud(); musicBar(); } }; song.onplay = () => { songOn = true; loud(); musicBar(); }; song.ontimeupdate = song.ondurationchange = seekBar;
+  song.onpause = () => { if (songOn && !song.ended) { songOn = false; loud(); musicBar(); } }; song.onplay = () => { if (song.paused) return; songOn = true; loud(); musicBar(); }; song.ontimeupdate = song.ondurationchange = seekBar;
   const ms = navigator.mediaSession; if (ms) for (const [k, f] of Object.entries({play: () => playSong(firstSong()), pause: stopSong, previoustrack: () => step(-1), nexttrack: () => step(1), seekto: e => { song.currentTime = e.seekTime; }})) try { ms.setActionHandler(k, f); } catch (e) {}
 }
 // 아이폰은 음악 크기를 직접 못 바꾸게 막아 두어, 크기를 조절했을 때만 소리 장치를 거친다
 function wireSong() { audio(); ac.resume(); if (songNode) return; songNode = ac.createMediaElementSource(song); songGain = ac.createGain(); songNode.connect(songGain); songGain.connect(ac.destination); }
 function playSong(q) {
   if (!song) makeSong(); if (!cur || cur.k !== q.k || !song.getAttribute('src')) { if (blobUrl && blobOf !== q.k) { URL.revokeObjectURL(blobUrl); blobUrl = ''; } if (q.own) { if (!blobUrl) blobUrl = URL.createObjectURL(q.own.blob); blobOf = q.k; } song.src = q.own ? blobUrl : `music/${q.k}.mp3`; }
-  cur = q; songOn = songLive = true; if (ui.song !== q.k) { ui.song = q.k; saveUi(); } if (songNode) ac.resume(); loudSong(); loud(); musicBar(); if (navigator.mediaSession && window.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({title: q.own ? q.t : T(q.t), artist: T(q.by)});
+  cur = q; songOn = songLive = true; if (ui.song !== q.k) { ui.song = q.k; if (!q.own) ui.piano = q.k; saveUi(); } if (songNode) ac.resume(); loudSong(); loud(); musicBar(); if (navigator.mediaSession && window.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({title: q.own ? q.t : T(q.t), artist: T(q.by)});
   song.play().catch(() => { if (songOn && song.paused) { songOn = false; loud(); musicBar(); } });
 }
 // 이전 곡은 3초가 지났으면 처음으로 되감는다
@@ -632,6 +632,12 @@ function musicBox() {
   const row = (x, i) => `<li><button class="pick" data-k="${esc(x.k)}"${songLive && x.k === cur?.k ? ' aria-current="true"' : ''}><i class="eq" aria-hidden="true"><b></b><b></b><b></b></i><span${x.own ? ' data-raw' : ''}>${esc(x.t)}</span><small>${x.own ? mm(x.own.len) : x.by}</small></button>${x.own ? `<button class="round" data-del="${esc(x.own.id)}" aria-label="노래 지우기">${svg('<path d="M5 7h14M10 7V4.500h4V7M7 7l1 12.500h8L17 7"/>')}</button>` : ''}</li>`;
   const html = [L.map(row).join(''), PIANO.map(row).join('')]; ['p-mine', 'p-piano'].forEach((id, i) => { if ($(id).was !== html[i]) { $(id).innerHTML = $(id).was = html[i]; } }); $('p-none').hidden = !!L.length;
 }
+// 피아노에 앉으면 피아노 곡이 나오고, 일어나면 멈춘다
+let atPiano = false; const pianoSong = () => firstSong().own ? PIANO.find(q => q.k === ui.piano) || PIANO[0] : firstSong();
+// 아이폰은 누른 순간에만 소리를 허락하므로, 걸어가는 동안을 위해 미리 열어 둔다
+function warmPiano() { if (songOn) return; if (!song) makeSong(); if (!song.getAttribute('src')) { cur = pianoSong(); song.src = `music/${cur.k}.mp3`; } song.play().catch(() => {}); song.pause(); }
+D.playing = () => songOn && !!cur && !cur.own;
+D.onPiano = on => { if (on) { atPiano = !D.playing(); if (atPiano) playSong(pianoSong()); } else if (atPiano) { atPiano = false; if (D.playing()) stopSong(); } musicBar(); };
 const openMusic = () => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); $('music-box').showModal(); musicBox(); };
 for (const id of ['m-play', 'p-play']) $(id).onclick = () => songOn ? stopSong() : playSong(firstSong());
 $('m-prev').onclick = $('p-prev').onclick = () => step(-1); $('m-next').onclick = $('p-next').onclick = () => step(1); $('m-open').onclick = $('s-music').onclick = openMusic;
@@ -711,7 +717,7 @@ let W = null, opening = false, script1 = null, nowAct = null;
 const KIT = {straw: '밀짚모자', knit: '털모자', beret: '베레모', crown: '화관', none: '모자 없이'};
 async function stroll(on) {
   if (!on) {
-    if (!W) return; const to = W.place; dissolve(); pad.clear(); W = null; D.live?.walked(); body.classList.remove('walk', 'indoor'); musicBar(); $('pad').hidden = $('walkhud').hidden = true; for (const id of ['theme', 'head', 'dock', 'acts']) $(id).inert = false; D.walkStop(); if (to !== 'yard') go(to); else { texts(); if (D.home) D.home(); } $('walk').focus({preventScroll: true}); return;
+    if (!W) return; const to = W.place; dissolve(); pad.clear(); W = null; D.live?.walked(); body.classList.remove('walk', 'indoor'); D.onPiano(false); $('pad').hidden = $('walkhud').hidden = true; for (const id of ['theme', 'head', 'dock', 'acts']) $(id).inert = false; D.walkStop(); if (to !== 'yard') go(to); else { texts(); if (D.home) D.home(); } $('walk').focus({preventScroll: true}); return;
   }
   if (W || opening || D.busy || moving || waitFor3d()) return; if (D.flat) { toast('이 기기에서는 걸어 다닐 수 없어요.'); return; }
   opening = true; observe(false); calm(false); const to = isOut() ? 'yard' : D.theme; if (!window.MANUAL) trip('걸을 준비를 하고 있어요');
@@ -757,7 +763,7 @@ const pad = (() => {
   const KEY = {KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0]};
   const press = e => { let x = 0, z = 0; for (const k of keys) if (KEY[k]) { x += KEY[k][0]; z += KEY[k][1]; } W?.keys(clamp(x, -1, 1), clamp(z, -1, 1), !!e?.shiftKey); D.wake?.(); };
   const rest = () => { nub.style.transform = base.style.transform = ''; base.classList.remove('on'); W?.stick(0, 0); };
-  const end = e => { const f = on.get(e.pointerId); if (!f) return; on.delete(e.pointerId); pinch = 0; if (f.walk) rest(); if (![...on.values()].some(q => !q.walk)) W?.drag(false); if (e.type === 'pointerup' && f.far < 9 && performance.now() - f.t < 400 && !f.held) W?.walkTo(e.clientX / innerWidth, e.clientY / innerHeight); };
+  const end = e => { const f = on.get(e.pointerId); if (!f) return; on.delete(e.pointerId); pinch = 0; if (f.walk) rest(); if (![...on.values()].some(q => !q.walk)) W?.drag(false); if (e.type === 'pointerup' && f.far < 9 && performance.now() - f.t < 400 && !f.held && W) { W.walkTo(e.clientX / innerWidth, e.clientY / innerHeight); if (W.toPiano) warmPiano(); } };
   el.addEventListener('pointerdown', e => { if (!W) return; el.setPointerCapture(e.pointerId); const walk = e.pointerType !== 'mouse' && e.clientX < innerWidth * 0.46 && e.clientY > innerHeight * 0.58 && ![...on.values()].some(f => f.walk); on.set(e.pointerId, {x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, far: 0, t: performance.now(), walk}); if (!walk) W.drag(true); });
   el.addEventListener('pointermove', e => {
     const f = on.get(e.pointerId); if (!f || !W) return; const dx = e.clientX - f.x, dy = e.clientY - f.y; f.x = e.clientX; f.y = e.clientY; f.far += Math.abs(dx) + Math.abs(dy);
