@@ -1021,11 +1021,11 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
   </section>
   <div class="td-layout">
     <div class="td-side stack">
-      <div class="panel" id="td-checks" hidden><div class="hd"><h2>새로 확인할 것</h2></div><div class="rows" id="td-checks-list"></div></div>
+      <button class="garden-card" id="garden-card" onclick="openGarden()"><span class="g-t">나만의 정원</span><span class="g-m" id="garden-say"></span><img id="garden-img" alt="" loading="lazy" width="300" height="456"></button>
       <div class="panel"><div class="hd"><h2>내 보유 종목, 오늘</h2><div class="end"><button class="link" onclick="switchTab('stock')">주식 보기</button></div></div><div id="td-pf"></div></div>
       <div class="panel"><div class="hd"><h2>시장</h2></div><div id="td-market"></div></div>
       <div class="panel"><div class="hd"><h2>관심 아파트</h2></div><div id="td-apt"></div></div>
-      <button class="garden-card" id="garden-card" onclick="openGarden()"><span class="g-t">나만의 정원</span><span class="g-m" id="garden-say"></span><img id="garden-img" alt="" loading="lazy" width="300" height="456"></button>
+      <div class="panel" id="td-checks" hidden><div class="hd"><h2>새로 확인할 것</h2></div><div class="rows" id="td-checks-list"></div></div>
     </div>
     <div class="td-main">
       <div class="hd"><h2>주요 뉴스</h2><div class="end"><button class="link" onclick="switchTab('news')">전체 뉴스</button></div></div>
@@ -10632,7 +10632,7 @@ function renderGardenCard() {
   el.classList.toggle('dark', h < 6 || h >= 18);
 }
 // 손님은 초대받은 정원으로 돌아간다
-function backToGarden() { const v = sessionStorage.getItem('ns_visit') || ''; if (v === '?mine' || /^#visit=[\w-]+/.test(v)) location.href = 'garden/' + v; else history.back(); }
+function backToGarden() { const v = sessionStorage.getItem('ns_visit') || ''; if (v === '?mine' || /^#(visit=[\w-]+|i=[a-z0-9.-]+\/[\w-]{10}$)/.test(v)) location.href = 'garden/' + v; else history.back(); }
 async function openGarden() {
   if (GUEST) { backToGarden(); return; }
   if (document.getElementById('garden-modal')) return;
