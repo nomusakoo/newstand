@@ -398,7 +398,7 @@ window.startScene = function (D) {
     Object.assign(mote.material, { size: dark && h ? 0.1 : h ? 0.055 : 0.035, opacity: h ? 0.8 : 0.5 }); mote.material.color.set(dark ? "#ffe08a" : "#fffbe2"); mote.visible = h || !dark; flyOn = h;
     room.visible = !h; bed.visible = bars.visible = h; st.r.shadowMap.needsUpdate = true; wake();
   }
-  D.relight = relight;
+  D.relight = relight; Object.defineProperty(D, 'heaven', { get: () => yard && yard.heaven }); D.drift = () => { if (yard && yard.drift() && walk) walk.relight(); wake(); };
 
   // 화면 맞춤과 시점. yaw 돌리기, tip 위에서 보기, zoom 확대, pan 위아래
   let vw = 0, vh = 0, hb = 0, half = 2, lookY = 1.02, yaw = 0, spin = 0, tip = 0, zoom = 1, pan = 0, home = false, seeing = false, slide = null, vx = 0, zeta = 1, lean = 0, wxOn = false;
@@ -543,7 +543,7 @@ window.startScene = function (D) {
   };
   (function loop(t) {
     requestAnimationFrame(loop); if (document.hidden || !D.ready || D.paused) { prev = held = t; return; }
-    const busy = D.rec || (walk && walk.busy()) || fingers.size || D.busy || home || slide != null || Math.abs(goal - x) > 0.002 || Math.abs(vx) > 0.01 || Math.abs(spin) > 0.0004 || performance.now() < hot || (out() && !yard.idle()), d = t - held; held = t;
+    const busy = D.rec || yard && yard.heaven.meteor && (out() || walk) || (walk && walk.busy()) || fingers.size || D.busy || home || slide != null || Math.abs(goal - x) > 0.002 || Math.abs(vx) > 0.01 || Math.abs(spin) > 0.0004 || performance.now() < hot || (out() && !yard.idle()), d = t - held; held = t;
     if (d > 0 && d < 1000) { gaps.push(d); slow += d; if (busy) work++; if (gaps.length >= 45 || (slow > 1500 && gaps.length >= 5)) pace(); }
     if (!busy && t - prev < 30) return; prev = t; window.frame(clock.getElapsedTime());
   })(0);

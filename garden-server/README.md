@@ -12,19 +12,19 @@
 5. 우회로 정원에서 **사람 더하기 단추 > 동시에 함께 걷기**에 그 주소를 넣고 **연결하기**를 누릅니다. Supabase를 연결해 두었다면 다른 기기에도 저절로 적용됩니다.
 6. 초대 링크를 **새로** 보냅니다. 전에 보낸 링크에는 서버 주소가 없어 혼자 둘러보기만 됩니다.
 
-단추가 되지 않으면 맥의 터미널에서도 만들 수 있습니다([Node.js](https://nodejs.org)가 필요합니다).
+단추가 되지 않으면 맥의 터미널에서도 만들 수 있습니다([Node.js](https://nodejs.org) 22.19 이상이 필요합니다).
 
 ```
 git clone https://github.com/nomusakoo/newstand
 cd newstand/garden-server
-npx wrangler deploy
+npx --yes wrangler@latest deploy
 ```
 
 ## 새 버전으로 바꾸기
 주소를 열었을 때 `"v":4`가 아니면 예전 버전입니다. 대화, 놀이, 짧은 링크는 2부터, 방명록과 방문자 수, 대기 순서는 3부터, 손님에게 노래 들려주기와 오락기 기록판은 4부터 됩니다. 주소는 그대로라 정원 설정은 바꿀 필요가 없습니다. 맥의 터미널에서 아래를 붙여 넣습니다.
 
 ```
-rm -rf /tmp/woohoero && git clone --depth 1 https://github.com/nomusakoo/newstand /tmp/woohoero && cd /tmp/woohoero/garden-server && npx wrangler deploy
+cd ~ && rm -rf /tmp/woohoero && git clone --depth 1 https://github.com/nomusakoo/newstand /tmp/woohoero && cd /tmp/woohoero/garden-server && npx --yes wrangler@latest deploy
 ```
 
 ## 알아 두기

@@ -137,8 +137,11 @@ function sunTimes(t = Date.now()) {
 const clockOf = h => `${Math.floor(Math.round(h * 60) / 60)}시 ${Math.round(h * 60) % 60}분`;
 const todNow = () => { if (TODS[ui.tod]) return ui.tod; const h = (Date.now() / 36e5 + 9) % 24, [up, down] = sunTimes(); return h < up - 0.5 || h >= down + 0.7 ? 'night' : h < up + 2 ? 'dawn' : h < down - 1.3 ? 'day' : 'dusk'; };
 
+// 하늘을 그릴 시각. 빛을 직접 고르면 오늘의 그 무렵 하늘을 보여 준다
+const skyTime = () => { if (window.SKYT) return window.SKYT; const t = Date.now(), d = Math.floor((t + 324e5) / DAY) * DAY - 324e5, [up, down] = sunTimes(), h = {dawn: up + 0.5, day: Math.min(13.5, down - 3), dusk: down - 0.3, night: 21.5}[ui.tod]; return h === undefined ? t : d + h * 36e5; };
+
 /* ── 화면 ── */
-const D = {liveGarden() { if (!guest && D.live?.people) { clearTimeout(gardenT); gardenT = setTimeout(() => D.live.garden(inviteCode((ui.title || '').slice(0, 12), true)), 400); } }, sel: -1, theme: ui.theme, tod: todNow(), busy: false, ready: false, rain: false, wx: {rain: 0, snow: 0, wind: 0, cloud: 0, fog: 0, cover: 0}};
+const D = {skyTime, aurora: ui.aur === 'on', liveGarden() { if (!guest && D.live?.people) { clearTimeout(gardenT); gardenT = setTimeout(() => D.live.garden(inviteCode((ui.title || '').slice(0, 12), true)), 400); } }, sel: -1, theme: ui.theme, tod: todNow(), busy: false, ready: false, rain: false, wx: {rain: 0, snow: 0, wind: 0, cloud: 0, fog: 0, cover: 0}};
 let sure = 0, noteT = 0, moving = null, wish = -1;
 const inside = t => plants.filter(p => placeOf(p) === t), isOut = () => D.theme === 'yard' || D.theme === 'pond';
 D.list = () => inside(D.theme);
@@ -735,11 +738,14 @@ function moodBox() {
   $('sounds').innerHTML = Object.entries(SOUNDS).map(([k, t]) => `<button data-s="${k}" aria-pressed="${ui.sound === k}">${t}</button>`).join('');
   $('tods').innerHTML = Object.entries({auto: '자동', ...TODS}).map(([k, t]) => `<button data-l="${k}" aria-pressed="${ui.tod === k}">${t}</button>`).join('');
   $('wxs').innerHTML = Object.entries(WX).map(([k, t]) => `<button data-w="${k}" aria-pressed="${ui.wx === k}">${t}</button>`).join(''); $('wx-now').textContent = ui.wx !== 'auto' ? '' : D.sky ? D.sky + '. ' : '지금 날씨를 받지 못해 맑은 날로 보여요. ';
-  $('sound-say').hidden = ui.sound !== 'auto'; $('sun-say').textContent = (([a, b]) => `오늘 서울은 ${clockOf(a)}에 해가 뜨고 ${clockOf(b - 12).replace(/^/, '오후 ')}에 져요. 자동은 이 시각에 맞춰 아침, 낮, 저녁, 밤으로 바뀝니다.`)(sunTimes()); $('vol').value = ui.vol; $('vol-row').hidden = ui.sound === 'off';
+  $('sound-say').hidden = ui.sound !== 'auto'; $('aurs').innerHTML = Object.entries({auto: '가끔', on: '밤마다'}).map(([k, t]) => `<button data-a="${k}" aria-pressed="${(ui.aur || 'auto') === k}">${t}</button>`).join(''); if (window.SKYLORE) { const q = SKYLORE.at(Date.now()), r = SKYLORE.shower(Date.now()); put('moon-say', `지금 달은 ${SKYLORE.phase(q)}이에요. ${q.moonH > 0 ? '하늘에 떠 있어요.' : '지평선 아래에 있어요.'}${r ? ' 요즘은 유성우 철이라 별똥별이 자주 떨어져요.' : ''}`); } $('sun-say').textContent = (([a, b]) => `오늘 서울은 ${clockOf(a)}에 해가 뜨고 ${clockOf(b - 12).replace(/^/, '오후 ')}에 져요. 자동은 이 시각에 맞춰 아침, 낮, 저녁, 밤으로 바뀝니다.`)(sunTimes()); $('vol').value = ui.vol; $('vol-row').hidden = ui.sound === 'off';
 }
 const refocus = (box, sel) => { moodBox(); box.querySelector(sel)?.focus({preventScroll: true}); };
 $('sounds').onclick = e => { const s = e.target.dataset.s; if (!s) return; ui.sound = s; saveUi(); playSound(); refocus($('sounds'), `[data-s="${s}"]`); };
 $('tods').onclick = e => { const l = e.target.dataset.l; if (!l) return; ui.tod = l; saveUi(); light(); refocus($('tods'), `[data-l="${l}"]`); };
+$('aurs').onclick = e => { const a = e.target.dataset.a; if (!a) return; ui.aur = a; D.aurora = a === 'on'; saveUi(); D.wake(); if (D.aurora) toast(D.tod !== 'night' ? '밤이 되면 오로라가 떠요. 빛에서 밤을 고르면 바로 볼 수 있어요' : D.wx.cloud > 0.6 || D.rain ? '지금은 구름이 많아요. 맑은 밤에 오로라가 떠요' : '하늘에 오로라가 번지고 있어요'); refocus($('aurs'), `[data-a="${a}"]`); };
+// 오로라가 뜬 밤에는 한 번 알려 준다
+let told = 0; const skyNews = () => { if (D.aurora || !D.ready || Date.now() - told < 12 * 36e5 || !(D.heaven?.aurora > 0.25)) return; told = Date.now(); toast('하늘에 오로라가 떴어요'); };
 $('wxs').onclick = e => { const w = e.target.dataset.w; if (!w) return; ui.wx = w; saveUi(); weather(); texts(); fetchWx(); refocus($('wxs'), `[data-w="${w}"]`); };
 $('vol').oninput = e => { ui.vol = +e.target.value; loud(); }; $('vol').onchange = saveUi;
 
@@ -863,7 +869,7 @@ const dressBox = closet => { pad.clear(); turn = 0.35; $('look-box').classList.t
 $('dress').onclick = () => dressBox(false);
 // 방 안의 물건
 D.kept = k => ui[k]; D.keep = (k, v) => { ui[k] = v; saveUi(); }; D.tuned = () => songOn;
-D.onThing = k => { if (k === 'arcade') openArcade(); else if (k === 'closet') dressBox(true); else if (k === 'radio') { if (songOn) stopSong(); else playSong(firstSong()); musicBar(); } };
+D.onThing = k => { if (k === 'arcade') openArcade(); else if (k === 'closet') dressBox(true); else if (k === 'radio') { if (songOn) stopSong(); else playSong(firstSong()); musicBar(); } else if (k === 'crate') openMusic(); else if (k === 'coffee') pourSound(); else if (k === 'brewed') toast('커피가 다 됐어요. 잔을 들고 소파나 안락의자에 앉아 보세요'); };
 const TASTE = ['아직 말랑하고 달콤해요. 조금 더 구워도 좋아요', '살짝 노릇해요. 부드럽고 달콤해요', '겉은 바삭, 속은 사르르. 딱 좋게 구웠어요', '진한 캐러멜 맛이 나요', '새까맣게 탔어요. 다음에는 조금 일찍 꺼내 보세요'];
 D.onToast = i => toast(TASTE[i]);
 $('look-box').onclick = e => { const b = e.target.closest('button'), {k, v, h} = b?.dataset || {}; if (h) { ui.me.hat = h; wearNow(`[data-h="${h}"]`); } else if (k) { ui.me[k] = +v; wearNow(`[data-k="${k}"][data-v="${v}"]`); } };
@@ -1064,7 +1070,7 @@ window.gardenPull = function () {
 };
 addEventListener('storage', e => { if (e.key === LS && !guest) window.gardenPull(); if (e.key === LS_LIVE) window.gardenLive(); });
 // 시간이 흐르면 글자와 빛을 맞춘다
-setInterval(() => { if (document.hidden) return; if (!D.busy) { texts(); if (D.changed) D.changed(); } if (todNow() !== D.tod) light(); weather(); fetchWx(); }, 30000);
+setInterval(() => { if (document.hidden) return; if (!D.busy) { texts(); if (D.changed) D.changed(); } if (todNow() !== D.tod) light(); else D.drift?.(); skyNews(); weather(); fetchWx(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !D.paused) fetchWx(); });
 
 Object.assign(window, {GARDEN: D, moist, wiltOf, growOf, fruitOf, gardenState: () => JSON.parse(JSON.stringify({theme: D.theme, sel: D.sel, plants})), water, transplant, fromPhone});
@@ -1076,5 +1082,5 @@ if (ui.sound !== 'off') { const first = () => { if (!ac) playSound(); }; addEven
 // 오락기: 게임 목록과 기록판은 처음 쓸 때 불러온다
 let arcade = null; const openArcade = async () => { pad.clear(); try { await (arcade = arcade || script('games/list.js').then(() => script('arcade.js')).then(() => window.makeArcade(D, {$, T, box: () => box('arcade', () => {}), ask, online: () => bookOn, visitor, guest, key: () => live?.key, name: () => ui.me.name || '', read1, keep1, josa, tone: (f, len) => { if (heard()) tone(f, f, ac.currentTime, len || 0.09, 0.05); }, script}))); (await arcade).open(); } catch (e) { arcade = null; console.warn('[정원] 오락기를 켜지 못했습니다:', e); toast('오락기를 켜지 못했어요. 잠시 뒤 다시 눌러 주세요'); } };
 const script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
-requestAnimationFrame(() => setTimeout(() => script('three.min.js').then(() => Promise.all([script('scene.js'), script('tank.js'), script('house.js'), script('fly.js'), script('yard.js')])).then(() => window.startScene(D)).then(startLive).catch(e => { console.warn('[정원] 3D를 열지 못했습니다:', e); flat(); }), 30));
+requestAnimationFrame(() => setTimeout(() => script('three.min.js').then(() => Promise.all([script('scene.js'), script('tank.js'), script('house.js'), script('fly.js'), script('sky.js'), script('yard.js')])).then(() => window.startScene(D)).then(startLive).catch(e => { console.warn('[정원] 3D를 열지 못했습니다:', e); flat(); }), 30));
 })();

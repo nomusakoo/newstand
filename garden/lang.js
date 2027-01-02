@@ -595,8 +595,54 @@ W A S D로 걷고, 끌어서 둘러보세요. 바닥이나 문을 누르면 그�
 커튼 열기|Open the curtains|カーテンを開ける
 불 끄기|Turn off the lights|明かりを消す
 불 켜기|Turn on the lights|明かりをつける
-라디오 켜기|Turn on the radio|ラジオをつける
-라디오 끄기|Turn off the radio|ラジオを消す
+LP 틀기|Play a record|レコードをかける
+LP 멈추기|Stop the record|レコードを止める
+LP 고르기|Choose a record|レコードを選ぶ
+커피 내리기|Brew coffee|コーヒーを淹れる
+오로라 조명 켜기|Turn on the aurora lamp|オーロラライトをつける
+오로라 조명 끄기|Turn off the aurora lamp|オーロラライトを消す
+안락의자에 앉기|Sit in the armchair|安楽椅子に座る
+커피가 다 됐어요. 잔을 들고 소파나 안락의자에 앉아 보세요|Coffee is ready. Take your cup to the sofa or the armchair|コーヒーができました。カップを持ってソファか安楽椅子に座ってみてください
+오로라|Aurora|オーロラ
+가끔|Sometimes|ときどき
+밤마다|Every night|毎晩
+하늘에 오로라가 떴어요|An aurora has appeared in the sky|空にオーロラが現れました
+하늘에 오로라가 번지고 있어요|An aurora is spreading across the sky|空にオーロラが広がっています
+밤이 되면 오로라가 떠요. 빛에서 밤을 고르면 바로 볼 수 있어요|The aurora appears at night. Choose Night under Light to see it now|夜になるとオーロラが出ます。光で夜を選ぶとすぐに見られます
+지금은 구름이 많아요. 맑은 밤에 오로라가 떠요|It is cloudy now. The aurora appears on clear nights|今は雲が多いです。晴れた夜にオーロラが出ます
+해와 달, 별자리는 지금 서울 하늘의 실제 자리에 떠요. 창밖이 남쪽이에요. 오로라는 서울에서 볼 수 없어 상상으로 그렸고, 맑고 어두운 밤에 가끔 떠요.|The sun, moon and constellations sit where they really are over Seoul right now. The window faces south. Auroras cannot be seen from Seoul, so this one is imagined; it appears now and then on clear, dark nights.|太陽と月、星座は今のソウルの空の実際の位置に出ます。窓の外は南です。オーロラはソウルでは見られないので想像で描いており、晴れた暗い夜にときどき出ます。
+지금 달은 그믐 무렵의 달이에요. 하늘에 떠 있어요.|The moon is now close to new. It is up in the sky.|今の月は新月のころの月です。空に出ています。
+지금 달은 그믐 무렵의 달이에요. 하늘에 떠 있어요. 요즘은 유성우 철이라 별똥별이 자주 떨어져요.|The moon is now close to new. It is up in the sky. It is meteor shower season, so shooting stars are frequent.|今の月は新月のころの月です。空に出ています。流星群の時期なので、流れ星がよく落ちます。
+지금 달은 그믐 무렵의 달이에요. 지평선 아래에 있어요.|The moon is now close to new. It is below the horizon.|今の月は新月のころの月です。地平線の下にあります。
+지금 달은 그믐 무렵의 달이에요. 지평선 아래에 있어요. 요즘은 유성우 철이라 별똥별이 자주 떨어져요.|The moon is now close to new. It is below the horizon. It is meteor shower season, so shooting stars are frequent.|今の月は新月のころの月です。地平線の下にあります。流星群の時期なので、流れ星がよく落ちます。
+지금 달은 보름달이에요. 하늘에 떠 있어요.|The moon is now full. It is up in the sky.|今の月は満月です。空に出ています。
+지금 달은 보름달이에요. 하늘에 떠 있어요. 요즘은 유성우 철이라 별똥별이 자주 떨어져요.|The moon is now full. It is up in the sky. It is meteor shower season, so shooting stars are frequent.|今の月は満月です。空に出ています。流星群の時期なので、流れ星がよく落ちます。
+지금 달은 보름달이에요. 지평선 아래에 있어요.|The moon is now full. It is below the horizon.|今の月は満月です。地平線の下にあります。
+지금 달은 보름달이에요. 지평선 아래에 있어요. 요즘은 유성우 철이라 별똥별이 자주 떨어져요.|The moon is now full. It is below the horizon. It is meteor shower season, so shooting stars are frequent.|今の月は満月です。地平線の下にあります。流星群の時期なので、流れ星がよく落ちます。
+지금 달은 초승달이에요. 하늘에 떠 있어요.|The moon is now a waxing crescent. It is up in the sky.|今の月は三日月です。空に出ています。
+지금 달은 초승달이에요. 하늘에 떠 있어요. 요즘은 유성우 철이라 별똥별이 자주 떨어져요.|The moon is now a waxing crescent. It is up in the sky. It is meteor shower season, so shooting stars are frequent.|今の月は三日月です。空に出ています。流星群の時期なので、流れ星がよく落ちます。
+지금 달은 초승달이에요. 지평선 아래에 있어요.|The moon is now a waxing crescent. It is below the horizon.|今の月は三日月です。地平線の下にあります。
+지금 달은 초승달이에요. 지평선 아래에 있어요. 요즘은 유성우 철이라 별똥별이 자주 떨어져요.|The moon is now a waxing crescent. It is below the horizon. It is meteor shower season, so shooting stars are frequent.|今の月は三日月です。地平線の下にあります。流星群の時期なので、流れ星がよく落ちます。
+지금 달은 그믐달이에요. 하늘에 떠 있어요.|The moon is now a waning crescent. It is up in the sky.|今の月は有明の月です。空に出ています。
+지금 달은 그믐달이에요. 하늘에 떠 있어요. 요즘은 유성우 철이라 별똥별이 자주 떨어져요.|The moon is now a waning crescent. It is up in the sky. It is meteor shower season, so shooting stars are frequent.|今の月は有明の月です。空に出ています。流星群の時期なので、流れ星がよく落ちます。
+지금 달은 그믐달이에요. 지평선 아래에 있어요.|The moon is now a waning crescent. It is below the horizon.|今の月は有明の月です。地平線の下にあります。
+지금 달은 그믐달이에요. 지평선 아래에 있어요. 요즘은 유성우 철이라 별똥별이 자주 떨어져요.|The moon is now a waning crescent. It is below the horizon. It is meteor shower season, so shooting stars are frequent.|今の月は有明の月です。地平線の下にあります。流星群の時期なので、流れ星がよく落ちます。
+지금 달은 상현달이에요. 하늘에 떠 있어요.|The moon is now at first quarter. It is up in the sky.|今の月は上弦の月です。空に出ています。
+지금 달은 상현달이에요. 하늘에 떠 있어요. 요즘은 유성우 철이라 별똥별이 자주 떨어져요.|The moon is now at first quarter. It is up in the sky. It is meteor shower season, so shooting stars are frequent.|今の月は上弦の月です。空に出ています。流星群の時期なので、流れ星がよく落ちます。
+지금 달은 상현달이에요. 지평선 아래에 있어요.|The moon is now at first quarter. It is below the horizon.|今の月は上弦の月です。地平線の下にあります。
+지금 달은 상현달이에요. 지평선 아래에 있어요. 요즘은 유성우 철이라 별똥별이 자주 떨어져요.|The moon is now at first quarter. It is below the horizon. It is meteor shower season, so shooting stars are frequent.|今の月は上弦の月です。地平線の下にあります。流星群の時期なので、流れ星がよく落ちます。
+지금 달은 하현달이에요. 하늘에 떠 있어요.|The moon is now at last quarter. It is up in the sky.|今の月は下弦の月です。空に出ています。
+지금 달은 하현달이에요. 하늘에 떠 있어요. 요즘은 유성우 철이라 별똥별이 자주 떨어져요.|The moon is now at last quarter. It is up in the sky. It is meteor shower season, so shooting stars are frequent.|今の月は下弦の月です。空に出ています。流星群の時期なので、流れ星がよく落ちます。
+지금 달은 하현달이에요. 지평선 아래에 있어요.|The moon is now at last quarter. It is below the horizon.|今の月は下弦の月です。地平線の下にあります。
+지금 달은 하현달이에요. 지평선 아래에 있어요. 요즘은 유성우 철이라 별똥별이 자주 떨어져요.|The moon is now at last quarter. It is below the horizon. It is meteor shower season, so shooting stars are frequent.|今の月は下弦の月です。地平線の下にあります。流星群の時期なので、流れ星がよく落ちます。
+지금 달은 차오르는 달이에요. 하늘에 떠 있어요.|The moon is now waxing. It is up in the sky.|今の月は満ちていく月です。空に出ています。
+지금 달은 차오르는 달이에요. 하늘에 떠 있어요. 요즘은 유성우 철이라 별똥별이 자주 떨어져요.|The moon is now waxing. It is up in the sky. It is meteor shower season, so shooting stars are frequent.|今の月は満ちていく月です。空に出ています。流星群の時期なので、流れ星がよく落ちます。
+지금 달은 차오르는 달이에요. 지평선 아래에 있어요.|The moon is now waxing. It is below the horizon.|今の月は満ちていく月です。地平線の下にあります。
+지금 달은 차오르는 달이에요. 지평선 아래에 있어요. 요즘은 유성우 철이라 별똥별이 자주 떨어져요.|The moon is now waxing. It is below the horizon. It is meteor shower season, so shooting stars are frequent.|今の月は満ちていく月です。地平線の下にあります。流星群の時期なので、流れ星がよく落ちます。
+지금 달은 기우는 달이에요. 하늘에 떠 있어요.|The moon is now waning. It is up in the sky.|今の月は欠けていく月です。空に出ています。
+지금 달은 기우는 달이에요. 하늘에 떠 있어요. 요즘은 유성우 철이라 별똥별이 자주 떨어져요.|The moon is now waning. It is up in the sky. It is meteor shower season, so shooting stars are frequent.|今の月は欠けていく月です。空に出ています。流星群の時期なので、流れ星がよく落ちます。
+지금 달은 기우는 달이에요. 지평선 아래에 있어요.|The moon is now waning. It is below the horizon.|今の月は欠けていく月です。地平線の下にあります。
+지금 달은 기우는 달이에요. 지평선 아래에 있어요. 요즘은 유성우 철이라 별똥별이 자주 떨어져요.|The moon is now waning. It is below the horizon. It is meteor shower season, so shooting stars are frequent.|今の月は欠けていく月です。地平線の下にあります。流星群の時期なので、流れ星がよく落ちます。
 벽난로 켜기|Light the fireplace|暖炉をつける
 소파에 앉기|Sit on the sofa|ソファに座る
 침대에 눕기|Lie on the bed|ベッドに横になる
