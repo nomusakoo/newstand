@@ -10,6 +10,7 @@ const at = (...p) => path.join(__dirname, '../..', ...p), read = p => fs.readFil
   await page.addScriptTag({ content: read('garden/tank.js') });
   await page.addScriptTag({ content: read('garden/house.js') });
   await page.addScriptTag({ content: read('garden/fly.js') });
+  await page.addScriptTag({ content: read('garden/sky.js') });
   await page.addScriptTag({ content: read('garden/yard.js') });
   await page.addScriptTag({ content: read('garden/pet.js') });
   await page.addScriptTag({ content: scene.slice(0, cut) + scene.slice(fly, end) + `
