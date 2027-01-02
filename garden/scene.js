@@ -366,11 +366,11 @@ window.startScene = function (D) {
   const { g: fly, w: wings } = butterfly("#f6f2df"); st.s.add(fly);
 
   // 바깥 정원(마당과 연못)은 yard.js가 그린다
-  const kit = { T3, V, C, mesh, phys, tex, canvas, tube, grid, blade, butterfly, flutter, soilTex, soilBump, woodTex, rock, rnd, rr, clamp, ease, reseed: (n) => { seed = n; }, env: st.s.environment, r: st.r, dot: dotTex };
+  const kit = { T3, V, C, mesh, phys, tex, canvas, tube, grid, blade, butterfly, flutter, soilTex, soilBump, woodTex, rock, rnd, rr, clamp, ease, reseed: (n) => { seed = n; }, env: st.s.environment, r: st.r, dot: dotTex, makePot, leafMat, leafy, tableTex, footTex };
   let yard = null; const out = () => D.theme === "yard" || D.theme === "pond", Y = () => yard || (yard = window.makeYard(kit, D));
   let flyOn = false;
   function relight() {
-    if (out()) { Y().relight(); wake(); return; }
+    if (out()) { Y().relight(); if (walk) walk.relight(); wake(); return; }
     const L = LIGHT[D.tod], h = D.theme === "house"; st.sunAt.set(...(h ? [-3.2, 5.8, 4.4] : L.at)); const dark = D.tod === "night" || D.tod === "dusk";
     st.key.color.set(L.key); st.key.intensity = L.k; st.rim.color.set(L.rim); st.sky.intensity = L.sky; st.r.toneMappingExposure = L.ex;
     U.w0.value.copy(raw(L.wall[0])); U.w1.value.copy(raw(L.wall[1])); U.w2.value.copy(raw(L.wall[2])); U.sun.value.copy(raw(L.sun)); U.lit.value = h && dark ? 0 : L.lit; U.lean.value = L.lean; U.lamp.value = L.lamp || 0; U.house.value = h ? 1 : 0; if (h) U.pic.value = picOf(D.tod);
@@ -392,11 +392,14 @@ window.startScene = function (D) {
   const queue = () => { clearTimeout(timer); props(); rest = D.list().map((_, i) => i).filter((i) => !pots[i]).sort((a, b) => Math.abs(a - D.sel) - Math.abs(b - D.sel)); timer = setTimeout(next, 200); };
   const props = () => { const end = D.list().length * 2.9 + 6; for (const [m, xs] of rows) { let n = 0; for (let i = 0; i < xs.length; i++) if (xs[i] < end) n = i + 1; m.count = n; } room.children.forEach((g) => { if (g.userData.slot != null) g.visible = g.userData.slot < D.list().length; }); };
   const drop1 = (P) => { st.s.remove(P.g); P.g.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); P.mats.forEach((m) => m.dispose()); P.soil.dispose(); };
-  let was = false;
+  let was = false, walk = null, walker = null;
+  // 걸어서 둘러보기: walk.js가 시점을 맡고 정원의 날씨와 물고기는 그대로 움직인다
+  D.walkStart = (to, o) => { walker = walker || (D.walker = window.makeWalk(kit, D, Y())); walk = walker; walk.start(to, o); wake(); return walk; };
+  D.walkStop = () => { if (!walk) return; walk.stop(); walk = null; seen0 = ""; relight(); wake(); };
   D.enter = () => { const from = was; was = out(); clearTimeout(timer); pots.forEach((P) => P && drop1(P)); pots = []; who = -1; lift = null; if (was) { if (!from) { vw = 0; seen0 = ""; } fit(); Y().enter(D.theme, !from); wake(); return; } vw = 0; back(true); relight(); };
   D.focus = (i) => { Y().focus(i); wake(); };
   D.where = () => yard.where(); D.spotAt = (...q) => yard.spotAt(...q);
-  D.changed = () => { if (yard && out()) { yard.sync(); wake(); } };
+  D.changed = () => { if (yard && out()) { yard.sync(); if (walk) walk.sync(); wake(); } };
   D.shower = (ids) => Y().shower(ids); D.feed = (x, z) => Y().feed(x, z); D.harvest = (id) => { Y().harvest(id); wake(); };
   D.move = (i) => { grow1(i); queue(); back(); };
   D.glide = (v, now) => { goal = v * gap(); zeta = Math.abs(goal - x) < gap() * 1.6 ? 0.68 : 0.95; if (now) { x = goal; vx = lean = 0; slide = null; } wake(); };
@@ -456,10 +459,11 @@ window.startScene = function (D) {
     if (D.theme === "room") { U.hasCast.value = wall.draw(st.key.shadow, x, half) ? 1 : 0; U.area.value.copy(wall.area); }
   };
   // 장소를 옮길 때 지금 화면을 한 장 남겨 천천히 겹쳐 사라지게 한다
-  D.still = (to) => { if (!D.ready) return; if (out()) st.r.render(yard.scene, yard.cam); else draw(); to.width = cv.width; to.height = cv.height; to.getContext("2d").drawImage(cv, 0, 0); };
+  D.still = (to) => { if (!D.ready) return; if (walk) st.r.render(walk.scene, walk.cam); else if (out()) st.r.render(yard.scene, yard.cam); else draw(); to.width = cv.width; to.height = cv.height; to.getContext("2d").drawImage(cv, 0, 0); };
   window.frame = function (now) {
     const dt = clamp(now - last, 0.001, 0.1), step = (a) => 1 - Math.pow(1 - a, dt * 60), calm = still.matches; last = now;
     fit(); D.touching = fingers.size > 0;
+    if (walk) { yard.frame(now, dt, calm); walk.frame(now, dt, calm); st.r.shadowMap.needsUpdate = walk.shadowDirty(); st.r.render(walk.scene, walk.cam); return; }
     if (out()) { yard.frame(now, dt, calm); D.view(yard.away()); st.r.shadowMap.needsUpdate = yard.shadowDirty(); st.r.render(yard.scene, yard.cam); return; }
     if (slide != null) { const to = stick(slide) * gap(), was = x; x += (to - x) * step(0.5); vx += ((x - was) / dt - vx) * step(0.35); }
     else if (calm) { x += (goal - x) * step(0.12); vx = 0; } else for (let k = 0, n = Math.ceil(dt / 0.008), h = dt / n; k < n; k++) { vx += ((goal - x) * 92 - vx * 2 * zeta * 9.6) * h; x += vx * h; }
@@ -502,8 +506,8 @@ window.startScene = function (D) {
   let prev = 0, slow = 0, seen = 0, held = 0;
   (function loop(t) {
     requestAnimationFrame(loop); if (document.hidden || !D.ready || D.paused) { prev = held = t; return; }
-    const busy = fingers.size || D.busy || home || slide != null || Math.abs(goal - x) > 0.002 || Math.abs(vx) > 0.01 || Math.abs(spin) > 0.0004 || performance.now() < hot || (out() && !yard.idle()), d = t - held; held = t;
-    if (d > 0 && d < 1000) { slow += d; if (++seen >= 45 || (slow > 1500 && seen >= 5)) { if (slow / seen > 27 && ratio > 1) { ratio = Math.max(1, ratio - 0.5); st.r.setPixelRatio(ratio); st.key.shadow.mapSize.set(1024, 1024); if (st.key.shadow.map) { st.key.shadow.map.dispose(); st.key.shadow.map = null; } if (yard) yard.lower(); vw = 0; seen0 = ""; } slow = seen = 0; } }
+    const busy = (walk && walk.busy()) || fingers.size || D.busy || home || slide != null || Math.abs(goal - x) > 0.002 || Math.abs(vx) > 0.01 || Math.abs(spin) > 0.0004 || performance.now() < hot || (out() && !yard.idle()), d = t - held; held = t;
+    if (d > 0 && d < 1000) { slow += d; if (++seen >= 45 || (slow > 1500 && seen >= 5)) { if (slow / seen > 27 && ratio > 1) { ratio = Math.max(1, ratio - 0.5); st.r.setPixelRatio(ratio); st.key.shadow.mapSize.set(1024, 1024); if (st.key.shadow.map) { st.key.shadow.map.dispose(); st.key.shadow.map = null; } if (yard) yard.lower(); if (walker) walker.lower(); vw = 0; seen0 = ""; } slow = seen = 0; } }
     if (!busy && t - prev < 30) return; prev = t; window.frame(clock.getElapsedTime());
   })(0);
 };
