@@ -16,6 +16,7 @@ button,input{font:inherit;color:inherit}button{border:0;background:none;padding:
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 #sky{position:fixed;inset:0;background:linear-gradient(#cfd7cf,#dedbcd 58%,#d3c6b0)}
 .dawn #sky{background:linear-gradient(#d9d2d2,#ead9c8 58%,#d9c3a9)}.dusk #sky{background:linear-gradient(#40394f,#6e5158 58%,#5f423d)}.night #sky{background:linear-gradient(#161c26,#272e38 58%,#26231f)}
+.yard #sky,.pond #sky{background:linear-gradient(#79b5e2,#dcedf2 40%,#8fb35c 44%,#6f9a45)}.yard.dawn #sky,.pond.dawn #sky{background:linear-gradient(#a9c6dc,#fbe3c8 40%,#97a65c 44%,#74853f)}.yard.dusk #sky,.pond.dusk #sky{background:linear-gradient(#4b4680,#f0a074 40%,#5f6a42 44%,#3d4a30)}.yard.night #sky,.pond.night #sky{background:linear-gradient(#0a1226,#22344c 40%,#1d2f2a 44%,#13211c)}
 #pic{position:fixed;inset:0;background-size:cover;background-position:50%;display:none}.house #pic{display:block}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;opacity:0;transition:opacity .5s;cursor:grab}canvas#c.on{opacity:1}canvas#c:active{cursor:grabbing}
 #poster{position:fixed;display:none}
@@ -27,10 +28,11 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;opacity
 #bar>*{pointer-events:auto}#bar>div:last-child{display:flex;gap:8px}
 .round{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
 #theme{position:absolute;left:50%;transform:translateX(-50%);display:flex;padding:4px;border-radius:24px}
-#theme button{height:36px;padding:0 16px;border-radius:18px;font-size:14px;font-weight:650;position:relative}#theme button::after{content:"";position:absolute;inset:-4px 0}#theme [aria-pressed=true]{background:var(--on);box-shadow:0 1px 4px #0002}
+#theme button{height:36px;padding:0 16px;border-radius:18px;font-size:14px;font-weight:650;position:relative;white-space:nowrap}#theme button::after{content:"";position:absolute;inset:-4px 0}#theme [aria-pressed=true]{background:var(--on);box-shadow:0 1px 4px #0002}
 #head{position:fixed;left:24px;right:24px;top:calc(var(--t) + 74px);pointer-events:none}
 #name{font-size:17px;font-weight:650}#say{font-size:32px;line-height:1.2;margin:6px 0 8px;font-weight:720;letter-spacing:-.02em}#sub{font-size:16px;font-weight:600}#more{font-size:14px;color:var(--ink-2);font-weight:500;margin-top:4px;font-variant-numeric:tabular-nums}
-.close #head{opacity:0}.house #head{text-shadow:0 0 16px #ffffffb0,0 0 4px #ffffff80}.house.dusk #head,.house.night #head{text-shadow:0 0 16px #0009,0 1px 3px #0006}
+.close #head{opacity:0}.house #head{text-shadow:0 0 16px #ffffffb0,0 0 4px #ffffff80}.dusk:not(.room) #head,.night:not(.room) #head{text-shadow:0 0 16px #0009,0 1px 3px #0006}
+.yard #head,.pond #head{left:14px;right:auto;max-width:calc(100% - 28px);top:calc(var(--t) + 66px);padding:12px 18px 13px;border-radius:24px;background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);box-shadow:var(--rim);text-shadow:none!important}.yard #say,.pond #say{font-size:23px;margin:3px 0 5px}.yard #name,.pond #name{font-size:14px}.yard #sub,.pond #sub{font-size:14px}.yard #more,.pond #more{font-size:13px;margin-top:2px}#more:empty{display:none}
 
 footer{position:fixed;left:14px;right:14px;bottom:calc(var(--b) + 14px);display:flex;flex-direction:column;align-items:center;gap:12px;pointer-events:none}footer>*{pointer-events:auto}
 #acts{display:flex;gap:10px;align-items:center;justify-content:center;pointer-events:none}#acts>*{pointer-events:auto}
@@ -40,8 +42,9 @@ footer{position:fixed;left:14px;right:14px;bottom:calc(var(--b) + 14px);display:
 #move{color:#fff;background:#2c7338;box-shadow:inset 0 1px 1px #ffffff55,0 10px 24px #1c4a2455}[hidden]{display:none!important}
 #reset{position:absolute;right:0;bottom:calc(100% + 12px);height:44px;padding:0 18px;border-radius:22px;font-size:15px;font-weight:650;display:none}.look #reset{display:block}
 #dock{max-width:100%;display:flex;gap:2px;overflow-x:auto;padding:7px;border-radius:28px;scrollbar-width:none;min-height:118px}#dock::-webkit-scrollbar{display:none}
-#dock button{flex:0 0 76px;padding:5px 3px 9px;border-radius:21px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;font-weight:600;position:relative}
+#dock button{flex:0 0 78px;min-width:0;padding:5px 3px 9px;border-radius:21px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;font-weight:600;position:relative}
 #dock .pic{position:relative;height:68px;width:46px;pointer-events:none}#dock .pic>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}#dock canvas{opacity:0}#dock canvas.on{opacity:1}#dock canvas.on~img{display:none}
+.pond #dock .pic,.pond .kinds img{background:radial-gradient(#4b938c,#2c5f62);border-radius:16px;padding:4px 0}.pond .kinds img{width:64px}
 #dock span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #dock em{width:32px;height:4px;border-radius:2px;background:var(--track);overflow:hidden}#dock i{display:block;height:100%;border-radius:2px;background:var(--bar)}#dock i.dry{background:var(--dry)}
 #dock [aria-pressed=true]{background:var(--on)}
@@ -67,9 +70,10 @@ dialog::backdrop{background:#0e171266}dialog[open]{animation:up .16s ease-out}@k
 .field input[type=text]{flex:1;min-width:0;max-width:220px;height:44px;padding:0 14px;border:1px solid #8886;border-radius:12px;background:#fff8;font-size:16px;text-align:right;-webkit-user-select:text;user-select:text}.dusk .field input[type=text],.night .field input[type=text]{background:#0003}
 .step{display:flex;align-items:center;gap:4px}.step button{width:44px;height:44px;border-radius:50%;background:#8882;font-size:22px;line-height:1}.step output{min-width:58px;text-align:center;font-variant-numeric:tabular-nums}
 input[type=range]{width:min(52%,230px);height:44px;accent-color:#2c7338}
-.kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kinds button{padding:8px 4px 12px;border-radius:18px;background:#8881;font-size:13.5px;font-weight:600}.kinds img{display:block;height:84px;margin:0 auto 4px}
+.kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kinds button{padding:8px 4px 12px;border-radius:18px;background:#8881;font-size:13.5px;font-weight:600}.kinds small{display:block;font-size:12px;font-weight:500;opacity:.75}.kinds small:empty{display:none}.kinds img{display:block;height:84px;margin:0 auto 4px}
 .warn{color:#b3402c}.dusk .warn,.night .warn{color:#ff9d88}.line{display:flex;gap:8px;flex-wrap:wrap}
-@media (min-width:761px){dialog{margin:auto;border-radius:26px}#head{left:36px;right:auto;max-width:420px}#say{font-size:36px}#bar{left:24px;right:24px}#acts{position:relative}#toast{bottom:calc(var(--b) + 220px)}}
+@media (max-width:420px){#theme button{padding:0 10px;font-size:13.5px}#bar>div:last-child{gap:0}}
+@media (min-width:761px){dialog{margin:auto;border-radius:26px}#head{left:36px;right:auto;max-width:420px}#say{font-size:36px}.yard #head,.pond #head{left:24px;top:calc(var(--t) + 70px)}.yard #say,.pond #say{font-size:26px}#bar{left:24px;right:24px}#acts{position:relative}#toast{bottom:calc(var(--b) + 220px)}}
 @media (max-height:620px){#dock{min-height:0}#dock .pic{display:none}#dock button{padding:10px 3px}#head{top:calc(var(--t) + 62px)}#say{font-size:24px;margin:2px 0 4px}#toast{bottom:calc(var(--b) + 150px)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media (prefers-reduced-transparency:reduce){.glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:#f4f4ee}.dusk .glass,.night .glass{background:#20272a}}
@@ -80,7 +84,7 @@ input[type=range]{width:min(52%,230px);height:44px;accent-color:#2c7338}
 
 <div id="bar" class="hud">
   <button id="out" class="round glass" aria-label="정원 닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-  <div id="theme" class="glass" role="group" aria-label="장소"><button data-t="room">내 방</button><button data-t="house">식물원</button></div>
+  <div id="theme" class="glass" role="group" aria-label="장소"><button data-t="yard">정원</button><button data-t="pond">연못</button><button data-t="room">내 방</button><button data-t="house">식물원</button></div>
   <div><button id="mood" class="round glass" aria-label="소리와 빛"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/></svg></button></div>
 </div>
 <div id="head" class="hud" aria-live="polite"><div id="name"></div><h1 id="say"></h1><div id="sub"></div><div id="more"></div></div>
@@ -107,11 +111,11 @@ input[type=range]{width:min(52%,230px);height:44px;accent-color:#2c7338}
   <header><h2 id="care-h"></h2><button class="round" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
   <section id="care-one">
     <label class="field"><span>이름</span><input type="text" id="c-name" maxlength="14" autocomplete="off"></label>
-    <div class="field"><span>물 주는 간격</span><div class="step"><button id="c-less" aria-label="하루 줄이기">−</button><output id="c-days"></output><button id="c-more" aria-label="하루 늘리기">+</button></div></div>
-    <div class="line" style="margin-top:12px"><button class="plain warn" id="c-del"></button></div>
+    <div class="field"><span id="c-span">물 주는 간격</span><div class="step"><button id="c-less" aria-label="하루 줄이기">−</button><output id="c-days"></output><button id="c-more" aria-label="하루 늘리기">+</button></div></div>
+    <div class="line" style="margin-top:12px"><button class="plain" id="c-spot">자리 옮기기</button><button class="plain warn" id="c-del"></button></div>
   </section>
-  <section><h3>새 식물 들이기</h3><div class="kinds" id="kinds"></div></section>
-  <section><h3>아이폰 정원 기록</h3><div class="line"><button class="plain" id="c-in">기록 파일 불러오기</button></div><p>Scriptable에서 ExportState를 실행해 저장한 my-garden-state.json을 고르세요. 지금 정원을 그 기록으로 바꿉니다.</p><input type="file" id="c-file" accept=".json,application/json" hidden></section>
+  <section><h3 id="new-h"></h3><div class="kinds" id="kinds"></div></section>
+  <section id="phone"><h3>아이폰 정원 기록</h3><div class="line"><button class="plain" id="c-in">기록 파일 불러오기</button></div><p>Scriptable에서 ExportState를 실행해 저장한 my-garden-state.json을 고르세요. 지금 정원을 그 기록으로 바꿉니다.</p><input type="file" id="c-file" accept=".json,application/json" hidden></section>
 </div></dialog>
 <script src="garden.js"></script>
 </body>

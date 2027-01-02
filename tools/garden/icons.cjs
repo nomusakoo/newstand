@@ -1,0 +1,24 @@
+// 나무와 물고기 목록 그림(garden/<종류>.webp)을 다시 그린다: node tools/garden/icons.cjs
+const fs = require('fs'), path = require('path'), { chromium } = require('playwright');
+const at = (...p) => path.join(__dirname, '../..', ...p), read = p => fs.readFileSync(at(p), 'utf8');
+(async () => {
+  const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), page = await b.newPage();
+  page.on('pageerror', e => { console.error(e.message); process.exit(1); });
+  const scene = read('garden/scene.js'), cut = scene.indexOf('// 시간대별 빛'), fly = scene.indexOf('// ---------- 나비와 빛 점'), end = scene.indexOf('// ---------- 내 정원');
+  await page.setContent('<body></body>');
+  await page.addScriptTag({ content: read('garden/three.min.js') });
+  await page.addScriptTag({ content: read('garden/yard.js') });
+  await page.addScriptTag({ content: scene.slice(0, cut) + scene.slice(fly, end) + `
+  const cv = document.createElement("canvas"), st = makeStage(300, 456, 1, cv), ease = (t) => t * t * (3 - 2 * t);
+  const Y = window.makeYard({ T3, V, C, mesh, phys, tex, canvas, tube, grid, blade, butterfly, soilTex, soilBump, woodTex, rnd, rr, clamp, ease, reseed: (n) => { seed = n; }, env: st.s.environment, r: st.r, dot: dotTex }, { tod: "day" }), { TREE, FISH } = Y.parts;
+  window.icons = () => [...Object.keys(TREE), ...Object.keys(FISH)];
+  window.icon = (k) => {
+    const s = new T3.Scene(), cam = new T3.PerspectiveCamera(18, 300 / 456, 0.1, 60), sun = new T3.DirectionalLight("#fff3d9", 3.2); s.environment = st.s.environment; sun.position.set(-4, 8, 6); s.add(sun, new T3.HemisphereLight("#e9f5ff", "#8ba65c", 1.3)); st.r.toneMappingExposure = 1.04;
+    if (TREE[k]) { const P = Y.parts.makeTree(k, 1, 0); Y.parts.dress(P, 12, 1); s.add(P.g); const B = new T3.Box3().setFromObject(P.g), c = B.getCenter(V(0, 0, 0)), z = B.getSize(V(0, 0, 0)); const d = Math.max(z.y * 0.54, z.x * 0.54 / (300 / 456)) / Math.tan(0.1571); cam.position.set(c.x, c.y + d * 0.1, c.z + d); cam.lookAt(c); }
+    else { const F = Y.parts.makeFish(k, 0); F.ph.value = 0.9; F.amp.value = 1.1; F.g.rotation.y = 1.85; F.g.position.z = 0.1; s.add(F.g); const d = (0.5 + F.K.tail * 0.5 + 0.06) / Math.tan(0.1571); cam.up.set(0, 0, -1); cam.position.set(0, d, 0.001); cam.lookAt(0, 0, 0); F.g.position.set(-0.03, 0, F.K.tail * -0.42); }
+    st.r.setClearColor(0, 0); st.r.render(s, cam); return cv.toDataURL("image/webp", 0.86).split(",")[1];
+  };
+})();` });
+  for (const k of process.argv[2] ? process.argv.slice(2) : await page.evaluate(() => icons())) { const d = await page.evaluate(k => icon(k), k); fs.writeFileSync(at('garden', k + '.webp'), Buffer.from(d, 'base64')); console.log(k, Math.round(d.length * .75 / 1024) + 'KB'); }
+  await b.close();
+})();
