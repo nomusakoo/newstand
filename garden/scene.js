@@ -259,7 +259,7 @@ function wallShadow(r) {
   return { map: b.texture, area, draw(light, x, half) { if (!light.map) return false; area.x = x - half - 1; area.z = half * 2 + 2; A.uniforms.shadeMap.value = light.map.texture; A.uniforms.castAt.value.copy(light.matrix); const d = r.shadowMap.needsUpdate; r.shadowMap.needsUpdate = false; q.material = A; r.setRenderTarget(a); r.render(s, cam); q.material = B; r.setRenderTarget(b); r.render(s, cam); r.setRenderTarget(null); r.shadowMap.needsUpdate = d; return true; } };
 }
 const BACK = `
-uniform sampler2D pic; uniform vec2 size; uniform float unit, lookY, shift, now, house, aspect, lit, lean, lamp, rain, calm, near, breath; uniform vec3 w0, w1, w2, sun;
+uniform sampler2D pic; uniform vec2 size; uniform float unit, lookY, shift, now, house, aspect, lit, lean, lamp, rain, calm, near, breath, gray, snow; uniform vec3 w0, w1, w2, sun;
 uniform sampler2D soft; uniform vec4 area; uniform float hasCast;
 varying vec2 vUv; varying vec3 ray;
 float h1(float n) { return fract(sin(n * 127.1) * 43758.5453); }
@@ -270,17 +270,19 @@ void main() {
     vec3 w = cameraPosition + ray * ((-1.3 - cameraPosition.z) / ray.z); p = w.xy;
     vec2 su = (p - area.xy) / area.zw; float shade0 = hasCast < 0.5 || su.x < 0.0 || su.x > 1.0 || su.y < 0.0 || su.y > 1.0 ? 1.0 : texture2D(soft, su).r;
     // 위로 갈수록 옅어지는 햇빛 한 겹과 실제 화분 그림자만 둔다
-    float light = smoothstep(3.0, 0.9, p.y + (p.x - shift) * lean * 0.45) * (1.0 - 0.82 * rain) * shade0;
+    float light = smoothstep(3.0, 0.9, p.y + (p.x - shift) * lean * 0.45) * (1.0 - 0.82 * max(rain, gray)) * shade0;
     c *= mix(vec3(0.86, 0.835, 0.815), vec3(1.0), shade0); c = mix(c, c * 0.25 + sun * 0.8, light * lit * 0.85);
     c += vec3(1.0, 0.72, 0.4) * lamp * exp(-dot(p - vec2(shift - 1.5, 2.1), p - vec2(shift - 1.5, 2.1)) * 0.24);
-    c *= 1.0 - 0.1 * rain;
+    c *= 1.0 - 0.1 * max(rain, gray);
   } else {
     float a = size.x / size.y; vec2 uv = vUv - 0.5; if (a > aspect) uv.y *= aspect / a; else uv.x *= a / aspect;
     uv /= mix(1.04, near, 0.5) * 1.04; uv.x += clamp(shift * 0.004, -0.02, 0.05); uv += 0.5;
     vec3 g = texture2D(pic, uv).rgb; float leaf = smoothstep(0.02, 0.14, g.g - max(g.r, g.b));
     uv += leaf * calm * vec2(sin(now * 0.7 + uv.y * 26.0 + uv.x * 9.0), cos(now * 0.55 + uv.x * 22.0)) * vec2(0.0016, 0.0009); c = texture2D(pic, uv).rgb;
     float beam = 0.0; for (int i = 0; i < 4; i++) { float f = float(i), d = vUv.x * size.x / size.y - vUv.y * 0.55 - 0.05 - f * 0.34 - 0.03 * sin(now * 0.08 * calm + f * 2.0); beam += smoothstep(0.1 + 0.03 * f, 0.0, abs(d)) * (0.55 + 0.45 * sin(now * 0.13 * calm + f * 1.7)); }
-    c += sun * beam * lit * 0.17 * smoothstep(0.1, 0.9, vUv.y) * (1.0 - rain);
+    c += sun * beam * lit * 0.17 * smoothstep(0.1, 0.9, vUv.y) * (1.0 - max(rain, gray));
+    c = mix(c, vec3(dot(c, vec3(0.3, 0.55, 0.15))) * vec3(0.94, 0.98, 1.03), 0.5 * gray * (1.0 - rain)) * (1.0 - 0.14 * gray * (1.0 - rain));
+    if (snow > 0.01) { float q = 0.0; for (int i = 0; i < 3; i++) { float f = float(i); vec2 s = vec2(vUv.x * size.x / size.y, vUv.y) * (11.0 + f * 7.0); s.y += now * mix(0.15, 0.55 + 0.15 * f, calm); s.x += sin(now * 0.3 * calm + f * 2.0 + s.y * 0.6) * 0.3; vec2 id = floor(s); float k = h1(id.x * 1.7 + id.y * 57.0 + f * 9.0); q += smoothstep(0.1, 0.03, length(fract(s) - 0.5 - vec2(k - 0.5, h1(k * 91.0) - 0.5) * 0.6)) * step(0.35, k); } c = mix(c, vec3(0.97, 0.98, 1.0), clamp(q, 0.0, 1.0) * 0.75 * snow * (1.0 - leaf) * smoothstep(0.3, 0.6, vUv.y)); }
     if (rain > 0.01) {
       float open = 1.0 - leaf, r = 0.0;
       for (int i = 0; i < 3; i++) { float f = float(i), n = 70.0 + f * 46.0, x = (vUv.x * size.x / size.y + vUv.y * 0.05) * n, k = h1(floor(x) + f * 91.0), y = fract(vUv.y * (1.1 + f * 0.5) + now * (1.5 + k * 0.7) * mix(0.2, 1.0, calm) + k * 7.0); r += smoothstep(0.42, 0.5, fract(x)) * smoothstep(0.58, 0.5, fract(x)) * smoothstep(0.0, 0.02, y) * smoothstep(0.2, 0.02, y) * step(0.45, k); }
@@ -309,7 +311,7 @@ window.startScene = function (D) {
   st.r.shadowMap.autoUpdate = false;
   const gap = () => (D.theme === "house" ? 2.9 : 2.35), LONG = 64, MID = 24;
 
-  const U = { pic: { value: null }, size: { value: new T3.Vector2(1, 1) }, unit: { value: 100 }, lookY: { value: 1 }, shift: { value: 0 }, now: { value: 0 }, house: { value: 0 }, aspect: { value: HOUSE_ASPECT }, lit: { value: 0 }, lean: { value: 0.4 }, lamp: { value: 0 }, rain: { value: 0 }, calm: { value: 1 }, near: { value: 1 }, breath: { value: 0 }, soft: { value: null }, area: { value: new T3.Vector4(0, 0, 1, 1) }, hasCast: { value: 0 }, inv: { value: new T3.Matrix4() }, w0: { value: V(1, 1, 1) }, w1: { value: V(1, 1, 1) }, w2: { value: V(1, 1, 1) }, sun: { value: V(1, 1, 1) } };
+  const U = { pic: { value: null }, size: { value: new T3.Vector2(1, 1) }, unit: { value: 100 }, lookY: { value: 1 }, shift: { value: 0 }, now: { value: 0 }, house: { value: 0 }, aspect: { value: HOUSE_ASPECT }, lit: { value: 0 }, lean: { value: 0.4 }, lamp: { value: 0 }, rain: { value: 0 }, calm: { value: 1 }, near: { value: 1 }, breath: { value: 0 }, gray: { value: 0 }, snow: { value: 0 }, soft: { value: null }, area: { value: new T3.Vector4(0, 0, 1, 1) }, hasCast: { value: 0 }, inv: { value: new T3.Matrix4() }, w0: { value: V(1, 1, 1) }, w1: { value: V(1, 1, 1) }, w2: { value: V(1, 1, 1) }, sun: { value: V(1, 1, 1) } };
   const back0 = mesh(new T3.PlaneGeometry(2, 2), new T3.ShaderMaterial({ uniforms: U, depthTest: false, depthWrite: false, toneMapped: false, vertexShader: "uniform mat4 inv; varying vec2 vUv; varying vec3 ray; void main() { vUv = uv; vec4 f = inv * vec4(position.xy, 1.0, 1.0); ray = f.xyz / f.w - cameraPosition; gl_Position = vec4(position.xy, 1.0, 1.0); }", fragmentShader: BACK })); back0.frustumCulled = false; back0.renderOrder = -1000; st.s.add(back0);
   const pics = {}, raw = (h) => { const n = parseInt(h.slice(1), 16); return V((n >> 16) / 255, (n >> 8 & 255) / 255, (n & 255) / 255); };
   const picOf = (tod) => pics[tod] || (pics[tod] = new T3.TextureLoader().load("house-" + tod + ".webp", (t) => { t.generateMipmaps = false; t.minFilter = T3.LinearFilter; t.needsUpdate = true; wake(); }));
@@ -378,7 +380,7 @@ window.startScene = function (D) {
   D.relight = relight;
 
   // 화면 맞춤과 시점. yaw 돌리기, tip 위에서 보기, zoom 확대, pan 위아래
-  let vw = 0, vh = 0, hb = 0, half = 2, lookY = 1.02, yaw = 0, spin = 0, tip = 0, zoom = 1, pan = 0, home = false, seeing = false, slide = null, vx = 0, zeta = 1, lean = 0;
+  let vw = 0, vh = 0, hb = 0, half = 2, lookY = 1.02, yaw = 0, spin = 0, tip = 0, zoom = 1, pan = 0, home = false, seeing = false, slide = null, vx = 0, zeta = 1, lean = 0, wxOn = false;
   let seen0 = ""; const fitOut = () => { const f = D.fit(), k = f && [f.w, f.h, f.a, f.b, ratio].join(); if (!f || k === seen0) return; const same = vw === f.w && vh === f.h && seen0; seen0 = k; if (!same) { vw = f.w; vh = f.h; st.r.setSize(vw, vh, false); } Y().resize(f, !same); };
   const fit = () => { if (out()) { fitOut(); return; } seen0 = ""; const f = D.fit(); if (!f || (f.w === vw && f.h === vh && Math.abs(f.unit * f.lookY - hb) < 0.5)) return; vw = f.w; vh = f.h; hb = f.unit * f.lookY; st.r.setSize(vw, vh, false); st.cam.aspect = vw / vh; st.cam.fov = 2 * Math.atan(vh / f.unit / 26.6) * 57.2958; lookY = f.lookY; half = vw / f.unit / 2; U.size.value.set(vw, vh); U.unit.value = f.unit; const q = st.key.shadow.camera, r = clamp(half + 0.4, 2.6, 8); q.left = -r; q.right = r; q.updateProjectionMatrix(); };
   D.resized = () => { vw = 0; seen0 = ""; wake(); };
@@ -468,12 +470,12 @@ window.startScene = function (D) {
     zs += (zoom - zs) * step(0.14); const k = clamp((zs - 1) / 0.7, 0, 1), mid0 = me ? Math.min(1.5, me.tall * 0.6) : lookY; fy = lookY + (mid0 - lookY) * k + pan * k; const base = Math.atan((2.35 - lookY) / 13.2) + tip;
     st.cam.zoom = zs; st.cam.position.set(x + Math.sin(sway) * 13.2, fy + Math.sin(base) * 13.3, Math.cos(base) * 13.3); st.cam.lookAt(x, fy, 0); st.cam.updateProjectionMatrix(); st.aim(x);
     D.view(false); document.body.classList.toggle("close", zs > 1.2 || tip > 0.35);
-    const rain = D.rain ? 1 : 0; U.rain.value += (rain - U.rain.value) * step(0.03); st.key.intensity = LIGHT[D.tod].k * (1 - 0.35 * U.rain.value); U.now.value = now % 3600; U.calm.value = calm ? 0 : 1; U.shift.value = x; U.lookY.value = fy + tip * 1.4; U.near.value = 1 + (zs - 1) * 0.55; U.breath.value = D.breath ? D.breath() : 0;
+    const rain = D.rain ? 0.55 + 0.45 * (D.wx.rain || 1) : 0; const wk = wxOn ? step(0.03) : 1; wxOn = true; U.rain.value += (rain - U.rain.value) * step(0.03); U.gray.value += (clamp((D.wx.cloud - 0.35) / 0.6, 0, 1) - U.gray.value) * wk; U.snow.value += ((D.wx.snow ? 0.4 + 0.6 * D.wx.snow : 0) - U.snow.value) * wk; st.key.intensity = LIGHT[D.tod].k * (1 - 0.35 * Math.max(U.rain.value, U.gray.value)); U.now.value = now % 3600; U.calm.value = calm ? 0 : 1; U.shift.value = x; U.lookY.value = fy + tip * 1.4; U.near.value = 1 + (zs - 1) * 0.55; U.breath.value = D.breath ? D.breath() : 0;
     bars.position.x = x;
     if (mote.visible) { for (let i = 0; i < K; i++) { const q = pt[i]; pos[i * 3] = x + q[0] * Math.max(1, half / 2) + Math.sin(now * q[4] * 0.6 + q[3]) * 0.4; pos[i * 3 + 1] = q[1] + Math.sin(now * q[4] + q[3] * 2) * 0.25; pos[i * 3 + 2] = q[2]; } pg.attributes.position.needsUpdate = true; }
     if (flyOn) {
       const c = now * 0.075, sit = ease((Math.sin(now * 0.06) - 0.1) / 0.35), top = me ? me.tall : 1.4, ax = Math.sin(c * 1.7) * 1.25 + Math.sin(c * 4.1) * 0.25, ay = top * 0.8 + 0.35 + Math.sin(c * 5.3) * 0.28 + Math.sin(now * 0.9) * 0.02, az = 0.55 + Math.cos(c * 1.9) * 0.4;
-      fly.position.set(x + ax + (0.18 - ax) * sit, ay + (top + 0.03 - ay) * sit, az + (0.1 - az) * sit); turnS = Math.cos(c * 1.7) > 0 ? -1 : 1; fly.rotation.y += (turnS * 1.1 - fly.rotation.y) * step(0.04); fly.rotation.x = 0.25; const a = calm ? 0.5 : flutter(now, 0) * (1 - sit) + (0.8 + Math.sin(now * 0.7) * 0.4) * sit; wings[0].rotation.z = a; wings[1].rotation.z = -a; fly.visible = !calm && U.rain.value < 0.5;
+      fly.position.set(x + ax + (0.18 - ax) * sit, ay + (top + 0.03 - ay) * sit, az + (0.1 - az) * sit); turnS = Math.cos(c * 1.7) > 0 ? -1 : 1; fly.rotation.y += (turnS * 1.1 - fly.rotation.y) * step(0.04); fly.rotation.x = 0.25; const a = calm ? 0.5 : flutter(now, 0) * (1 - sit) + (0.8 + Math.sin(now * 0.7) * 0.4) * sit; wings[0].rotation.z = a; wings[1].rotation.z = -a; fly.visible = !calm && !D.wx.snow && U.rain.value < 0.5;
     }
     if (D.busy && s > 4.6 && !lift) D.busy = false;
     const soft = D.breath ? D.breath() : 0;

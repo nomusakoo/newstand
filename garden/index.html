@@ -65,6 +65,7 @@ dialog::backdrop{background:#0e171266}dialog[open]{animation:up .3s ease-out}@ke
 .sheet header{display:flex;justify-content:space-between;align-items:center}.sheet h2{font-size:21px;margin:0;letter-spacing:-.02em}.sheet h3{font-size:15px;margin:0 0 10px;font-weight:700}
 .sheet .round{background:#8884;margin:-4px -6px -4px 0}
 .sheet p{margin:8px 0 0;font-size:13.5px;line-height:1.55;opacity:.8}
+.sheet p a{color:inherit}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button,.plain{min-height:44px;padding:0 16px;border-radius:22px;background:#8882;font-size:15px;font-weight:600}.chips [aria-pressed=true]{background:#2c7338;color:#fff}
 .field{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:50px;font-size:15px;font-weight:600}.field+.field{border-top:1px solid #8883}
 .field input[type=text]{flex:1;min-width:0;max-width:220px;height:44px;padding:0 14px;border:1px solid #8886;border-radius:12px;background:#fff8;font-size:16px;text-align:right;-webkit-user-select:text;user-select:text}.dusk .field input[type=text],.night .field input[type=text]{background:#0003}
@@ -108,6 +109,7 @@ input[type=range]{width:min(52%,230px);height:44px;accent-color:#2c7338}
   <header><h2 id="mood-h">소리와 빛</h2><button class="round" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
   <section><h3>소리</h3><div class="chips" id="sounds"></div><label class="field" id="vol-row"><span>크기</span><input type="range" id="vol" min="5" max="100" step="5"></label></section>
   <section><h3>빛</h3><div class="chips" id="tods"></div><p>자동은 지금 시각에 맞춰 아침, 낮, 저녁, 밤으로 바뀝니다.</p></section>
+  <section><h3>날씨</h3><div class="chips" id="wxs"></div><p><span id="wx-now"></span>서울 날씨는 15분마다 새로 받습니다. 자료: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p></section>
 </div></dialog>
 
 <dialog id="care-box" aria-labelledby="care-h"><div class="sheet">
