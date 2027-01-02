@@ -1,9 +1,9 @@
 // 함께 걷기: 같은 초대 링크를 가진 사람들과 위치를 주고받는다. garden.js가 필요할 때만 부른다
 window.makeLive = (D, S) => {
   const {$, put, toast, josa, guest, ui} = S, WHERE = ['yard', 'room', 'house'], people = new Map();
-  let ws = null, tries = 0, retry = 0, heard = 0, sent = '', away = 0, left = false, full = false;
+  let ws = null, line = 0, told = 0, tries = 0, retry = 0, heard = 0, sent = '', away = 0, left = false, full = false;
   let myId = '', v2 = false, game = null, gameT = 0, lampT = 0, snapT = 0; const names = new Map();
-  const cfg = () => guest ? guest.live : S.live?.on ? S.live : null, name = p => p.name || (p.host ? '주인' : '손님');
+  const cfg = () => guest ? (S.hush ? null : guest.live) : S.live?.on ? S.live : null, name = p => p.name || (p.host ? '주인' : '손님');
   const say = o => { if (ws?.readyState === 1) ws.send(JSON.stringify(o)); };
   const show = id => { const w = D.walker, p = people.get(id); if (w && p) w.peer(id, {me: S.lookIn(p.me), name: name(p)}, p.at && {place: WHERE[p.at[0]], x: p.at[1], z: p.at[2], head: p.at[3], sit: p.at[4]}); };
   /* ── 대화 ── */
@@ -31,13 +31,16 @@ window.makeLive = (D, S) => {
   };
   function count() {
     const n = [...people.values()].filter(p => p.at).length; D.walker?.hostHere([...people.values()].some(p => p.host && p.at)); $('wave').hidden = !n; $('fun').hidden = !n; $('talk').hidden = !(v2 && people.size); $('plays').hidden = !v2; if (!people.size && document.body.classList.contains('talking')) open1('');
-    $('w-with').hidden = !people.size; put('w-with', `함께 ${people.size + 1}명`); D.wake?.();
+    $('w-with').hidden = !people.size && !line; put('w-with', line ? `대기 ${line}번째` : `함께 ${people.size + 1}명`); if (told !== line) { told = line; S.texts(); } D.wake?.();
   }
   const clear = () => { for (const id of people.keys()) D.walker?.peer(id, null); people.clear(); count(); };
   function onMessage(m) {
     const p = people.get(m.id);
-    if (m.t !== 'all' && m.id && p) names.set(m.id, name(p)); if (m.t === 'all') { myId = m.id; v2 = m.v >= 2; clear(); setGame(m.play); for (const q of m.list) names.set(q.id, name(q)); tries = 0; sent = ''; for (const q of m.list) { people.set(q.id, q); show(q.id); } if (!guest && m.list.length) D.liveGarden(); tick(); }
+    if (m.t !== 'all' && m.id && p) names.set(m.id, name(p)); if (m.t === 'all') { myId = m.id; v2 = m.v >= 2; if (line) { toast('자리가 났어요. 이제 함께 걸어요'); D.live.me(); } line = 0; clear(); setGame(m.play); for (const q of m.list) names.set(q.id, name(q)); tries = 0; sent = ''; for (const q of m.list) { people.set(q.id, q); show(q.id); } if (!guest && m.list.length) D.liveGarden(); tick(); }
     else if (m.t === 'say' && p) { write(name(p), m.text); D.walker?.play.say(m.id, m.text); if ($('chat').hidden || !S.walk) { $('talk').classList.add('new'); toast(`${name(p)}: ${m.text}`); } D.wake?.(); return; }
+    else if (m.t === 'wait') { const was = line; line = m.n; if (!was) toast(`지금 ${m.max}명이 함께 있어 자리가 없어요. ${line}번째로 기다리는 중이고, 그동안 혼자 둘러볼 수 있어요`); else if (line < was) toast(`이제 ${line}번째예요`); count(); return; }
+    else if (m.t === 'rude') { toast('거친 말은 전해지지 않아요'); return; }
+    else if (m.t === 'book') { D.onBook?.(); return; }
     else if (m.t === 'move') { D.walker?.play.mood(m.id, m.k); return; }
     else if (m.t === 'lamp') { if (S.walk) D.walker.play.lamp(m.x, m.z); return; }
     else if (m.t === 'snap') { if (p && S.walk) { toast(josa(name(p), '이', '가') + ' 다 같이 사진을 찍재요'); snap(); } return; }
@@ -57,9 +60,9 @@ window.makeLive = (D, S) => {
     let s; try { s = new WebSocket(`wss://${c.url}/room/${c.room}`); } catch (e) { return; } ws = s; heard = Date.now();
     s.onopen = () => { heard = Date.now(); say({t: 'hi', key: c.key, me: S.lookOut(ui.me), name: ui.me.name}); };
     s.onmessage = e => { if (ws !== s) return; heard = Date.now(); if (e.data === 'pong') return; let m; try { m = JSON.parse(e.data); } catch (x) { return; } onMessage(m); };
-    s.onclose = e => { if (ws !== s) return; ws = null; clear(); if (e.code === 4001) { full = true; toast('정원에 사람이 가득 찼어요. 혼자 둘러볼 수 있어요'); return; } if (!left) retry = setTimeout(open, Math.min(30000, 1000 * 2 ** tries++)); };
+    s.onclose = e => { if (ws !== s) return; ws = null; line = 0; clear(); if (e.code === 4001) { full = true; toast('정원도 대기 줄도 가득 찼어요. 혼자 둘러볼 수 있고, 잠시 뒤 다시 열면 들어올 수 있어요'); return; } if (!left) retry = setTimeout(open, Math.min(30000, 1000 * 2 ** tries++)); };
   }
-  function close() { clearTimeout(retry); const s = ws; ws = null; if (s) s.close(1000); clear(); }
+  function close() { clearTimeout(retry); const s = ws; ws = null; line = 0; if (s) s.close(1000); clear(); }
   // 움직인 만큼만, 많아야 1초에 8번 보낸다
   function tick() {
     if (ws?.readyState !== 1) return; const a = S.walk?.here(), at = a ? [WHERE.indexOf(a.place), a.x, a.z, a.head, a.sit].map(v => Math.round(v * 100) / 100) : null, key = JSON.stringify(at);
@@ -72,6 +75,6 @@ window.makeLive = (D, S) => {
   D.live = {
     restart() { close(); tries = 0; full = false; open(); }, me() { say({t: 'me', me: S.lookOut(ui.me), name: ui.me.name}); }, wave() { say({t: 'wave'}); D.walker?.hello('me'); D.wake?.(); },
     pick(i) { if (game && !game.got[i]) { tick(); say({t: 'got', i}); } }, shut() { if (!document.body.classList.contains('talking')) return false; open1(''); return true; },
-    feed(x, z) { say({t: 'feed', x, z}); }, garden(code) { if (people.size && code.length < 23000) say({t: 'garden', code}); }, walked() { open1(''); if (S.walk && game) D.walker.play.stars(game.at, game.got); for (const id of people.keys()) show(id); count(); tick(); }, get people() { return people.size; }, get on() { return ws?.readyState === 1; },
+    feed(x, z) { say({t: 'feed', x, z}); }, garden(code) { if (people.size && code.length < 23000) say({t: 'garden', code}); }, walked() { open1(''); if (S.walk && game) D.walker.play.stars(game.at, game.got); for (const id of people.keys()) show(id); count(); tick(); }, get waiting() { return line; }, get people() { return people.size; }, get on() { return ws?.readyState === 1; },
   };
 };

@@ -127,7 +127,7 @@ const at = () => D.list()[D.sel];
 const thirsty = p => moist(p, Date.now()) <= 0.12;
 
 function toast(s, undo) {
-  const t = $('toast'), hide = () => { t.className = ''; }; t.textContent = s; t.className = undo ? 'on undo' : 'on'; clearTimeout(noteT); noteT = setTimeout(hide, undo ? 7000 : 3200);
+  const t = $('toast'), hide = () => { t.className = ''; }; t.textContent = s; t.className = undo ? 'on undo' : 'on'; clearTimeout(noteT); noteT = setTimeout(hide, undo ? 7000 : 3200 + Math.max(0, s.length - 30) * 90);
   if (undo) { const b = document.createElement('button'); b.textContent = '되돌리기'; b.onclick = () => { hide(); undo(); }; t.append(b); }
 }
 const put = (id, s) => { if ($(id).textContent !== s) $(id).textContent = s; };
@@ -178,8 +178,8 @@ function outTexts() {
 function texts() {
   const p = at(), now = Date.now(); $('see').hidden = isOut() || !p || D.flat;
   $('water').hidden = $('care').hidden = false; $('move').hidden = true; $('care').setAttribute('aria-label', '식물 돌보기');
-  $('walk').hidden = D.flat || !!guest; $('invite').hidden = !!guest || !isOut(); $('own').hidden = !isOut() || !(guest || mine && hostLink());
-  if (isOut()) { outTexts(); if (guest) $('care').hidden = true; marks(); return; }
+  $('walk').hidden = D.flat; $('walk').className = 'big ' + (guest && D.theme !== 'pond' ? 'go' : 'glass'); put('walk-t', guest && D.theme !== 'pond' ? '걸어서 둘러보기' : isOut() ? '둘러보기' : '걷기'); $('invite').hidden = !!guest || !isOut(); $('own').hidden = !isOut() || !(guest || mine && hostLink());
+  if (isOut()) { outTexts(); if (D.live?.waiting) put('sub', `함께 걷기 대기 ${D.live.waiting}번째`); if (guest) $('care').hidden = true; marks(); return; }
   if (!p) {
     const house = D.theme === 'house';
     if (guest) { put('name', gardenName()); put('say', house ? '아직 비어 있는 식물원이에요' : '아직 비어 있는 방이에요'); put('sub', '다른 곳도 둘러보세요'); put('more', ''); $('water').hidden = $('care').hidden = true; return; }
@@ -697,8 +697,15 @@ let newRoomT = 0;
 const b64 = u => btoa(String.fromCharCode(...u)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 async function newRoom() { const key = b64(crypto.getRandomValues(new Uint8Array(24))); return {key, room: b64(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key)))).slice(0, 22)}; }
 function keepLive() { try { localStorage.setItem(LS_LIVE, JSON.stringify(live ? [live] : [])); } catch (e) {} try { if (parent !== window) parent.gardenLiveSaved?.(); } catch (e) {} }
-function saveLive(x) { live = x; shortUrl = ''; keepLive(); liveBox(); startLive(); makeShort(); }
-const startLive = async () => { if (!(guest ? guest.live : live?.on) && !D.live) return; try { await (liveReady = liveReady || script('live.js').then(() => window.makeLive(D, {$, put, toast, josa, guest, ui, photo: takePhoto, lookIn, lookOut, get live() { return live; }, get walk() { return W; }}))); D.live.restart(); } catch (e) { liveReady = null; } };
+function saveLive(x) { live = x; shortUrl = ''; keepLive(); liveBox(); startLive(); makeShort(); openDesk(); }
+// 손님은 함께 걸을지 조용히 구경할지 고른 다음에만 연결한다. 고른 것은 이 탭을 닫을 때까지만 기억한다
+let hush = null; try { const q = sessionStorage.getItem('ns_garden_quiet'); hush = q === '0' ? 0 : q === '1' ? 1 : null; } catch (e) {}
+function setHush(v) { hush = v; try { sessionStorage.setItem('ns_garden_quiet', String(v)); } catch (e) {} if (v && bookOn) ask('visit', {v: visitor(), quiet: 1}).catch(() => {}); startLive(); }
+function hello() { if (!guest?.live || guest.bad || hush !== null) return false; $('hello-h').textContent = gardenName(); if (!$('hello').open) $('hello').showModal(); return true; }
+$('h-join').onclick = () => { setHush(0); $('hello').close(); }; $('h-quiet').onclick = () => { setHush(1); $('hello').close(); toast('조용히 둘러보세요. 아무에게도 보이지 않아요'); }; $('hello').onclose = () => { if (hush === null) setHush(1); };
+$('hush').onclick = e => { const q = e.target.dataset?.q; if (q === undefined || +q === hush) return; setHush(+q); hushBox(); };
+function hushBox() { $('hush').hidden = !guest?.live; $('hush').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.q === hush))); }
+const startLive = async () => { if (guest && hush !== 0 && !D.live) return; if (!(guest ? guest.live : live?.on) && !D.live) return; try { await (liveReady = liveReady || script('live.js').then(() => window.makeLive(D, {$, put, toast, josa, guest, ui, texts: () => texts(), get hush() { return !!guest && hush !== 0; }, photo: takePhoto, lookIn, lookOut, get live() { return live; }, get walk() { return W; }}))); D.live.restart(); } catch (e) { liveReady = null; } };
 $('l-save').onclick = async () => {
   const url = $('l-url').value.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, ''); if (!SERVER.test(url)) { $('l-help').textContent = '주소는 이름.workers.dev로 끝나야 해요.'; return; }
   $('l-help').textContent = '연결해 보고 있어요'; $('l-save').disabled = true;
@@ -707,8 +714,46 @@ $('l-save').onclick = async () => {
   $('l-save').disabled = false;
 };
 $('l-toggle').onclick = () => saveLive({...live, on: live.on ? 0 : 1});
-$('l-new').onclick = async () => { if (Date.now() - newRoomT > 4000) { newRoomT = Date.now(); $('l-new').textContent = '한 번 더 누르면 막아요'; return; } const was = live; let gone = !was.short; if (was.short) try { await post(was, null); gone = true; } catch (e) {} saveLive({...was, short: 0, ...await newRoom()}); toast(gone ? '전에 보낸 링크를 막았어요. 새 링크를 보내 주세요' : '함께 걷기는 막았지만, 서버에 닿지 않아 예전 모습은 아직 보여요'); };
-window.gardenLive = () => { const x = guest ? null : readLive(); if (guest || JSON.stringify(x) === JSON.stringify(live)) return; live = x; shortUrl = ''; startLive(); };
+$('l-new').onclick = async () => { if (Date.now() - newRoomT > 4000) { newRoomT = Date.now(); $('l-new').textContent = '한 번 더 누르면 막아요'; return; } const was = live, next = await newRoom(); let gone = !was.short;
+  // 방명록과 방문자 수는 새 링크로 옮겨 이어 간다
+  if (bookOn) try { if (!(await ask('move', {key: was.key, to: next.key})).ok) throw 0; } catch (e) { toast('방명록을 옮기지 못해 그대로 두었어요. 잠시 뒤 다시 해 주세요'); liveBox(); return; }
+  if (was.short) try { await post(was, null); gone = true; } catch (e) {} saveLive({...was, short: 0, ...next}); toast(gone ? '전에 보낸 링크를 막았어요. 새 링크를 보내 주세요' : '함께 걷기는 막았지만, 서버에 닿지 않아 예전 모습은 아직 보여요'); };
+/* ── 방명록과 방문자 수 ── */
+// 서버가 새 버전일 때만 단추가 나온다. 비밀글과 통계는 방의 비밀키를 가진 주인에게만 온다
+const desk = () => guest ? guest.live : mine ? null : live, LS_ME = 'ns_garden_vid', LS_NOTES = 'ns_garden_notes'; let bookOn = false, bookT = 0, seenBook = ui.book || 0, bookN = 0;
+const read1 = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, keep1 = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+let vid = ''; const visitor = () => { if (!vid) { const v = read1(LS_ME); vid = typeof v === 'string' && /^[\w-]{16}$/.test(v) ? v : b64(crypto.getRandomValues(new Uint8Array(12))); keep1(LS_ME, vid); } return vid; };
+async function ask(what, body) { const x = desk(), r = await fetch(`https://${x.url}/${what}/${x.room}`, {method: body ? 'POST' : 'GET', body: body && JSON.stringify(body), credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout ? AbortSignal.timeout(9000) : undefined}); if (!r.ok) throw new Error(r.status); return r.json(); }
+const many = n => `지금까지 ${n.toLocaleString('ko-KR')}명이 다녀갔어요`;
+async function openDesk() {
+  const x = desk(); bookOn = false; $('book').hidden = true; if (!x) return;
+  try { if (guest) { const d = await ask('visit', {v: visitor(), quiet: hush === 1 ? 1 : 0}); put('hello-n', many(d.total)); $('h-count').hidden = false; } else { const d = await ask('admin', {key: x.key}); if (x.room !== desk()?.room) return; $('book').classList.toggle('new', (d.list[0]?.id || 0) > seenBook); } if (x.room !== desk()?.room) return; bookOn = true; $('book').hidden = false; } catch (e) {}
+}
+const when = t => { const d = new Date(t), m = (Date.now() - t) / 60000; return m < 1 ? '방금' : m < 60 ? `${Math.floor(m)}분 전` : m < 1440 ? `${Math.floor(m / 60)}시간 전` : `${d.getFullYear() === new Date().getFullYear() ? '' : d.getFullYear() + '. '}${d.getMonth() + 1}. ${d.getDate()}.`; };
+function notes(list) {
+  const own = read1(LS_NOTES) || [], el = (t, text) => { const q = document.createElement(t); q.textContent = text; return q; };
+  $('b-list').replaceChildren(...(list.length ? list.map(q => {
+    const li = document.createElement('li'), shut = q.secret && q.text === undefined, b = el('b', shut ? '비밀글' : q.name || '손님'), my = guest && own.includes(q.id); if (q.secret && !shut) b.append(el('i', '비밀글')); const p = el('p', shut ? '주인만 볼 수 있는 글이에요' : q.text); if (shut) li.className = 'shut';
+    li.append(b, el('time', when(q.at)), p); if (!guest || my) { const d = el('button', '지우기'); let sure = 0; d.onclick = async () => { if (Date.now() - sure > 4000) { sure = Date.now(); d.textContent = '한 번 더'; setTimeout(() => { d.textContent = '지우기'; }, 4000); return; } d.disabled = true; try { if (guest) await ask('book', {v: visitor(), del: q.id}); await bookDraw(guest ? 0 : q.id); } catch (e) { d.disabled = false; toast('지우지 못했어요. 잠시 뒤 다시 눌러 주세요'); } }; li.append(d); } return li;
+  }) : [Object.assign(el('li', guest ? '아직 글이 없어요. 첫 글을 남겨 주세요.' : '아직 글이 없어요. 초대 링크를 보내 보세요.'), {className: 'none'})]));
+}
+function stats(d) {
+  const key = t => new Date(t + 324e5).toISOString().slice(0, 10), by = new Map(d.days.map(q => [q.d, q])), L = Array.from({length: 30}, (_, i) => { const k = key(Date.now() - (29 - i) * 864e5); return by.get(k) || {d: k, people: 0, visits: 0, fresh: 0, quiet: 0}; }), sum = (a, f) => a.reduce((n, q) => n + q[f], 0), top = Math.max(1, ...L.map(q => q.people)), day = q => `${+q.d.slice(5, 7)}월 ${+q.d.slice(8)}일`;
+  $('b-nums').innerHTML = [['오늘', L[29].people], ['어제', L[28].people], ['조용히 온 사람', sum(L, 'quiet')], ['지금 손님', d.now + (d.waiting ? `+${d.waiting}` : '')]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+  $('b-days').innerHTML = L.map(q => `<i class="${q.people ? '' : 'z'}" style="height:${q.people ? Math.max(5, q.people / top * 100) : 0}%" title="${day(q)} ${q.people}명, 처음 온 사람 ${q.fresh}명, 조용히 온 사람 ${q.quiet}명"></i>`).join(''); const best = L.reduce((a, q) => q.people > a.people ? q : a), text = `최근 30일 동안 ${sum(L, 'visits')}번 방문했고, 처음 온 사람은 ${sum(L, 'fresh')}명, 두 번 넘게 온 사람은 ${d.again}명이에요.${best.people ? ` 가장 많았던 날은 ${day(best)}, ${best.people}명이에요.` : ''}`; $('b-days').setAttribute('aria-label', text); $('b-note').textContent = text + (d.waiting ? ` 지금 ${d.waiting}명이 차례를 기다려요.` : '');
+}
+async function bookDraw(del) {
+  const n = ++bookN, d = guest ? await ask('book') : await ask('admin', {key: live.key, ...(del ? {del} : {})}); if (n !== bookN) return; $('b-total').textContent = many(d.total); notes(d.list); if (!guest) { stats(d); seenBook = ui.book = Math.max(seenBook, d.list[0]?.id || 0); saveUi(); $('book').classList.remove('new'); }
+}
+$('book').onclick = async () => { pad.clear(); $('b-form').hidden = !guest; $('b-stat').hidden = !!guest; $('b-help').textContent = ''; $('b-total').textContent = '불러오고 있어요'; if (guest && !$('b-name').value) $('b-name').value = ui.me.name || ''; box('book-box', () => {}); try { await bookDraw(); } catch (e) { $('b-total').textContent = '방명록을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'; } };
+const NO = {empty: '남길 말을 적어 주세요.', rude: '거친 말이 들어 있어 남기지 못했어요. 고운 말로 바꿔 주세요.', personal: '전화번호, 이메일, 주민등록번호 같은 개인정보는 비밀글에도 남길 수 없어요.', link: '인터넷 주소는 남길 수 없어요.', often: '잠시 쉬었다가 10분쯤 뒤에 다시 남겨 주세요.', same: '방금 남긴 글과 같아요.'};
+$('b-form').onsubmit = async e => {
+  e.preventDefault(); const t = $('b-text'), secret = $('b-secret').checked; if (!t.value.trim()) { $('b-help').textContent = NO.empty; t.focus(); return; } $('b-send').disabled = true;
+  try { const r = await ask('book', {v: visitor(), name: $('b-name').value, text: t.value, secret}); if (r.no) $('b-help').textContent = NO[r.no] || '남기지 못했어요.'; else { keep1(LS_NOTES, [...(read1(LS_NOTES) || []), r.id].slice(-50)); t.value = ''; $('b-help').textContent = secret ? '주인에게만 보이게 남겼어요. 고마워요' : '방명록에 남겼어요. 고마워요'; await bookDraw().catch(() => {}); } } catch (x) { $('b-help').textContent = '남기지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'; }
+  $('b-send').disabled = false;
+};
+D.onBook = () => { if (guest) return; if ($('book-box').open) bookDraw().catch(() => {}); else { $('book').classList.add('new'); toast('방명록에 새 글이 올라왔어요'); } };
+window.gardenLive = () => { const x = guest ? null : readLive(); if (guest || JSON.stringify(x) === JSON.stringify(live)) return; live = x; shortUrl = ''; startLive(); openDesk(); };
 if (guest) { body.classList.add('guest'); document.title = gardenName() + ' | 초대받은 정원'; addEventListener('hashchange', () => location.reload()); }
 if (mine) { body.classList.add('mine'); addEventListener('hashchange', () => location.reload()); }
 put('own', guest ? '내 정원 가꾸기' : '초대받은 정원 가기');
@@ -718,7 +763,7 @@ $('own').onclick = () => { if (!guest) { location.href = './' + hostLink(); retu
 $('see').onclick = () => observe(!body.classList.contains('observe')); $('water').onclick = water; $('move').onclick = transplant; $('reset').onclick = () => { if (!D.home) return; if (isOut() && !D.away()) pick(-1); else D.home(); };
 document.querySelectorAll('#theme button').forEach(b => { b.onclick = () => { if (D.theme === b.dataset.t || D.busy) return; go(b.dataset.t); saveUi(); }; });
 const box = (id, draw) => { draw(); $(id).showModal(); $(id).scrollTop = 0; };
-$('mood').onclick = () => box('mood-box', moodBox); $('care').onclick = () => { if (!D.busy && !moving) { wish = -1; careOpen(false); } };
+$('mood').onclick = () => { hushBox(); box('mood-box', moodBox); }; $('care').onclick = () => { if (!D.busy && !moving) { wish = -1; careOpen(false); } };
 /* ── 사진과 동영상 ── */
 let shot = null, film = null, songNode = null;
 const stamp = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return `garden-${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`; };
@@ -794,12 +839,12 @@ function poster() {
   im.style.cssText = `display:block;height:${H}px;left:${f.w / 2 - H * 300 / 456 / 2}px;top:${f.h / 2 + f.lookY * f.unit - H * 0.9286}px;` + (wiltOf(moist(p, Date.now())) > 0.2 ? 'filter:saturate(.7) sepia(.25);' : '');
 }
 D.started = () => {
-  trip('');  $('poster').style.display = 'none'; texts(); if (guest) { setTimeout(() => toast(guest.bad ? window.INVITE === '' ? '초대장을 찾지 못했어요. 새 링크를 부탁해 보세요' : '초대장을 읽지 못했어요. 링크를 끝까지 복사했는지 확인해 주세요' : gardenName() + '에 오신 걸 환영해요'), 700); return; }
+  openDesk(); trip(''); $('poster').style.display = 'none'; texts(); if (guest) { if (!hello()) setTimeout(() => D.live?.waiting || toast(guest.bad ? window.INVITE === '' ? '초대장을 찾지 못했어요. 새 링크를 부탁해 보세요' : '초대장을 읽지 못했어요. 링크를 끝까지 복사했는지 확인해 주세요' : gardenName() + '에 오신 걸 환영해요'), 700); return; }
   if (D.wait) { D.wait = false; water(); }
   else if (isOut()) { if (!ui.seen) { ui.seen = 1; saveUi(); setTimeout(() => toast(mine ? '여기는 나만의 정원이에요. 나무를 심고 물고기를 데려와 보세요. 이 브라우저에 저장돼요' : '나무, 연못, 집, 온실을 눌러 보세요'), 900); } }
   else if (!ui.hint && at()) { ui.hint = 1; saveUi(); setTimeout(() => toast(matchMedia('(pointer: fine)').matches ? '좌우로 끌면 다른 화분으로 넘어가요' : '좌우로 밀면 다른 화분으로 넘어가요'), 900); }
 };
-function flat() { if (D.ready) return; trip(''); D.flat = true; $('c').style.display = 'none'; if (D.wait) { D.wait = false; water(); } texts(); poster(); toast('이 기기에서는 3D를 쓸 수 없어 그림으로 보여 드려요.'); }
+function flat() { if (D.ready) return; openDesk(); trip(''); D.flat = true; $('c').style.display = 'none'; if (D.wait) { D.wait = false; water(); } texts(); poster(); toast('이 기기에서는 3D를 쓸 수 없어 그림으로 보여 드려요.'); }
 addEventListener('resize', () => { poster(); if (D.resized) D.resized(); });
 
 // 다른 기기나 다른 창에서 바뀐 기록
