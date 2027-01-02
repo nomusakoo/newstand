@@ -40,7 +40,7 @@ footer{position:fixed;left:14px;right:14px;bottom:calc(var(--b) + 14px);display:
 .big{min-height:50px;padding:0 24px;border-radius:25px;font-size:16px;font-weight:700;transition:transform .25s ease,background-color .4s ease}.round{transition:transform .25s ease}.big:active,.round:active{transform:scale(.975)}#theme button,#dock button{transition:background-color .35s ease}
 #water.go{color:#fff;background:#2f6552;box-shadow:inset 0 1px 1px #ffffff40,0 10px 26px #14302633;padding:0 32px;font-size:17px}
 #move{background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);box-shadow:var(--rim)}[hidden]{display:none!important}
-#reset{position:absolute;right:0;bottom:calc(100% + 12px);height:44px;padding:0 18px;border-radius:22px;font-size:15px;font-weight:650;display:none}.look #reset{display:block}
+#see{position:fixed;right:14px;top:calc(var(--t) + 64px);height:38px;padding:0 15px;border-radius:19px;font-size:14px;font-weight:650;transition:opacity .9s ease}#head,#dock,#acts,#theme{transition:opacity .5s ease}.observe #head,.observe #dock,.observe #acts,.observe #theme{opacity:0;pointer-events:none}.observe #dock *,.observe #acts *,.observe #theme *{pointer-events:none}.observe #see{top:auto;right:auto;left:50%;translate:-50% 0;bottom:calc(var(--b) + 26px);height:50px;padding:0 24px;border-radius:25px;font-size:16px}#reset{position:absolute;right:0;bottom:calc(100% + 12px);height:44px;padding:0 18px;border-radius:22px;font-size:15px;font-weight:650;display:none}.look #reset{display:block}
 #dock{max-width:100%;display:flex;gap:2px;overflow-x:auto;padding:7px;border-radius:28px;scrollbar-width:none;min-height:118px}#dock::-webkit-scrollbar{display:none}
 #dock button{flex:0 0 78px;min-width:0;padding:5px 3px 9px;border-radius:21px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;font-weight:600;position:relative}
 #dock .pic{position:relative;height:68px;width:46px;pointer-events:none}#dock .pic>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}#dock canvas{opacity:0}#dock canvas.on{opacity:1}#dock canvas.on~img{display:none}
@@ -84,6 +84,7 @@ input[type=range]{width:min(52%,230px);height:44px;accent-color:#2c7338}
 
 <canvas id="fade" aria-hidden="true" hidden></canvas>
 
+<button id="see" class="glass" aria-pressed="false" hidden>관찰하기</button>
 <div id="bar" class="hud">
   <button id="out" class="round glass" aria-label="정원 닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
   <div id="theme" class="glass" role="group" aria-label="장소"><button data-t="yard">정원</button><button data-t="pond">연못</button><button data-t="room">내 방</button><button data-t="house">식물원</button></div>

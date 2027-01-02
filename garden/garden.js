@@ -125,7 +125,7 @@ function outTexts() {
   $('c').setAttribute('aria-label', `${$('name').textContent}, ${$('say').textContent}`);
 }
 function texts() {
-  const p = at(), now = Date.now();
+  const p = at(), now = Date.now(); $('see').hidden = isOut() || !p || D.flat;
   $('water').hidden = $('care').hidden = false; $('move').hidden = true; $('care').setAttribute('aria-label', '식물 돌보기');
   if (isOut()) { outTexts(); marks(); return; }
   if (!p) {
@@ -183,6 +183,13 @@ function pick(i, jump) {
   if (b) dock.scrollTo({left: b.offsetLeft - dock.offsetLeft - (dock.clientWidth - b.offsetWidth) / 2, behavior: jump ? 'auto' : 'smooth'});
 }
 D.pick = i => tapOn(i);
+D.swipe = i => pick(i);
+// 관찰 모드: 글과 단추를 걷고 화분 하나만 돌려 본다
+function observe(on) {
+  on = !!on && !isOut() && D.ready && !D.flat && !D.busy && D.sel >= 0; if (on === body.classList.contains('observe')) return;
+  body.classList.toggle('observe', on); for (const id of ['theme', 'head', 'dock']) $(id).inert = on; D.look(on); put('see', on ? '관찰 끝내기' : '관찰하기'); $('see').setAttribute('aria-pressed', on);
+  if (on) toast(matchMedia('(pointer: fine)').matches ? '끌어서 돌리고, 휠로 확대해 보세요' : '밀어서 돌리고, 두 손가락으로 확대해 보세요');
+}
 
 // 장소가 바뀔 때 앞 화면이 천천히 겹쳐 사라진다
 function dissolve() {
@@ -190,7 +197,7 @@ function dissolve() {
   D.still(f); f.getAnimations().forEach(a => a.cancel()); f.hidden = false; f.animate([{opacity: 1}, {opacity: 0}], {duration: 1100, easing: 'cubic-bezier(.45,0,.3,1)'}).onfinish = () => { f.hidden = true; };
 }
 function go(theme, i) {
-  const pair = t => t === 'yard' || t === 'pond'; if (theme !== D.theme && !(pair(theme) && pair(D.theme))) dissolve();
+  observe(false); const pair = t => t === 'yard' || t === 'pond'; if (theme !== D.theme && !(pair(theme) && pair(D.theme))) dissolve();
   moving = null; D.theme = ui.theme = theme; for (const k in PLACES) body.classList.toggle(k, k === theme);
   document.querySelectorAll('#theme button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === theme));
   D.sel = -1; fill(); if (D.enter) D.enter(); pick(i ?? (isOut() ? -1 : 0), true);
@@ -403,7 +410,7 @@ function idle() {
 for (const t of ['pointerdown', 'pointermove', 'keydown', 'wheel']) addEventListener(t, idle, {passive: true, capture: true});
 
 /* ── 단추와 글쇠 ── */
-$('water').onclick = water; $('move').onclick = transplant; $('reset').onclick = () => { if (!D.home) return; if (isOut() && !D.away()) pick(-1); else D.home(); };
+$('see').onclick = () => observe(!body.classList.contains('observe')); $('water').onclick = water; $('move').onclick = transplant; $('reset').onclick = () => { if (!D.home) return; if (isOut() && !D.away()) pick(-1); else D.home(); };
 document.querySelectorAll('#theme button').forEach(b => { b.onclick = () => { if (D.theme === b.dataset.t || D.busy) return; go(b.dataset.t); saveUi(); }; });
 const box = (id, draw) => { draw(); $(id).showModal(); $(id).scrollTop = 0; };
 $('mood').onclick = () => box('mood-box', moodBox); $('care').onclick = () => { if (!D.busy && !moving) { wish = -1; careOpen(D.sel < 0); } };
@@ -412,10 +419,10 @@ function leave() { try { if (parent !== window && parent.closeGarden) { parent.c
 $('out').onclick = leave;
 addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey || document.querySelector('dialog[open]')) return;
-  if (e.key === 'Escape') { if (body.classList.contains('breathing')) calm(false); else if (moving) { moving = null; texts(); } else if (D.away && D.away()) D.home(); else if (isOut() && D.sel >= 0) pick(-1); else leave(); return; }
+  if (e.key === 'Escape') { if (body.classList.contains('breathing')) calm(false); else if (moving) { moving = null; texts(); } else if (body.classList.contains('observe')) observe(false); else if (isOut() && D.away && D.away()) D.home(); else if (isOut() && D.sel >= 0) pick(-1); else leave(); return; }
   if (body.classList.contains('breathing') || e.repeat) return;
-  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); if (!D.busy) pick(D.sel + (e.key === 'ArrowLeft' ? -1 : 1)); }
-  else if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); water(); }
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); if (!D.busy && !body.classList.contains('observe')) pick(D.sel + (e.key === 'ArrowLeft' ? -1 : 1)); }
+  else if (e.key === ' ' && e.target.tagName !== 'BUTTON' && !body.classList.contains('observe')) { e.preventDefault(); water(); }
 });
 
 /* ── 3D가 준비되기 전, 또는 3D를 쓸 수 없을 때의 그림 ── */
@@ -435,7 +442,7 @@ D.started = () => {
   $('poster').style.display = 'none'; texts();
   if (D.wait) { D.wait = false; water(); }
   else if (isOut()) { if (!ui.seen) { ui.seen = 1; saveUi(); setTimeout(() => toast('나무, 연못, 집, 온실을 눌러 보세요'), 900); } }
-  else if (!ui.hint && at()) { ui.hint = 1; saveUi(); setTimeout(() => toast(matchMedia('(pointer: fine)').matches ? '끌어서 돌리고, 휠이나 트랙패드로 확대해 보세요' : '밀어서 돌리고, 두 손가락으로 확대해 보세요'), 900); }
+  else if (!ui.hint && at()) { ui.hint = 1; saveUi(); setTimeout(() => toast(matchMedia('(pointer: fine)').matches ? '좌우로 끌면 다른 화분으로 넘어가요' : '좌우로 밀면 다른 화분으로 넘어가요'), 900); }
 };
 function flat() { if (D.ready) return; D.flat = true; $('c').style.display = 'none'; if (D.wait) { D.wait = false; water(); } texts(); poster(); toast('이 기기에서는 3D를 쓸 수 없어 그림으로 보여 드려요.'); }
 addEventListener('resize', () => { poster(); if (D.resized) D.resized(); });

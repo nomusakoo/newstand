@@ -122,18 +122,23 @@ const SOIL_H = (d) => 0.034 + 0.05 * (1 - d * d);
 function topsoil(P, e, style) {
   const at = () => { const a = rnd() * 6.2832, d = Math.sqrt(rnd()) * 0.97; return [Math.cos(a) * d * e, Math.sin(a) * d * e, d]; }, o = new T3.Object3D(), c = new T3.Color();
   const lump = (x, z) => 0.007 * Math.sin(x * 23 + 1) * Math.cos(z * 27) + 0.005 * Math.sin(x * 51) * Math.sin(z * 47 + 2);
-  const s = mesh(grid(22, 64, (d, a) => { const t = -a * 6.2832, x = Math.cos(t) * d * e, z = Math.sin(t) * d * e; return [x, SOIL_H(d) + lump(x, z) * (1 - d * d * d), z]; }), P.soil), u = s.geometry.attributes.uv, p = s.geometry.attributes.position; for (let i = 0; i < u.count; i++) u.setXY(i, p.getX(i) * 1.3, p.getZ(i) * 1.3); P.g.add(s);
+  const s = mesh(grid(22, 64, (d, a) => { const t = a * 6.2832, x = Math.cos(t) * d * e, z = Math.sin(t) * d * e; return [x, SOIL_H(d) + lump(x, z) * (1 - d * d * d), z]; }), P.soil), u = s.geometry.attributes.uv, p = s.geometry.attributes.position; for (let i = 0; i < u.count; i++) u.setXY(i, p.getX(i) * 1.3, p.getZ(i) * 1.3); P.g.add(s);
   const bits = (n, mat, lo, hi, flat, col, lift) => { const m = new T3.InstancedMesh(new T3.IcosahedronGeometry(1, 1), mat, n); for (let i = 0; i < n; i++) { const [x, z, d] = at(), r = lo + (hi - lo) * Math.pow(rnd(), 2.2); o.position.set(x * (1 - r), SOIL_H(d) + lump(x, z) + r * lift, z * (1 - r)); o.rotation.set(rnd() * 6, rnd() * 6, rnd() * 6); o.scale.set(r * rr(0.8, 1.3), r * flat, r * rr(0.8, 1.2)); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, col(c)); } P.g.add(m); };
   const gravel = style === "sage" || style === "grey";
   bits(gravel ? 90 : 210, P.soil, 0.009, 0.032, 0.75, (c) => c.setScalar(rr(0.55, 1.25)), 0.25);
   if (gravel) bits(230, phys({ roughness: 0.85, envMapIntensity: 0.4 }), 0.016, 0.036, 0.7, (c) => c.setHSL(rr(0.07, 0.12), rr(0.1, 0.28), rr(0.5, 0.82)), 0.4);
   else bits(20, phys({ roughness: 0.95, envMapIntensity: 0.4 }), 0.008, 0.016, 0.9, (c) => c.setHSL(0.11, 0.1, rr(0.8, 0.92)), 0.35);
-  if (style === "clay" || style === "sand") { const mm = phys({ color: "#7c9a45", roughness: 1, bumpMap: soilBump, bumpScale: 2.5, envMapIntensity: 0.25 }); for (const [a, d, r] of [[0.7, 0.68, 0.13], [1.35, 0.78, 0.085], [2.5, 0.72, 0.11], [4.3, 0.66, 0.12], [5.2, 0.8, 0.07]]) { const k = mesh(new T3.SphereGeometry(r, 24, 14), mm); k.scale.y = 0.36; k.position.set(Math.cos(a) * d * e, SOIL_H(d) - 0.004, Math.sin(a) * d * e); k.rotation.y = a; P.g.add(k); } }
+  // 이끼: 잔 덩어리를 둥글게 모아 포슬포슬하게
+  if (style === "clay" || style === "sand") {
+    const spots = [[0.7, 0.72, 0.1], [1.25, 0.8, 0.07], [2.6, 0.76, 0.09], [4.3, 0.72, 0.1], [4.85, 0.82, 0.065]], n = 70, m = new T3.InstancedMesh(new T3.IcosahedronGeometry(1, 2), phys({ roughness: 1, bumpMap: soilBump, bumpScale: 1.5, envMapIntensity: 0.25 }), n * spots.length); let k = 0;
+    for (const [a, d, r] of spots) for (let i = 0; i < n; i++) { const t = rnd() * 6.2832, q = Math.sqrt(rnd()), x = Math.cos(a) * d * e + Math.cos(t) * q * r * 1.25, z = Math.sin(a) * d * e + Math.sin(t) * q * r, g = rr(0.012, 0.024) * (1.15 - q * 0.5); o.position.set(x, SOIL_H(Math.min(1, Math.hypot(x, z) / e)) + 0.02 * (1 - q * q), z); o.rotation.set(rnd() * 6, rnd() * 6, 0); o.scale.set(g, g * 0.85, g); o.updateMatrix(); m.setMatrixAt(k, o.matrix); m.setColorAt(k++, c.setHSL(rr(0.2, 0.25), rr(0.28, 0.42), rr(0.2, 0.34))); }
+    P.g.add(m);
+  }
 }
 // 화분 바닥은 y=-h, 흙은 y=0 근처
 function vessel(P, r0, r1, h, style) {
   if (P.ground) {
-    const R = 0.66, s = mesh(grid(12, 56, (d, a) => { const t = -a * 6.2832, k = R * (1 + 0.06 * Math.sin(t * 3 + 1)), x = Math.cos(t) * d * k, z = Math.sin(t) * d * k; return [x, 0.07 * (1 - d * d) - 0.02 * d + 0.01 * Math.sin(x * 19) * Math.cos(z * 23), z]; }), P.soil), u = s.geometry.attributes.uv, q = s.geometry.attributes.position; for (let i = 0; i < u.count; i++) u.setXY(i, q.getX(i) * 0.9, q.getZ(i) * 0.9); P.g.add(s);
+    const R = 0.66, s = mesh(grid(12, 56, (d, a) => { const t = a * 6.2832, k = R * (1 + 0.06 * Math.sin(t * 3 + 1)), x = Math.cos(t) * d * k, z = Math.sin(t) * d * k; return [x, 0.07 * (1 - d * d) - 0.02 * d + 0.01 * Math.sin(x * 19) * Math.cos(z * 23), z]; }), P.soil), u = s.geometry.attributes.uv, q = s.geometry.attributes.position; for (let i = 0; i < u.count; i++) u.setXY(i, q.getX(i) * 0.9, q.getZ(i) * 0.9); P.g.add(s);
     const sm = [phys({ color: "#a9a69a", roughness: 0.85 }), phys({ color: "#8b897f", roughness: 0.9 }), phys({ color: "#c3c0b2", roughness: 0.85 })];
     for (let i = 0; i < 17; i++) { const a = i / 17 * 6.283, c = mesh(new T3.IcosahedronGeometry(rr(0.07, 0.11), 2), sm[i % 3]); c.scale.set(1.25, 0.7, 1); c.rotation.y = -a; c.position.set(Math.cos(a) * R * 1.03, 0.005, Math.sin(a) * R * 1.03); P.g.add(c); }
     if (P.kind === "pothos") { const rock = mesh(grid(26, 40, (t, v) => { const a = -v * 6.2832, e = 0.36 * (1.12 - 0.22 * t) * (1 + 0.07 * Math.sin(a * 3 + t * 5) + 0.05 * Math.sin(a * 7 + t * 11)); return t > 0.97 ? [0, 1.02, 0] : [Math.cos(a) * e * (t > 0.9 ? 0.86 : 1), t * 1.05 - 0.05, Math.sin(a) * e * (t > 0.9 ? 0.86 : 1)]; }), phys({ color: "#8f9482", roughness: 0.95, bumpMap: soilBump, bumpScale: 2 })); P.g.add(rock); P.top.position.y = 0.98; }
@@ -223,45 +228,37 @@ const LIGHT = {
   dusk: { at: [4.1, 2.8, 4.3], key: "#ffbb85", k: 2.8, rim: "#b8a0ff", sky: 0.35, ex: 0.95, wall: ["#40394f", "#6e5158", "#5f423d"], sun: "#ff9d62", lit: 0.5, lean: -0.7 },
   night: { at: [-3.3, 3.5, 4.2], key: "#ffd9a8", k: 1.9, rim: "#8fa9ff", sky: 0.3, ex: 0.98, wall: ["#161c26", "#272e38", "#26231f"], sun: "#9dbcf5", lit: 0.17, lean: 0.26, lamp: 0.34 },
 };
-// 벽에 어른거리는 나뭇잎 그림자
-const shadeTex = () => tex(canvas(512, 512, (g) => {
-  seed = 41; g.fillStyle = "#fff"; g.fillRect(0, 0, 512, 512); g.filter = "blur(5px)"; g.strokeStyle = g.fillStyle = "#000"; g.lineCap = "round";
-  for (const [x, y, a, L] of [[-20, 60, 0.35, 330], [540, 200, 2.75, 300], [120, 540, -1.2, 260], [300, -30, 1.2, 240]]) {
-    g.save(); g.translate(x, y); g.rotate(a); g.lineWidth = 5; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(L * 0.5, -24, L, 0); g.stroke();
-    for (let i = 0; i < 13; i++) { const t = 0.16 + i * 0.066, s = i % 2 ? 1 : -1; g.save(); g.translate(L * t, -46 * t * (1 - t) * 2); g.rotate(s * rr(0.5, 0.95)); g.beginPath(); g.ellipse(rr(32, 42), 0, rr(32, 44), rr(9, 14), 0, 0, 7); g.fill(); g.restore(); }
-    g.restore();
-  }
-}));
+// 해에서 본 깊이 그림을 벽면에 펴서 흐리게 만든다. 작은 그림에 그려 두 번 번지게 해 거친 점이 없다
+const WALL_V = "varying vec2 v; void main() { v = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }";
+const WALL_A = `
+uniform sampler2D shadeMap; uniform mat4 castAt; uniform vec4 area; varying vec2 v;
+void main() {
+  vec4 q = castAt * vec4(area.xy + v * area.zw, -1.3, 1.0); q.xyz /= q.w; float sum = 0.0;
+  for (int i = 0; i < 32; i++) { float f = float(i), r = sqrt((f + 0.5) / 32.0) * 0.013, a = f * 2.39996; vec2 u = q.xy + vec2(cos(a), sin(a)) * r; float d = dot(texture2D(shadeMap, u), vec4(255.0 / 256.0 / vec3(16777216.0, 65536.0, 256.0), 255.0 / 256.0)); sum += u.x < 0.0 || u.x > 1.0 || u.y < 0.0 || u.y > 1.0 ? 1.0 : smoothstep(q.z - 0.008, q.z - 0.002, d); }
+  gl_FragColor = vec4(vec3(sum / 32.0), 1.0);
+}`, WALL_B = `
+uniform sampler2D src; uniform vec2 px; varying vec2 v;
+void main() { float s = 0.0, k = 0.0; for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) { vec2 o = vec2(float(x), float(y)); float w = exp(-dot(o, o) * 0.28); s += texture2D(src, v + o * px).r * w; k += w; } gl_FragColor = vec4(vec3(s / k), 1.0); }`;
+function wallShadow(r) {
+  const W = 512, H = 320, rt = () => new T3.WebGLRenderTarget(W, H, { depthBuffer: false }), a = rt(), b = rt(), s = new T3.Scene(), cam = new T3.Camera(), area = new T3.Vector4(0, -1.7, 1, 5.4);
+  const mk = (f, u) => new T3.ShaderMaterial({ vertexShader: WALL_V, fragmentShader: f, uniforms: u, depthTest: false, depthWrite: false }), A = mk(WALL_A, { shadeMap: { value: null }, castAt: { value: new T3.Matrix4() }, area: { value: area } }), B = mk(WALL_B, { src: { value: a.texture }, px: { value: new T3.Vector2(1.2 / W, 1.2 / H) } });
+  const q = mesh(new T3.PlaneGeometry(2, 2), A); q.frustumCulled = false; s.add(q);
+  return { map: b.texture, area, draw(light, x, half) { if (!light.map) return false; area.x = x - half - 1; area.z = half * 2 + 2; A.uniforms.shadeMap.value = light.map.texture; A.uniforms.castAt.value.copy(light.matrix); const d = r.shadowMap.needsUpdate; r.shadowMap.needsUpdate = false; q.material = A; r.setRenderTarget(a); r.render(s, cam); q.material = B; r.setRenderTarget(b); r.render(s, cam); r.setRenderTarget(null); r.shadowMap.needsUpdate = d; return true; } };
+}
 const BACK = `
-uniform sampler2D pic, shade; uniform vec2 size; uniform float unit, lookY, shift, now, house, aspect, lit, lean, lamp, rain, calm, near, breath; uniform vec3 w0, w1, w2, sun;
-uniform sampler2D shadeMap; uniform mat4 castAt; uniform float hasCast;
+uniform sampler2D pic; uniform vec2 size; uniform float unit, lookY, shift, now, house, aspect, lit, lean, lamp, rain, calm, near, breath; uniform vec3 w0, w1, w2, sun;
+uniform sampler2D soft; uniform vec4 area; uniform float hasCast;
 varying vec2 vUv; varying vec3 ray;
-// 해에서 본 깊이 그림으로 벽에 비친 그림자를 부드럽게 구한다
-float lightAt(vec3 w) {
-  if (hasCast < 0.5) return 1.0; vec4 q = castAt * vec4(w, 1.0); q.xyz /= q.w; if (q.z > 1.0) return 1.0;
-  float a0 = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) * 6.2832, sum = 0.0;
-  for (int i = 0; i < 20; i++) { float f = float(i), r = sqrt((f + 0.5) / 20.0) * 0.016, a = f * 2.39996 + a0; vec2 u = q.xy + vec2(cos(a), sin(a)) * r; float d = dot(texture2D(shadeMap, u), vec4(255.0 / 256.0 / vec3(16777216.0, 65536.0, 256.0), 255.0 / 256.0)); sum += u.x < 0.0 || u.x > 1.0 || u.y < 0.0 || u.y > 1.0 ? 1.0 : step(q.z - 0.004, d); }
-  return sum / 20.0;
-}
 float h1(float n) { return fract(sin(n * 127.1) * 43758.5453); }
-float pane(vec2 q, float e) {
-  vec2 a = smoothstep(vec2(-e), vec2(e), q) * smoothstep(vec2(-e), vec2(e), vec2(1.9, 2.7) - q);
-  float bar = smoothstep(0.03, 0.045 + e * 0.6, abs(q.x - 0.95)) * smoothstep(0.03, 0.045 + e * 0.6, abs(q.y - 0.9)) * smoothstep(0.03, 0.045 + e * 0.6, abs(q.y - 1.8));
-  return a.x * a.y * mix(0.55, 1.0, bar);
-}
 void main() {
   vec2 p = (vUv - 0.5) * size / unit / near; vec3 c;
   if (house < 0.5) {
     float y = vUv.y; c = mix(w1, w0, smoothstep(0.45, 1.0, y)); c = mix(w2, c, smoothstep(0.0, 0.42, y));
     vec3 w = cameraPosition + ray * ((-1.3 - cameraPosition.z) / ray.z); p = w.xy;
-    float shade0 = lightAt(w);
-    vec2 q = vec2(mod(p.x - sign(lean) * 0.62 + (p.y - 1.2) * lean * 0.3 + 1.0, 2.35) + 0.68, p.y);
-    float e = 0.09, sway = calm * now;
-    float light = pane(q - vec2(0.9, -0.05), e);
-    vec2 t = q * 0.3; float s1 = texture2D(shade, t + vec2(sin(sway * 0.31) * 0.012, cos(sway * 0.23) * 0.01)).r, s2 = texture2D(shade, t * 0.8 + vec2(0.37 + sin(sway * 0.19 + 1.0) * 0.016, 0.21)).r;
-    light *= mix(0.74, 1.0, s1) * mix(0.84, 1.0, s2) * mix(0.1, 1.0, shade0);
-    light *= (1.0 + 0.05 * sin(sway * 0.4)) * (1.0 - 0.82 * rain);
-    c *= mix(vec3(0.84, 0.81, 0.79), vec3(1.0), shade0); c = mix(c, c * 0.25 + sun * 0.8, light * lit);
+    vec2 su = (p - area.xy) / area.zw; float shade0 = hasCast < 0.5 || su.x < 0.0 || su.x > 1.0 || su.y < 0.0 || su.y > 1.0 ? 1.0 : texture2D(soft, su).r;
+    // 위로 갈수록 옅어지는 햇빛 한 겹과 실제 화분 그림자만 둔다
+    float light = smoothstep(3.0, 0.9, p.y + (p.x - shift) * lean * 0.45) * (1.0 - 0.82 * rain) * shade0;
+    c *= mix(vec3(0.86, 0.835, 0.815), vec3(1.0), shade0); c = mix(c, c * 0.25 + sun * 0.8, light * lit * 0.85);
     c += vec3(1.0, 0.72, 0.4) * lamp * exp(-dot(p - vec2(shift - 1.5, 2.1), p - vec2(shift - 1.5, 2.1)) * 0.24);
     c *= 1.0 - 0.1 * rain;
   } else {
@@ -299,7 +296,7 @@ window.startScene = function (D) {
   st.r.shadowMap.autoUpdate = false;
   const gap = () => (D.theme === "house" ? 2.9 : 2.35), LONG = 64, MID = 24;
 
-  const U = { pic: { value: null }, shade: { value: shadeTex() }, size: { value: new T3.Vector2(1, 1) }, unit: { value: 100 }, lookY: { value: 1 }, shift: { value: 0 }, now: { value: 0 }, house: { value: 0 }, aspect: { value: HOUSE_ASPECT }, lit: { value: 0 }, lean: { value: 0.4 }, lamp: { value: 0 }, rain: { value: 0 }, calm: { value: 1 }, near: { value: 1 }, breath: { value: 0 }, shadeMap: { value: null }, castAt: { value: new T3.Matrix4() }, hasCast: { value: 0 }, inv: { value: new T3.Matrix4() }, w0: { value: V(1, 1, 1) }, w1: { value: V(1, 1, 1) }, w2: { value: V(1, 1, 1) }, sun: { value: V(1, 1, 1) } };
+  const U = { pic: { value: null }, size: { value: new T3.Vector2(1, 1) }, unit: { value: 100 }, lookY: { value: 1 }, shift: { value: 0 }, now: { value: 0 }, house: { value: 0 }, aspect: { value: HOUSE_ASPECT }, lit: { value: 0 }, lean: { value: 0.4 }, lamp: { value: 0 }, rain: { value: 0 }, calm: { value: 1 }, near: { value: 1 }, breath: { value: 0 }, soft: { value: null }, area: { value: new T3.Vector4(0, 0, 1, 1) }, hasCast: { value: 0 }, inv: { value: new T3.Matrix4() }, w0: { value: V(1, 1, 1) }, w1: { value: V(1, 1, 1) }, w2: { value: V(1, 1, 1) }, sun: { value: V(1, 1, 1) } };
   const back0 = mesh(new T3.PlaneGeometry(2, 2), new T3.ShaderMaterial({ uniforms: U, depthTest: false, depthWrite: false, toneMapped: false, vertexShader: "uniform mat4 inv; varying vec2 vUv; varying vec3 ray; void main() { vUv = uv; vec4 f = inv * vec4(position.xy, 1.0, 1.0); ray = f.xyz / f.w - cameraPosition; gl_Position = vec4(position.xy, 1.0, 1.0); }", fragmentShader: BACK })); back0.frustumCulled = false; back0.renderOrder = -1000; st.s.add(back0);
   const pics = {}, raw = (h) => { const n = parseInt(h.slice(1), 16); return V((n >> 16) / 255, (n >> 8 & 255) / 255, (n & 255) / 255); };
   const picOf = (tod) => pics[tod] || (pics[tod] = new T3.TextureLoader().load("house-" + tod + ".webp", (t) => { t.generateMipmaps = false; t.minFilter = T3.LinearFilter; t.needsUpdate = true; wake(); }));
@@ -337,7 +334,7 @@ window.startScene = function (D) {
   D.relight = relight;
 
   // 화면 맞춤과 시점. yaw 돌리기, tip 위에서 보기, zoom 확대, pan 위아래
-  let vw = 0, vh = 0, hb = 0, half = 2, lookY = 1.02, yaw = 0, spin = 0, tip = 0, zoom = 1, pan = 0, home = false;
+  let vw = 0, vh = 0, hb = 0, half = 2, lookY = 1.02, yaw = 0, spin = 0, tip = 0, zoom = 1, pan = 0, home = false, seeing = false, slide = null, vx = 0, zeta = 1, lean = 0;
   let seen0 = ""; const fitOut = () => { const f = D.fit(), k = f && [f.w, f.h, f.a, f.b, ratio].join(); if (!f || k === seen0) return; const same = vw === f.w && vh === f.h && seen0; seen0 = k; if (!same) { vw = f.w; vh = f.h; st.r.setSize(vw, vh, false); } Y().resize(f, !same); };
   const fit = () => { if (out()) { fitOut(); return; } seen0 = ""; const f = D.fit(); if (!f || (f.w === vw && f.h === vh && Math.abs(f.unit * f.lookY - hb) < 0.5)) return; vw = f.w; vh = f.h; hb = f.unit * f.lookY; st.r.setSize(vw, vh, false); st.cam.aspect = vw / vh; st.cam.fov = 2 * Math.atan(vh / f.unit / 26.6) * 57.2958; lookY = f.lookY; half = vw / f.unit / 2; U.size.value.set(vw, vh); U.unit.value = f.unit; const q = st.key.shadow.camera, r = clamp(half + 0.4, 2.6, 8); q.left = -r; q.right = r; q.updateProjectionMatrix(); };
   D.resized = () => { vw = 0; seen0 = ""; wake(); };
@@ -355,7 +352,7 @@ window.startScene = function (D) {
   D.changed = () => { if (yard && out()) { yard.sync(); wake(); } };
   D.shower = (ids) => Y().shower(ids); D.feed = (x, z) => Y().feed(x, z); D.harvest = (id) => { Y().harvest(id); wake(); };
   D.move = (i) => { grow1(i); queue(); back(); };
-  D.glide = (v, now) => { goal = v * gap(); if (now) x = goal; wake(); };
+  D.glide = (v, now) => { goal = v * gap(); zeta = Math.abs(goal - x) < gap() * 1.6 ? 0.68 : 0.95; if (now) { x = goal; vx = lean = 0; slide = null; } wake(); };
   D.pour = (i) => { back(); who = i; pour = T(); D.busy = true; };
   D.lift = (done) => { back(); D.busy = true; lift = { t: T(), done }; };
   D.land = () => { landed = T(); };
@@ -372,24 +369,31 @@ window.startScene = function (D) {
     st.s.children.forEach((o, k) => { o.visible = vis[k]; }); st.r.setViewport(0, 0, vw, vh); st.aim(x); st.r.shadowMap.needsUpdate = true; if (D.ready) draw();
   }
 
+  // 관찰 모드에서만 돌리고 확대한다
+  D.look = (on) => { if (on === seeing) return; seeing = on; slide = null; if (on) { home = false; zoom = 1.25; wake(); } else back(); };
+  // 밀 때 화분마다 살짝 붙잡는 느낌을 준다. 양 끝은 고무줄처럼 늘어난다
+  const stick = (u) => { const n = D.list().length - 1, o = u < 0 ? u : u > n ? u - n : 0; return o ? (o < 0 ? 0 : n) + Math.sign(o) * 0.42 * (1 - Math.exp(-Math.abs(o) * 1.6)) : u - 0.085 * Math.sin(u * 6.2832); };
+  const unstick = (v) => { let a = -3, b = D.list().length + 2; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (stick(m) < v) a = m; else b = m; } return (a + b) / 2; };
+  const settle = () => { if (slide == null) return; slide = null; const n = D.list().length - 1, to = clamp(Math.round(x / gap() + clamp(vx * 0.16 / gap(), -0.7, 0.7)), 0, n); if (to !== D.sel) D.swipe(to); else D.glide(to); };
   const fingers = new Map(); let pinch = 0, mid = 0, moved = 0, tapped = 0;
   cv.addEventListener("pointerdown", (e) => { cv.setPointerCapture(e.pointerId); fingers.set(e.pointerId, [e.clientX, e.clientY]); home = false; spin = 0; pinch = 0; wake(); if (fingers.size === 1) moved = 0; });
   cv.addEventListener("pointermove", (e) => {
     const f = fingers.get(e.pointerId); if (!f || D.busy) return; const dx = e.clientX - f[0], dy = e.clientY - f[1]; f[0] = e.clientX; f[1] = e.clientY; moved += Math.abs(dx) + Math.abs(dy); wake();
     if (out()) { if (fingers.size === 1) { if (moved > 9) yard.drag(dx, dy); } else { const [a, b] = [...fingers.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) yard.zoom(d / pinch); pinch = d; yard.pan(dx / 2, dy / 2); } return; }
+    if (!seeing) { if (fingers.size > 1 || !D.list().length) return; if (slide == null) { if (moved <= 9) return; slide = unstick(x / gap()); vx = 0; } slide -= dx / U.unit.value / gap(); return; }
     if (fingers.size === 1) { spin = dx * 0.0095 / Math.sqrt(zoom); yaw += spin; tip = clamp(tip + dy * 0.0045 / Math.sqrt(zoom), -0.14, 1.05); }
     else { const [a, b] = [...fingers.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = (a[1] + b[1]) / 2; if (pinch) { zoom = clamp(zoom * d / pinch, 1, 4.5); pan = clamp(pan + (m - mid) / (vh / 6.4) / zoom, -1.6, 1.6); } pinch = d; mid = m; }
   });
   const off = (e) => {
-    if (!fingers.delete(e.pointerId)) return; pinch = 0; wake(); if (fingers.size || moved > 9 || e.type === "pointercancel") return;
+    if (!fingers.delete(e.pointerId)) return; pinch = 0; wake(); if (!fingers.size) settle(); if (fingers.size || moved > 9 || e.type === "pointercancel") return;
     if (out()) { yard.tap(e.clientX, e.clientY); return; }
-    const t = performance.now(); if (t - tapped < 320) { tapped = 0; if (zoom > 1.15) back(); else zoom = 2.1; return; } tapped = t;
+    const t = performance.now(); if (seeing && t - tapped < 320) { tapped = 0; if (zoom > 1.6) { zoom = 1.25; pan = 0; } else zoom = 2.2; return; } tapped = t;
     // 옆 식물을 누르면 그리로 가고, 지금 식물을 누르면 잎이 살랑인다
-    const i = Math.round((x + (e.clientX - vw / 2) / U.unit.value / zoom) / gap()); if (i !== D.sel && zoom < 1.2 && D.list()[i]) D.pick(i); else { touched = T(); if (D.stroke) D.stroke(); }
+    const i = Math.round((x + (e.clientX - vw / 2) / U.unit.value / zoom) / gap()); if (!seeing && i !== D.sel && D.list()[i]) D.pick(i); else { touched = T(); if (D.stroke) D.stroke(); }
   };
   // 맥: 휠과 트랙패드로 확대. 사파리 계열은 벌리기 동작을 gesture 이벤트로 준다
-  const zoomBy = (k) => { if (D.busy) return; wake(); if (out()) { yard.zoom(k); return; } home = false; zoom = clamp(zoom * k, 1, 4.5); };
-  cv.addEventListener("wheel", (e) => { e.preventDefault(); zoomBy(Math.exp(-e.deltaY * (e.ctrlKey ? 0.012 : 0.0022))); }, { passive: false });
+  const zoomBy = (k) => { if (D.busy) return; wake(); if (out()) { yard.zoom(k); return; } if (!seeing) return; home = false; zoom = clamp(zoom * k, 1, 4.5); };
+  let wheel = 0, wheelAt = 0; cv.addEventListener("wheel", (e) => { e.preventDefault(); if (!out() && !seeing) { const t = performance.now(); if (D.busy || e.ctrlKey || t - wheelAt < 520) return; wheel += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : 0; if (Math.abs(wheel) > 50) { const to = D.sel + Math.sign(wheel); wheel = 0; wheelAt = t; if (D.list()[to]) D.swipe(to); } return; } zoomBy(Math.exp(-e.deltaY * (e.ctrlKey ? 0.012 : 0.0022))); }, { passive: false });
   let pinched = 1; cv.addEventListener("gesturestart", (e) => { e.preventDefault(); pinched = 1; }); cv.addEventListener("gesturechange", (e) => { e.preventDefault(); if (fingers.size > 1) return; zoomBy(e.scale / pinched); pinched = e.scale; });
   cv.addEventListener("pointerup", off); cv.addEventListener("pointercancel", off);
   // 화면이 꺼졌다 돌아오며 그림이 사라지면 다시 연다
@@ -398,8 +402,11 @@ window.startScene = function (D) {
   const can = wateringCan(); st.s.add(can);
   const N = 110, drop = new T3.InstancedMesh(new T3.SphereGeometry(0.014, 8, 6), phys({ color: "#7fbdf0", roughness: 0.08, transparent: true, opacity: 0.85, envMapIntensity: 0.9 }), N), dr = [], o = new T3.Object3D(); drop.frustumCulled = false; st.s.add(drop); for (let i = 0; i < N; i++) dr.push([rr(-0.13, 0.13), rr(-0.13, 0.13), rr(0, 1)]);
   let zs = 1, fy = 1, last = 0, turnS = 0;
+  const wall = wallShadow(st.r); U.soft.value = wall.map;
   const draw = () => {
-    st.cam.updateMatrixWorld(); U.inv.value.multiplyMatrices(st.cam.matrixWorld, st.cam.projectionMatrixInverse); const q = st.key.shadow; U.hasCast.value = q.map && D.theme === "room" ? 1 : 0; if (q.map) U.shadeMap.value = q.map.texture; U.castAt.value = q.matrix; st.r.render(st.s, st.cam);
+    st.cam.updateMatrixWorld(); U.inv.value.multiplyMatrices(st.cam.matrixWorld, st.cam.projectionMatrixInverse); st.r.render(st.s, st.cam);
+    // 방금 그린 그림자를 다음 장의 벽에 쓴다
+    if (D.theme === "room") { U.hasCast.value = wall.draw(st.key.shadow, x, half) ? 1 : 0; U.area.value.copy(wall.area); }
   };
   // 장소를 옮길 때 지금 화면을 한 장 남겨 천천히 겹쳐 사라지게 한다
   D.still = (to) => { if (!D.ready) return; if (out()) st.r.render(yard.scene, yard.cam); else draw(); to.width = cv.width; to.height = cv.height; to.getContext("2d").drawImage(cv, 0, 0); };
@@ -407,12 +414,15 @@ window.startScene = function (D) {
     const dt = clamp(now - last, 0.001, 0.1), step = (a) => 1 - Math.pow(1 - a, dt * 60), calm = still.matches; last = now;
     fit(); D.touching = fingers.size > 0;
     if (out()) { yard.frame(now, dt, calm); D.view(yard.away()); st.r.shadowMap.needsUpdate = yard.shadowDirty(); st.r.render(yard.scene, yard.cam); return; }
-    x += (goal - x) * step(0.065); const s = now - pour, sway = calm ? 0 : Math.sin(now * 0.11) * 0.014, me = pots[D.sel];
+    if (slide != null) { const to = stick(slide) * gap(), was = x; x += (to - x) * step(0.5); vx += ((x - was) / dt - vx) * step(0.35); }
+    else if (calm) { x += (goal - x) * step(0.12); vx = 0; } else for (let k = 0, n = Math.ceil(dt / 0.008), h = dt / n; k < n; k++) { vx += ((goal - x) * 92 - vx * 2 * zeta * 9.6) * h; x += vx * h; }
+    // 옮겨 갈 때 잎과 줄기가 반 박자 늦게 따라온다
+    lean += (clamp(vx * -0.016, -0.11, 0.11) - lean) * step(0.1); const s = now - pour, sway = calm ? 0 : Math.sin(now * 0.11) * 0.014, me = pots[D.sel];
     if (!fingers.size) { yaw += spin * dt * 60; spin *= 1 - step(0.05); }
     if (home) { const q = 1 - step(0.07); yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw)); yaw *= q; tip *= q; pan *= q; zoom += (1 - zoom) * step(0.07); if (Math.abs(yaw) + Math.abs(tip) + Math.abs(pan) + zoom - 1 < 0.004) { yaw = tip = pan = 0; zoom = 1; home = false; } }
     zs += (zoom - zs) * step(0.14); const k = clamp((zs - 1) / 0.7, 0, 1), mid0 = me ? Math.min(1.5, me.tall * 0.6) : lookY; fy = lookY + (mid0 - lookY) * k + pan * k; const base = Math.atan((2.35 - lookY) / 13.2) + tip;
     st.cam.zoom = zs; st.cam.position.set(x + Math.sin(sway) * 13.2, fy + Math.sin(base) * 13.3, Math.cos(base) * 13.3); st.cam.lookAt(x, fy, 0); st.cam.updateProjectionMatrix(); st.aim(x);
-    D.view(D.away() && !home); document.body.classList.toggle("close", zs > 1.2 || tip > 0.35);
+    D.view(false); document.body.classList.toggle("close", zs > 1.2 || tip > 0.35);
     const rain = D.rain ? 1 : 0; U.rain.value += (rain - U.rain.value) * step(0.03); st.key.intensity = LIGHT[D.tod].k * (1 - 0.35 * U.rain.value); U.now.value = now % 3600; U.calm.value = calm ? 0 : 1; U.shift.value = x; U.lookY.value = fy + tip * 1.4; U.near.value = 1 + (zs - 1) * 0.55; U.breath.value = D.breath ? D.breath() : 0;
     bars.position.x = x;
     if (mote.visible) { for (let i = 0; i < K; i++) { const q = pt[i]; pos[i * 3] = x + q[0] * Math.max(1, half / 2) + Math.sin(now * q[4] * 0.6 + q[3]) * 0.4; pos[i * 3 + 1] = q[1] + Math.sin(now * q[4] + q[3] * 2) * 0.25; pos[i * 3 + 2] = q[2]; } pg.attributes.position.needsUpdate = true; }
@@ -426,7 +436,7 @@ window.startScene = function (D) {
       if (!P) return; P.g.visible = Math.abs(i * gap() - x) < half + 2 && !(zs > 1.5 && i !== D.sel); if (!P.g.visible) return; let gust = 0.8 + 0.5 * Math.sin(now * 0.17 + i); P.g.rotation.y = i === D.sel ? yaw : 0;
       if (i === who) { const q = ease((s - 1.6) / 3.4); if (P.w > 0) P.setWilt(P.w * (1 - q)); P.setWet(P.wet + (1 - P.wet) * ease((s - 1) / 1.6)); if (s > 5.2) { P.w = 0; P.wet = 1; who = -1; snap(i); } if (s > 1) gust += 1.6 * Math.exp(-(s - 1) * 0.9); }
       if (i === D.sel) { const u = lift ? ease((now - lift.t) / 1.1) : 0, g = now - landed, r = now - touched; P.g.position.y = P.y0 + u * 3.4; const e = g < 1.1 ? 0.35 + 0.65 * ease(g / 1.1) : 1; P.g.scale.setScalar(P.s0 * e * (1 + soft * 0.018)); if (g < 2.5) gust += 1.5; if (r >= 0 && r < 6) gust += 1.5 * ease(r / 0.5) * Math.exp(-r * 0.9); }
-      P.update(now, calm ? 0.1 : gust, 1);
+      P.update(now, calm ? 0.1 : gust, 1); if (!D.list()[i].moved) P.top.rotation.z += lean;
     });
     if (lift && now - lift.t > 1.15) { const f = lift.done; lift = null; D.busy = false; f(); }
     const on = s >= 0 && s < 4.4 && !!me; can.visible = drop.visible = on;
@@ -445,7 +455,7 @@ window.startScene = function (D) {
   let prev = 0, slow = 0, seen = 0, held = 0;
   (function loop(t) {
     requestAnimationFrame(loop); if (document.hidden || !D.ready || D.paused) { prev = held = t; return; }
-    const busy = fingers.size || D.busy || home || Math.abs(goal - x) > 0.01 || Math.abs(spin) > 0.0004 || performance.now() < hot || (out() && !yard.idle()), d = t - held; held = t;
+    const busy = fingers.size || D.busy || home || slide != null || Math.abs(goal - x) > 0.002 || Math.abs(vx) > 0.01 || Math.abs(spin) > 0.0004 || performance.now() < hot || (out() && !yard.idle()), d = t - held; held = t;
     if (d > 0 && d < 1000) { slow += d; if (++seen >= 45 || (slow > 1500 && seen >= 5)) { if (slow / seen > 27 && ratio > 1) { ratio = Math.max(1, ratio - 0.5); st.r.setPixelRatio(ratio); st.key.shadow.mapSize.set(1024, 1024); if (st.key.shadow.map) { st.key.shadow.map.dispose(); st.key.shadow.map = null; } if (yard) yard.lower(); vw = 0; seen0 = ""; } slow = seen = 0; } }
     if (!busy && t - prev < 30) return; prev = t; window.frame(clock.getElapsedTime());
   })(0);
