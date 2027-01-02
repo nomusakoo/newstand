@@ -87,10 +87,10 @@ function indoor() {
 }
 // 경첩이 달린 문짝. turn만큼 돌면 다 열린 것이다
 function leafOf(R, p, x, y, z, turn, build) { const g = new T3.Group(); build((o, a, b, c) => { o.position.set(a, b, c); g.add(o); }); fuse(g); g.traverse((o) => { o.userData.free = true; o.castShadow = false; }); g.position.set(x, y, z); p.add(g); (R.leaves ||= []).push({ g, turn }); return g; }
-const sigOf = (p) => { const now = Date.now(); return [p.id, p.kind, Math.round(growOf(p, now) * 25), Math.round(wiltOf(moist(p, now)) * 10), p.gen].join(); };
+const sigOf = (p) => { const now = Date.now(); return [p.id, p.kind, Math.round(growOf(p, now) * 25), Math.round(wiltOf(moist(p, now)) * 10), p.gen, D.shoal(p)?.key].join(); };
 function fillPots(R, list, place) {
   const sig = list.map(sigOf).join("|"); if (sig === R.sig) return; R.sig = sig; clearPots(R); const now = Date.now(), todo = list.map((p, i) => [p, i]), one = () => {
-    const q = todo.shift(); if (!q) return; const [p, i] = q, at = place(i, list.length), P = small(p.kind, growOf(p, now), (p.n || 0) + (p.gen || 0) * 5, !!p.moved), k = at.k, g = new T3.Group(); g.add(P.g); g.scale.setScalar(k); g.position.set(at.x, at.y, at.z); g.rotation.y = at.a; P.setWilt(wiltOf(moist(p, now))); P.setWet(clamp(moist(p, now), 0, 1)); P.update(1, 0.5, 1); once(g); R.scene.add(g); R.pots.push({ P, g, id: p.id, x: at.x, z: at.z }); R.dirty = true; D.wake();
+    const q = todo.shift(); if (!q) return; const [p, i] = q, at = place(i, list.length), P = small(p.kind, growOf(p, now), (p.n || 0) + (p.gen || 0) * 5, !!p.moved, D.shoal(p)), k = at.k, g = new T3.Group(); g.add(P.g); g.scale.setScalar(k); g.position.set(at.x, at.y, at.z); g.rotation.y = at.a; P.setWilt(wiltOf(moist(p, now))); P.setWet(clamp(moist(p, now), 0, 1)); P.update(1, 0.5, 1); once(g); R.scene.add(g); R.pots.push({ P, g, id: p.id, x: at.x, z: at.z }); R.dirty = true; D.wake();
   };
   const run = () => { one(); if (todo.length) R.timer = setTimeout(run, 40); }; if (window.MANUAL) while (todo.length) one(); else run();
 }
@@ -438,6 +438,8 @@ const W = { peer, play: PLAY, hello(id) { if (id === "me") myHi = 2.4; else { co
   get place() { return place; }, get first() { return first; }, get pos() { return [pos.x, pos.z]; }, get yaw() { return yaw; }, get scene() { return R.scene; }, cam };
 W.start = (to, o) => { first = !!o.first; Y.strolling(true); grass.visible = true; dress(o.me); if (o.host) greet(o.host); else if (host) { host.g.removeFromParent(); hostShade.removeFromParent(); host = null; } if (host) host.g.visible = hostShade.visible = !hostHere; R = yard; go(to, o.at); };
 W.stop = () => { PLAY.clear(); Y.who = null; for (const g of GATES) opened(g, 0); for (const P of peers.values()) { P.B.g.removeFromParent(); P.shade.removeFromParent(); P.tag.removeFromParent(); } Y.strolling(false); grass.visible = false; me.g.removeFromParent(); shade.removeFromParent(); stick[0] = stick[1] = keys[0] = keys[1] = 0; for (const q of [den, hall]) if (q) { clearPots(q); q.sig = ""; } };
+// 반려동물이 지낼 실내: 부딪히는 가구와 쉬기 좋은 자리
+const inner = {}; W.world = (to) => { const Q = to === "room" ? den : to === "house" ? hall : null; if (!Q) return null; return inner[to] || (inner[to] = { scene: Q.scene, toSun: () => Q.toSun, rest: to === "room" ? [[0.45, 0.35], [1.55, -0.5], [0.3, 1.3], [1.9, 0.1]] : [[Q.way(2.2), 2.2], [Q.way(1), 1], [Q.way(-1.5), -1.5], [Q.way(-3.6), -3.6]], spot: () => { const p = to === "room" ? { x: rr(-3, 3.4), z: rr(-2.8, 2.8) } : { x: 0, z: rr(-5, 4.6) }; if (to === "house") p.x = Q.way(p.z) + rr(-0.4, 0.4); return [p.x, p.z]; }, push(p, r) { const x = p.x, z = p.z; for (const q of Q.solids) { const dx = p.x - q[0], dz = p.z - q[1], u = q[2] + r - Math.abs(dx), v = q[3] + r - Math.abs(dz); if (u > 0 && v > 0) { if (u < v) p.x += (dx < 0 ? -1 : 1) * u; else p.z += (dz < 0 ? -1 : 1) * v; } } Q.bound(p, p); return Math.hypot(p.x - x, p.z - z) > 1e-4 ? 1 : 0; } }); };
 W.go = (to, door) => { go(to, undefined, door); D.wake(); }; W.dress = dress; W.portrait = portrait; W.view = (f) => { first = f; pit = clamp(pit, f ? -1.1 : -0.08, 1.2); D.wake(); };
 W.sync = () => { if (R !== yard) R.fill(); }; W.relight = () => { R.light(); R.dirty = true; if (R === den) outlook(); };
 W.look = (dx, dy, k) => { yaw -= dx * 0.0052 * (k || 1); pit = clamp(pit + dy * 0.0042 * (k || 1) * (first ? 1 : 1), first ? -1.1 : -0.08, 1.25); D.wake(); };
@@ -445,6 +447,7 @@ W.drag = (on) => { dragging = on; }; W.zoom = (k) => { dist = clamp(dist / k, 1.
 W.stick = (x, z) => { stick[0] = x; stick[1] = z; if (x || z) goal = plan = null; }; W.keys = (x, z, fast) => { keys[0] = x; keys[1] = z; run = fast; if (x || z) goal = plan = null; };
 const doorBox = new T3.Box3(), ray = new T3.Raycaster(), flat = new T3.Plane(V(0, 1, 0), 0), hit = V(0, 0, 0), pt = new T3.Vector2();
 W.walkTo = (px, py) => { if (sitting) { stand(); return true; } pt.set(px * 2 - 1, 1 - py * 2); ray.setFromCamera(pt, cam); if (R.screen && ray.intersectObject(R.screen).length) { if (nearTo(R.desk.x, R.desk.z, 1.1)) D.onHome(); else { goal = [R.desk.x, R.desk.z]; stuck = 0; D.wake(); } return true; } next = null; plan = null;
+  { const q = D.herd?.hit(ray.ray); if (q) { if (nearTo(q.x, q.z, 1.1)) D.onPet(q.id); else { const d = Math.hypot(q.x - pos.x, q.z - pos.z), k = (d - 0.5) / d; goal = [pos.x + (q.x - pos.x) * k, pos.z + (q.z - pos.z) * k]; stuck = 0; D.wake(); } return true; } }
   for (const q of R === yard ? [] : R.seats) { const [a, b, h] = q.lie ? [1.05, 0.72, 0.62] : q.t ? [0.46, 0.55, 0.85] : [0.7, 0.3, 0.9], cx = q.lie ? -RW + 1.06 : q.x, cz = q.lie ? RD - 0.76 : q.z; doorBox.min.set(cx - a, 0, cz - b); doorBox.max.set(cx + a, h, cz + b); if (q.t && ray.ray.intersectBox(doorBox, hit)) { plan = q; goal = (q.at || [[q.x, q.z]]).reduce((m, p) => Math.hypot(p[0] - pos.x, p[1] - pos.z) < Math.hypot(m[0] - pos.x, m[1] - pos.z) ? p : m).slice(); stuck = 0; D.wake(); return true; } }
   for (const g of R === yard ? GATES : [R.door]) {
   const z = R === yard ? g.z : g.wall, a = R === yard ? 0.33 : 0.52, lo = g.y || 0; doorBox.min.set(g.x - a, lo, z - 0.12); doorBox.max.set(g.x + a, lo + (R === yard ? 1.05 : 1.85), z + 0.12); if (doorBox.containsPoint(cam.position) || !ray.ray.intersectBox(doorBox, hit) || hit.distanceTo(cam.position) > 14) continue;
@@ -458,12 +461,13 @@ function rest(q) { if (!q || sitting) return; seat = q; sitting = true; plan = n
 W.act = () => { const a = offer(); if (!a) return null; if (a.k === "sit") rest(a.q); else if (a.k === "stand") stand(); last = ""; D.wake(); return a; };
 const nearTo = (x, z, r) => Math.hypot(pos.x - x, pos.z - z) < r;
 // 지금 자리에서 할 수 있는 일 하나
+const petBy = () => { const q = D.herd?.near(pos.x, pos.z, 0.85); return q ? { k: "pet", t: "쓰다듬기", id: q.id } : null; };
 function offer() {
   let q = null;
   if (sitting) return { k: "stand", t: "일어나기" };
-  if (R !== yard) return nearTo(R.door.x, R.door.z, 0.75) ? { k: "go", to: "yard", t: "정원으로 나가기" } : R.desk && nearTo(R.desk.x, R.desk.z, 0.8) ? { k: "home", t: "우회로 들어가기" } : (q = seatNear()) ? { k: "sit", t: q.t || "앉기", q } : null;
+  if (R !== yard) return nearTo(R.door.x, R.door.z, 0.75) ? { k: "go", to: "yard", t: "정원으로 나가기" } : R.desk && nearTo(R.desk.x, R.desk.z, 0.8) ? { k: "home", t: "우회로 들어가기" } : (q = seatNear()) ? { k: "sit", t: q.t || "앉기", q } : petBy();
   if (nearTo(HOME[0] + 0.12, HOME[1] + 2.1, 0.7)) return { k: "go", to: "room", t: "내 방 들어가기" }; if (nearTo(GLASS[0], GLASS[1] + 1.9, 0.7)) return { k: "go", to: "house", t: "식물원 들어가기" };
-  if (nearTo(0.1, 6.2, 1)) return { k: "sit", t: "앉기", q: yard.seat }; if (D.fishes().length && (onDeck(pos.x, pos.z) || Y.depth(pos.x, pos.z) < 1.42)) { const c = Y.parts.POND, q = Math.hypot(c[0] - pos.x, c[1] - pos.z) || 1; return { k: "feed", t: "물고기 밥 주기", x: pos.x + (c[0] - pos.x) / q * 1.25, z: pos.z + (c[1] - pos.z) / q * 1.25 }; } return null;
+  if (nearTo(0.1, 6.2, 1)) return { k: "sit", t: "앉기", q: yard.seat }; if (D.fishes().length && (onDeck(pos.x, pos.z) || Y.depth(pos.x, pos.z) < 1.42)) { const c = Y.parts.POND, q = Math.hypot(c[0] - pos.x, c[1] - pos.z) || 1; return { k: "feed", t: "물고기 밥 주기", x: pos.x + (c[0] - pos.x) / q * 1.25, z: pos.z + (c[1] - pos.z) / q * 1.25 }; } return petBy();
 }
 function beside() {
   if (R === yard) { if (host && !hostHere && Math.hypot(host.g.position.x - pos.x, host.g.position.z - pos.z) < 1.9) return "host"; let b = null, d = 1.5; for (const P of Y.trees()) { const q = Math.hypot(P.g.position.x - pos.x, P.g.position.z - pos.z); if (q < d) { d = q; b = P.id; } } return b; }
@@ -497,7 +501,7 @@ W.frame = (now, dt, calm) => {
   me.g.visible = !first && reach > 0.72; shade.visible = !(sitting && S.lie); if (first) { me.g.visible = false; }
   R.light(); shade.cast(R.toSun, y); movePeers(now, dt, calm); playFrame(now, dt, calm); const dim = D.tod === "night" ? 0.35 : 1 - 0.55 * Y.air.gray; shadeM.opacity = 0.3 * dim; shade.children[0].visible = true;
   Y.who = R === yard ? [pos.x, pos.z] : null; if (R === yard) outAir(); else { R.sky?.(now, calm); R.bugs?.frame(now, dt, calm, [pos.x, pos.z]); R.pots.forEach((q, i) => q.P.update(now, calm ? 0.1 : 0.55 + 0.3 * Math.sin(now * 0.17 + i), 1)); }
-  seen++; const o = offer(), b = beside(), key = (o ? o.t : "") + "|" + (b || "") + "|" + place; if (key !== last) { last = key; D.onWalk(o, b, place); }
+  seen++; const o = offer(), b = (o?.k === "pet" && o.id) || beside(), key = (o ? o.t : "") + "|" + (b || "") + "|" + place; if (key !== last) { last = key; D.onWalk(o, b, place); }
   const to = through(gz); if (to) { leaving = true; D.onDoor(to); }
 };
 if (window.MANUAL) W.put = (at, h, p, f) => { if (sitting) stand(); goal = plan = null; pos.set(at[0], 0, at[1]); head = h; yaw = h + Math.PI; pit = p; first = !!f; seen = 0; };

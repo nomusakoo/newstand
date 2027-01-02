@@ -260,6 +260,88 @@ Scriptable에서 ExportState를 실행해 저장한 my-garden-state.json을 고�
 달빛|Clair de lune|月の光
 드뷔시 달빛|Debussy, Clair de lune|ドビュッシー 月の光
 전주곡 C장조|Prelude in C|前奏曲 ハ長調
+반려동물|Pets|ペット
+시바견|Shiba|柴犬
+진돗개|Jindo|珍島犬
+웰시코기|Corgi|コーギー
+골든 리트리버|Golden|ゴールデン
+비글|Beagle|ビーグル
+닥스훈트|Dachshund|ダックス
+푸들|Poodle|プードル
+말티즈|Maltese|マルチーズ
+치즈냥이|Ginger cat|茶トラ
+고등어냥이|Tabby cat|サバトラ
+삼색냥이|Calico cat|三毛猫
+턱시도냥이|Tuxedo cat|ハチワレ
+하얀 고양이|White cat|白猫
+샴|Siamese|シャム
+러시안블루|Russian Blue|ロシアンブルー
+페르시안|Persian|ペルシャ
+아기|Baby|赤ちゃん
+청소년|Young|若い子
+어른|Adult|おとな
+노년|Senior|シニア
+강아지|Dogs|犬
+고양이|Cats|猫
+종류|Type|種類
+나이|Age|年齢
+데려올 나이|Age to bring home|迎える年齢
+지내는 방식|How they spend time|過ごし方
+함께 산책하기|Walk with me|いっしょに散歩
+따로 놀기|Play freely|自由に遊ぶ
+간식 주기|Give a treat|おやつをあげる
+오늘 간식을 먹었어요|Had a treat today|今日のおやつは済み
+잠시 맡기기|Board for a while|しばらく預ける
+맡겨 둔 친구|Boarded friends|預けている子
+다시 데려오기|Bring back|迎えに行く
+새 친구 데려오기|Bring home a new friend|新しい友だちを迎える
+함께 살 친구를 골라 주세요|Choose a friend to live with|いっしょに暮らす子を選んでください
+반려동물은 #마리까지 함께 살 수 있어요|You can live with up to $1 pets|ペットは$1匹までいっしょに暮らせます
+한 친구를 잠시 맡기면 자리가 나요|Board one friend to make room|ひとり預けると場所が空きます
+걸어서 둘러볼 때 정원, 내 방, 식물원 어디든 곁을 따라와요|On walks they follow you through the garden, room and greenhouse|歩いて回るとき、庭も部屋も温室もそばについてきます
+정원에서 걷고 뛰고 낮잠도 자요. 비가 오면 내 방으로 들어가요|They walk, run and nap in the garden, and go to your room when it rains|庭で歩いたり走ったり昼寝もします。雨が降ると部屋に入ります
+비를 피해 내 방에 있어요|Staying in the room out of the rain|雨を避けて部屋にいます
+새근새근 자고 있어요|Sleeping softly|すやすや眠っています
+곁에 함께 있어요|By your side|そばにいます
+간식을 기다리고 있어요|Waiting for a treat|おやつを待っています
+킁킁 냄새를 맡고 있어요|Sniffing around|くんくんにおいをかいでいます
+편하게 누워 쉬고 있어요|Lying down for a rest|ゆったり寝そべっています
+얌전히 앉아 있어요|Sitting nicely|おとなしく座っています
+정원에서 놀고 있어요|Playing in the garden|庭で遊んでいます
+쓰다듬기|Pet|なでる
+*@ 기분 좋아해요|$1 is happy|$1@喜んでいます
+*@ 잠시 맡겼어요|$1 is being boarded|$1@しばらく預けました
+간식 #번|$1 treats|おやつ$1回
+구피 #마리|$1 guppies|グッピー$1匹
+구피 #마리 (새끼 #)|$1 guppies ($2 fry)|グッピー$1匹(稚魚$2)
+새끼가 태어났어요|New fry were born|稚魚が生まれました
+수조 크기|Tank size|水槽の大きさ
+#cm|$1 cm|$1cm
+#마리|$1 fish|$1匹
+밥을 기다리는 동안에는 새끼를 낳지 않아요|They won't breed while they wait for food|ごはんを待っている間は稚魚が生まれません
+지금 #마리로 수조가 가득 찼어요. 더 큰 수조로 바꾸면 다시 늘어나요|The tank is full with $1 fish. Move to a bigger tank and they will grow again|今$1匹で水槽がいっぱいです。大きな水槽に替えるとまた増えます
+지금 #마리. 밥을 거르지 않으면 #일쯤 뒤에 새끼가 태어나요|$1 fish now. If you keep feeding them, fry will be born in about $2 days|今$1匹。ごはんを欠かさなければ、約$2日後に稚魚が生まれます
+지금 #마리|$1 fish now|今$1匹
+트로이메라이|Träumerei|トロイメライ
+슈만 트로이메라이|Schumann, Träumerei|シューマン トロイメライ
+위안 3번|Consolation No. 3|コンソレーション第3番
+리스트 위안 3번|Liszt, Consolation No. 3|リスト コンソレーション第3番
+짐노페디 2번|Gymnopédie No. 2|ジムノペディ第2番
+사티 짐노페디 2번|Satie, Gymnopédie No. 2|サティ ジムノペディ第2番
+빗방울 전주곡|Raindrop Prelude|雨だれの前奏曲
+쇼팽 빗방울 전주곡|Chopin, Raindrop Prelude|ショパン 雨だれの前奏曲
+아라베스크 1번|Arabesque No. 1|アラベスク第1番
+드뷔시 아라베스크 1번|Debussy, Arabesque No. 1|ドビュッシー アラベスク第1番
+왈츠 15번|Waltz No. 15|ワルツ第15番
+브람스 왈츠 15번|Brahms, Waltz No. 15|ブラームス ワルツ第15番
+간주곡 작품 118-2|Intermezzo Op. 118 No. 2|間奏曲 作品118-2
+브람스 간주곡 작품 118-2|Brahms, Intermezzo Op. 118 No. 2|ブラームス 間奏曲 作品118-2
+엘리제를 위하여|Für Elise|エリーゼのために
+베토벤 엘리제를 위하여|Beethoven, Für Elise|ベートーヴェン エリーゼのために
+소나타 11번 주제|Sonata No. 11, Theme|ソナタ第11番 主題
+모차르트 소나타 11번 주제|Mozart, Sonata No. 11, Theme|モーツァルト ソナタ第11番 主題
+왈츠 작품 69-2|Waltz Op. 69 No. 2|ワルツ 作品69-2
+쇼팽 왈츠 작품 69-2|Chopin, Waltz Op. 69 No. 2|ショパン ワルツ 作品69-2
 바흐 전주곡 C장조|Bach, Prelude in C|バッハ 前奏曲 ハ長調
 음악 멈추기|Stop music|音楽を止める
 음악 듣기|Play music|音楽を聴く
@@ -476,15 +558,15 @@ W A S D로 걷고, 끌어서 둘러보세요. 바닥이나 문을 누르면 그�
 소리|Sound|音
 지금 있는 곳과 시간, 날씨에 맞는 소리가 저절로 섞여요.|Sounds blend to match where you are, the time and the weather.|今いる場所や時間、天気に合った音が自然に混ざります。
 크기|Volume|音量
-내 방 소파나 침대에서 쉬면서 들을 수 있어요. 세 곡이 차례로 이어집니다.|Listen while resting on the sofa or bed. Three pieces play in turn.|部屋のソファやベッドで休みながら聴けます。三曲が順番に流れます。
+내 방 소파나 침대에서 쉬면서 들을 수 있어요. 열세 곡이 차례로 이어집니다.|Listen while resting on the sofa or bed. Thirteen pieces play in turn.|部屋のソファやベッドで休みながら聴けます。十三曲が順番に流れます。
 빛|Light|光
 날씨|Weather|天気
 서울 날씨는 15분마다 새로 받습니다. 서울에 비가 충분히 오면 정원 나무에는 물을 준 것이 됩니다. 나비와 벌은 3월 중순부터 11월 초 사이, 따뜻하고 비바람이 없는 낮에 찾아옵니다. 자료:|Seoul weather refreshes every 15 minutes. Enough rain in Seoul waters the garden trees. Butterflies and bees visit on warm, calm days from mid-March to early November. Data:|ソウルの天気は15分ごとに更新します。ソウルに十分な雨が降ると、庭の木に水をあげたことになります。蝶と蜂は3月中旬から11月初めの、暖かく雨風のない昼に訪れます。データ:
 출처|Credits|出典
-음악은|Music: public-domain scores from|音楽は
-의 저작권 없는 악보를 Alexander Holm이 녹음한|, played on the| の著作権フリーの楽譜を、Alexander Holm録音の
+음악은|Music: open scores from|音楽は
+의 공개 악보를 Alexander Holm이 녹음한|, played on the| の公開楽譜を、Alexander Holm録音の
 Salamander 그랜드 피아노|Salamander Grand Piano|Salamander グランドピアノ
-(CC BY 3.0) 소리로 연주했습니다. 알프스는|recorded by Alexander Holm (CC BY 3.0). The Alps are drawn from|(CC BY 3.0) の音で演奏しました。アルプスは
+(CC BY 3.0) 소리로 연주했습니다. 리스트 악보는 Ryan Prince(CC BY 4.0)가 옮겼습니다. 알프스는|recorded by Alexander Holm (CC BY 3.0). The Liszt score is by Ryan Prince (CC BY 4.0). The Alps are drawn from|(CC BY 3.0) の音で演奏しました。リストの楽譜は Ryan Prince(CC BY 4.0)によるものです。アルプスは
 의 실제 고도 자료로 그렸습니다. 소리는 모두 실제로 녹음한 것입니다. 비|elevation data. All sounds are real recordings: rain| の実際の標高データで描きました。音はすべて実際の録音です。雨
 , 거센 비|, heavy rain|、強い雨
 , 파도|, waves|、波

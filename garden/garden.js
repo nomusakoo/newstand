@@ -1,6 +1,6 @@
 /* 나만의 정원: 기록, 물 주기 규칙, 화면 글자와 버튼, 소리, 숨 고르기. 3D 장면은 scene.js, 바깥 정원은 yard.js */
 (function () {
-const DAY = 86400000, FULL = 60, MAX_ROOM = 12, MAX_TANK = 4, MAX_HOUSE = 16, MAX_TREE = 8, MAX_FISH = 12, LS = 'ns_garden', LS_UI = 'ns_garden_ui';
+const DAY = 86400000, FULL = 60, MAX_ROOM = 12, MAX_TANK = 4, MAX_HOUSE = 16, MAX_TREE = 8, MAX_FISH = 12, MAX_PET = 4, LS = 'ns_garden', LS_UI = 'ns_garden_ui';
 const KINDS = {olive: ['올리브나무', 7], pothos: ['스킨답서스', 8], monstera: ['몬스테라', 9], snake: ['산세베리아', 21], rubber: ['고무나무', 10], succulent: ['다육이', 16]};
 // 나무: 이름, 물 주는 간격, 열매. 물고기: 이름, 밥 주는 간격
 // 내 방의 유리 안에서 자라는 것들. AQUA는 물 대신 밥을 준다
@@ -8,9 +8,12 @@ const TANKS = {mossjar: ['이끼 테라리움', 10, '숲속 이끼와 버섯'], 
 const AQUA = {neon: 1, guppy: 1, betta: 1};
 const TREES = {apple: ['사과나무', 7, '사과'], tangerine: ['귤나무', 6, '귤'], persimmon: ['감나무', 8, '감'], peach: ['복숭아나무', 6, '복숭아'], cherry: ['벚나무', 7], maple: ['단풍나무', 7], ginkgo: ['은행나무', 9], pine: ['소나무', 12]};
 const FISH = {koi: ['홍백잉어', 2], sanke: ['삼색잉어', 2], gold: ['황금잉어', 2], asagi: ['청잉어', 2], goldfish: ['금붕어', 2], medaka: ['송사리', 2]};
-const ALL = {...KINDS, ...TANKS, ...TREES, ...FISH}, PLACES = {yard: '정원', pond: '연못', room: '내 방', house: '식물원'};
+// 반려동물. 셋째 자리는 강아지(0)와 고양이(1)
+const PETS = {shiba: ['시바견', 1, 0], jindo: ['진돗개', 1, 0], corgi: ['웰시코기', 1, 0], golden: ['골든 리트리버', 1, 0], beagle: ['비글', 1, 0], dachs: ['닥스훈트', 1, 0], poodle: ['푸들', 1, 0], maltese: ['말티즈', 1, 0], cheese: ['치즈냥이', 1, 1], tabby: ['고등어냥이', 1, 1], calico: ['삼색냥이', 1, 1], tuxedo: ['턱시도냥이', 1, 1], snow: ['하얀 고양이', 1, 1], siamese: ['샴', 1, 1], russian: ['러시안블루', 1, 1], persian: ['페르시안', 1, 1]};
+const PET_AGE = ['아기', '청소년', '어른', '노년'];
+const ALL = {...KINDS, ...TANKS, ...TREES, ...FISH, ...PETS}, PLACES = {yard: '정원', pond: '연못', room: '내 방', house: '식물원'};
 // kept는 보관함에 넣어 둔 때. 그동안은 자라지도 목마르지도 않는다
-const placeOf = p => p.kept ? 'kept' : homeOf(p), homeOf = p => Object.hasOwn(TREES, p.kind) ? 'yard' : Object.hasOwn(FISH, p.kind) ? 'pond' : p.moved ? 'house' : 'room';
+const placeOf = p => p.kept ? 'kept' : homeOf(p), homeOf = p => Object.hasOwn(PETS, p.kind) ? 'pet' : Object.hasOwn(TREES, p.kind) ? 'yard' : Object.hasOwn(FISH, p.kind) ? 'pond' : p.moved ? 'house' : 'room';
 const TODS = {dawn: '아침', day: '낮', dusk: '저녁', night: '밤'};
 const $ = id => document.getElementById(id), body = document.body;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -47,7 +50,23 @@ function clean(p) {
   const q = {id: String(p.id).slice(0, 40), kind: p.kind, name: String(p.name || ALL[p.kind][0]).slice(0, 14), days, n: num(p.n, 0), gen: num(p.gen, 0), last: Math.min(now, num(p.last, now - days * DAY)), born: Math.min(now, num(p.born, now)), count: num(p.count, 0), grown: Math.max(0, num(p.grown, 0)), moved: num(p.moved, 0)};
   if (num(p.kept, 0) > 0) q.kept = Math.min(now, +p.kept);
   if (Object.hasOwn(TREES, q.kind)) Object.assign(q, {spot: clamp(Math.round(num(p.spot, 0)), 0, MAX_TREE - 1), picked: Math.max(0, num(p.picked, 0)), got: num(p.got, 0)});
+  if (Object.hasOwn(PETS, q.kind)) Object.assign(q, {age: clamp(Math.round(num(p.age, num(p.spot, 2))), 0, 3), with: num(p.with, num(p.picked, 0)) ? 1 : 0});
+  if (q.kind === 'guppy' && Array.isArray(p.tank)) { const L = p.tank.flat().map(Number); if (L.length && L.length <= 24 && L.every(v => Number.isFinite(v) && v >= 0)) { q.tank = []; for (let i = 0; i + 1 < L.length; i += 2) q.tank.push([L[i], clamp(Math.round(L[i + 1]), 0, 2)]); } }
   return q;
+}
+/* ── 구피의 한살이 ── 밥을 먹고 산 날로만 헤아린다. 암컷은 석 달이면 다 자라 약 4주마다 새끼를 낳고,
+   수조가 찰수록 살아남는 새끼가 줄어 크기에 맞는 수에서 멈춘다. 두 해쯤 살고, 빈자리는 다음 세대가 채운다 */
+const SIZES = [['30cm', 10], ['45cm', 20], ['60cm', 32]], BIRTH = 28, ADULT = 90, shoals = new Map();
+const tankOf = p => p.tank?.length ? p.tank[p.tank.length - 1][1] : 1;
+function shoal(p, now = Date.now()) {
+  if (p.kind !== 'guppy') return null; const day = Math.min(5000, Math.floor(lived(p, now))), sizes = p.tank?.length ? p.tank : [[0, 1]], key = [Math.floor(p.born / 6e4), day, sizes.join('_')].join(); if (shoals.has(key)) return shoals.get(key);
+  let s = Math.floor(p.born / 6e4) % 2147483647 || 7; const R = () => (s = s * 48271 % 2147483647) / 2147483647, L = [0, 1, 0, 1].map((m, i) => ({b: -100 - i * 9, f: m, due: m ? 9 + (i >> 1) * 13 : 0, end: 640 + R() * 180})), capAt = d => { let k = sizes[0][1]; for (const [from, z] of sizes) if (from <= d) k = z; return SIZES[k][1]; }; let born = 0, next = 0, seen = null, fish = L;
+  for (let d = 1; d <= day + 60; d++) {
+    if (d === day + 1) seen = {n: fish.length, ages: fish.map(q => day - q.b), born}; const cap = capAt(Math.min(d, day)), baby = []; if (fish.length > 4) fish = fish.filter((q, i) => d < q.end);
+    for (const q of fish) if (q.f && d >= q.due && d - q.b >= ADULT) { q.due = d + BIRTH + Math.floor(R() * 5) - 2; const room = cap - fish.length - baby.length; if (room <= 0) continue; const n = Math.min(room, Math.max(1, Math.round((3 + R() * 5) * (1 - fish.length / cap)))); for (let i = 0; i < n; i++) baby.push({b: d, f: (born + i) % 2, due: d + ADULT + Math.floor(R() * 20), end: d + 640 + R() * 180}); born += n; if (d > day && !next) next = d - day; }
+    if (baby.length) fish = fish.concat(baby); if (next) break;
+  }
+  if (!seen) seen = {n: fish.length, ages: fish.map(q => day - q.b), born}; const size = tankOf(p), out = {...seen, size, cap: SIZES[size][1], fry: seen.ages.filter(a => a < ADULT).length, next, key: seen.n + '/' + size + '/' + Math.floor(day / 6)}; if (shoals.size > 40) shoals.clear(); shoals.set(key, out); return out;
 }
 // Scriptable 기록: 화분은 id별로, 옮겨 심은 식물은 garden에 들어 있다
 function fromPhone(o) {
@@ -69,16 +88,16 @@ const unpack = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g
 const HATS = ['straw', 'knit', 'beret', 'crown', 'none'], LOOK = ['face', 'eye', 'skin', 'hair', 'tint', 'wear', 'specs'], LOOK_N = {face: 4, eye: 4, skin: 4, hair: 5, tint: 6, wear: 4, specs: 2};
 const fixLook = (m, top) => { const int = (v, n) => Number.isInteger(v) && v >= 0 && v < n ? v : 0, o = {top: Number.isInteger(m?.top) && m.top >= 0 && m.top < 8 ? m.top : top || 0, hat: HATS.includes(m?.hat) ? m.hat : 'straw'}; for (const k of LOOK) o[k] = int(m?.[k], LOOK_N[k]); return o; };
 const lookOut = m => [m.top, m.hat, ...LOOK.map(k => m[k] || 0)], lookIn = a => fixLook(Array.isArray(a) ? {top: a[0], hat: a[1], ...Object.fromEntries(LOOK.map((k, i) => [k, a[i + 2]]))} : null);
-const MIN = 60000, HOLD = {room: MAX_ROOM + MAX_TANK, house: MAX_HOUSE, yard: MAX_TREE, pond: MAX_FISH};
+const MIN = 60000, HOLD = {room: MAX_ROOM + MAX_TANK, house: MAX_HOUSE, yard: MAX_TREE, pond: MAX_FISH, pet: MAX_PET};
 function inviteCode(title, bare) {
   const t0 = Math.floor(Date.now() / MIN), ago = t => t0 - Math.floor(t / MIN), r1 = v => Math.round(v * 10) / 10;
-  return pack(JSON.stringify([1, title, lookOut(ui.me), t0, plants.filter(p => !p.kept).map(p => { const a = [p.kind, p.name === ALL[p.kind][0] ? 0 : p.name, p.days, p.n, p.gen, ago(p.last), ago(p.born), p.count, r1(p.grown), p.moved ? ago(p.moved) : -1, p.spot || 0, r1(p.picked || 0), p.got || 0]; while (!a[a.length - 1]) a.pop(); return a; }), ...(!bare && live?.on ? [[live.url, live.room]] : [])]));
+  return pack(JSON.stringify([1, title, lookOut(ui.me), t0, plants.filter(p => !p.kept).map(p => { const a = [p.kind, p.name === ALL[p.kind][0] ? 0 : p.name, p.days, p.n, p.gen, ago(p.last), ago(p.born), p.count, r1(p.grown), p.moved ? ago(p.moved) : -1, p.age ?? (p.spot || 0), p.with ?? r1(p.picked || 0), p.got || 0, p.tank ? p.tank.flat() : 0]; while (!a[a.length - 1]) a.pop(); return a; }), ...(!bare && live?.on ? [[live.url, live.room]] : [])]));
 }
 function readInvite(code) {
   const whole = (v, d, hi) => clamp(Math.round(num(v, d)), 0, hi);
   try {
     const [v, title, me, t0, list, door] = JSON.parse(unpack(code)); if (v !== 1 || !Number.isFinite(t0) || !Array.isArray(list)) return null; const room = {}, at = m => (t0 - num(m, 0)) * MIN;
-    const got = list.slice(0, 60).map((a, i) => Array.isArray(a) && typeof a[0] === 'string' && Object.hasOwn(ALL, a[0]) ? clean({id: `v${i}${a[0]}`, kind: a[0], name: typeof a[1] === 'string' ? a[1] : '', days: a[2], n: whole(a[3], 0, 999), gen: whole(a[4], 0, 99), last: at(a[5]), born: at(a[6]), count: whole(a[7], 0, 99999), grown: a[8], moved: (a[9] ?? -1) >= 0 ? at(a[9]) : 0, spot: a[10], picked: a[11], got: whole(a[12], 0, 99999)}) : null).filter(Boolean).filter(p => { const k = placeOf(p); room[k] = (room[k] || 0) + 1; return room[k] <= HOLD[k]; });
+    const got = list.slice(0, 60).map((a, i) => Array.isArray(a) && typeof a[0] === 'string' && Object.hasOwn(ALL, a[0]) ? clean({id: `v${i}${a[0]}`, kind: a[0], name: typeof a[1] === 'string' ? a[1] : '', days: a[2], n: whole(a[3], 0, 999), gen: whole(a[4], 0, 99), last: at(a[5]), born: at(a[6]), count: whole(a[7], 0, 99999), grown: a[8], moved: (a[9] ?? -1) >= 0 ? at(a[9]) : 0, spot: a[10], picked: a[11], got: whole(a[12], 0, 99999), tank: a[13]}) : null).filter(Boolean).filter(p => { const k = placeOf(p); room[k] = (room[k] || 0) + 1; return room[k] <= HOLD[k]; });
     return {title: typeof title === 'string' ? title.trim().slice(0, 12) : '', me: lookIn(me), list: got, live: Array.isArray(door) && SERVER.test(door[0]) && /^[\w-]{22}$/.test(door[1]) ? {url: door[0], room: door[1]} : null};
   } catch (e) { return null; }
 }
@@ -122,7 +141,7 @@ const D = {liveGarden() { if (!guest && D.live?.people) { clearTimeout(gardenT);
 let sure = 0, noteT = 0, moving = null, wish = -1;
 const inside = t => plants.filter(p => placeOf(p) === t), isOut = () => D.theme === 'yard' || D.theme === 'pond';
 D.list = () => inside(D.theme);
-D.pots = k => inside(k); D.trees = () => inside('yard'); D.fishes = () => inside('pond'); D.fruit = fruitOf; D.fishGrow = p => growOf(p, Date.now());
+D.pots = k => inside(k); D.trees = () => inside('yard'); D.fishes = () => inside('pond'); D.fruit = fruitOf; D.shoal = p => shoal(p); D.pets = () => inside('pet'); D.visiting = !!guest; D.fishGrow = p => growOf(p, Date.now());
 const at = () => D.list()[D.sel];
 const thirsty = p => moist(p, Date.now()) <= 0.12;
 
@@ -194,7 +213,7 @@ function texts() {
   put('name', p.name);
   put('say', full && m > 0.12 ? '화분이 작아졌어요' : sayPot(p));
   put('sub', (p.count ? (since ? `${since}일 전에 ${fed ? '밥' : '물'}을 줬어요` : `오늘 ${fed ? '밥' : '물'}을 줬어요`) : `아직 첫 ${fed ? '밥' : '물'}을 기다려요`) + ' · ' + p.days + '일마다');
-  put('more', p.moved ? `식물원에 온 지 ${daysOf(p.moved) + 1}일 · 함께한 지 ${daysOf(p.born) + 1}일 · 물 ${p.count}번` : `함께한 지 ${daysOf(p.born) + 1}일 · ${fed ? '밥' : '물'} ${p.count}번 · 성장 ${Math.floor(g * 100 + 0.001)}%`);
+  put('more', p.moved ? `식물원에 온 지 ${daysOf(p.moved) + 1}일 · 함께한 지 ${daysOf(p.born) + 1}일 · 물 ${p.count}번` : `함께한 지 ${daysOf(p.born) + 1}일 · ${fed ? '밥' : '물'} ${p.count}번 · ${grewSay(p, g)}`);
   put('water', m <= 0.12 ? (fed ? '밥 주기' : '물 주기') : `다음 ${fed ? '밥' : '물'} 주기 ` + near(p.last + p.days * DAY - now));
   $('water').className = 'big ' + (m <= 0.12 ? 'go' : 'glass');
   $('move').hidden = !full; put('move', sure ? '한 번 더 누르기' : '식물원에 옮겨 심기');
@@ -202,13 +221,14 @@ function texts() {
   $('c').setAttribute('aria-label', `${p.name}, ${$('say').textContent}`);
   marks();
 }
+const grewSay = (p, g) => { const s = shoal(p); return s ? `구피 ${s.n}마리` + (s.fry ? ` (새끼 ${s.fry})` : '') : `성장 ${Math.floor(g * 100 + 0.001)}%`; };
 const sayPot = p => {
   const m = moist(p, Date.now()), g = growOf(p, Date.now());
-  if (AQUA[p.kind]) return m < -0.35 ? '많이 배고파요' : m <= 0 ? '배고파요' : m <= 0.12 ? '슬슬 밥 줄 때예요' : m > 0.85 ? '배불리 먹고 헤엄쳐요' : g >= 0.999 ? '물속 숲이 가득 찼어요' : '느긋하게 헤엄쳐요';
+  if (AQUA[p.kind]) return m < -0.35 ? '많이 배고파요' : m <= 0 ? '배고파요' : m <= 0.12 ? '슬슬 밥 줄 때예요' : p.kind === 'guppy' && m > 0.12 && shoal(p).ages.some(a => a < 4) ? '새끼가 태어났어요' : m > 0.85 ? '배불리 먹고 헤엄쳐요' : g >= 0.999 ? '물속 숲이 가득 찼어요' : '느긋하게 헤엄쳐요';
   if (Object.hasOwn(TANKS, p.kind) && g >= 0.999 && m > 0.12) return '작은 세상이 가득 찼어요';
   return m < -0.35 ? '많이 목말라요' : m <= 0 ? '목말라요' : m <= 0.12 ? '슬슬 물 줄 때예요' : m > 0.85 ? '촉촉하고 기분 좋아요' : '잘 자라고 있어요'; };
 function guestTexts(p) {
-  put('name', p.name); put('say', sayPot(p)); put('sub', `함께한 지 ${daysOf(p.born) + 1}일`); put('more', `${AQUA[p.kind] ? '밥' : '물'} ${p.count}번 · 성장 ${Math.floor(growOf(p, Date.now()) * 100 + 0.001)}%`);
+  put('name', p.name); put('say', sayPot(p)); put('sub', `함께한 지 ${daysOf(p.born) + 1}일`); put('more', `${AQUA[p.kind] ? '밥' : '물'} ${p.count}번 · ${grewSay(p, growOf(p, Date.now()))}`);
   put('water', '걸어서 둘러보기'); $('water').className = 'big go'; $('c').setAttribute('aria-label', `${p.name}, ${$('say').textContent}`);
 }
 function marks() {
@@ -379,8 +399,8 @@ D.stroke = () => { const p = at(); if (p && !ui.stroked) { ui.stroked = 1; saveU
 /* ── 돌보기 창 ── */
 const SHOW = {cherry: '꽃잎이 날려요', maple: '붉게 물들어요', ginkgo: '노랗게 물들어요', pine: '늘 푸르러요'};
 const glassy = p => Object.hasOwn(TANKS, p.kind || p), LIMIT = {yard: MAX_TREE, pond: MAX_FISH, house: MAX_HOUSE};
-const roomFor = p => { const k = homeOf(p); return k === 'room' ? inside(k).filter(x => glassy(x) === glassy(p)).length < (glassy(p) ? MAX_TANK : MAX_ROOM) : inside(k).length < LIMIT[k]; };
-const fullSay = p => { const k = homeOf(p); return k === 'pond' ? `물고기는 ${MAX_FISH}마리까지 키울 수 있어요` : k === 'yard' ? `나무는 ${MAX_TREE}그루까지 심을 수 있어요` : k === 'house' ? `식물원에는 ${MAX_HOUSE}그루까지 심을 수 있어요` : glassy(p) ? `테라리움과 수족관은 ${MAX_TANK}개까지 둘 수 있어요` : `화분은 ${MAX_ROOM}개까지 둘 수 있어요`; };
+const roomFor = p => { const k = homeOf(p); if (k === 'pet') return inside(k).length < MAX_PET; return k === 'room' ? inside(k).filter(x => glassy(x) === glassy(p)).length < (glassy(p) ? MAX_TANK : MAX_ROOM) : inside(k).length < LIMIT[k]; };
+const fullSay = p => { const k = homeOf(p); return k === 'pet' ? `반려동물은 ${MAX_PET}마리까지 함께 살 수 있어요` : k === 'pond' ? `물고기는 ${MAX_FISH}마리까지 키울 수 있어요` : k === 'yard' ? `나무는 ${MAX_TREE}그루까지 심을 수 있어요` : k === 'house' ? `식물원에는 ${MAX_HOUSE}그루까지 심을 수 있어요` : glassy(p) ? `테라리움과 수족관은 ${MAX_TANK}개까지 둘 수 있어요` : `화분은 ${MAX_ROOM}개까지 둘 수 있어요`; };
 // 뺀 것이 있던 자리 둘레를 다시 그린다
 const redraw = i => { if (isOut()) refresh(i); else go(D.theme, Math.max(0, i)); };
 const showOf = p => { const k = homeOf(p); if (k === D.theme) redraw(D.list().indexOf(p)); else { go(k, inside(k).indexOf(p)); saveUi(); } };
@@ -390,8 +410,18 @@ function careBox() {
   if (document.activeElement !== $('c-name')) $('c-name').value = T(p.name);
   $('c-days').textContent = p.days + '일마다'; $('c-less').disabled = p.days <= 1; $('c-more').disabled = p.days >= 60;
   $('c-row').hidden = isOut() || n < 2; $('c-left').disabled = !i; $('c-right').disabled = i === n - 1; $('c-at').textContent = `${n}개 중 ${i + 1}번째`;
-  $('c-spot').hidden = D.theme !== 'yard'; $('c-pot').hidden = D.theme !== 'house'; $('phone').hidden = isOut();
+  $('c-spot').hidden = D.theme !== 'yard'; tankBox(p); $('c-pot').hidden = D.theme !== 'house'; $('phone').hidden = isOut();
 }
+function tankBox(p) {
+  const s = shoal(p); $('c-tank').hidden = !s; if (!s) return;
+  $('c-sizes').innerHTML = SIZES.map(([t, cap], i) => `<button data-z="${i}" aria-pressed="${i === s.size}"${cap < s.n && i !== s.size ? ' disabled' : ''}>${t} · ${cap}마리</button>`).join('');
+  put('c-fry', moist(p, Date.now()) <= 0 ? '밥을 기다리는 동안에는 새끼를 낳지 않아요' : s.n >= s.cap ? `지금 ${s.n}마리로 수조가 가득 찼어요. 더 큰 수조로 바꾸면 다시 늘어나요` : s.next ? `지금 ${s.n}마리. 밥을 거르지 않으면 ${s.next}일쯤 뒤에 새끼가 태어나요` : `지금 ${s.n}마리`);
+}
+$('c-sizes').onclick = e => {
+  const z = e.target.closest('button')?.dataset.z, p = at(), s = p && shoal(p); if (!s || z === undefined || +z === s.size) return; const L = p.tank?.length ? p.tank : [[0, 1]], d = Math.floor(lived(p, Date.now()) * 10) / 10;
+  p.tank = [...L.filter(q => q[0] < d), [d, +z]].slice(-12); if (p.tank[0][0] > 0) p.tank[0][0] = 0; save(); tankBox(p); D.swell = true; texts();
+};
+$('care-box').addEventListener('close', () => { if (!D.swell) return; D.swell = false; redraw(D.sel); });
 const careOpen = add => add || !at() ? box('add-box', () => { added = []; addBox(); }) : box('care-box', careBox);
 $('c-spot').onclick = () => { const p = at(); $('care-box').close(); if (!p) return; pick(-1); moving = p; texts(); };
 $('c-name').oninput = e => { const p = at(); if (!p) return; p.name = e.target.value.trim().slice(0, 14) || ALL[p.kind][0]; $('care-h').textContent = p.name + ' 돌보기'; $('dock').children[D.sel].querySelector('span').textContent = p.name; texts(); };
@@ -417,6 +447,42 @@ function takeOut(p) {
 $('c-del').onclick = () => {
   const p = at(); if (!p || D.busy) return; const i = D.sel, order = plants.slice(); keep(p); $('care-box').close(); redraw(isOut() ? -1 : Math.min(i, D.list().length - 1));
   toast(josa(p.name, '을', '를') + ' 보관함에 넣었어요', () => { if (!p.kept || !plants.includes(p)) return; wish = -1; if (!takeOut(p)) { toast(fullSay(p)); return; } plants = [...order.filter(x => plants.includes(x)), ...plants.filter(x => !order.includes(x))]; save(); showOf(p); });
+};
+
+/* ── 반려동물 ── 함께 산책하면 걷는 동안 곁을 따르고, 따로 놀기면 정원에서 자기 하루를 보낸다 */
+let petSel = '', petNew = 0, petCat = 0, petBye = false, script2 = null;
+const herd = async () => { const L = inside('pet'); if (D.flat || !D.ready || (!L.length && !D.herd)) return; try { await (script2 = script2 || script('pet.js')); D.herdStart().sync(inside('pet')); D.wake(); } catch (e) { script2 = null; console.warn('[정원] 반려동물을 불러오지 못했습니다:', e); } };
+const petSay = p => { const s = D.herd?.at(p.id)?.st, left = now => now - p.last > DAY && p.count; return D.rain && !(p.with && W) ? '비를 피해 내 방에 있어요' : s === 'sleep' ? '새근새근 자고 있어요' : p.with && W && !guest ? '곁에 함께 있어요' : !guest && left(Date.now()) ? '간식을 기다리고 있어요' : {sniff: '킁킁 냄새를 맡고 있어요', lie: '편하게 누워 쉬고 있어요', sit: '얌전히 앉아 있어요'}[s] || '정원에서 놀고 있어요'; };
+D.onPet = id => { const p = plants.find(x => x.id === id); if (!p || !D.herd?.pat(id)) return; toast(josa(p.name, '이', '가') + ' 기분 좋아해요'); };
+function petBox(say) {
+  const L = inside('pet'), K = plants.filter(p => p.kept && homeOf(p) === 'pet'), p = L.find(x => x.id === petSel) || L[0]; petSel = p?.id || ''; put('pet-n', `${L.length}/${MAX_PET}`);
+  const tile = (x, small, on) => { const b = document.createElement('button'), im = new Image(), s = document.createElement('small'); b.dataset.id = x.id; im.src = x.kind + '.webp'; im.alt = ''; s.textContent = small; b.append(im, x.name, s); if (on !== undefined) b.setAttribute('aria-pressed', on); return b; };
+  $('pet-mine').hidden = !L.length; $('pet-list').replaceChildren(...L.map(x => tile(x, PET_AGE[x.age], x === p))); if (!K.length) petBye = false; $('pet-kept').hidden = !K.length; put('pet-bye', petBye ? '그만 비우기' : '비우기'); $('pet-away').classList.toggle('bye', petBye); $('pet-away').replaceChildren(...K.map(x => tile(x, petBye ? '떠나보내기' : '다시 데려오기')));
+  if (p) { if (document.activeElement !== $('pet-name')) $('pet-name').value = T(p.name); put('pet-say', `${petSay(p)} · 함께한 지 ${daysOf(p.born) + 1}일` + (p.count ? ` · 간식 ${p.count}번` : '')); $('pet-mode').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === p.with)); $('pet-age').innerHTML = PET_AGE.map((t, i) => `<button data-v="${i}" aria-pressed="${i === p.age}">${t}</button>`).join(''); const ate = p.count && daysOf(p.last) === 0; $('pet-eat').disabled = ate; put('pet-eat', ate ? '오늘 간식을 먹었어요' : '간식 주기'); put('pet-how', p.with ? '걸어서 둘러볼 때 정원, 내 방, 식물원 어디든 곁을 따라와요' : '정원에서 걷고 뛰고 낮잠도 자요. 비가 오면 내 방으로 들어가요'); }
+  $('pet-first').innerHTML = PET_AGE.map((t, i) => `<button data-v="${i}" aria-pressed="${i === petNew}">${t}</button>`).join(''); $('pet-type').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === petCat)); const k = Object.keys(PETS).filter(x => PETS[x][2] === petCat), full = L.length >= MAX_PET;
+  if ($('pet-kinds').dataset.of !== k[0]) { $('pet-kinds').dataset.of = k[0]; $('pet-kinds').innerHTML = k.map(x => `<button data-k="${x}"><img src="${x}.webp" alt="" loading="lazy">${PETS[x][0]}</button>`).join(''); } $('pet-kinds').querySelectorAll('button').forEach(b => b.classList.toggle('off', full));
+  put('pet-new', say || (full ? fullSay(p) : '함께 살 친구를 골라 주세요'));
+}
+const petDone = say => { save(); petBox(say); herd(); };
+$('pet').onclick = () => { petBye = false; box('pet-box', () => petBox()); };
+$('pet-list').onclick = e => { const b = e.target.closest('button'); if (b) { petSel = b.dataset.id; petBox(); } };
+const petNow = () => inside('pet').find(x => x.id === petSel);
+$('pet-name').oninput = e => { const p = petNow(); if (!p) return; p.name = e.target.value.trim().slice(0, 14) || ALL[p.kind][0]; petBox(); }; $('pet-name').onchange = () => { const p = petNow(); if (p) { $('pet-name').value = T(p.name); save(); } };
+$('pet-mode').onclick = e => { const v = e.target.dataset.v, p = petNow(); if (v === undefined || !p) return; p.with = +v; petDone(); };
+$('pet-age').onclick = e => { const v = e.target.dataset.v, p = petNow(); if (v === undefined || !p) return; p.age = +v; petDone(); };
+$('pet-eat').onclick = () => { const p = petNow(); if (!p) return; p.last = Date.now(); p.count++; petDone(); D.herd?.pat(p.id); };
+$('pet-rest').onclick = () => { const p = petNow(); if (!p) return; keep(p); petSel = ''; petDone(josa(p.name, '을', '를') + ' 잠시 맡겼어요'); };
+$('pet-away').onclick = e => {
+  const p = plants.find(x => x.id === e.target.closest('button')?.dataset.id); if (!p?.kept) return;
+  if (petBye) { const i = plants.indexOf(p), b = document.createElement('button'); plants = plants.filter(x => x !== p); petDone(josa(p.name, '을', '를') + ' 떠나보냈어요'); b.textContent = '되돌리기'; b.onclick = () => { p.id = `${p.kind}-${Date.now().toString(36)}`; plants.splice(i, 0, p); petDone(josa(p.name, '이', '가') + ' 돌아왔어요'); }; $('pet-new').append(' ', b); return; }
+  if (!takeOut(p)) { petBox(fullSay(p)); return; } petSel = p.id; petDone(josa(p.name, '이', '가') + ' 돌아왔어요');
+};
+$('pet-bye').onclick = () => { petBye = !petBye; petBox(); };
+$('pet-first').onclick = e => { const v = e.target.dataset.v; if (v === undefined) return; petNew = +v; petBox(); }; $('pet-type').onclick = e => { const v = e.target.dataset.v; if (v === undefined) return; petCat = +v; petBox(); };
+$('pet-kinds').onclick = e => {
+  const k = e.target.closest('button')?.dataset.k; if (!k) return; if (!roomFor({kind: k})) { petBox(fullSay({kind: k}) + '. 한 친구를 잠시 맡기면 자리가 나요'); return; }
+  const t = Date.now(), p = seedling(k, 0, {id: `${k}-${t.toString(36)}`, last: t, age: petNew, with: inside('pet').some(x => x.with) ? 0 : 1}); while (plants.some(x => x.id === p.id)) p.id += 'x'; for (let n = 2; plants.some(x => x.name === p.name); n++) p.name = `${PETS[k][0]} ${n}`;
+  plants.push(p); petSel = p.id; petDone(josa(p.name, '이', '가') + ' 왔어요');
 };
 
 /* ── 들이기 창 ── 고르는 동안 닫히지 않아 여럿을 한 번에 들인다 */
@@ -466,8 +532,8 @@ $('c-file').onchange = async e => {
   let got = []; try { got = fromPhone(JSON.parse(await f.text())); } catch (err) {}
   $('care-box').close();
   if (!got.length) { toast('정원 기록이 들어 있지 않은 파일이에요.'); return; }
-  if (!got.some(p => /yard|pond/.test(placeOf(p)))) got.push(...inside('yard'), ...inside('pond'));
-  const n = got.length; plants = got; save(); go(D.theme, 0); toast(`${n}개의 기록을 불러왔어요`);
+  if (!got.some(p => /yard|pond/.test(placeOf(p)))) got.push(...inside('yard'), ...inside('pond')); if (!got.some(p => homeOf(p) === 'pet')) got.push(...plants.filter(p => homeOf(p) === 'pet'));
+  const n = got.length; plants = got; save(); herd(); go(D.theme, 0); toast(`${n}개의 기록을 불러왔어요`);
 };
 
 /* ── 소리 ── */
@@ -528,7 +594,7 @@ function tone(f0, f1, t, dur, vol) {
 }
 if (window.MANUAL) window.SND = {on, LOOP, sunTimes, clockOf, low: () => near2.frequency.value};
 // 음악: 길어서 통째로 풀지 않고 흘려 듣는다
-const TUNES = [['satie', '짐노페디 1번', '사티'], ['debussy', '달빛', '드뷔시'], ['bach', '전주곡 C장조', '바흐']], ICON = {play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.500V6l10-2v11.500"/><circle cx="6.500" cy="17.500" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/></svg>', stop: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>'};
+const TUNES = [['satie', '짐노페디 1번', '사티'], ['debussy', '달빛', '드뷔시'], ['bach', '전주곡 C장조', '바흐'], ['traumerei', '트로이메라이', '슈만'], ['liszt', '위안 3번', '리스트'], ['satie2', '짐노페디 2번', '사티'], ['rain', '빗방울 전주곡', '쇼팽'], ['arabesque', '아라베스크 1번', '드뷔시'], ['brahms', '왈츠 15번', '브람스'], ['intermezzo', '간주곡 작품 118-2', '브람스'], ['elise', '엘리제를 위하여', '베토벤'], ['mozart', '소나타 11번 주제', '모차르트'], ['waltz', '왈츠 작품 69-2', '쇼팽']], ICON = {play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.500V6l10-2v11.500"/><circle cx="6.500" cy="17.500" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/></svg>', stop: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>'};
 let song = null, songAt = 0, songOn = false;
 function playSong(i) {
   songAt = (i + TUNES.length) % TUNES.length; if (!song) { song = new Audio(); song.preload = 'none'; song.onended = () => playSong(songAt + 1); song.onerror = () => { if (!songOn) return; stopSong(); toast('음악을 받지 못했어요. 인터넷 연결을 확인해 주세요'); }; song.onpause = () => { if (songOn && !song.ended) { songOn = false; musicBar(); } }; song.onplay = () => { songOn = true; musicBar(); }; }
@@ -606,7 +672,7 @@ function cams() { $('cams').querySelectorAll('button').forEach(b => b.setAttribu
 $('cams').onclick = e => { const c = e.target.dataset.c; if (!c || !W) return; W.view(c === '1'); ui.first = c === '1' ? 1 : 0; saveUi(); cams(); };
 function near1(id) {
   if (id === 'host') return [guest?.title || '정원 주인', '반가워요. 천천히 둘러보세요'];
-  const p = plants.find(x => x.id === id); if (!p) return null; if (placeOf(p) !== 'yard') return [p.name, sayPot(p)];
+  const p = plants.find(x => x.id === id); if (!p) return null; if (placeOf(p) === 'pet') return [p.name, petSay(p)]; if (placeOf(p) !== 'yard') return [p.name, sayPot(p)];
   const f = fruitOf(p, Date.now()); return [p.name, moist(p, Date.now()) <= 0.12 ? sayPot(p) : f.ripe >= 1 ? josa(TREES[p.kind][2], '이', '가') + ' 다 익었어요' : f.n ? (f.ripe < 0.25 ? '꽃이 피었어요' : josa(TREES[p.kind][2], '이', '가') + ' 익어 가요') : SHOW[p.kind] && growOf(p, Date.now()) > 0.4 ? SHOW[p.kind] : '잘 자라고 있어요'];
 }
 D.onWalk = (a, id, place) => {
@@ -617,6 +683,7 @@ function doAct() {
   if (!W || !nowAct) return; const a = nowAct;
   if (a.k === 'go') { pad.clear(); D.enterWalk(a.to); return; }
   if (a.k === 'home') { D.onHome(); return; }
+  if (a.k === 'pet') { D.onPet(a.id); return; }
   W.act(); if (a.k === 'feed') feed(a.x, a.z);
 }
 // 문으로 걸어 들어가면 손잡이를 놓지 않아도 이어서 걷는다
@@ -841,6 +908,7 @@ function poster() {
   im.style.cssText = `display:block;height:${H}px;left:${f.w / 2 - H * 300 / 456 / 2}px;top:${f.h / 2 + f.lookY * f.unit - H * 0.9286}px;` + (wiltOf(moist(p, Date.now())) > 0.2 ? 'filter:saturate(.7) sepia(.25);' : '');
 }
 D.started = () => {
+  setTimeout(herd, window.MANUAL ? 0 : 600);
   openDesk(); trip(''); $('poster').style.display = 'none'; texts(); if (guest) { if (!hello()) setTimeout(() => D.live?.waiting || toast(guest.bad ? window.INVITE === '' ? '초대장을 찾지 못했어요. 새 링크를 부탁해 보세요' : '초대장을 읽지 못했어요. 링크를 끝까지 복사했는지 확인해 주세요' : gardenName() + '에 오신 걸 환영해요'), 700); return; }
   if (D.wait) { D.wait = false; water(); }
   else if (isOut()) { if (!ui.seen) { ui.seen = 1; saveUi(); setTimeout(() => toast(mine ? '여기는 나만의 정원이에요. 나무를 심고 물고기를 데려와 보세요. 이 브라우저에 저장돼요' : '나무, 연못, 집, 온실을 눌러 보세요'), 900); } }
@@ -851,13 +919,13 @@ addEventListener('resize', () => { poster(); if (D.resized) D.resized(); });
 
 // 다른 기기나 다른 창에서 바뀐 기록
 // 주인의 정원이 바뀌면 손님에게도 바로 보인다
-let gardenT = 0; const seeNow = () => { const r = guest.next; if (!r) return; if (D.busy || document.querySelector('dialog[open]')) { setTimeout(seeNow, 2000); return; } guest.next = null; const id = at()?.id; plants = guest.list = r.list; seat(); soak(); if (isOut()) { fill(); if (D.changed) D.changed(); D.sel = -2; pick(D.list().findIndex(p => p.id === id), true); } else go(D.theme, Math.max(0, D.list().findIndex(p => p.id === id))); };
+let gardenT = 0; const seeNow = () => { const r = guest.next; if (!r) return; if (D.busy || document.querySelector('dialog[open]')) { setTimeout(seeNow, 2000); return; } guest.next = null; const id = at()?.id; plants = guest.list = r.list; seat(); soak(); herd(); if (isOut()) { fill(); if (D.changed) D.changed(); D.sel = -2; pick(D.list().findIndex(p => p.id === id), true); } else go(D.theme, Math.max(0, D.list().findIndex(p => p.id === id))); };
 D.liveSee = s => { const r = readInvite(s); if (!r) return; guest.next = r; seeNow(); };
 window.gardenPull = function () {
   if (guest) return;
   const now = JSON.stringify(readLS(LS, null)); if (now === 'null' || now === JSON.stringify([...plants, ...other])) return;
   if (D.busy || document.querySelector('dialog[open]')) { setTimeout(window.gardenPull, 3000); return; }
-  const id = at()?.id; load(); soak(); if (isOut()) { moving = null; fill(); if (D.changed) D.changed(); const i = D.list().findIndex(p => p.id === id); if (i === D.sel) texts(); else { D.sel = -2; pick(i, true); } return; } go(D.theme, Math.max(0, D.list().findIndex(p => p.id === id)));
+  const id = at()?.id; load(); soak(); herd(); if (isOut()) { moving = null; fill(); if (D.changed) D.changed(); const i = D.list().findIndex(p => p.id === id); if (i === D.sel) texts(); else { D.sel = -2; pick(i, true); } return; } go(D.theme, Math.max(0, D.list().findIndex(p => p.id === id)));
 };
 addEventListener('storage', e => { if (e.key === LS && !guest) window.gardenPull(); if (e.key === LS_LIVE) window.gardenLive(); });
 // 시간이 흐르면 글자와 빛을 맞춘다
