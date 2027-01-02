@@ -9,7 +9,7 @@ const mix = (a, b, t) => a + (b - a) * t, std = (o) => new T3.MeshStandardMateri
 // 같은 재질의 조각을 하나로 합쳐 그리는 횟수를 줄인다
 function fuse(G) {
   const sets = new Map(); G.updateMatrixWorld(true); const inv = G.matrixWorld.clone().invert(), M = new T3.Matrix4();
-  G.traverse((o) => { if (!o.isMesh || o.isInstancedMesh || o.customDepthMaterial || o.userData.what || o.renderOrder || o.material.isShaderMaterial) return; const k = o.material.uuid + o.castShadow + o.receiveShadow + !!o.geometry.attributes.color; sets.has(k) ? sets.get(k).push(o) : sets.set(k, [o]); });
+  G.traverse((o) => { if (!o.isMesh || o.isInstancedMesh || o.customDepthMaterial || o.userData.what || o.userData.free || o.renderOrder || o.material.isShaderMaterial) return; const k = o.material.uuid + o.castShadow + o.receiveShadow + !!o.geometry.attributes.color; sets.has(k) ? sets.get(k).push(o) : sets.set(k, [o]); });
   for (const L of sets.values()) {
     if (L.length < 2) continue; const out = { position: [], normal: [], uv: [], color: [] };
     for (const o of L) { let g = o.geometry.clone(); if (g.index) g = g.toNonIndexed(); g.applyMatrix4(M.multiplyMatrices(inv, o.matrixWorld)); for (const k in out) { const a = g.attributes[k]?.array; if (a) out[k].push(a); } o.geometry.dispose(); g.dispose(); o.parent.remove(o); }
@@ -215,7 +215,7 @@ const seat = new T3.Group(); seat.position.set(0.1, 0, 6.2); seat.rotation.y = 3
 const glowM = new T3.MeshBasicMaterial({ color: "#ffd48a", toneMapped: false }), lampM = new T3.MeshStandardMaterial({ color: "#fff6e2", emissive: "#ffb95a", emissiveIntensity: 0, roughness: 0.6 }), granite = std({ color: "#b3b0a6", bumpMap: soilBump, bumpScale: 1 }), lantern = new T3.Group(); lantern.position.set(4.35, 0, 0.5); box(0.5, 0.12, 0.5, 0, 0.06, 0, granite, lantern); const post = mesh(new T3.CylinderGeometry(0.09, 0.12, 0.6, 8), granite); post.position.y = 0.42; lantern.add(post); box(0.42, 0.08, 0.42, 0, 0.75, 0, granite, lantern); box(0.25, 0.26, 0.25, 0, 0.92, 0, lampM, lantern); for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(0.05, 0.28, 0.05, x * 0.14, 0.92, z * 0.14, granite, lantern); const cap = mesh(new T3.ConeGeometry(0.42, 0.24, 4), granite); cap.rotation.y = 0.785; cap.position.y = 1.18; lantern.add(cap); lantern.traverse((o) => { o.castShadow = o.receiveShadow = true; }); grp.add(lantern);
 // 집: 눌러서 내 방으로
 const pick = [], spotOf = (o, what) => { o.userData.what = what; pick.push(o); return o; }, ghostM = new T3.MeshBasicMaterial({ visible: false }), ghost = (geo, x, y, z, what) => { const m = mesh(geo, ghostM); m.position.set(x, y, z); S.add(m); return spotOf(m, what); };
-const homes = window.makeHomes(kit, { crown, matOf, inst, std, box, stoneM, plank }), { home, gh } = homes; home.position.set(HOME[0], 0, HOME[1]); grp.add(home); ghost(new T3.BoxGeometry(3.9, 3, 3.1), HOME[0] - 0.05, 1.5, HOME[1] + 0.15, "room");
+const homes = window.makeHomes(kit, { crown, matOf, inst, std, box, stoneM, plank, fuse }), { home, gh } = homes; home.position.set(HOME[0], 0, HOME[1]); grp.add(home); ghost(new T3.BoxGeometry(3.9, 3, 3.1), HOME[0] - 0.05, 1.5, HOME[1] + 0.15, "room");
 // 온실: 눌러서 식물원으로
 gh.position.set(GLASS[0], 0, GLASS[1]); grp.add(gh); ghost(new T3.BoxGeometry(3.7, 2.8, 2.9), GLASS[0], 1.4, GLASS[1] + 0.1, "house");
 // 먼 숲과 언덕
@@ -386,6 +386,6 @@ Y.frame = (now, dt, calm, inside) => {
   petal.visible = sheds.length > 0 && !calm; if (petal.visible) { for (let i = 0; i < PN; i++) { const P = sheds[i % sheds.length], q = petalS[i], u = (U.air.value * 0.035 * (0.8 + q[3] * 0.06) + q[1]) % 1, h = P.height * 0.85 * (1 - u); o.position.set(P.g.position.x + q[0] * P.R * 0.9 + u * (1.5 + air.wind * 4.5) + Math.sin(now * 0.6 + q[3]) * 0.28, h + 0.06, P.g.position.z + q[2] * P.R * 0.9 + Math.cos(now + q[3]) * 0.15); o.rotation.set(now * 0.55 + q[3], now * 0.4 + q[3] * 2, q[3]); o.scale.setScalar(u > 0.94 ? (1 - u) * 16 : 1); o.updateMatrix(); petal.setMatrixAt(i, o.matrix); petal.setColorAt(i, colOf(TREE[P.kind].petals)); } petal.instanceMatrix.needsUpdate = true; petal.instanceColor.needsUpdate = true; }
 };
 const tmpC = new T3.Color(), cols = {}, colOf = (h) => cols[h] || (cols[h] = C(h)); Y.air = air; Y.sun = sun; Y.hemi = hemi; Y.snow = U.snow; Y.sky = sky; Y.depth = depthAt; Y.solid = solid; Y.trees = () => trees; Y.touch = () => { dirty = true; }; Y.strolling = (on) => { walking = on; sync(false); };
-Y.parts = { crown, matOf, inst, shrubs, cross, tuftM, fuse, std, clear, HOME, GLASS, POND: [PX, PZ], makeTree, makeFish, dress, TREE, FISH, S };
+Y.parts = { crown, matOf, inst, shrubs, cross, tuftM, fuse, std, clear, HOME, GLASS, POND: [PX, PZ], makeTree, makeFish, dress, TREE, FISH, S, doors: homes.doors };
 return Y;
 };
