@@ -10,7 +10,7 @@ const at = (...p) => path.join(__dirname, '../..', ...p), read = p => fs.readFil
   await page.addScriptTag({ content: read('garden/yard.js') });
   await page.addScriptTag({ content: scene.slice(0, cut) + scene.slice(fly, end) + `
   const cv = document.createElement("canvas"), st = makeStage(300, 456, 1, cv), ease = (t) => t * t * (3 - 2 * t);
-  const Y = window.makeYard({ T3, V, C, mesh, phys, tex, canvas, tube, grid, blade, butterfly, flutter, soilTex, soilBump, woodTex, rnd, rr, clamp, ease, reseed: (n) => { seed = n; }, env: st.s.environment, r: st.r, dot: dotTex }, { tod: "day" }), { TREE, FISH } = Y.parts;
+  const Y = window.makeYard({ T3, V, C, mesh, phys, tex, canvas, tube, grid, blade, butterfly, flutter, soilTex, soilBump, woodTex, rock, rnd, rr, clamp, ease, reseed: (n) => { seed = n; }, env: st.s.environment, r: st.r, dot: dotTex }, { tod: "day" }), { TREE, FISH } = Y.parts;
   window.icons = () => [...Object.keys(GROW), ...Object.keys(TREE), ...Object.keys(FISH)];
   window.icon = (k) => {
     if (GROW[k]) {
