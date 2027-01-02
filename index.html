@@ -10541,10 +10541,11 @@ function todayChecks() {
 const gardenFrame = () => document.querySelector('#garden-modal iframe');
 function renderGardenCard() {
   const el = document.getElementById('garden-card'), now = Date.now(), left = p => 1 - (now - p.last) / (p.days * 86400000);
+  const fish = p => /^(koi|sanke|gold|asagi|goldfish|medaka)$/.test(p.kind);
   const dry = gardenList.filter(p => left(p) <= .12).sort((a, b) => left(a) - left(b)), p = dry[0] || gardenList[new Date().getDate() % gardenList.length], h = new Date().getHours();
-  document.getElementById('garden-say').textContent = !gardenList.length ? '초록을 돌보며 잠깐 쉬어 가세요' : dry.length > 1 ? `${dry[0].name} 외 ${dry.length - 1}개가 목말라요` : dry.length ? `${withJosa(p.name, '이', '가')} 목말라요` : `${withJosa(p.name, '이', '가')} 잘 자라고 있어요`;
+  document.getElementById('garden-say').textContent = !gardenList.length ? '초록을 돌보며 잠깐 쉬어 가세요' : dry.length > 1 ? (dry.every(fish) ? `물고기 ${dry.length}마리가 배고파요` : dry.some(fish) ? `${dry.length}식구가 기다리고 있어요` : `${dry[0].name} 외 ${dry.length - 1}개가 목말라요`) : dry.length ? `${withJosa(p.name, '이', '가')} ${fish(p) ? '배고파요' : '목말라요'}` : `${withJosa(p.name, '이', '가')} 잘 자라고 있어요`;
   const src = `garden/${/^[a-z]+$/.test(p?.kind || '') ? p.kind : 'olive'}.webp`, img = document.getElementById('garden-img');
-  if (img.getAttribute('src') !== src) img.src = src;
+  if (img.dataset.for !== src) { img.dataset.for = src; img.onerror = () => { img.onerror = null; img.src = 'garden/olive.webp'; }; img.src = src; }
   el.classList.toggle('dark', h < 6 || h >= 18);
 }
 async function openGarden() {

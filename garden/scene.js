@@ -258,6 +258,13 @@ void main() {
   gl_FragColor = vec4(c, 1.0);
 }`;
 
+// ---------- 나비와 빛 점 ----------
+function butterfly(c) {
+  const g0 = new T3.Group(), wing = phys({ map: tex(canvas(128, 128, (g) => { g.clearRect(0, 0, 128, 128); for (const [x, y, a, b, r] of [[62, 42, 56, 30, -0.45], [46, 92, 36, 25, 0.5]]) { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, a, b, r, 0, 7); g.fill(); g.strokeStyle = "#8d6a35"; g.lineWidth = 4; g.stroke(); g.fillStyle = "#f0b64e"; g.beginPath(); g.ellipse(x + 6, y, a * 0.5, b * 0.55, r, 0, 7); g.fill(); } }), true), alphaTest: 0.5, roughness: 0.8 }), wings = [1, -1].map((s) => { const q = new T3.Group(), m = mesh(new T3.PlaneGeometry(0.13, 0.13), wing); m.rotation.x = -Math.PI / 2; m.position.x = 0.065; q.scale.x = s; q.add(m); g0.add(q); return q; }); g0.add(mesh(new T3.CapsuleGeometry(0.007, 0.06, 4, 8).rotateX(Math.PI / 2), phys({ color: "#4a3a2a" })));
+  return { g: g0, w: wings };
+}
+const dotTex = tex(canvas(64, 64, (g) => { const k = g.createRadialGradient(32, 32, 0, 32, 32, 32); k.addColorStop(0, "#fff"); k.addColorStop(0.3, "rgba(255,255,255,.6)"); k.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = k; g.fillRect(0, 0, 64, 64); }), true);
+
 // ---------- 내 정원 ----------
 const HOUSE_ASPECT = 1.6;
 window.startScene = function (D) {
@@ -285,12 +292,16 @@ window.startScene = function (D) {
   const bars = new T3.Group(), ghost = new T3.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); for (let i = -3; i <= 3; i++) { const b = mesh(new T3.BoxGeometry(0.07, 0.07, 9), ghost); b.position.set(i * 1.15, 3.7, 0); bars.add(b); } for (let i = -2; i <= 2; i++) { const b = mesh(new T3.BoxGeometry(9, 0.06, 0.06), ghost); b.position.set(0, 3.7, i * 1.3); bars.add(b); } bars.traverse((o) => { o.castShadow = true; }); bars.rotation.y = 0.35; st.s.add(bars);
   // 햇살 속 먼지, 밤에는 반딧불
   const K = 26, pos = new Float32Array(K * 3), pt = [], pg = new T3.BufferGeometry(); for (let i = 0; i < K; i++) pt.push([rr(-1.8, 1.8), rr(0.1, 3), rr(-0.8, 1.6), rr(0, 6), rr(0.25, 0.7)]); pg.setAttribute("position", new T3.BufferAttribute(pos, 3));
-  const mote = new T3.Points(pg, new T3.PointsMaterial({ transparent: true, opacity: 0.8, depthWrite: false, toneMapped: false, map: tex(canvas(64, 64, (g) => { const k = g.createRadialGradient(32, 32, 0, 32, 32, 32); k.addColorStop(0, "#fff"); k.addColorStop(0.3, "rgba(255,255,255,.6)"); k.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = k; g.fillRect(0, 0, 64, 64); }), true) })); mote.frustumCulled = false; st.s.add(mote);
+  const mote = new T3.Points(pg, new T3.PointsMaterial({ transparent: true, opacity: 0.8, depthWrite: false, toneMapped: false, map: dotTex })); mote.frustumCulled = false; st.s.add(mote);
   // 낮의 식물원에 놀러 오는 나비
-  const fly = new T3.Group(), wing = phys({ map: tex(canvas(128, 128, (g) => { g.clearRect(0, 0, 128, 128); for (const [x, y, a, b, r] of [[62, 42, 56, 30, -0.45], [46, 92, 36, 25, 0.5]]) { g.fillStyle = "#f6f2df"; g.beginPath(); g.ellipse(x, y, a, b, r, 0, 7); g.fill(); g.strokeStyle = "#8d6a35"; g.lineWidth = 4; g.stroke(); g.fillStyle = "#f0b64e"; g.beginPath(); g.ellipse(x + 6, y, a * 0.5, b * 0.55, r, 0, 7); g.fill(); } }), true), alphaTest: 0.5, roughness: 0.8 }), wings = [1, -1].map((s) => { const q = new T3.Group(), m = mesh(new T3.PlaneGeometry(0.13, 0.13), wing); m.rotation.x = -Math.PI / 2; m.position.x = 0.065; q.scale.x = s; q.add(m); fly.add(q); return q; }); fly.add(mesh(new T3.CapsuleGeometry(0.007, 0.06, 4, 8).rotateX(Math.PI / 2), phys({ color: "#4a3a2a" }))); st.s.add(fly);
+  const { g: fly, w: wings } = butterfly("#f6f2df"); st.s.add(fly);
 
+  // 바깥 정원(마당과 연못)은 yard.js가 그린다
+  const kit = { T3, V, C, mesh, phys, tex, canvas, tube, grid, blade, butterfly, soilTex, soilBump, woodTex, rnd, rr, clamp, ease, reseed: (n) => { seed = n; }, env: st.s.environment, r: st.r, dot: dotTex };
+  let yard = null; const out = () => D.theme === "yard" || D.theme === "pond", Y = () => yard || (yard = window.makeYard(kit, D));
   let flyOn = false;
   function relight() {
+    if (out()) { Y().relight(); wake(); return; }
     const L = LIGHT[D.tod], h = D.theme === "house", dark = D.tod === "night" || D.tod === "dusk";
     st.key.color.set(L.key); st.key.intensity = L.k; st.rim.color.set(L.rim); st.sky.intensity = L.sky; st.r.toneMappingExposure = L.ex;
     U.w0.value.copy(raw(L.wall[0])); U.w1.value.copy(raw(L.wall[1])); U.w2.value.copy(raw(L.wall[2])); U.sun.value.copy(raw(L.sun)); U.lit.value = h && dark ? 0 : L.lit; U.lean.value = L.lean; U.lamp.value = L.lamp || 0; U.house.value = h ? 1 : 0; if (h) U.pic.value = picOf(D.tod);
@@ -301,8 +312,9 @@ window.startScene = function (D) {
 
   // 화면 맞춤과 시점. yaw 돌리기, tip 위에서 보기, zoom 확대, pan 위아래
   let vw = 0, vh = 0, hb = 0, half = 2, lookY = 1.02, yaw = 0, spin = 0, tip = 0, zoom = 1, pan = 0, home = false;
-  const fit = () => { const f = D.fit(); if (!f || (f.w === vw && f.h === vh && Math.abs(f.unit * f.lookY - hb) < 0.5)) return; vw = f.w; vh = f.h; hb = f.unit * f.lookY; st.r.setSize(vw, vh, false); st.cam.aspect = vw / vh; st.cam.fov = 2 * Math.atan(vh / f.unit / 26.6) * 57.2958; lookY = f.lookY; half = vw / f.unit / 2; U.size.value.set(vw, vh); U.unit.value = f.unit; const q = st.key.shadow.camera, r = clamp(half + 0.4, 2.6, 8); q.left = -r; q.right = r; q.updateProjectionMatrix(); };
-  D.resized = () => { vw = 0; wake(); };
+  let seen0 = ""; const fitOut = () => { const f = D.fit(), k = f && [f.w, f.h, f.a, f.b, ratio].join(); if (!f || k === seen0) return; const same = vw === f.w && vh === f.h && seen0; seen0 = k; if (!same) { vw = f.w; vh = f.h; st.r.setSize(vw, vh, false); } Y().resize(f, !same); };
+  const fit = () => { if (out()) { fitOut(); return; } seen0 = ""; const f = D.fit(); if (!f || (f.w === vw && f.h === vh && Math.abs(f.unit * f.lookY - hb) < 0.5)) return; vw = f.w; vh = f.h; hb = f.unit * f.lookY; st.r.setSize(vw, vh, false); st.cam.aspect = vw / vh; st.cam.fov = 2 * Math.atan(vh / f.unit / 26.6) * 57.2958; lookY = f.lookY; half = vw / f.unit / 2; U.size.value.set(vw, vh); U.unit.value = f.unit; const q = st.key.shadow.camera, r = clamp(half + 0.4, 2.6, 8); q.left = -r; q.right = r; q.updateProjectionMatrix(); };
+  D.resized = () => { vw = 0; seen0 = ""; wake(); };
   let pots = [], rest = [], timer = 0, x = Math.max(0, D.sel) * gap(), goal = x, pour = -99, who = -1, lift = null, landed = -99, touched = -99, hot = 0;
   const wake = () => { hot = performance.now() + 900; };
   D.wake = wake;
@@ -310,15 +322,20 @@ window.startScene = function (D) {
   const next = () => { const i = rest.shift(); if (i == null) return; grow1(i); wake(); timer = setTimeout(next, 60); };
   const queue = () => { clearTimeout(timer); rest = D.list().map((_, i) => i).filter((i) => !pots[i]).sort((a, b) => Math.abs(a - D.sel) - Math.abs(b - D.sel)); timer = setTimeout(next, 200); };
   const drop1 = (P) => { st.s.remove(P.g); P.g.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); P.mats.forEach((m) => m.dispose()); P.soil.dispose(); };
-  D.enter = () => { clearTimeout(timer); pots.forEach((P) => P && drop1(P)); pots = []; who = -1; lift = null; back(true); relight(); };
+  let was = false;
+  D.enter = () => { const from = was; was = out(); clearTimeout(timer); pots.forEach((P) => P && drop1(P)); pots = []; who = -1; lift = null; if (was) { if (!from) { vw = 0; seen0 = ""; } fit(); Y().enter(D.theme, !from); wake(); return; } vw = 0; back(true); relight(); };
+  D.focus = (i) => { Y().focus(i); wake(); };
+  D.where = () => yard.where(); D.spotAt = (...q) => yard.spotAt(...q);
+  D.changed = () => { if (yard && out()) { yard.sync(); wake(); } };
+  D.shower = (ids) => Y().shower(ids); D.feed = (x, z) => Y().feed(x, z); D.harvest = (id) => { Y().harvest(id); wake(); };
   D.move = (i) => { grow1(i); queue(); back(); };
   D.glide = (v, now) => { goal = v * gap(); if (now) x = goal; wake(); };
   D.pour = (i) => { back(); who = i; pour = T(); D.busy = true; };
   D.lift = (done) => { back(); D.busy = true; lift = { t: T(), done }; };
   D.land = () => { landed = T(); };
   function back(now) { home = true; spin = 0; wake(); if (now) { yaw = tip = pan = 0; zoom = 1; } }
-  D.home = () => back();
-  D.away = () => zoom > 1.06 || Math.abs(tip) > 0.05 || Math.abs(Math.sin(yaw / 2)) > 0.08;
+  D.home = () => (out() ? Y().home() : back());
+  D.away = () => out() ? !!yard && yard.away() : zoom > 1.06 || Math.abs(tip) > 0.05 || Math.abs(Math.sin(yaw / 2)) > 0.08;
 
   // 목록에 넣을 그림을 같은 화면에서 한 장 찍는다
   const eye = new T3.PerspectiveCamera(16.4, 0.66, 0.1, 40);
@@ -333,17 +350,19 @@ window.startScene = function (D) {
   cv.addEventListener("pointerdown", (e) => { cv.setPointerCapture(e.pointerId); fingers.set(e.pointerId, [e.clientX, e.clientY]); home = false; spin = 0; pinch = 0; wake(); if (fingers.size === 1) moved = 0; });
   cv.addEventListener("pointermove", (e) => {
     const f = fingers.get(e.pointerId); if (!f || D.busy) return; const dx = e.clientX - f[0], dy = e.clientY - f[1]; f[0] = e.clientX; f[1] = e.clientY; moved += Math.abs(dx) + Math.abs(dy); wake();
+    if (out()) { if (fingers.size === 1) { if (moved > 9) yard.drag(dx, dy); } else { const [a, b] = [...fingers.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) yard.zoom(d / pinch); pinch = d; yard.pan(dx / 2, dy / 2); } return; }
     if (fingers.size === 1) { spin = dx * 0.0095 / Math.sqrt(zoom); yaw += spin; tip = clamp(tip + dy * 0.0045 / Math.sqrt(zoom), -0.14, 1.05); }
     else { const [a, b] = [...fingers.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = (a[1] + b[1]) / 2; if (pinch) { zoom = clamp(zoom * d / pinch, 1, 4.5); pan = clamp(pan + (m - mid) / (vh / 6.4) / zoom, -1.6, 1.6); } pinch = d; mid = m; }
   });
   const off = (e) => {
     if (!fingers.delete(e.pointerId)) return; pinch = 0; wake(); if (fingers.size || moved > 9 || e.type === "pointercancel") return;
+    if (out()) { yard.tap(e.clientX, e.clientY); return; }
     const t = performance.now(); if (t - tapped < 320) { tapped = 0; if (zoom > 1.15) back(); else zoom = 2.1; return; } tapped = t;
     // 옆 식물을 누르면 그리로 가고, 지금 식물을 누르면 잎이 살랑인다
     const i = Math.round((x + (e.clientX - vw / 2) / U.unit.value / zoom) / gap()); if (i !== D.sel && zoom < 1.2 && D.list()[i]) D.pick(i); else { touched = T(); if (D.stroke) D.stroke(); }
   };
   // 맥: 휠과 트랙패드로 확대. 사파리 계열은 벌리기 동작을 gesture 이벤트로 준다
-  const zoomBy = (k) => { if (D.busy) return; home = false; wake(); zoom = clamp(zoom * k, 1, 4.5); };
+  const zoomBy = (k) => { if (D.busy) return; wake(); if (out()) { yard.zoom(k); return; } home = false; zoom = clamp(zoom * k, 1, 4.5); };
   cv.addEventListener("wheel", (e) => { e.preventDefault(); zoomBy(Math.exp(-e.deltaY * (e.ctrlKey ? 0.012 : 0.0022))); }, { passive: false });
   let pinched = 1; cv.addEventListener("gesturestart", (e) => { e.preventDefault(); pinched = 1; }); cv.addEventListener("gesturechange", (e) => { e.preventDefault(); if (fingers.size > 1) return; zoomBy(e.scale / pinched); pinched = e.scale; });
   cv.addEventListener("pointerup", off); cv.addEventListener("pointercancel", off);
@@ -356,12 +375,14 @@ window.startScene = function (D) {
   const draw = () => st.r.render(st.s, st.cam);
   window.frame = function (now) {
     const dt = clamp(now - last, 0.001, 0.1), step = (a) => 1 - Math.pow(1 - a, dt * 60), calm = still.matches; last = now;
-    fit(); x += (goal - x) * step(0.12); const s = now - pour, sway = calm ? 0 : Math.sin(now * 0.25) * 0.016, me = pots[D.sel];
+    fit(); D.touching = fingers.size > 0;
+    if (out()) { yard.frame(now, dt, calm); D.view(yard.away()); st.r.shadowMap.needsUpdate = yard.shadowDirty(); st.r.render(yard.scene, yard.cam); return; }
+    x += (goal - x) * step(0.12); const s = now - pour, sway = calm ? 0 : Math.sin(now * 0.25) * 0.016, me = pots[D.sel];
     if (!fingers.size) { yaw += spin * dt * 60; spin *= 1 - step(0.05); }
     if (home) { const q = 1 - step(0.14); yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw)); yaw *= q; tip *= q; pan *= q; zoom += (1 - zoom) * step(0.14); if (Math.abs(yaw) + Math.abs(tip) + Math.abs(pan) + zoom - 1 < 0.004) { yaw = tip = pan = 0; zoom = 1; home = false; } }
     zs += (zoom - zs) * step(0.3); const k = clamp((zs - 1) / 0.7, 0, 1), mid0 = me ? Math.min(1.5, me.tall * 0.6) : lookY; fy = lookY + (mid0 - lookY) * k + pan * k; const base = Math.atan((2.35 - lookY) / 13.2) + tip;
     st.cam.zoom = zs; st.cam.position.set(x + Math.sin(sway) * 13.2, fy + Math.sin(base) * 13.3, Math.cos(base) * 13.3); st.cam.lookAt(x, fy, 0); st.cam.updateProjectionMatrix(); st.aim(x);
-    document.body.classList.toggle("look", D.away() && !home); document.body.classList.toggle("close", zs > 1.2 || tip > 0.35);
+    D.view(D.away() && !home); document.body.classList.toggle("close", zs > 1.2 || tip > 0.35);
     const rain = D.rain ? 1 : 0; U.rain.value += (rain - U.rain.value) * step(0.03); st.key.intensity = LIGHT[D.tod].k * (1 - 0.35 * U.rain.value); U.now.value = now % 3600; U.calm.value = calm ? 0 : 1; U.shift.value = x; U.lookY.value = fy + tip * 1.4; U.near.value = 1 + (zs - 1) * 0.55; U.breath.value = D.breath ? D.breath() : 0;
     bars.position.x = x;
     if (mote.visible) { for (let i = 0; i < K; i++) { const q = pt[i]; pos[i * 3] = x + q[0] * Math.max(1, half / 2) + Math.sin(now * q[4] * 0.6 + q[3]) * 0.4; pos[i * 3 + 1] = q[1] + Math.sin(now * q[4] + q[3] * 2) * 0.25; pos[i * 3 + 2] = q[2]; } pg.attributes.position.needsUpdate = true; }
@@ -388,14 +409,14 @@ window.startScene = function (D) {
   };
 
   // 첫 화면을 그린 다음 나머지를 가까운 것부터 하나씩 만든다
-  fit(); D.enter(); grow1(D.sel); window.frame(T()); D.ready = true; cv.classList.add("on"); queue(); D.started();
+  fit(); D.enter(); if (out()) D.focus(D.sel); else grow1(D.sel); window.frame(T()); D.ready = true; cv.classList.add("on"); if (!out()) queue(); D.started();
   if (window.MANUAL) return;
   // 가만히 바라볼 때는 초당 30번, 움직일 때만 부드럽게 그린다. 느린 기기에서는 해상도를 낮춘다
   let prev = 0, slow = 0, seen = 0, held = 0;
   (function loop(t) {
     requestAnimationFrame(loop); if (document.hidden || !D.ready || D.paused) { prev = held = t; return; }
-    const busy = fingers.size || D.busy || home || Math.abs(goal - x) > 0.01 || Math.abs(spin) > 0.0004 || performance.now() < hot, d = t - held; held = t;
-    if (d > 0 && d < 1000) { slow += d; if (++seen >= 45 || (slow > 1500 && seen >= 5)) { if (slow / seen > 27 && ratio > 1) { ratio = Math.max(1, ratio - 0.5); st.r.setPixelRatio(ratio); st.key.shadow.mapSize.set(1024, 1024); if (st.key.shadow.map) { st.key.shadow.map.dispose(); st.key.shadow.map = null; } vw = 0; } slow = seen = 0; } }
+    const busy = fingers.size || D.busy || home || Math.abs(goal - x) > 0.01 || Math.abs(spin) > 0.0004 || performance.now() < hot || (out() && !yard.idle()), d = t - held; held = t;
+    if (d > 0 && d < 1000) { slow += d; if (++seen >= 45 || (slow > 1500 && seen >= 5)) { if (slow / seen > 27 && ratio > 1) { ratio = Math.max(1, ratio - 0.5); st.r.setPixelRatio(ratio); st.key.shadow.mapSize.set(1024, 1024); if (st.key.shadow.map) { st.key.shadow.map.dispose(); st.key.shadow.map = null; } if (yard) yard.lower(); vw = 0; seen0 = ""; } slow = seen = 0; } }
     if (!busy && t - prev < 30) return; prev = t; window.frame(clock.getElapsedTime());
   })(0);
 };
