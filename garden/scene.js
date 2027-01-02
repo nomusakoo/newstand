@@ -207,9 +207,9 @@ let tanks = null;
 const small = (...a) => { lod = 0.55; try { return makePot(...a); } finally { lod = 1; } };
 // 깊이를 쓰지 않는 유리는 앞뒷면을 한 번에 그린다
 const once = (root) => root.traverse((o) => { for (const m of o.material ? [].concat(o.material) : []) if (m.transparent && !m.depthWrite && m.side === T3.DoubleSide) m.forceSinglePass = true; });
-function makePot(kind, g, n, ground) {
+function makePot(kind, g, n, ground, shoal) {
   if (window.TANKS[kind]) {
-    tanks = tanks || window.makeTanks({ T3, V, C, mesh, phys, tex, canvas, tube, grid, soilBump, woodTex, rock, rnd, rr, clamp }); seed = 300 + kind.length * 37 + kind.charCodeAt(0) + (n || 0) * 211; const P = new Pot(); P.kind = kind; P.no = n || 0; tanks.dress(P); tanks.GROW[kind](P, clamp(g, 0, 1.2)); P.g.traverse((o) => { if (o.isMesh) { o.castShadow = !o.userData.clear; o.receiveShadow = !o.userData.clear; } });
+    tanks = tanks || window.makeTanks({ T3, V, C, mesh, phys, tex, canvas, tube, grid, soilBump, woodTex, rock, rnd, rr, clamp }); seed = 300 + kind.length * 37 + kind.charCodeAt(0) + (n || 0) * 211; const P = new Pot(); P.kind = kind; P.no = n || 0; P.shoal = shoal; tanks.dress(P); tanks.GROW[kind](P, clamp(g, 0, 1.2)); P.g.traverse((o) => { if (o.isMesh) { o.castShadow = !o.userData.clear; o.receiveShadow = !o.userData.clear; } });
     const q = mesh(new T3.PlaneGeometry(P.span[0] * 2.9, P.span[1] * 2.9).rotateX(-Math.PI / 2), new T3.MeshBasicMaterial({ map: footTex, color: "#2b1606", transparent: true, depthWrite: false, toneMapped: false, opacity: 0.5 })); q.position.y = 0.004 - P.foot; P.g.add(q); P.g.position.y = P.foot; P.height = P.foot + P.soilAt; P.tall = P.foot + P.rim; return P;
   }
   seed = 300 + kind.length * 37 + kind.charCodeAt(0) + (n || 0) * 211; const P = new Pot(), lift = kind === "pothos" && !ground ? 0.56 : 0; P.ground = !!ground; P.kind = kind; P.no = n || 0; GROW[kind](P, clamp(g, 0, 1.7));
@@ -403,17 +403,18 @@ window.startScene = function (D) {
   let pots = [], rest = [], timer = 0, x = Math.max(0, D.sel) * gap(), goal = x, pour = -99, who = -1, lift = null, landed = -99, touched = -99, hot = 0;
   const wake = () => { hot = performance.now() + 900; };
   D.wake = wake;
-  const grow1 = (i) => { const p = D.list()[i]; if (!p || pots[i]) return; const now = Date.now(), P = makePot(p.kind, growOf(p, now), (p.n || 0) + (p.gen || 0) * 5, !!p.moved); P.g.position.x = i * gap(); P.y0 = P.g.position.y; P.s0 = P.g.scale.x; st.s.add(P.g); P.w = wiltOf(moist(p, now)); P.setWilt(P.w); P.wet = clamp(moist(p, now), 0, 1); P.setWet(P.wet); pots[i] = P; if (!vw) fit(); snap(i); };
+  const grow1 = (i) => { const p = D.list()[i]; if (!p || pots[i]) return; const now = Date.now(), P = makePot(p.kind, growOf(p, now), (p.n || 0) + (p.gen || 0) * 5, !!p.moved, D.shoal(p)); P.g.position.x = i * gap(); P.y0 = P.g.position.y; P.s0 = P.g.scale.x; st.s.add(P.g); P.w = wiltOf(moist(p, now)); P.setWilt(P.w); P.wet = clamp(moist(p, now), 0, 1); P.setWet(P.wet); pots[i] = P; if (!vw) fit(); snap(i); };
   const next = () => { const i = rest.shift(); props(); if (i == null) return; grow1(i); wake(); timer = setTimeout(next, 60); };
   const queue = () => { clearTimeout(timer); props(); rest = D.list().map((_, i) => i).filter((i) => !pots[i]).sort((a, b) => Math.abs(a - D.sel) - Math.abs(b - D.sel)); timer = setTimeout(next, 200); };
   const props = () => { const end = D.list().length * 2.9 + 6; for (const [m, xs] of rows) { let n = 0; for (let i = 0; i < xs.length; i++) if (xs[i] < end) n = i + 1; m.count = n; } room.children.forEach((g) => { if (g.userData.slot != null) g.visible = g.userData.slot < D.list().length; }); };
   const drop1 = (P) => { st.s.remove(P.g); P.g.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); P.mats.forEach((m) => m.dispose()); P.soil.dispose(); };
   let was = false, walk = null, walker = null;
   // 걸어서 둘러보기: walk.js가 시점을 맡고 정원의 날씨와 물고기는 그대로 움직인다
-  D.walkStart = (to, o) => { walker = walker || (D.walker = window.makeWalk(kit, D, Y())); walk = walker; walk.start(to, o); wake(); return walk; };
-  D.walkStop = () => { if (!walk) return; walk.stop(); walk = null; seen0 = ""; relight(); wake(); };
+  D.walkStart = (to, o) => { walker = walker || (D.walker = window.makeWalk(kit, D, Y())); walk = walker; D.walking = true; walk.start(to, o); wake(); return walk; };
+  D.walkStop = () => { if (!walk) return; walk.stop(); walk = null; D.walking = false; seen0 = ""; relight(); wake(); };
   D.enter = () => { const from = was; was = out(); clearTimeout(timer); pots.forEach((P) => P && drop1(P)); pots = []; who = -1; lift = null; if (was) { if (!from) { vw = 0; seen0 = ""; } fit(); Y().enter(D.theme, !from); wake(); return; } vw = 0; back(true); relight(); };
   D.focus = (i) => { Y().focus(i); wake(); };
+  D.herdStart = () => D.herd || (D.herd = window.makePets(kit, D, Y()));
   D.where = () => yard.where(); D.spotAt = (...q) => yard.spotAt(...q);
   D.changed = () => { if (yard && out()) { yard.sync(); if (walk) walk.sync(); wake(); } };
   D.shower = (ids) => Y().shower(ids); D.feed = (x, z) => Y().feed(x, z); D.harvest = (id) => { Y().harvest(id); wake(); };
@@ -479,8 +480,8 @@ window.startScene = function (D) {
   window.frame = function (now) {
     const dt = clamp(now - last, 0.001, 0.1), step = (a) => 1 - Math.pow(1 - a, dt * 60), calm = still.matches; last = now;
     fit(); D.touching = fingers.size > 0;
-    if (walk) { yard.frame(now, dt, calm, walk.place !== "yard"); walk.frame(now, dt, calm); st.r.shadowMap.needsUpdate = walk.shadowDirty(); st.r.render(walk.scene, walk.cam); return; }
-    if (out()) { yard.frame(now, dt, calm); D.view(yard.away()); st.r.shadowMap.needsUpdate = yard.shadowDirty(); st.r.render(yard.scene, yard.cam); return; }
+    if (walk) { yard.frame(now, dt, calm, walk.place !== "yard"); walk.frame(now, dt, calm); D.herd?.frame(now, dt, calm); walk.look1(now, calm); st.r.shadowMap.needsUpdate = walk.shadowDirty(); st.r.render(walk.scene, walk.cam); return; }
+    if (out()) { yard.frame(now, dt, calm); D.herd?.frame(now, dt, calm); D.view(yard.away()); st.r.shadowMap.needsUpdate = yard.shadowDirty(); st.r.render(yard.scene, yard.cam); return; }
     if (slide != null) { const to = stick(slide) * gap(), was = x; x += (to - x) * step(0.5); vx += ((x - was) / dt - vx) * step(0.35); }
     else if (calm) { x += (goal - x) * step(0.12); vx = 0; } else for (let k = 0, n = Math.ceil(dt / 0.008), h = dt / n; k < n; k++) { vx += ((goal - x) * 92 - vx * 2 * zeta * 9.6) * h; x += vx * h; }
     // 옮겨 갈 때 잎과 줄기가 반 박자 늦게 따라온다

@@ -10,13 +10,14 @@ const pickOf = (L) => L[Math.floor(rnd() * L.length)];
 const oak = std({ map: woodTex, color: "#c4ae97", roughness: 0.85 }), dark = std({ map: woodTex, color: "#9c8470", roughness: 0.9 }), cream = std({ color: "#f4efe2", roughness: 0.7 });
 const plaster = std({ color: "#efe4d0", bumpMap: soilBump, bumpScale: 0.35 }), board = std({ color: "#e9e2d2", bumpMap: woodTex, bumpScale: 0.25, roughness: 0.85 }), clay = std({ color: "#b9714c", bumpMap: soilBump, bumpScale: 0.3 }), brass = std({ color: "#d3ab57", metalness: 0.7, roughness: 0.3, envMapIntensity: 1 }), iron = std({ color: "#33383a", roughness: 0.6 });
 // 창: 낮에는 커튼 너머가 어둡게, 밤에는 방 안 불빛이 비친다
-const pane = (lit) => tex(canvas(256, 256, (g, w, h) => {
-  const k = g.createLinearGradient(0, 0, w * 0.5, h); for (const [s, c] of lit ? [[0, "#5c2f10"], [0.55, "#d8852f"], [1, "#9a5520"]] : [[0, "#a9c3cc"], [0.4, "#5f7a80"], [1, "#39484a"]]) k.addColorStop(s, c); g.fillStyle = k; g.fillRect(0, 0, w, h);
-  if (lit) { const r = g.createRadialGradient(168, 120, 4, 168, 120, 130); r.addColorStop(0, "#ffd488"); r.addColorStop(1, "#e0903a00"); g.fillStyle = r; g.fillRect(0, 0, w, h); }
-  g.fillStyle = lit ? "#2e1a0c" : "#26322f"; g.fillRect(60, 196, 130, 60); g.beginPath(); g.arc(98, 182, 24, 0, 7); g.arc(122, 168, 20, 0, 7); g.fill();
-  for (const s of [0, 1]) for (let i = 0; i < 5; i++) { const x = s ? w - 12 - i * 11 : i * 11; g.fillStyle = lit ? ["#c07c36", "#9c5f26"][i % 2] : ["#ece5d5", "#cfc7b5"][i % 2]; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 12, 0); g.quadraticCurveTo(x + 12 + (s ? 9 : -9) * i * 0.6, h * 0.6, x + 12, h); g.lineTo(x, h); g.fill(); }
-}), true);
+const seen = new Image(), pane = (lit) => { let t; const art = (g, w, h) => {
+  const k = g.createLinearGradient(0, 0, w * 0.3, h); for (const [s, c] of lit ? [[0, "#8a5424"], [1, "#9a5520"]] : [[0, "#8fa7ae"], [1, "#4d5a58"]]) k.addColorStop(s, c); g.fillStyle = k; g.fillRect(0, 0, w, h);
+  // 실제 방을 창밖에서 들여다본 그림. 낮에는 유리에 하늘과 산울타리가 옅게 비친다
+  if (seen.naturalWidth) { g.drawImage(seen, lit ? 320 : 0, 0, 320, 320, 0, 0, w, h); if (lit) { g.globalCompositeOperation = "multiply"; g.fillStyle = "#b27e4a"; g.fillRect(0, 0, w, h); g.globalCompositeOperation = "source-over"; } else { g.fillStyle = "rgba(24,36,38,.56)"; g.fillRect(0, 0, w, h); const r = g.createLinearGradient(0, 0, w * 0.25, h); r.addColorStop(0, "rgba(190,214,226,.62)"); r.addColorStop(0.45, "rgba(176,200,208,.22)"); r.addColorStop(0.62, "rgba(84,112,76,.2)"); r.addColorStop(1, "rgba(60,84,52,.08)"); g.fillStyle = r; g.fillRect(0, 0, w, h); } }
+  for (const s of [0, 1]) for (let i = 0; i < 5; i++) { const x = s ? w - 18 - i * 16 : i * 16, e = 17, q = g.createLinearGradient(x, 0, x + e, 0), c = lit ? ["#e0a35c", "#a96f33"] : ["#f1ebdd", "#c9c1b0"]; q.addColorStop(0, c[s]); q.addColorStop(1, c[1 - s]); g.fillStyle = q; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + e, 0); g.quadraticCurveTo(x + e + (s ? 13 : -13) * i * 0.6, h * 0.6, x + e, h); g.lineTo(x, h); g.fill(); }
+}, c = canvas(384, 384, art); t = tex(c, true); seen.addEventListener("load", () => { art(c.getContext("2d"), 384, 384); t.needsUpdate = true; window.GARDEN.wake(); }); return t; };
 const bulbM = std({ color: "#f6e3bd", emissive: "#ff9a35", emissiveIntensity: 0, roughness: 0.4 }), winM = std({ map: pane(false), emissive: "#ffffff", emissiveMap: pane(true), emissiveIntensity: 0, roughness: 0.16, envMapIntensity: 0.9 });
+seen.src = "light/inside.webp";
 // 창 하나: 유리, 창틀, 창살. ry로 바라보는 쪽을 정한다
 function win(p, x, y, z, w, h, ry, nx, ny) {
   const g = new T3.Group(); g.position.set(x, y, z); g.rotation.y = ry || 0; p.add(g); const gl = mesh(new T3.PlaneGeometry(w, h), winM); gl.position.z = 0.012; g.add(gl); const t = 0.045;

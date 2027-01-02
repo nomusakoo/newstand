@@ -11,6 +11,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000}
 body{--t:max(env(safe-area-inset-top),var(--pt,0px));--b:max(env(safe-area-inset-bottom),var(--pb,0px));--ink:#1f2a25;--ink-2:#34413b;--glass:linear-gradient(135deg,#ffffffb8,#ffffff80 55%,#ffffffa3);--rim:inset 0 0 0 .7px #ffffffc4,0 10px 28px #2a1c0e24;--on:#ffffffd9;--track:#0000001f;--bar:#2f86cf;--dry:#c9551a;
   color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 body.dusk,body.night{--ink:#fff;--ink-2:#ffffffdb;--glass:linear-gradient(135deg,#20282eb0,#20282e85);--rim:inset 0 0 0 .7px #ffffff3d,0 10px 28px #0005;--on:#ffffff3b;--track:#ffffff38;--bar:#8ac8fa;--dry:#ff9c63}
+:root[lang=ja] body{font-family:-apple-system,"Hiragino Sans","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",sans-serif}:root[lang=ja] *{word-break:normal!important}:root:not([lang=ko]) #say{font-size:24px;line-height:1.25}#cams button{white-space:nowrap}@media(max-width:420px){:root[lang=en] #theme button{padding:0 8px;font-size:12.5px}}
 button,input{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer}
 :focus-visible{outline:3px solid #2f86cf;outline-offset:2px}
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
@@ -114,6 +115,11 @@ input[type=range]{width:min(52%,230px);height:44px;accent-color:#2c7338}
 @media (max-height:480px) and (min-width:620px){footer{flex-direction:row-reverse;align-items:flex-end;justify-content:center;gap:14px}#acts{flex:none;padding-bottom:16px}#dock{flex:0 1 auto;min-width:0}#breath{flex-direction:row;align-items:center;align-content:flex-end;flex-wrap:wrap;gap:4px 16px}#cue{font-size:21px}#left{margin:0}#toast{bottom:calc(var(--b) + 118px)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media (prefers-reduced-transparency:reduce){.glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:#f4f4ee}.dusk .glass,.night .glass{background:#20272a}}
+#pet-foot{position:sticky;bottom:0;display:flex;align-items:center;gap:14px;margin:0 -22px;padding:12px 22px calc(var(--b) + 14px);background:inherit;border-top:1px solid #8883;font-size:14px;line-height:1.45;font-weight:550;word-break:keep-all}#pet-foot span{flex:1}#pet-foot .plain{flex:none}#pet-new button{padding:6px 2px;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}#pet-box .sheet{background:inherit}
+#pet-box .sheet{padding-bottom:0}#pet-n{margin:0 auto 0 10px;font-size:14px;font-weight:600;opacity:.7;font-variant-numeric:tabular-nums}#pet-kept .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}#pet-kept h3{margin:0}
+#pet{position:fixed;z-index:1;right:max(14px,env(safe-area-inset-right));top:calc(var(--t) + 170px)}#pet svg{fill:currentColor;stroke:none}.breathing #pet,.rest #pet{opacity:0;pointer-events:none}.guest #pet,.room:not(.walk) #pet,.house:not(.walk) #pet{display:none}
+.four{grid-template-columns:repeat(4,1fr)}.four button{padding:8px 2px 10px;font-size:12.5px;line-height:1.35;word-break:keep-all}.four img,.pond .four img{width:auto;height:72px;max-width:100%;object-fit:contain;background:none;padding:0}.four [aria-pressed=true]{box-shadow:inset 0 0 0 2px #2c7338;background:#2c733822}.night .four [aria-pressed=true],.dusk .four [aria-pressed=true]{box-shadow:inset 0 0 0 2px #7fc48a}#pet-away.bye button{box-shadow:inset 0 0 0 1.5px #c0392b88}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-top:12px;border-radius:24px;background:#8882}.row2 button{min-height:42px;border-radius:20px;font-size:15px;font-weight:650}.row2 [aria-pressed=true]{background:#2c7338;color:#fff}.tall{align-items:flex-start;flex-direction:column;gap:8px;padding:12px 0}.tall .chips button{min-height:42px;padding:0 15px;font-size:14px}.tall+.line{margin-top:4px}#pet-kinds{margin-top:8px}#pet-eat:disabled,.chips button:disabled{opacity:.5}
 </style>
 </head>
 <body>
@@ -131,11 +137,12 @@ input[type=range]{width:min(52%,230px);height:44px;accent-color:#2c7338}
   <div id="w-with" class="glass" hidden></div>
   <div id="w-card" class="glass" aria-live="polite"><b id="w-name"></b><span id="w-say"></span></div>
   <div id="w-game" class="glass" role="status" hidden></div><div id="count" aria-live="assertive" hidden></div>
-  <section id="chat" class="glass" aria-label="대화" hidden><header><b>대화</b><button class="round" data-shut aria-label="대화 닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><div id="log" aria-live="polite"></div><div id="faces" class="run"></div><div id="quick" class="run"></div><form id="say-form"><input type="text" id="say-text" maxlength="60" placeholder="하고 싶은 말" aria-label="하고 싶은 말" autocomplete="off" enterkeyhint="send"><button class="plain main">보내기</button></form></section>
+  <section id="chat" class="glass" aria-label="대화" hidden><header><b>대화</b><button class="round" data-shut aria-label="대화 닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><div id="log" aria-live="polite" data-raw></div><div id="faces" class="run"></div><div id="quick" class="run"></div><form id="say-form"><input type="text" id="say-text" maxlength="60" placeholder="하고 싶은 말" aria-label="하고 싶은 말" autocomplete="off" enterkeyhint="send"><button class="plain main">보내기</button></form></section>
   <section id="funbox" class="glass" aria-label="함께 놀기" hidden><header><b>함께 놀기</b><button class="round" data-shut aria-label="놀이 닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><div class="run"><button id="wave" hidden>손 흔들기</button><button data-m="cheer">만세</button><button data-m="dance">춤추기</button><button data-m="clap">박수</button></div><div id="plays"><button data-p="star"><b>별 줍기</b><span>90초 동안 별 12개 모으기</span></button><button data-p="lamp"><b>소원 등불</b><span>하늘로 날려 보내기</span></button><button data-p="snap"><b>다 같이 사진</b><span>셋 세고 함께 찰칵</span></button></div></section>
   <div id="stick" aria-hidden="true"><i id="nub"></i></div>
   <div id="w-acts"><button id="act" class="big go" hidden></button><div id="music" class="glass" role="group" aria-label="음악" hidden><button id="m-play" aria-label="음악 듣기"></button><span id="m-name" aria-live="polite"></span><button id="m-next" aria-label="다음 곡"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6v12l9-6ZM18 6v12"/></svg></button></div><button id="fun" class="round glass" aria-label="함께 놀기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 2.400 5 5.400.700-4 3.800 1 5.400-4.800-2.600-4.800 2.600 1-5.400-4-3.800 5.400-.700Z"/></svg></button><button id="talk" class="round glass" aria-label="대화하기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.500h14A1.500 1.500 0 0 1 20.500 7v8a1.500 1.500 0 0 1-1.500 1.500h-7L7.500 20v-3.500H5A1.500 1.500 0 0 1 3.500 15V7A1.500 1.500 0 0 1 5 5.500Z"/><path d="M8 11h.010M12 11h.010M16 11h.010"/></svg></button><button id="dress" class="round glass" aria-label="내 모습 바꾸기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 4 4 6.500l1.500 4L8 9.800V20h8V9.800l2.500.700 1.500-4L15.500 4c-.700 1.400-1.900 2-3.500 2s-2.800-.600-3.500-2Z"/></svg></button></div>
 </div>
+<button id="pet" class="round glass" aria-label="반려동물"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12.500c-2.600 0-4.800 2.300-4.800 4.500 0 1.500 1.100 2.300 2.400 2.300 1 0 1.500-.400 2.400-.400s1.400.400 2.400.400c1.300 0 2.400-.800 2.400-2.300 0-2.200-2.200-4.500-4.800-4.500Z"/><ellipse cx="9.300" cy="7" rx="1.500" ry="2.100"/><ellipse cx="14.700" cy="7" rx="1.500" ry="2.100"/><ellipse cx="5.500" cy="11.300" rx="1.300" ry="1.900"/><ellipse cx="18.500" cy="11.300" rx="1.300" ry="1.900"/></svg></button>
 <button id="cam" class="round glass" aria-label="사진과 동영상 찍기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.500A1.500 1.500 0 0 1 5.500 7H8l1.500-2.300h5L16 7h2.500A1.500 1.500 0 0 1 20 8.500v9a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 17.500Z"/><circle cx="12" cy="12.800" r="3.400"/></svg></button>
 <button id="see" class="glass" aria-pressed="false" hidden>관찰하기</button>
 <div id="bar" class="hud">
@@ -166,12 +173,13 @@ input[type=range]{width:min(52%,230px);height:44px;accent-color:#2c7338}
 
 <dialog id="mood-box" aria-labelledby="mood-h"><div class="sheet">
   <header><h2 id="mood-h">정원 설정</h2><button class="round" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <section data-raw><h3>언어 <small>Language</small></h3><div class="chips langs"><button data-lang="ko" lang="ko">한국어</button><button data-lang="en" lang="en">English</button><button data-lang="ja" lang="ja">日本語</button></div></section>
   <section id="hush" hidden><h3>둘러보는 방법</h3><div class="chips"><button data-q="0">함께</button><button data-q="1">조용히</button></div><p>이곳은 nomusakoo의 온라인 별장이에요. 계속 업데이트하고 있어요. 조용히 둘러보면 내 모습과 이름이 아무에게도 보이지 않아요.</p></section>
   <section><h3>소리</h3><div class="chips" id="sounds"></div><p id="sound-say">지금 있는 곳과 시간, 날씨에 맞는 소리가 저절로 섞여요.</p><label class="field" id="vol-row"><span>크기</span><input type="range" id="vol" min="5" max="100" step="5"></label></section>
-  <section><h3>음악</h3><div class="chips" id="tunes"></div><p>내 방 소파나 침대에서 쉬면서 들을 수 있어요. 세 곡이 차례로 이어집니다.</p></section>
+  <section><h3>음악</h3><div class="chips" id="tunes"></div><p>내 방 소파나 침대에서 쉬면서 들을 수 있어요. 열세 곡이 차례로 이어집니다.</p></section>
   <section><h3>빛</h3><div class="chips" id="tods"></div><p id="sun-say"></p></section>
   <section><h3>날씨</h3><div class="chips" id="wxs"></div><p><span id="wx-now"></span>서울 날씨는 15분마다 새로 받습니다. 서울에 비가 충분히 오면 정원 나무에는 물을 준 것이 됩니다. 나비와 벌은 3월 중순부터 11월 초 사이, 따뜻하고 비바람이 없는 낮에 찾아옵니다. 자료: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p></section>
-  <section><h3>출처</h3><p>음악은 <a href="https://www.mutopiaproject.org/" target="_blank" rel="noopener">Mutopia</a>의 저작권 없는 악보를 Alexander Holm이 녹음한 <a href="https://sfzinstruments.github.io/pianos/salamander" target="_blank" rel="noopener">Salamander 그랜드 피아노</a>(CC BY 3.0) 소리로 연주했습니다. 알프스는 <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a>의 실제 고도 자료로 그렸습니다. 소리는 모두 실제로 녹음한 것입니다. 비 <a href="https://freesound.org/people/alex36917/sounds/524605/" target="_blank" rel="noopener">alex36917</a>, 거센 비 <a href="https://freesound.org/people/digifishmusic/sounds/41739/" target="_blank" rel="noopener">digifishmusic</a>, 파도 <a href="https://freesound.org/people/Luftrum/sounds/48412/" target="_blank" rel="noopener">Luftrum</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.ko" target="_blank" rel="noopener">CC BY</a>, 길이와 음량을 다듬음), 새 kvgarlic, 시냇물 gluckose, 바람 felix.blume (CC0), 풀벌레 Lisa Redfern, 모닥불 ezwa (공개 도메인). 빛은 <a href="https://polyhaven.com/hdris" target="_blank" rel="noopener">Poly Haven</a>의 실제 하늘 사진(CC0)에서 가져왔습니다.</p></section>
+  <section><h3>출처</h3><p>음악은 <a href="https://www.mutopiaproject.org/" target="_blank" rel="noopener">Mutopia</a>의 공개 악보를 Alexander Holm이 녹음한 <a href="https://sfzinstruments.github.io/pianos/salamander" target="_blank" rel="noopener">Salamander 그랜드 피아노</a>(CC BY 3.0) 소리로 연주했습니다. 리스트 악보는 Ryan Prince(CC BY 4.0)가 옮겼습니다. 알프스는 <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a>의 실제 고도 자료로 그렸습니다. 소리는 모두 실제로 녹음한 것입니다. 비 <a href="https://freesound.org/people/alex36917/sounds/524605/" target="_blank" rel="noopener">alex36917</a>, 거센 비 <a href="https://freesound.org/people/digifishmusic/sounds/41739/" target="_blank" rel="noopener">digifishmusic</a>, 파도 <a href="https://freesound.org/people/Luftrum/sounds/48412/" target="_blank" rel="noopener">Luftrum</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.ko" target="_blank" rel="noopener">CC BY</a>, 길이와 음량을 다듬음), 새 kvgarlic, 시냇물 gluckose, 바람 felix.blume (CC0), 풀벌레 Lisa Redfern, 모닥불 ezwa (공개 도메인). 빛은 <a href="https://polyhaven.com/hdris" target="_blank" rel="noopener">Poly Haven</a>의 실제 하늘 사진(CC0)에서 가져왔습니다.</p></section>
 </div></dialog>
 
 <dialog id="care-box" aria-labelledby="care-h"><div class="sheet">
@@ -180,7 +188,7 @@ input[type=range]{width:min(52%,230px);height:44px;accent-color:#2c7338}
     <label class="field"><span>이름</span><input type="text" id="c-name" maxlength="14" autocomplete="off"></label>
     <div class="field"><span id="c-span">물 주는 간격</span><div class="step"><button id="c-less" aria-label="하루 줄이기">−</button><output id="c-days"></output><button id="c-more" aria-label="하루 늘리기">+</button></div></div>
     <div class="field" id="c-row"><span>자리 <small id="c-at"></small></span><div class="step"><button id="c-left" aria-label="왼쪽으로 옮기기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="c-right" aria-label="오른쪽으로 옮기기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
-    <div class="line" style="margin-top:12px"><button class="plain" id="c-spot">자리 옮기기</button><button class="plain" id="c-pot">화분에 담아 내 방으로</button><button class="plain" id="c-del">보관함에 넣기</button></div><p>보관함에 넣으면 정원에서 잠시 빠지고, 자란 그대로 언제든 다시 꺼낼 수 있어요.</p>
+    <div id="c-tank" hidden><div class="field tall"><span>수조 크기</span><div class="chips" id="c-sizes" role="group" aria-label="수조 크기"></div></div><p id="c-fry" role="status"></p></div><div class="line" style="margin-top:12px"><button class="plain" id="c-spot">자리 옮기기</button><button class="plain" id="c-pot">화분에 담아 내 방으로</button><button class="plain" id="c-del">보관함에 넣기</button></div><p>보관함에 넣으면 정원에서 잠시 빠지고, 자란 그대로 언제든 다시 꺼낼 수 있어요.</p>
   </section>
   <section id="phone"><h3>아이폰 정원 기록</h3><div class="line"><button class="plain" id="c-in">기록 파일 불러오기</button></div><p>Scriptable에서 ExportState를 실행해 저장한 my-garden-state.json을 고르세요. 지금 정원을 그 기록으로 바꿉니다.</p><input type="file" id="c-file" accept=".json,application/json" hidden></section>
 </div></dialog>
@@ -190,12 +198,24 @@ input[type=range]{width:min(52%,230px);height:44px;accent-color:#2c7338}
   <section><div class="kinds" id="kinds"></div></section>
   <div id="add-foot"><span id="add-say" role="status"></span><button class="plain main" data-close>다 됐어요</button></div>
 </div></dialog>
+<dialog id="pet-box" aria-labelledby="pet-h"><div class="sheet">
+  <header><h2 id="pet-h">반려동물</h2><span id="pet-n"></span><button class="round" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <section id="pet-mine"><div class="kinds four" id="pet-list"></div><p id="pet-say"></p>
+    <div class="row2" id="pet-mode" role="group" aria-label="지내는 방식"><button data-v="1">함께 산책하기</button><button data-v="0">따로 놀기</button></div><p id="pet-how"></p>
+    <label class="field"><span>이름</span><input type="text" id="pet-name" maxlength="14" autocomplete="off"></label>
+    <div class="field tall"><span>나이</span><div class="chips" id="pet-age" role="group" aria-label="나이"></div></div>
+    <div class="line"><button class="plain" id="pet-eat">간식 주기</button><button class="plain" id="pet-rest">잠시 맡기기</button></div></section>
+  <section id="pet-kept"><div class="top"><h3>맡겨 둔 친구</h3><button class="text" id="pet-bye"></button></div><div class="kinds four" id="pet-away"></div></section>
+  <section><h3>새 친구 데려오기</h3><div class="row2" id="pet-type" role="group" aria-label="종류"><button data-v="0">강아지</button><button data-v="1">고양이</button></div>
+    <div class="field tall"><span>데려올 나이</span><div class="chips" id="pet-first" role="group" aria-label="데려올 나이"></div></div><div class="kinds four" id="pet-kinds"></div></section>
+  <div id="pet-foot"><span id="pet-new" role="status"></span><button class="plain main" data-close>다 됐어요</button></div>
+</div></dialog>
 <dialog id="look-box" aria-labelledby="look-h"><div class="sheet">
   <header><h2 id="look-h">내 캐릭터</h2><button class="round" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
   <div id="me-box"><canvas id="me-pic" width="340" height="400" role="img" aria-label="내 캐릭터 미리보기. 좌우로 끌면 돌아봅니다"></canvas><button class="plain" id="me-dice">마음대로</button></div>
   <section><label class="field"><span>이름</span><input type="text" id="my-name" maxlength="8" placeholder="함께 걸을 때 보여요" autocomplete="off"></label></section>
   <section><h3>얼굴</h3><div class="chips" id="p-face"></div></section>
-  <section><h3>눈</h3><div class="chips" id="p-eye"></div></section>
+  <section><h3>눈 모양</h3><div class="chips" id="p-eye"></div></section>
   <section><h3>피부색</h3><div class="chips dots" id="skins"></div></section>
   <section><h3>머리 모양</h3><div class="chips" id="p-hair"></div></section>
   <section><h3>머리 색</h3><div class="chips dots" id="tints"></div></section>
@@ -207,8 +227,9 @@ input[type=range]{width:min(52%,230px);height:44px;accent-color:#2c7338}
 
 <dialog id="hello" aria-labelledby="hello-h"><div class="sheet">
   <header><h2 id="hello-h"></h2></header>
+  <div class="chips langs" data-raw role="group" aria-label="Language"><button data-lang="ko" lang="ko">한국어</button><button data-lang="en" lang="en">English</button><button data-lang="ja" lang="ja">日本語</button></div>
   <section><p class="intro">이곳은 <b>nomusakoo의 온라인 별장</b>이에요. 나무와 물고기를 키우며 쉬어 가는 곳이고, 앞으로도 계속 업데이트해 나갈 거예요. 천천히 쉬다 가세요.</p><p id="hello-n"></p></section>
-  <section><div class="two"><button class="plain main" id="h-join">함께 둘러보기</button><button class="plain" id="h-quiet">조용히 둘러보기</button></div><p>조용히 둘러보면 내 모습과 이름이 아무에게도 보이지 않아요. 대신 대화와 놀이는 할 수 없어요.<span id="h-count" hidden> 누구인지는 남지 않고 방문자 수에만 더해져요.</span></p></section>
+  <section><div class="two"><button class="plain main" id="h-join" autofocus>함께 둘러보기</button><button class="plain" id="h-quiet">조용히 둘러보기</button></div><p>조용히 둘러보면 내 모습과 이름이 아무에게도 보이지 않아요. 대신 대화와 놀이는 할 수 없어요.<span id="h-count" hidden> 누구인지는 남지 않고 방문자 수에만 더해져요.</span></p></section>
 </div></dialog>
 
 <dialog id="book-box" aria-labelledby="book-h"><div class="sheet">
@@ -231,10 +252,18 @@ input[type=range]{width:min(52%,230px);height:44px;accent-color:#2c7338}
   <section><h3>알아 두세요</h3><p>링크를 가진 사람은 누구나 정원을 볼 수 있어요. 정원 서버를 연결해 두면 링크가 짧아지고, 같은 링크에서 늘 새 모습이 보이며, 지난 링크 막기로 거둘 수 있어요. 긴 링크에는 보낸 순간의 정원이 담기고 거둘 수 없어요. 손님은 이 정원을 바꿀 수 없지만, 내 정원 가꾸기를 눌러 자기 기기에서 자기 식물과 물고기를 따로 키울 수 있어요.</p></section>
 </div></dialog>
 <script>
+// 언어: 고른 적이 있으면 그것, 아니면 초대받아 온 사람만 기기의 언어를 따른다
+(function () {
+  var l = null; try { l = localStorage.getItem('ns_garden_lang'); } catch (e) {}
+  if (!/^(ko|en|ja)$/.test(l || '')) { var n = (navigator.languages || [navigator.language || 'ko']).map(function (x) { return String(x).slice(0, 2).toLowerCase(); }); l = !/^#(i|visit)=/.test(location.hash) && location.search !== '?mine' || n.indexOf('ko') >= 0 ? 'ko' : n.indexOf('ja') >= 0 ? 'ja' : 'en'; }
+  window.GARDEN_LANG = l; document.querySelectorAll('[data-lang]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.lang === l); });
+})();
 if (/^#(i|visit)=/.test(location.hash)) { document.getElementById('trip-say').textContent = '초대받은 정원으로 가는 중'; document.getElementById('trip').className = 'on'; }
 // 짧은 초대 링크(#i=서버/번호)는 정원 모습을 먼저 받아 온 뒤에 연다
 (function () {
-  var go = function () { var s = document.createElement('script'); s.src = 'garden.js'; document.body.append(s); }, m = /^#i=([a-z0-9-]{1,63}(?:\.[a-z0-9-]{1,63})?)\/([\w-]{10})$/.exec(location.hash);
+  var start = function () { document.documentElement.style.visibility = ''; var s = document.createElement('script'); s.src = 'garden.js'; document.body.append(s); }, words = null, m = /^#i=([a-z0-9-]{1,63}(?:\.[a-z0-9-]{1,63})?)\/([\w-]{10})$/.exec(location.hash);
+  if (GARDEN_LANG !== 'ko') { document.documentElement.style.visibility = 'hidden'; words = new Promise(function (ok) { var s = document.createElement('script'); s.src = 'lang.js'; s.onload = s.onerror = function () { document.documentElement.style.visibility = ''; ok(); }; document.body.append(s); }); }
+  var go = function () { if (words) words.then(start); else start(); };
   if (!m) { go(); return; }
   window.INVITE = ''; var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 12000);
   fetch('https://' + m[1] + '.workers.dev/link/' + m[2], {credentials: 'omit', referrerPolicy: 'no-referrer', signal: c.signal}).then(function (r) { return r.json(); }).then(function (j) { if (typeof j.code === 'string') window.INVITE = j.code; }).catch(function () {}).then(function () { clearTimeout(t); go(); });

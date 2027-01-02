@@ -6,7 +6,8 @@ const BAD = new RegExp([
   '[존졸]' + J + '[나라]' + '(?=[\\s가-힣]*(?:못|싫|짜증|웃|별|구|노|재미없|추|더럽|깝))', START + '존' + J + '나' + END, '좆', '좃같', 'ㅈ같', '[엿]' + G + '[먹처]', '닥' + J + '쳐', START + '꺼' + J + '져(?=라|버려|\\s*(?:$|[!.~ㅋ]|이|제발))',
   '미친' + G + '[놈년새것]', '[썅쌍]' + G + '[놈년]', START + '[이그저개]?\\s*[년]놈', '개' + J + '[년놈]' + END, '씹' + G + '[새년놈할창덕]', '창' + G + '녀', '걸레' + G + '[년같]', '느금', '[니네]' + G + '[애에]' + G + '미', '니\\s*엄마' + END, '엠창',
   '[뒤뒈디]' + J + '[져진]' + '(?:라|버려|$|\\s)', '죽' + J + '어\\s*(?:라|버려)' + END, '자살' + G + '해', '섹' + J + '스', '야' + J + '동' + END, '강' + J + '간', '보지' + G + '[년]', '딸딸이', '한남충', '[김된]치녀', '맘충', '급식충', '짱깨', '쪽바리',
-  '(?<![a-z])f[^a-z\\s]c?k', '(?<![a-z])f+[^a-z\\s]{0,2}u+[^a-z\\s]{0,2}c*[^a-z\\s]{0,2}k', '(?<![a-z])sh[i1]t', 'b[i1]tch', 'assh[o0]le', '(?<![a-z])(?:sex|porn|dick|pussy|cunt|nigg)', 'tlqkf', 'qudtls', '(?<![a-z])wlfkf',
+  '(?<![a-z])f[^a-z\\s]c?k', '(?<![a-z])f+[^a-z\\s]{0,2}u+[^a-z\\s]{0,2}c*[^a-z\\s]{0,2}k', '(?<![a-z])sh[i1]t', 'b[i1]tch', 'assh[o0]le', '(?<![a-z])(?:sex|porn|dick(?!ens)|pussy|cunt|nigg)', '(?<![a-z])(?:whore|slut|faggot|bastard|retard|rapist|kys(?![a-z]))', '死ね', '氏ね', '殺すぞ', 'ころすぞ', 'くたばれ', '[クく][ソそ]野郎', 'まんこ', 'マンコ', 'ちんこ', 'チンコ', 'セックス', 'レイプ', 'キチガイ', 'きちがい', '気違い',
+  'tlqkf', 'qudtls', '(?<![a-z])wlfkf',
 ].join('|'), 'u');
 export const rude = s => BAD.test(s.normalize('NFC').replace(/[\uff01-\uff5e]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).toLowerCase().replace(/[\u200b-\u200f\u2060\ufeff\u00ad]/g, ''));
 // 광고 주소와 연락처, 주민등록번호
