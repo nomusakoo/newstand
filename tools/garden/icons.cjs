@@ -7,15 +7,16 @@ const at = (...p) => path.join(__dirname, '../..', ...p), read = p => fs.readFil
   const scene = read('garden/scene.js'), cut = scene.indexOf('// 시간대별 빛'), fly = scene.indexOf('// ---------- 나비와 빛 점'), end = scene.indexOf('// ---------- 내 정원');
   await page.setContent('<body></body>');
   await page.addScriptTag({ content: read('garden/three.min.js') });
+  await page.addScriptTag({ content: read('garden/tank.js') });
   await page.addScriptTag({ content: read('garden/yard.js') });
   await page.addScriptTag({ content: scene.slice(0, cut) + scene.slice(fly, end) + `
   const cv = document.createElement("canvas"), st = makeStage(300, 456, 1, cv), ease = (t) => t * t * (3 - 2 * t);
   const Y = window.makeYard({ T3, V, C, mesh, phys, tex, canvas, tube, grid, blade, butterfly, flutter, soilTex, soilBump, woodTex, rock, rnd, rr, clamp, ease, reseed: (n) => { seed = n; }, env: st.s.environment, r: st.r, dot: dotTex }, { tod: "day" }), { TREE, FISH } = Y.parts;
-  window.icons = () => [...Object.keys(GROW), ...Object.keys(TREE), ...Object.keys(FISH)];
+  window.icons = () => [...Object.keys(GROW), ...Object.keys(window.TANKS), ...Object.keys(TREE), ...Object.keys(FISH)];
   window.icon = (k) => {
-    if (GROW[k]) {
+    if (GROW[k] || window.TANKS[k]) {
       const P = makePot(k, 0.5, 0), eye = new T3.PerspectiveCamera(16.4, 300 / 456, 0.1, 40); P.setWet(0.5); P.update(1, 0.3, 1); st.s.add(P.g); st.sunAt.set(-3.5, 3.9, 4.5); st.aim(0); st.key.color.set("#fff0da"); st.key.intensity = 2.7; st.rim.color.set("#d8e8ff"); st.sky.intensity = 0.55; st.r.toneMappingExposure = 1.06;
-      eye.position.set(0, 2.1, 10); eye.lookAt(0, 1.24, 0); st.r.setClearColor(0, 0); st.r.render(st.s, eye); const d = cv.toDataURL("image/webp", 0.86).split(",")[1]; st.s.remove(P.g); return d;
+      eye.position.set(0, 2.1, 10); eye.lookAt(0, 1.24, 0); if (P.tank) { const z = Math.max(P.span[0] * 2.6, P.tall * 0.8) / 1.72; eye.position.set(0, P.tall / 2 + 1.6 * z, 10.6 * z); eye.lookAt(0, P.tall / 2, 0); } st.r.setClearColor(0, 0); st.r.render(st.s, eye); const d = cv.toDataURL("image/webp", 0.86).split(",")[1]; st.s.remove(P.g); return d;
     }
     const s = new T3.Scene(), cam = new T3.PerspectiveCamera(18, 300 / 456, 0.1, 60), sun = new T3.DirectionalLight("#fff3d9", 3.2); s.environment = st.s.environment; sun.position.set(-4, 8, 6); s.add(sun, new T3.HemisphereLight("#e9f5ff", "#8ba65c", 1.3)); st.r.toneMappingExposure = 1.04;
     if (TREE[k]) { const P = Y.parts.makeTree(k, 1, 0); Y.parts.dress(P, 12, 1); s.add(P.g); const B = new T3.Box3().setFromObject(P.g), c = B.getCenter(V(0, 0, 0)), z = B.getSize(V(0, 0, 0)); const d = Math.max(z.y * 0.54, z.x * 0.54 / (300 / 456)) / Math.tan(0.1571); cam.position.set(c.x, c.y + d * 0.1, c.z + d); cam.lookAt(c); }
