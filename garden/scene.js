@@ -200,7 +200,12 @@ const GROW = {
 };
 const FOOT = { olive: 0.86, pothos: 0.66, monstera: 0.78, snake: 0.7, rubber: 0.8, succulent: 0.46 };
 const footTex = tex(canvas(128, 128, (g) => { const k = g.createRadialGradient(64, 64, 30, 64, 64, 64); k.addColorStop(0, "rgba(255,255,255,1)"); k.addColorStop(0.35, "rgba(255,255,255,.55)"); k.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = k; g.fillRect(0, 0, 128, 128); }), true);
+let tanks = null;
 function makePot(kind, g, n, ground) {
+  if (window.TANKS[kind]) {
+    tanks = tanks || window.makeTanks({ T3, V, C, mesh, phys, tex, canvas, tube, grid, soilBump, woodTex, rock, rnd, rr, clamp }); seed = 300 + kind.length * 37 + kind.charCodeAt(0) + (n || 0) * 211; const P = new Pot(); P.kind = kind; P.no = n || 0; tanks.dress(P); tanks.GROW[kind](P, clamp(g, 0, 1.2)); P.g.traverse((o) => { if (o.isMesh) { o.castShadow = !o.userData.clear; o.receiveShadow = !o.userData.clear; } });
+    const q = mesh(new T3.PlaneGeometry(P.span[0] * 2.9, P.span[1] * 2.9).rotateX(-Math.PI / 2), new T3.MeshBasicMaterial({ map: footTex, color: "#2b1606", transparent: true, depthWrite: false, toneMapped: false, opacity: 0.5 })); q.position.y = 0.004 - P.foot; P.g.add(q); P.g.position.y = P.foot; P.height = P.foot + P.soilAt; P.tall = P.foot + P.rim; return P;
+  }
   seed = 300 + kind.length * 37 + kind.charCodeAt(0) + (n || 0) * 211; const P = new Pot(), lift = kind === "pothos" && !ground ? 0.56 : 0; P.ground = !!ground; P.kind = kind; P.no = n || 0; GROW[kind](P, clamp(g, 0, 1.7));
   if (lift) { const w = phys({ map: woodTex, roughness: 0.55, envMapIntensity: 0.6 }); for (const [y, h, r] of [[-FOOT.pothos - 0.06, 0.07, 0.44]]) { const d = mesh(new T3.CylinderGeometry(r, r, h, 64), w); d.position.y = y; P.g.add(d); } for (let i = 0; i < 4; i++) { const a = i * 1.5708 + 0.6, l = mesh(new T3.CylinderGeometry(0.032, 0.022, 0.5, 20), w); l.position.set(Math.cos(a) * 0.34, -FOOT.pothos - 0.32, Math.sin(a) * 0.34); l.rotation.set(Math.sin(a) * 0.1, 0, -Math.cos(a) * 0.1); P.g.add(l); } }
   P.g.position.y = ground ? 0 : FOOT[kind] + lift + 0.03; if (ground) P.g.scale.setScalar(1.12); P.g.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); P.height = P.g.position.y + (ground && kind === "pothos" ? 1.05 : 0); if (!ground) { const r = { olive: 0.5, pothos: 0.52, monstera: 0.43, snake: 0.52, rubber: 0.4, succulent: 0.39 }[kind], q = mesh(new T3.PlaneGeometry(r * 3.1, r * 3.1).rotateX(-Math.PI / 2), new T3.MeshBasicMaterial({ map: footTex, color: "#2b1606", transparent: true, depthWrite: false, toneMapped: false, opacity: 0.5 })); q.position.y = 0.004 - P.g.position.y; P.g.add(q); }
@@ -403,7 +408,7 @@ window.startScene = function (D) {
   D.shower = (ids) => Y().shower(ids); D.feed = (x, z) => Y().feed(x, z); D.harvest = (id) => { Y().harvest(id); wake(); };
   D.move = (i) => { grow1(i); queue(); back(); };
   D.glide = (v, now) => { goal = v * gap(); zeta = Math.abs(goal - x) < gap() * 1.6 ? 0.68 : 0.95; if (now) { x = goal; vx = lean = 0; slide = null; } wake(); };
-  D.pour = (i) => { back(); who = i; pour = T(); D.busy = true; };
+  D.pour = (i) => { back(); who = i; pour = T(); D.busy = true; if (pots[i] && pots[i].tank === "water") pots[i].fed = pour; };
   D.lift = (done) => { back(); D.busy = true; lift = { t: T(), done }; };
   D.land = () => { landed = T(); };
   function back(now) { home = true; spin = 0; wake(); if (now) { yaw = tip = pan = 0; zoom = 1; } }
@@ -490,8 +495,8 @@ window.startScene = function (D) {
       P.update(now, calm ? 0.1 : gust, 1); if (!D.list()[i].moved) P.top.rotation.z += lean;
     });
     if (lift && now - lift.t > 1.15) { const f = lift.done; lift = null; D.busy = false; f(); }
-    const on = s >= 0 && s < 4.4 && !!me; can.visible = drop.visible = on;
-    if (on) {
+    const on = s >= 0 && s < 4.4 && !!me; can.visible = drop.visible = on && me.tank !== "water";
+    if (can.visible) {
       const P = pots[who < 0 ? D.sel : who] || me, X = P.g.position.x, i = ease(s / 0.8) * (1 - ease((s - 3.5) / 0.8)), tilt = ease((s - 0.6) / 0.5) * (1 - ease((s - 3.1) / 0.5)), cy = clamp(P.tall + 0.02, P.height + 0.5, 2.62) + 0.1;
       can.position.set(X + 0.95 + (1 - i) * 2.2, cy + (1 - i) * 0.5, 0.5); can.rotation.z = 0.05 + tilt * 0.62; can.updateMatrixWorld(); const tp = V(-0.79, 0.37, 0).applyMatrix4(can.matrixWorld), fall = tp.y - P.height;
       for (let j = 0; j < N; j++) { const q = dr[j], t = s - 1.1 - q[2] * 2.1, c = ((t % 0.7) + 0.7) % 0.7, y = tp.y - 0.3 * c - 5.2 * c * c, live = t > 0 && s < 3.45 && tp.y - y < fall; o.position.set(tp.x - c * 0.5 + q[0] * (0.25 + c * 1.5), y, tp.z + q[1] * (0.25 + c * 1.5) - c * 0.5); o.scale.set(1, 2.1, 1).multiplyScalar(live ? 1 : 0.0001); o.updateMatrix(); drop.setMatrixAt(j, o.matrix); } drop.instanceMatrix.needsUpdate = true;

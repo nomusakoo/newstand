@@ -8,6 +8,24 @@
 <meta name="theme-color" content="#0b4a36">
 <title>우회로 | NEWSTAND</title>
 <script>
+/* 손님용 화면(?guest): 정원에 초대받은 사람이 들어온다.
+   어떤 코드보다 먼저 이 기기의 저장소를 빈 것으로 바꿔 끼운다. 그래서 보유 종목, 평가 손익, 연결 정보를 읽을 길이 없고 새로 저장되지도 않는다.
+   바꿔 끼우지 못하는 브라우저에서는 아무것도 열지 않는다 */
+const GUEST = new URLSearchParams(location.search).has('guest');
+if (GUEST) {
+  const bag = new Map(), empty = new Proxy({
+    getItem: k => bag.has(String(k)) ? bag.get(String(k)) : null, setItem: (k, v) => { bag.set(String(k), String(v)); },
+    removeItem: k => { bag.delete(String(k)); }, clear: () => bag.clear(), key: i => [...bag.keys()][i] ?? null,
+  }, {
+    get: (t, k) => k === 'length' ? bag.size : k in t ? t[k] : bag.get(k), set: (t, k, v) => { bag.set(String(k), String(v)); return true; },
+    has: (t, k) => bag.has(k), ownKeys: () => [...bag.keys()], deleteProperty: (t, k) => { bag.delete(k); return true; },
+    getOwnPropertyDescriptor: (t, k) => bag.has(k) ? {value: bag.get(k), writable: true, enumerable: true, configurable: true} : undefined,
+  });
+  try { Object.defineProperty(window, 'localStorage', {value: empty, configurable: false}); } catch (e) {}
+  if (window.localStorage !== empty) { location.replace('about:blank'); window.stop(); throw new Error('손님용 화면을 안전하게 열 수 없음'); }
+  document.documentElement.setAttribute('data-guest', '');
+  if (matchMedia('(prefers-color-scheme: light)').matches) empty.setItem('newsstand_theme', 'light');
+}
 // 테마 깜빡임 방지: head에서 즉시 적용
 if (localStorage.getItem('newsstand_theme') === 'light') document.documentElement.setAttribute('data-theme','light');
 if (localStorage.getItem('ns_look') === 'glass') document.documentElement.setAttribute('data-look','glass');
@@ -655,6 +673,9 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 .modal section h3{font-size:15px;margin-bottom:8px;}
 .modal section h3 small{font-weight:400;color:var(--fg-3);font-size:13px;margin-left:4px;}
 .key-dates{margin-top:12px;} .key-quick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:var(--fg-3);} .key-quick .btn{min-height:32px;padding:0 10px;font-size:13px;} .key-quick a{margin-left:auto;}
+/* 손님용 화면: 뉴스만 남긴다. 자료는 저장소 단계에서 이미 막혀 있고, 여기서는 빈 칸을 치운다 */
+.guest-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;margin-bottom:16px;padding:12px 16px;border:1px solid var(--line-2);border-radius:12px;background:var(--surface);font-size:14px;line-height:1.5;} .guest-bar[hidden]{display:none;} .guest-bar b{margin-right:6px;}
+[data-guest] :is(.tab-btn,.bnav-btn):not([data-tab="today"],[data-tab="news"]),[data-guest] :is(#worker-btn,#key-bar,#finance-bar,.td-side,#mast-radio,.radio,.story-keep){display:none!important;} [data-guest] .td-layout{display:block;} [data-guest] .bottom-nav{grid-template-columns:repeat(2,1fr);}
 .key-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;margin-bottom:16px;padding:12px 16px;border:1px solid var(--warn);border-radius:8px;background:var(--surface);font-size:14px;line-height:1.55;} .key-bar[hidden]{display:none;} .key-bar p{flex:1 1 320px;margin:0;} .key-bar div{display:flex;align-items:center;gap:14px;}
 .modal pre{white-space:pre-wrap;font-size:12px;line-height:1.6;background:var(--sunken);border-radius:7px;padding:12px;margin-top:8px;}
 .modal summary{cursor:pointer;font-size:13px;color:var(--fg-2);}
@@ -987,6 +1008,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 
 <main>
 
+<div class="guest-bar" hidden><span><b>손님으로 둘러보는 중이에요</b> 오늘의 뉴스를 볼 수 있어요</span><button class="btn btn-primary" onclick="backToGarden()">정원으로 돌아가기</button></div>
 <div class="key-bar" id="key-bar" role="status" hidden></div>
 
 <!-- 오늘 -->
@@ -1962,7 +1984,7 @@ document.addEventListener('visibilitychange', () => {
 /* ── 뒤로 가기 ───────────────────────────────────────────────
    탭 이동, 상세 화면, 창을 방문 기록에 남긴다. 화면 안에서 닫은 것은 기록을 고쳐 두고,
    뒤로 갔을 때 달라지는 것이 없으면 한 번 더 간다. */
-const TAB_SCROLL_TTL = 30 * 60000, TAB_NAMES = ['today', 'news', 'realestate', 'stock', 'insight', 'law'];
+const TAB_SCROLL_TTL = 30 * 60000, TAB_NAMES = GUEST ? ['today', 'news'] : ['today', 'news', 'realestate', 'stock', 'insight', 'law'];
 const tabScroll = {}, navDetails = new Map(), navShown = {};
 let navAt = 0, navBusy = false, navSeq = Date.now();
 const activeTab = () => document.querySelector('.tab-panel.active').id.slice(4);
@@ -2032,6 +2054,7 @@ function startNav() {
 
 /* ── TABS ────────────────────────────────────────────────── */
 function switchTab(tabName) {
+  if (!TAB_NAMES.includes(tabName)) return;
   const from = activeTab(), changed = from !== tabName;
   if (changed) tabScroll[from] = {y: window.scrollY, t: Date.now()};
   document.querySelectorAll('.tab-btn,.bnav-btn').forEach(b => {
@@ -4598,7 +4621,7 @@ function scheduleFinance() {
 
 /* ── 새 버전 알림 ──
    이 화면이 배포된 시각(Last-Modified)과 서버의 시각을 견준다. 자료만 갱신된 배포는 코드 지문이 같으므로 알리지 않는다 */
-const UPD_FILES = [location.pathname, 'garden/index.html', 'garden/garden.js', 'garden/scene.js', 'garden/yard.js', 'garden/walk.js', 'garden/live.js'];
+const UPD_FILES = [location.pathname, 'garden/index.html', 'garden/garden.js', 'garden/scene.js', 'garden/tank.js', 'garden/yard.js', 'garden/walk.js', 'garden/live.js'];
 const updMine = Date.parse(document.lastModified) || 0;
 // lastModified에는 시간대가 적혀 있지 않아, 세계시로 적는 브라우저도 같은 시각으로 알아본다
 const updNewer = t => t - updMine > 1500 && Math.abs(t - Date.parse(document.lastModified + ' UTC')) > 1500;
@@ -4643,6 +4666,7 @@ setInterval(checkUpdate, 10 * 60 * 1000);
 
 /* ── INIT ────────────────────────────────────────────────── */
 function initApp() {
+  if (GUEST) document.querySelector('.guest-bar').hidden = false;
   // 형식이 바뀌어 더는 쓰지 않는 실거래 캐시 정리
   Object.keys(localStorage).filter(k => /^re_(trend\d*_)?\d{5}_\d{6}$/.test(k)).forEach(k => localStorage.removeItem(k));
   updateWorkerBtn(!!(localStorage.getItem('ns_worker_url')));
@@ -6242,15 +6266,15 @@ async function checkLaborNews() {
 /* ── 종목 정의 ───────────────────────────────────────────── */
 const STOCK_LIST = {
   kr: [
-    // 투자종목
-    {group:'투자종목', code:'058630', name:'제이앤티씨',       isDividend:false},
-    {group:'투자종목', code:'017670', name:'SK텔레콤',         isDividend:true},
-    {group:'투자종목', code:'035420', name:'NAVER',            isDividend:false},
-    {group:'투자종목', code:'373220', name:'LG에너지솔루션',   isDividend:false},
-    {group:'투자종목', code:'006400', name:'삼성SDI',          isDividend:false},
-    {group:'투자종목', code:'101490', name:'이수페타시스',      isDividend:false},
-    {group:'투자종목', code:'278990', name:'TIGER 삼성전자',   isDividend:false},
-    {group:'투자종목', code:'385720', name:'TIGER SK하이닉스', isDividend:false},
+    // 주요 종목
+    {group:'주요 종목', code:'058630', name:'제이앤티씨',       isDividend:false},
+    {group:'주요 종목', code:'017670', name:'SK텔레콤',         isDividend:true},
+    {group:'주요 종목', code:'035420', name:'NAVER',            isDividend:false},
+    {group:'주요 종목', code:'373220', name:'LG에너지솔루션',   isDividend:false},
+    {group:'주요 종목', code:'006400', name:'삼성SDI',          isDividend:false},
+    {group:'주요 종목', code:'101490', name:'이수페타시스',      isDividend:false},
+    {group:'주요 종목', code:'278990', name:'TIGER 삼성전자',   isDividend:false},
+    {group:'주요 종목', code:'385720', name:'TIGER SK하이닉스', isDividend:false},
     // 혁신성장
     {group:'혁신성장', code:'251310', name:'현대무벡스',       isDividend:false},
     {group:'혁신성장', code:'034020', name:'두산에너빌리티',   isDividend:false},
@@ -10600,14 +10624,17 @@ function todayChecks() {
 const gardenFrame = () => document.querySelector('#garden-modal iframe');
 function renderGardenCard() {
   const el = document.getElementById('garden-card'), now = Date.now(), left = p => 1 - (now - p.last) / (p.days * 86400000);
-  const fish = p => /^(koi|sanke|gold|asagi|goldfish|medaka)$/.test(p.kind);
+  const fish = p => /^(koi|sanke|gold|asagi|goldfish|medaka|neon|guppy|betta)$/.test(p.kind);
   const dry = gardenList.filter(p => left(p) <= .12).sort((a, b) => left(a) - left(b)), p = dry[0] || gardenList[new Date().getDate() % gardenList.length], h = new Date().getHours();
-  document.getElementById('garden-say').textContent = !gardenList.length ? '초록을 돌보며 잠깐 쉬어 가세요' : dry.length > 1 ? (dry.every(fish) ? `물고기 ${dry.length}마리가 배고파요` : dry.some(fish) ? `${dry.length}식구가 기다리고 있어요` : `${dry[0].name} 외 ${dry.length - 1}개가 목말라요`) : dry.length ? `${withJosa(p.name, '이', '가')} ${fish(p) ? '배고파요' : '목말라요'}` : `${withJosa(p.name, '이', '가')} 잘 자라고 있어요`;
+  document.getElementById('garden-say').textContent = !gardenList.length ? '초록을 돌보며 잠깐 쉬어 가세요' : dry.length > 1 ? (dry.every(fish) ? "물고기들이 배고파요" : dry.some(fish) ? `${dry.length}식구가 기다리고 있어요` : `${dry[0].name} 외 ${dry.length - 1}개가 목말라요`) : dry.length ? `${withJosa(p.name, '이', '가')} ${fish(p) ? '배고파요' : '목말라요'}` : `${withJosa(p.name, '이', '가')} 잘 자라고 있어요`;
   const src = `garden/${/^[a-z]+$/.test(p?.kind || '') ? p.kind : 'olive'}.webp`, img = document.getElementById('garden-img');
   if (img.dataset.for !== src) { img.dataset.for = src; img.onerror = () => { img.onerror = null; img.src = 'garden/olive.webp'; }; img.src = src; }
   el.classList.toggle('dark', h < 6 || h >= 18);
 }
+// 손님은 초대받은 정원으로 돌아간다
+function backToGarden() { const v = sessionStorage.getItem('ns_visit') || ''; if (/^#visit=[\w-]+/.test(v)) location.href = 'garden/' + v; else history.back(); }
 async function openGarden() {
+  if (GUEST) { backToGarden(); return; }
   if (document.getElementById('garden-modal')) return;
   const box = document.createElement('div'), probe = document.createElement('div'), f = document.createElement('iframe');
   box.className = 'modal-bg garden-bg'; box.id = 'garden-modal';
