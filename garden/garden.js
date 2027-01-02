@@ -53,24 +53,29 @@ function fromPhone(o) {
   return [...pots, ...(Array.isArray(o.garden) ? o.garden : [])].map(clean).filter(Boolean);
 }
 let fresh = false, plants = [], other = [];
+/* ── 함께 걷기 ── 서버 주소와 방의 비밀키. 링크에는 비밀키를 넣지 않는다 */
+const LS_LIVE = 'ns_garden_live', SERVER = /^[a-z0-9-]{1,63}(\.[a-z0-9-]{1,63})?\.workers\.dev$/;
+const readLive = () => { const x = readLS(LS_LIVE, null)?.[0]; return x && SERVER.test(x.url) && /^[\w-]{22}$/.test(x.room) && typeof x.key === 'string' ? x : null; };
+let live = null, liveReady = null;
 /* ── 초대 ── 정원 기록을 주소의 # 뒤에 담는다. # 뒤는 서버로 가지 않고, 받은 쪽은 보기만 한다 */
 const pack = s => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unpack = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
 const MIN = 60000, HOLD = {room: MAX_ROOM, house: MAX_HOUSE, yard: MAX_TREE, pond: MAX_FISH};
-function inviteCode(title) {
+function inviteCode(title, bare) {
   const t0 = Math.floor(Date.now() / MIN), ago = t => t0 - Math.floor(t / MIN), r1 = v => Math.round(v * 10) / 10;
-  return pack(JSON.stringify([1, title, [ui.me.top, ui.me.hat], t0, plants.map(p => { const a = [p.kind, p.name === ALL[p.kind][0] ? 0 : p.name, p.days, p.n, p.gen, ago(p.last), ago(p.born), p.count, r1(p.grown), p.moved ? ago(p.moved) : -1, p.spot || 0, r1(p.picked || 0), p.got || 0]; while (!a[a.length - 1]) a.pop(); return a; })]));
+  return pack(JSON.stringify([1, title, [ui.me.top, ui.me.hat], t0, plants.map(p => { const a = [p.kind, p.name === ALL[p.kind][0] ? 0 : p.name, p.days, p.n, p.gen, ago(p.last), ago(p.born), p.count, r1(p.grown), p.moved ? ago(p.moved) : -1, p.spot || 0, r1(p.picked || 0), p.got || 0]; while (!a[a.length - 1]) a.pop(); return a; }), ...(!bare && live?.on ? [[live.url, live.room]] : [])]));
 }
 function readInvite(code) {
   const whole = (v, d, hi) => clamp(Math.round(num(v, d)), 0, hi);
   try {
-    const [v, title, me, t0, list] = JSON.parse(unpack(code)); if (v !== 1 || !Number.isFinite(t0) || !Array.isArray(list)) return null; const room = {}, at = m => (t0 - num(m, 0)) * MIN;
-    const got = list.slice(0, 60).map((a, i) => Array.isArray(a) && typeof a[0] === 'string' && Object.hasOwn(ALL, a[0]) ? clean({id: 'v' + i, kind: a[0], name: typeof a[1] === 'string' ? a[1] : '', days: a[2], n: whole(a[3], 0, 999), gen: whole(a[4], 0, 99), last: at(a[5]), born: at(a[6]), count: whole(a[7], 0, 99999), grown: a[8], moved: (a[9] ?? -1) >= 0 ? at(a[9]) : 0, spot: a[10], picked: a[11], got: whole(a[12], 0, 99999)}) : null).filter(Boolean).filter(p => { const k = placeOf(p); room[k] = (room[k] || 0) + 1; return room[k] <= HOLD[k]; });
-    return {title: typeof title === 'string' ? title.trim().slice(0, 12) : '', me: Array.isArray(me) ? {top: whole(me[0], 0, 5), hat: String(me[1])} : {top: 0, hat: 'straw'}, list: got};
+    const [v, title, me, t0, list, door] = JSON.parse(unpack(code)); if (v !== 1 || !Number.isFinite(t0) || !Array.isArray(list)) return null; const room = {}, at = m => (t0 - num(m, 0)) * MIN;
+    const got = list.slice(0, 60).map((a, i) => Array.isArray(a) && typeof a[0] === 'string' && Object.hasOwn(ALL, a[0]) ? clean({id: `v${i}${a[0]}`, kind: a[0], name: typeof a[1] === 'string' ? a[1] : '', days: a[2], n: whole(a[3], 0, 999), gen: whole(a[4], 0, 99), last: at(a[5]), born: at(a[6]), count: whole(a[7], 0, 99999), grown: a[8], moved: (a[9] ?? -1) >= 0 ? at(a[9]) : 0, spot: a[10], picked: a[11], got: whole(a[12], 0, 99999)}) : null).filter(Boolean).filter(p => { const k = placeOf(p); room[k] = (room[k] || 0) + 1; return room[k] <= HOLD[k]; });
+    return {title: typeof title === 'string' ? title.trim().slice(0, 12) : '', me: Array.isArray(me) ? {top: whole(me[0], 0, 5), hat: String(me[1])} : {top: 0, hat: 'straw'}, list: got, live: Array.isArray(door) && SERVER.test(door[0]) && /^[\w-]{22}$/.test(door[1]) ? {url: door[0], room: door[1]} : null};
   } catch (e) { return null; }
 }
 const code = /(?:^#|&)visit=([\w-]*)/.exec(location.hash)?.[1], guest = code === undefined ? null : readInvite(code) || {bad: true, title: '', me: {top: 0, hat: 'straw'}, list: []};
 const gardenName = () => guest ? (guest.title || '초대받은 정원') : '나의 정원';
+live = guest ? null : readLive();
 function load() {
   if (guest) { plants = guest.list; seat(); return; }
   const got = readLS(LS, null);
@@ -85,9 +90,9 @@ function seat() {
 }
 const spare = used => { for (let i = 0; i < MAX_TREE; i++) if (!used.has(i)) return i; return 0; };
 // 처음에는 저장하지 않는다. 다른 기기의 정원을 새 모종으로 덮지 않기 위해서다
-function save(rain) { if (guest) return; fresh = false; try { localStorage.setItem(LS, JSON.stringify([...plants, ...other])); } catch (e) { toast('이 기기에 저장하지 못했어요. 저장 공간을 확인해 주세요.'); } try { if (parent !== window) parent.gardenSaved?.(rain === true); } catch (e) {} }
+function save(rain) { if (guest) return; fresh = false; try { localStorage.setItem(LS, JSON.stringify([...plants, ...other])); } catch (e) { toast('이 기기에 저장하지 못했어요. 저장 공간을 확인해 주세요.'); } try { if (parent !== window) parent.gardenSaved?.(rain === true); } catch (e) {} D.liveGarden(); }
 const ui = {theme: 'yard', sound: 'off', vol: 50, tod: 'auto', wx: 'auto', hint: 0, me: null, ...(guest ? {seen: 1, hint: 1} : readLS(LS_UI, {}))};
-ui.me = {top: Number.isInteger(ui.me?.top) ? clamp(ui.me.top, 0, 5) : guest ? 1 : 0, hat: ['straw', 'knit', 'none'].includes(ui.me?.hat) ? ui.me.hat : guest ? 'none' : 'straw'};
+ui.me = {top: Number.isInteger(ui.me?.top) ? clamp(ui.me.top, 0, 5) : guest ? 1 : 0, hat: ['straw', 'knit', 'none'].includes(ui.me?.hat) ? ui.me.hat : guest ? 'none' : 'straw', name: typeof ui.me?.name === 'string' ? ui.me.name.slice(0, 8) : ''};
 if (guest && guest.me.top === ui.me.top) ui.me.top = 2;
 const saveUi = () => { if (guest) return; try { localStorage.setItem(LS_UI, JSON.stringify(ui)); } catch (e) {} };
 if (!ui.yard || !PLACES[ui.theme]) { ui.theme = 'yard'; ui.yard = 1; }
@@ -95,7 +100,7 @@ if (!ui.yard || !PLACES[ui.theme]) { ui.theme = 'yard'; ui.yard = 1; }
 const todNow = () => { if (TODS[ui.tod]) return ui.tod; const h = new Date().getHours(); return h >= 6 && h < 9 ? 'dawn' : h >= 9 && h < 17 ? 'day' : h >= 17 && h < 19 ? 'dusk' : 'night'; };
 
 /* ── 화면 ── */
-const D = {sel: -1, theme: ui.theme, tod: todNow(), busy: false, ready: false, rain: false, wx: {rain: 0, snow: 0, wind: 0, cloud: 0, fog: 0, cover: 0}};
+const D = {liveGarden() { if (!guest && D.live?.people) { clearTimeout(gardenT); gardenT = setTimeout(() => D.live.garden(inviteCode((ui.title || '').slice(0, 12), true)), 400); } }, sel: -1, theme: ui.theme, tod: todNow(), busy: false, ready: false, rain: false, wx: {rain: 0, snow: 0, wind: 0, cloud: 0, fog: 0, cover: 0}};
 let sure = 0, sureDel = 0, noteT = 0, moving = null, wish = -1;
 const inside = t => plants.filter(p => placeOf(p) === t), isOut = () => D.theme === 'yard' || D.theme === 'pond';
 D.list = () => inside(D.theme);
@@ -311,7 +316,7 @@ function outside() {
 // 밥은 언제 줘도 반기지만, 자라는 만큼은 지난 시간으로 센다
 function feed(x, z) {
   const now = Date.now(), L = D.list(); if (!L.length) { toast('아직 물고기가 없어요. 먼저 데려와 주세요.'); return; } if (waitFor3d()) return;
-  if (!D.flat) D.feed(x, z); if (guest) return;
+  if (!D.flat) D.feed(x, z); if (Number.isFinite(x)) D.live?.feed(x, z); if (guest) return;
   const due = L.filter(q => !q.count || now - q.last > 3600000); if (!due.length) return;
   for (const q of due) { if (q.count) q.grown += Math.min(now - q.last, q.days * DAY) / DAY; if (!q.count || thirsty(q)) q.count++; q.last = now; }
   save(); texts();
@@ -488,11 +493,11 @@ let W = null, opening = false, script1 = null, nowAct = null;
 const KIT = {straw: '밀짚모자', knit: '털모자', none: '모자 없이'};
 async function stroll(on) {
   if (!on) {
-    if (!W) return; const to = W.place; dissolve(); pad.clear(); W = null; body.classList.remove('walk', 'indoor'); $('pad').hidden = $('walkhud').hidden = true; for (const id of ['theme', 'head', 'dock', 'acts']) $(id).inert = false; D.walkStop(); if (to !== 'yard') go(to); else { texts(); if (D.home) D.home(); } $('walk').focus({preventScroll: true}); return;
+    if (!W) return; const to = W.place; dissolve(); pad.clear(); W = null; D.live?.walked(); body.classList.remove('walk', 'indoor'); $('pad').hidden = $('walkhud').hidden = true; for (const id of ['theme', 'head', 'dock', 'acts']) $(id).inert = false; D.walkStop(); if (to !== 'yard') go(to); else { texts(); if (D.home) D.home(); } $('walk').focus({preventScroll: true}); return;
   }
   if (W || opening || D.busy || moving || waitFor3d()) return; if (D.flat) { toast('이 기기에서는 걸어 다닐 수 없어요.'); return; }
   opening = true; observe(false); calm(false); const to = isOut() ? 'yard' : D.theme; toast('걸을 준비를 하고 있어요');
-  try { await (script1 = script1 || script('walk.js')); await new Promise(ok => setTimeout(ok, window.MANUAL ? 0 : 60)); dissolve(); if (D.theme !== 'yard') go('yard'); pick(-1); W = D.walkStart(to, {me: ui.me, first: !!ui.first, host: guest ? guest.me : null}); }
+  try { await (script1 = script1 || script('walk.js')); await new Promise(ok => setTimeout(ok, window.MANUAL ? 0 : 60)); dissolve(); if (D.theme !== 'yard') go('yard'); pick(-1); W = D.walkStart(to, {me: ui.me, first: !!ui.first, host: guest ? guest.me : null, at: D.live?.people ? [-0.75 + Math.random() * 0.9 - 0.45, -2.05] : null}); D.live?.walked(); }
   catch (e) { script1 = null; console.warn('[정원] 걷기를 열지 못했습니다:', e); toast('걷기를 열지 못했어요. 잠시 뒤 다시 눌러 주세요.'); opening = false; W = null; D.walkStop(); return; }
   opening = false; body.classList.add('walk'); body.classList.remove('look', 'close'); $('pad').hidden = $('walkhud').hidden = false; for (const id of ['theme', 'head', 'dock', 'acts']) $(id).inert = true; cams(); idle();
   toast(matchMedia('(pointer: fine)').matches ? 'W A S D로 걷고, 끌어서 둘러보세요. 바닥을 누르면 그리로 가요' : '왼쪽 아래를 밀어 걷고, 화면을 밀어 둘러보세요. 바닥을 누르면 그리로 가요');
@@ -538,19 +543,40 @@ function walkKey(e) {
   if (e.code === 'KeyV') { $('cams').querySelector(`[data-c="${W.first ? 3 : 1}"]`).click(); } else if ((e.key === 'Enter' || e.key === ' ' || e.code === 'KeyE') && e.target.tagName !== 'BUTTON') { e.preventDefault(); doAct(); }
 }
 function lookBox() {
+  $('my-name').value = ui.me.name;
   $('tops').innerHTML = window.LOOKS.top.map((c, i) => `<button data-t="${i}" aria-pressed="${ui.me.top === i}" aria-label="옷 색 ${i + 1}" style="--c:${c}"></button>`).join(''); $('hats').innerHTML = Object.entries(KIT).map(([k, t]) => `<button data-h="${k}" aria-pressed="${ui.me.hat === k}">${t}</button>`).join('');
 }
 $('dress').onclick = () => { pad.clear(); box('look-box', lookBox); };
-$('look-box').onclick = e => { const t = e.target.dataset?.t, h = e.target.dataset?.h; if (t === undefined && !h) return; if (h) ui.me.hat = h; else ui.me.top = +t; saveUi(); lookBox(); $('look-box').querySelector(h ? `[data-h="${h}"]` : `[data-t="${t}"]`).focus({preventScroll: true}); W?.dress(ui.me); D.wake(); };
+$('look-box').onclick = e => { const t = e.target.dataset?.t, h = e.target.dataset?.h; if (t === undefined && !h) return; if (h) ui.me.hat = h; else ui.me.top = +t; saveUi(); lookBox(); $('look-box').querySelector(h ? `[data-h="${h}"]` : `[data-t="${t}"]`).focus({preventScroll: true}); W?.dress(ui.me); D.live?.me(); D.wake(); };
+$('my-name').onchange = () => { ui.me.name = [...$('my-name').value.trim()].slice(0, 8).join(''); saveUi(); D.live?.me(); };
+$('wave').onclick = () => D.live?.wave();
 
 /* ── 초대하기 ── */
 const inviteLink = () => new URL('./', location.href).href.replace(/[?#].*$/, '') + '#visit=' + inviteCode($('i-name').value.trim().slice(0, 12));
-function inviteBox() { $('i-name').value = ui.title || ''; $('i-sum').textContent = `나무 ${inside('yard').length}그루, 물고기 ${inside('pond').length}마리, 내 방 화분 ${inside('room').length}개, 식물원 식물 ${inside('house').length}그루가 담겨요.`; $('i-send').hidden = !navigator.share; }
+function inviteBox() { $('i-name').value = ui.title || ''; $('i-sum').textContent = `나무 ${inside('yard').length}그루, 물고기 ${inside('pond').length}마리, 내 방 화분 ${inside('room').length}개, 식물원 식물 ${inside('house').length}그루가 담겨요.`; $('i-send').hidden = !navigator.share; liveBox(); }
 $('invite').onclick = () => box('invite-box', inviteBox);
 $('i-name').onchange = () => { ui.title = $('i-name').value.trim().slice(0, 12); saveUi(); };
 $('i-send').onclick = async () => { const url = inviteLink(), t = $('i-name').value.trim(); try { await navigator.share({title: t || '나의 정원', text: (t ? t + '에' : '제 정원에') + ' 놀러 오세요', url}); $('invite-box').close(); } catch (e) { if (e.name !== 'AbortError') copyLink(); } };
 async function copyLink() { const url = inviteLink(); try { await navigator.clipboard.writeText(url); $('invite-box').close(); toast('초대 링크를 복사했어요. 메신저에 붙여 넣으세요'); } catch (e) { const f = $('i-link'); f.hidden = false; f.value = url; f.focus(); f.select(); $('i-help').textContent = '자동으로 복사하지 못했어요. 아래 주소를 길게 눌러 복사해 주세요.'; } }
 $('i-copy').onclick = copyLink;
+function liveBox() {
+  $('l-off').hidden = !!live; $('l-on').hidden = !live; $('l-state').textContent = !live ? '' : !live.on ? '꺼져 있어요. 링크를 받은 사람은 정원을 혼자 둘러봅니다.' : '켜져 있어요. 링크를 받은 사람과 같은 시간에 정원을 열면 서로 보입니다.'; $('l-toggle').textContent = live?.on ? '끄기' : '켜기'; $('l-new').hidden = !live?.on; newRoomT = 0; $('l-new').textContent = '지난 링크 막기';
+}
+let newRoomT = 0;
+const b64 = u => btoa(String.fromCharCode(...u)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+async function newRoom() { const key = b64(crypto.getRandomValues(new Uint8Array(24))); return {key, room: b64(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key)))).slice(0, 22)}; }
+function saveLive(x) { live = x; try { localStorage.setItem(LS_LIVE, JSON.stringify(x ? [x] : [])); } catch (e) {} try { if (parent !== window) parent.gardenLiveSaved?.(); } catch (e) {} liveBox(); startLive(); }
+const startLive = async () => { if (!(guest ? guest.live : live?.on) && !D.live) return; try { await (liveReady = liveReady || script('live.js').then(() => window.makeLive(D, {$, put, toast, josa, guest, ui, get live() { return live; }, get walk() { return W; }}))); D.live.restart(); } catch (e) { liveReady = null; } };
+$('l-save').onclick = async () => {
+  const url = $('l-url').value.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, ''); if (!SERVER.test(url)) { $('l-help').textContent = '주소는 이름.workers.dev로 끝나야 해요.'; return; }
+  $('l-help').textContent = '연결해 보고 있어요'; $('l-save').disabled = true;
+  try { const r = await fetch(`https://${url}/`, {credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout ? AbortSignal.timeout(9000) : undefined}), j = await r.json(); if (j.app !== 'woohoero-garden') throw 0; $('l-help').textContent = ''; saveLive({id: 'live', url, on: 1, ...await newRoom()}); toast('함께 걷기를 켰어요. 이제 링크를 보내세요'); }
+  catch (e) { $('l-help').textContent = '정원 서버가 대답하지 않아요. 주소를 다시 확인하고, 방금 만들었다면 1분 뒤에 다시 눌러 주세요.'; }
+  $('l-save').disabled = false;
+};
+$('l-toggle').onclick = () => saveLive({...live, on: live.on ? 0 : 1});
+$('l-new').onclick = async () => { if (Date.now() - newRoomT > 4000) { newRoomT = Date.now(); $('l-new').textContent = '한 번 더 누르면 막아요'; return; } saveLive({...live, ...await newRoom()}); toast('전에 보낸 링크로는 이제 함께 걸을 수 없어요'); };
+window.gardenLive = () => { const x = guest ? null : readLive(); if (guest || JSON.stringify(x) === JSON.stringify(live)) return; live = x; startLive(); };
 if (guest) { body.classList.add('guest'); document.title = gardenName() + ' | 초대받은 정원'; addEventListener('hashchange', () => location.reload()); }
 
 /* ── 단추와 글쇠 ── */
@@ -593,13 +619,16 @@ function flat() { if (D.ready) return; D.flat = true; $('c').style.display = 'no
 addEventListener('resize', () => { poster(); if (D.resized) D.resized(); });
 
 // 다른 기기나 다른 창에서 바뀐 기록
+// 주인의 정원이 바뀌면 손님에게도 바로 보인다
+let gardenT = 0; const seeNow = () => { const r = guest.next; if (!r) return; if (D.busy || document.querySelector('dialog[open]')) { setTimeout(seeNow, 2000); return; } guest.next = null; const id = at()?.id; plants = guest.list = r.list; seat(); soak(); if (isOut()) { fill(); if (D.changed) D.changed(); D.sel = -2; pick(D.list().findIndex(p => p.id === id), true); } else go(D.theme, Math.max(0, D.list().findIndex(p => p.id === id))); };
+D.liveSee = s => { const r = readInvite(s); if (!r) return; guest.next = r; seeNow(); };
 window.gardenPull = function () {
   if (guest) return;
   const now = JSON.stringify(readLS(LS, null)); if (now === 'null' || now === JSON.stringify([...plants, ...other])) return;
   if (D.busy || document.querySelector('dialog[open]')) { setTimeout(window.gardenPull, 3000); return; }
   const id = at()?.id; load(); soak(); if (isOut()) { moving = null; fill(); if (D.changed) D.changed(); const i = D.list().findIndex(p => p.id === id); if (i === D.sel) texts(); else { D.sel = -2; pick(i, true); } return; } go(D.theme, Math.max(0, D.list().findIndex(p => p.id === id)));
 };
-addEventListener('storage', e => { if (e.key === LS && !guest) window.gardenPull(); });
+addEventListener('storage', e => { if (e.key === LS && !guest) window.gardenPull(); if (e.key === LS_LIVE) window.gardenLive(); });
 // 시간이 흐르면 글자와 빛을 맞춘다
 setInterval(() => { if (document.hidden) return; if (!D.busy) { texts(); if (D.changed) D.changed(); } if (todNow() !== D.tod) light(); weather(); fetchWx(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !D.paused) fetchWx(); });
@@ -611,5 +640,5 @@ load(); seoul = readLS(LS_WX, null); if (Array.isArray(seoul?.r)) soaks = seoul.
 // 전에 켜 둔 소리는 첫 손길과 함께 다시 켠다
 if (ui.sound !== 'off') { const on = () => { if (!bed) playSound(); }; addEventListener('pointerup', on, {once: true}); addEventListener('keyup', on, {once: true}); }
 const script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
-requestAnimationFrame(() => setTimeout(() => script('three.min.js').then(() => Promise.all([script('scene.js'), script('yard.js')])).then(() => window.startScene(D)).catch(e => { console.warn('[정원] 3D를 열지 못했습니다:', e); flat(); }), 30));
+requestAnimationFrame(() => setTimeout(() => script('three.min.js').then(() => Promise.all([script('scene.js'), script('yard.js')])).then(() => window.startScene(D)).then(startLive).catch(e => { console.warn('[정원] 3D를 열지 못했습니다:', e); flat(); }), 30));
 })();

@@ -1,0 +1,9 @@
+{
+  "name": "woohoero-garden",
+  "main": "src/index.js",
+  "compatibility_date": "2026-01-01",
+  // 이 주소에서 연 정원만 접속할 수 있습니다
+  "vars": {"ORIGIN": "https://nomusakoo.github.io"},
+  "durable_objects": {"bindings": [{"name": "ROOM", "class_name": "Room"}]},
+  "migrations": [{"tag": "v1", "new_sqlite_classes": ["Room"]}]
+}
