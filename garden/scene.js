@@ -301,11 +301,6 @@ void main() {
 
 // ---------- 나비와 빛 점 ----------
 // 몇 번 젓고 길게 미끄러진다
-const flutter = (t, s) => { const k = clamp(Math.sin(t * 0.8 + s) * 1.6 + 0.3, 0, 1); return (1 - k) * (0.3 + 0.06 * Math.sin(t * 1.3 + s)) + k * (0.15 + 0.65 * Math.sin(t * 8.5 + s)); };
-function butterfly(c) {
-  const g0 = new T3.Group(), wing = phys({ map: tex(canvas(128, 128, (g) => { g.clearRect(0, 0, 128, 128); for (const [x, y, a, b, r] of [[62, 42, 56, 30, -0.45], [46, 92, 36, 25, 0.5]]) { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, a, b, r, 0, 7); g.fill(); g.strokeStyle = "#8d6a35"; g.lineWidth = 4; g.stroke(); g.fillStyle = "#f0b64e"; g.beginPath(); g.ellipse(x + 6, y, a * 0.5, b * 0.55, r, 0, 7); g.fill(); } }), true), alphaTest: 0.5, roughness: 0.8 }), wings = [1, -1].map((s) => { const q = new T3.Group(), m = mesh(new T3.PlaneGeometry(0.13, 0.13), wing); m.rotation.x = -Math.PI / 2; m.position.x = 0.065; q.scale.x = s; q.add(m); g0.add(q); return q; }); g0.add(mesh(new T3.CapsuleGeometry(0.007, 0.06, 4, 8).rotateX(Math.PI / 2), phys({ color: "#4a3a2a" })));
-  return { g: g0, w: wings };
-}
 const dotTex = tex(canvas(64, 64, (g) => { const k = g.createRadialGradient(32, 32, 0, 32, 32, 32); k.addColorStop(0, "#fff"); k.addColorStop(0.3, "rgba(255,255,255,.6)"); k.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = k; g.fillRect(0, 0, 64, 64); }), true);
 
 // ---------- 내 정원 ----------
@@ -355,8 +350,8 @@ window.startScene = function (D) {
       P.forEach((a, k) => { const b = P[(k + 1) % P.length]; V3(c0, 1, 0, 1); V3(b, 0.96, 0, 1); V3(a, 0.96, 0, 1); V3(a, 0.96, 0, 0.95); V3(b, 0.96, 0, 0.95); V3(b, 1, 0.03, 0.35); V3(a, 0.96, 0, 0.95); V3(b, 1, 0.03, 0.35); V3(a, 1, 0.03, 0.35); }); }
     const g = new T3.BufferGeometry(); g.setAttribute("position", new T3.Float32BufferAttribute(p, 3)); g.setAttribute("normal", new T3.Float32BufferAttribute(n, 3)); g.setAttribute("uv", new T3.Float32BufferAttribute(uv, 2)); g.setAttribute("color", new T3.Float32BufferAttribute(co, 3)); const path = mesh(g, phys({ color: "#cfcabb", vertexColors: true, roughness: 0.92, bumpMap: soilBump, bumpScale: 0.7, envMapIntensity: 0.4 })); path.receiveShadow = true; bed.add(path); }
   // 나무 사이를 채우는 낮은 풀꽃: 옥잠화, 맥문동, 작은 꽃
-  { const A = [], B = [], F = [], K = []; for (let x = -7; x < MID + LONG / 2; x += rr(0.16, 0.55)) { const near = Math.abs(((x % 2.9) + 2.9 + 1.45) % 2.9 - 1.45), z = near < 0.95 ? rr(-1, -0.75) : rr(-0.8, 0.75), kind = rnd(), k = rr(0.7, 1.25); if (near < 0.7 && z > -0.78) continue;
-      if (kind < 0.38) { const m = 8 + Math.floor(rnd() * 6); for (let i = 0; i < m; i++) A.push([x, z, i * 2.4, rr(0.25, 1.05), k * rr(0.75, 1.15)]); } else if (kind < 0.75) { const m = 14 + Math.floor(rnd() * 12); for (let i = 0; i < m; i++) B.push([x + rr(-0.05, 0.05), z + rr(-0.04, 0.04), rnd() * 6.28, rr(0.6, 1.4), k * rr(0.7, 1.2)]); for (let i = 0; i < 4; i++) K.push([x + rr(-0.12, 0.12), z + rr(-0.08, 0.08), rr(0.28, 0.44) * k]); } else for (let i = 0; i < 9; i++) { const X = x + rr(-0.26, 0.26), Z = z + rr(-0.15, 0.15); F.push([X, Z, rr(0.08, 0.2), rnd() < 0.7]); for (let j = 0; j < 3; j++) B.push([X, Z, rnd() * 6.28, rr(0.5, 1.2), rr(0.3, 0.5)]); } }
+  const buds = []; { const A = [], B = [], F = [], K = []; for (let x = -7; x < MID + LONG / 2; x += rr(0.16, 0.55)) { const near = Math.abs(((x % 2.9) + 2.9 + 1.45) % 2.9 - 1.45), z = near < 0.95 ? rr(-1, -0.75) : rr(-0.8, 0.75), kind = rnd(), k = rr(0.7, 1.25); if (near < 0.7 && z > -0.78) continue;
+      if (kind < 0.38) { const m = 8 + Math.floor(rnd() * 6); for (let i = 0; i < m; i++) A.push([x, z, i * 2.4, rr(0.25, 1.05), k * rr(0.75, 1.15)]); } else if (kind < 0.75) { const m = 14 + Math.floor(rnd() * 12); for (let i = 0; i < m; i++) B.push([x + rr(-0.05, 0.05), z + rr(-0.04, 0.04), rnd() * 6.28, rr(0.6, 1.4), k * rr(0.7, 1.2)]); for (let i = 0; i < 4; i++) K.push([x + rr(-0.12, 0.12), z + rr(-0.08, 0.08), rr(0.28, 0.44) * k]); } else for (let i = 0; i < 9; i++) { const X = x + rr(-0.26, 0.26), Z = z + rr(-0.15, 0.15); F.push([X, Z, rr(0.08, 0.2), rnd() < 0.7]); buds.push([X, F[F.length - 1][2] + 0.016, Z]); for (let j = 0; j < 3; j++) B.push([X, Z, rnd() * 6.28, rr(0.5, 1.2), rr(0.3, 0.5)]); } }
     const thin = blade(0.42, 0.024, { droop: 0.75, fold: 0.15, nu: 7, nv: 2 }), sow = (geo, mat, L, put) => { const m = new T3.InstancedMesh(geo, mat, L.length); L.forEach((q, i) => { bo.rotation.order = "YZX"; put(q); bo.updateMatrix(); m.setMatrixAt(i, bo.matrix); m.setColorAt(i, bc); }); m.frustumCulled = false; m.castShadow = geo !== thin; m.receiveShadow = true; bed.add(upto(m, L.map((q) => q[0]))); }, leaf = ([x, z, a, t, k]) => { bo.position.set(x, -0.03, z); bo.rotation.set(0, a, t); bo.scale.setScalar(k); bc.setHSL(rr(0.22, 0.29), rr(0.15, 0.35), rr(0.7, 0.98)); };
     sow(blade(0.36, 0.19, { droop: 0.55, fold: 0.18, wave: 0.008, peak: 0.95, nu: 10, nv: 6 }), leafMat("#5d9a4c", "#cfe0a4", "#8fbf74"), A, leaf); sow(thin, leafy(phys({ color: "#56853f", roughness: 0.6, envMapIntensity: 0.4 })), B, leaf);
     sow(new T3.CylinderGeometry(0.004, 0.013, 1, 6).translate(0, 0.5, 0), phys({ color: "#fff", roughness: 0.8 }), K, ([x, z, h]) => { bo.position.set(x, 0, z); bo.rotation.set(0, 0, rr(-0.15, 0.15)); bo.scale.set(1, h, 1); bc.setHSL(rr(0.72, 0.77), 0.5, rr(0.36, 0.5)); }); sow(new T3.SphereGeometry(0.026, 10, 6), phys({ color: "#fff", roughness: 0.8 }), F, ([x, z, h, w]) => { bo.position.set(x, h, z); bo.rotation.set(0, 0, 0); bo.scale.set(1, 0.6, 1); bc.set(w ? "#fdf8ec" : "#f2c65a"); }); }
@@ -367,19 +362,20 @@ window.startScene = function (D) {
   // 햇살 속 먼지, 밤에는 반딧불
   const K = 26, pos = new Float32Array(K * 3), pt = [], pg = new T3.BufferGeometry(); for (let i = 0; i < K; i++) pt.push([rr(-1.8, 1.8), rr(0.1, 3), rr(-0.8, 1.6), rr(0, 6), rr(0.25, 0.7)]); pg.setAttribute("position", new T3.BufferAttribute(pos, 3));
   const mote = new T3.Points(pg, new T3.PointsMaterial({ transparent: true, opacity: 0.8, depthWrite: false, toneMapped: false, map: dotTex })); mote.frustumCulled = false; st.s.add(mote);
-  // 낮의 식물원에 놀러 오는 나비
-  const { g: fly, w: wings } = butterfly("#f6f2df"); st.s.add(fly);
 
   // 바깥 정원(마당과 연못)은 yard.js가 그린다
-  const kit = { T3, V, C, mesh, phys, tex, canvas, tube, grid, blade, butterfly, flutter, soilTex, soilBump, woodTex, rock, rnd, rr, clamp, ease, reseed: (n) => { seed = n; }, env: st.s.environment, r: st.r, dot: dotTex, makePot, leafMat, leafy, tableTex, footTex };
+  const kit = { T3, V, C, mesh, phys, tex, canvas, tube, grid, blade, soilTex, soilBump, woodTex, rock, rnd, rr, clamp, ease, reseed: (n) => { seed = n; }, env: st.s.environment, r: st.r, dot: dotTex, makePot, leafMat, leafy, tableTex, footTex };
   let yard = null; const out = () => D.theme === "yard" || D.theme === "pond", Y = () => yard || (yard = window.makeYard(kit, D));
-  let flyOn = false;
+  kit.flock = window.makeFlock(kit); let flyOn = false;
+  // 식물원에 놀러 오는 나비와 벌. 화분의 잎끝이나 곁의 풀꽃에 앉는다
+  const ray = new T3.Raycaster(), down = V(0, -1, 0), perch = () => { const L = buds.filter((q) => Math.abs(q[0] - x) < Math.min(half, 2.2)); if (me && me.g) for (let i = 0; i < 5; i++) { ray.set(V(x + rr(-0.45, 0.45), 4, rr(-0.35, 0.4)), down); const q = ray.intersectObject(me.g, true)[0]; if (q && q.point.y > me.tall * 0.55) { L.push([q.point.x, q.point.y, q.point.z], [q.point.x, q.point.y, q.point.z], [q.point.x, q.point.y, q.point.z]); break; } } return L; };
+  const flock = kit.flock(st.s, { D, spots: perch, roam: () => [x + rr(-1, 1) * Math.min(half, 2), 0, rr(0.3, 1.2)], size: () => 1.05, fly: 2, bee: 2, low: 0.9, high: 2.1 });
   function relight() {
     if (out()) { Y().relight(); if (walk) walk.relight(); wake(); return; }
     const L = LIGHT[D.tod], h = D.theme === "house"; st.sunAt.set(...(h ? [-3.2, 5.8, 4.4] : L.at)); const dark = D.tod === "night" || D.tod === "dusk";
     st.key.color.set(L.key); st.key.intensity = L.k; st.rim.color.set(L.rim); st.sky.intensity = L.sky; st.r.toneMappingExposure = L.ex;
     U.w0.value.copy(raw(L.wall[0])); U.w1.value.copy(raw(L.wall[1])); U.w2.value.copy(raw(L.wall[2])); U.sun.value.copy(raw(L.sun)); U.lit.value = h && dark ? 0 : L.lit; U.lean.value = L.lean; U.lamp.value = L.lamp || 0; U.house.value = h ? 1 : 0; if (h) U.pic.value = picOf(D.tod);
-    Object.assign(mote.material, { size: dark && h ? 0.1 : h ? 0.055 : 0.035, opacity: h ? 0.8 : 0.5 }); mote.material.color.set(dark ? "#ffe08a" : "#fffbe2"); mote.visible = h || !dark; fly.visible = flyOn = h && !dark;
+    Object.assign(mote.material, { size: dark && h ? 0.1 : h ? 0.055 : 0.035, opacity: h ? 0.8 : 0.5 }); mote.material.color.set(dark ? "#ffe08a" : "#fffbe2"); mote.visible = h || !dark; flyOn = h;
     room.visible = !h; bed.visible = bars.visible = h; st.r.shadowMap.needsUpdate = true; wake();
   }
   D.relight = relight;
@@ -482,10 +478,7 @@ window.startScene = function (D) {
     const rain = D.rain ? 0.55 + 0.45 * (D.wx.rain || 1) : 0; const wk = wxOn ? step(0.03) : 1; wxOn = true; U.rain.value += (rain - U.rain.value) * step(0.03); U.gray.value += (clamp((D.wx.cloud - 0.35) / 0.6, 0, 1) - U.gray.value) * wk; U.snow.value += ((D.wx.snow ? 0.4 + 0.6 * D.wx.snow : 0) - U.snow.value) * wk; st.key.intensity = LIGHT[D.tod].k * (1 - 0.35 * Math.max(U.rain.value, U.gray.value)); U.now.value = now % 3600; U.calm.value = calm ? 0 : 1; U.shift.value = x; U.lookY.value = fy + tip * 1.4; U.near.value = 1 + (zs - 1) * 0.55; U.breath.value = D.breath ? D.breath() : 0;
     bars.position.x = x;
     if (mote.visible) { for (let i = 0; i < K; i++) { const q = pt[i]; pos[i * 3] = x + q[0] * Math.max(1, half / 2) + Math.sin(now * q[4] * 0.6 + q[3]) * 0.4; pos[i * 3 + 1] = q[1] + Math.sin(now * q[4] + q[3] * 2) * 0.25; pos[i * 3 + 2] = q[2]; } pg.attributes.position.needsUpdate = true; }
-    if (flyOn) {
-      const c = now * 0.075, sit = ease((Math.sin(now * 0.06) - 0.1) / 0.35), top = me ? me.tall : 1.4, ax = Math.sin(c * 1.7) * 1.25 + Math.sin(c * 4.1) * 0.25, ay = top * 0.8 + 0.35 + Math.sin(c * 5.3) * 0.28 + Math.sin(now * 0.9) * 0.02, az = 0.55 + Math.cos(c * 1.9) * 0.4;
-      fly.position.set(x + ax + (0.18 - ax) * sit, ay + (top + 0.03 - ay) * sit, az + (0.1 - az) * sit); turnS = Math.cos(c * 1.7) > 0 ? -1 : 1; fly.rotation.y += (turnS * 1.1 - fly.rotation.y) * step(0.04); fly.rotation.x = 0.25; const a = calm ? 0.5 : flutter(now, 0) * (1 - sit) + (0.8 + Math.sin(now * 0.7) * 0.4) * sit; wings[0].rotation.z = a; wings[1].rotation.z = -a; fly.visible = !calm && !D.wx.snow && U.rain.value < 0.5;
-    }
+    if (flyOn) flock.frame(now, dt, calm); else if (flock.list.length) flock.off();
     if (D.busy && s > 4.6 && !lift) D.busy = false;
     const soft = D.breath ? D.breath() : 0;
     pots.forEach((P, i) => {
