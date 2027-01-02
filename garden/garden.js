@@ -508,7 +508,7 @@ async function stroll(on) {
   try { await (script1 = script1 || script('walk.js')); await new Promise(ok => setTimeout(ok, window.MANUAL ? 0 : 60)); dissolve(); if (D.theme !== 'yard') go('yard'); pick(-1); W = D.walkStart(to, {me: ui.me, first: !!ui.first, host: guest ? guest.me : null, at: D.live?.people ? [-0.75 + Math.random() * 0.9 - 0.45, -2.05] : null}); D.live?.walked(); }
   catch (e) { script1 = null; console.warn('[정원] 걷기를 열지 못했습니다:', e); toast('걷기를 열지 못했어요. 잠시 뒤 다시 눌러 주세요.'); opening = false; W = null; D.walkStop(); return; }
   opening = false; body.classList.add('walk'); body.classList.remove('look', 'close'); $('pad').hidden = $('walkhud').hidden = false; for (const id of ['theme', 'head', 'dock', 'acts']) $(id).inert = true; cams(); idle();
-  toast(matchMedia('(pointer: fine)').matches ? 'W A S D로 걷고, 끌어서 둘러보세요. 바닥을 누르면 그리로 가요' : '왼쪽 아래를 밀어 걷고, 화면을 밀어 둘러보세요. 바닥을 누르면 그리로 가요');
+  toast(matchMedia('(pointer: fine)').matches ? 'W A S D로 걷고, 끌어서 둘러보세요. 바닥이나 문을 누르면 그리로 가요' : '왼쪽 아래를 밀어 걷고, 화면을 밀어 둘러보세요. 바닥이나 문을 누르면 그리로 가요');
 }
 function cams() { $('cams').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.c === '1') === W.first)); }
 $('cams').onclick = e => { const c = e.target.dataset.c; if (!c || !W) return; W.view(c === '1'); ui.first = c === '1' ? 1 : 0; saveUi(); cams(); };
@@ -527,7 +527,9 @@ function doAct() {
   if (a.k === 'home') { D.onHome(); return; }
   W.act(); if (a.k === 'feed') feed(a.x, a.z);
 }
-D.enterWalk = to => { const run = () => { if (W) W.go(to); }; if (window.MANUAL) run(); else requestAnimationFrame(() => setTimeout(run, 20)); };
+// 문으로 걸어 들어가면 손잡이를 놓지 않아도 이어서 걷는다
+D.onDoor = to => { dissolve(); D.enterWalk(to); };
+D.enterWalk = to => { const run = () => { if (W) W.go(to, true); }; if (window.MANUAL) run(); else requestAnimationFrame(() => setTimeout(run, 20)); };
 $('act').onclick = doAct; $('walk').onclick = () => stroll(true);
 // 왼쪽 아래는 걷기, 나머지는 둘러보기. 짧게 누르면 그 자리로 걸어간다
 const pad = (() => {
