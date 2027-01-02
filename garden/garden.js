@@ -85,7 +85,7 @@ function seat() {
 }
 const spare = used => { for (let i = 0; i < MAX_TREE; i++) if (!used.has(i)) return i; return 0; };
 // 처음에는 저장하지 않는다. 다른 기기의 정원을 새 모종으로 덮지 않기 위해서다
-function save() { if (guest) return; fresh = false; try { localStorage.setItem(LS, JSON.stringify([...plants, ...other])); } catch (e) { toast('이 기기에 저장하지 못했어요. 저장 공간을 확인해 주세요.'); } try { if (parent !== window) parent.gardenSaved?.(); } catch (e) {} }
+function save(rain) { if (guest) return; fresh = false; try { localStorage.setItem(LS, JSON.stringify([...plants, ...other])); } catch (e) { toast('이 기기에 저장하지 못했어요. 저장 공간을 확인해 주세요.'); } try { if (parent !== window) parent.gardenSaved?.(rain === true); } catch (e) {} }
 const ui = {theme: 'yard', sound: 'off', vol: 50, tod: 'auto', wx: 'auto', hint: 0, me: null, ...(guest ? {seen: 1, hint: 1} : readLS(LS_UI, {}))};
 ui.me = {top: Number.isInteger(ui.me?.top) ? clamp(ui.me.top, 0, 5) : guest ? 1 : 0, hat: ['straw', 'knit', 'none'].includes(ui.me?.hat) ? ui.me.hat : guest ? 'none' : 'straw'};
 if (guest && guest.me.top === ui.me.top) ui.me.top = 2;
@@ -238,9 +238,9 @@ function go(theme, i) {
 /* ── 날씨: 서울의 지금 날씨를 정원에 옮긴다 ── */
 const LS_WX = 'ns_garden_wx', WX = {auto: '서울 날씨', clear: '맑음', cloud: '흐림', rain: '비', snow: '눈', wind: '바람'}, STILL = {rain: 0, snow: 0, wind: 0, cloud: 0, fog: 0, cover: 0};
 const SKY = {clear: {}, cloud: {cloud: 1, wind: 0.1}, rain: {cloud: 0.95, rain: 0.75, wind: 0.2}, snow: {cloud: 0.85, snow: 0.75, cover: 0.9, wind: 0.12}, wind: {cloud: 0.35, wind: 0.85}};
-const WX_API = 'https://api.open-meteo.com/v1/forecast?latitude=37.57&longitude=126.98&current=temperature_2m,weather_code,cloud_cover,wind_speed_10m,wind_gusts_10m,snow_depth&timezone=Asia%2FSeoul';
+const WX_API = 'https://api.open-meteo.com/v1/forecast?latitude=37.57&longitude=126.98&current=temperature_2m,weather_code,cloud_cover,wind_speed_10m,wind_gusts_10m,snow_depth&hourly=rain,showers&past_days=14&forecast_days=1&timeformat=unixtime&timezone=Asia%2FSeoul';
 const RAINS = {51: 0.2, 53: 0.3, 55: 0.45, 56: 0.25, 57: 0.45, 61: 0.45, 63: 0.7, 65: 1, 66: 0.45, 67: 0.85, 80: 0.5, 81: 0.75, 82: 1, 95: 0.85, 96: 0.9, 99: 1}, SNOWS = {71: 0.35, 73: 0.65, 75: 1, 77: 0.3, 85: 0.5, 86: 1};
-let rainOn = false, wxBusy = false, seoul = null;
+let rainOn = false, wxBusy = false, seoul = null, soaks = [];
 // 받은 값을 비, 눈, 바람, 구름의 세기(0~1)로 바꾼다
 function readWx(c) {
   const code = c?.weather_code, num = v => Number.isFinite(v) ? v : 0, lim = v => Math.max(0, Math.min(1, v)); if (!Number.isFinite(code) || !Number.isFinite(c.temperature_2m)) return null;
@@ -254,12 +254,24 @@ function weather() {
   if (seoul && Date.now() - seoul.t > 3 * 36e5) seoul = null;
   const live = ui.wx === 'auto' ? seoul && readWx(seoul.c) : null; D.wx = {...STILL, ...(SKY[ui.wx] || live || {})}; D.sky = live ? `서울 ${live.word} ${live.temp}°` : ''; wet();
 }
+// 흙이 젖을 만큼(6시간 동안 1mm 이상) 비가 온 시각들. 정원을 닫아 둔 동안의 비도 들어 있다
+function readRain(h) {
+  const T = h?.time, mm = i => [h.rain?.[i], h.showers?.[i]].reduce((a, v) => a + (v > 0 ? v : 0), 0), out = []; if (!Array.isArray(T)) return out;
+  for (let i = 0; i < T.length; i++) { const t = T[i] * 1000; if (!(t <= Date.now()) || !mm(i)) continue; let sum = 0; for (let j = Math.max(0, i - 5); j <= i; j++) sum += mm(j); if (sum >= 0.999) out.push(t); }
+  return out;
+}
+// 비가 온 시각에 정원 나무에 물을 준 것으로 친다. 이미 반영한 비는 다시 세지 않는다
+function soak() {
+  if (fresh) return; let n = 0, got = 0;
+  for (const q of inside('yard')) { let wasDry = false, hit = false; for (const t of soaks) { if (t <= q.last || t < q.born) continue; if (q.count) q.grown += Math.min(t - q.last, q.days * DAY) / DAY; if (!q.count || t - q.last > DAY / 2) { q.count++; wasDry = true; } q.last = t; hit = true; } n += hit; got += wasDry; }
+  if (!n) return; save(true); if (D.changed) D.changed(); if (got && !guest) toast(got > 1 ? `비가 나무 ${got}그루에 물을 줬어요` : '비가 나무에 물을 줬어요');
+}
 async function fetchWx() {
-  if (ui.wx !== 'auto' || wxBusy || document.hidden || (seoul && Date.now() - seoul.t < 15 * 6e4)) return; wxBusy = true; const stop = new AbortController(), t = setTimeout(() => stop.abort(), 9000);
-  try { const r = await fetch(WX_API, {signal: stop.signal, credentials: 'omit', referrerPolicy: 'no-referrer'}), c = r.ok && (await r.json()).current; if (readWx(c)) { seoul = {t: Date.now(), c}; try { localStorage.setItem(LS_WX, JSON.stringify(seoul)); } catch (e) {} weather(); texts(); } } catch (e) {}
+  if (ui.wx !== 'auto' || wxBusy || document.hidden || (seoul?.r && Date.now() - seoul.t < 15 * 6e4)) return; wxBusy = true; const stop = new AbortController(), t = setTimeout(() => stop.abort(), 9000);
+  try { const r = await fetch(WX_API, {signal: stop.signal, credentials: 'omit', referrerPolicy: 'no-referrer'}), j = r.ok && await r.json(), c = j?.current; if (readWx(c)) { soaks = readRain(j.hourly); seoul = {t: Date.now(), c, r: soaks}; try { localStorage.setItem(LS_WX, JSON.stringify(seoul)); } catch (e) {} weather(); soak(); texts(); } } catch (e) {}
   clearTimeout(t); setTimeout(() => { wxBusy = false; }, 60000);
 }
-const skySay = () => D.wx.snow ? '눈이 내리고 있어요' : D.wx.rain ? '비가 내리고 있어요' : D.wx.wind > 0.55 ? '바람이 불어와요' : D.wx.cover > 0.3 ? '눈이 소복해요' : '오늘도 평화로워요';
+const skySay = () => D.wx.snow ? '눈이 내리고 있어요' : D.wx.rain ? (D.sky && Date.now() - soaks[soaks.length - 1] < 2 * 36e5 ? '비가 나무에 물을 주고 있어요' : '비가 내리고 있어요') : D.wx.wind > 0.55 ? '바람이 불어와요' : D.wx.cover > 0.3 ? '눈이 소복해요' : '오늘도 평화로워요';
 function light() {
   D.tod = todNow(); body.classList.remove(...Object.keys(TODS)); body.classList.add(D.tod);
   if (!D.ready) $('pic').style.backgroundImage = `url(house-${D.tod}.webp)`;
@@ -585,7 +597,7 @@ window.gardenPull = function () {
   if (guest) return;
   const now = JSON.stringify(readLS(LS, null)); if (now === 'null' || now === JSON.stringify([...plants, ...other])) return;
   if (D.busy || document.querySelector('dialog[open]')) { setTimeout(window.gardenPull, 3000); return; }
-  const id = at()?.id; load(); if (isOut()) { moving = null; fill(); if (D.changed) D.changed(); const i = D.list().findIndex(p => p.id === id); if (i === D.sel) texts(); else { D.sel = -2; pick(i, true); } return; } go(D.theme, Math.max(0, D.list().findIndex(p => p.id === id)));
+  const id = at()?.id; load(); soak(); if (isOut()) { moving = null; fill(); if (D.changed) D.changed(); const i = D.list().findIndex(p => p.id === id); if (i === D.sel) texts(); else { D.sel = -2; pick(i, true); } return; } go(D.theme, Math.max(0, D.list().findIndex(p => p.id === id)));
 };
 addEventListener('storage', e => { if (e.key === LS && !guest) window.gardenPull(); });
 // 시간이 흐르면 글자와 빛을 맞춘다
@@ -595,7 +607,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && !D
 Object.assign(window, {GARDEN: D, moist, wiltOf, growOf, fruitOf, gardenState: () => JSON.parse(JSON.stringify({theme: D.theme, sel: D.sel, plants})), water, transplant, fromPhone});
 
 for (const [k, v] of new URLSearchParams(location.hash.slice(1))) if (/^p[tb]$/.test(k)) body.style.setProperty('--' + k, (parseFloat(v) || 0) + 'px');
-load(); seoul = readLS(LS_WX, null); if (!(seoul?.t <= Date.now() && seoul.c)) seoul = null; weather(); light(); fetchWx(); go(guest ? 'yard' : D.theme, guest || isOut() ? -1 : Math.max(0, D.list().findIndex(thirsty))); idle();
+load(); seoul = readLS(LS_WX, null); if (Array.isArray(seoul?.r)) soaks = seoul.r.filter(t => Number.isFinite(t) && t <= Date.now()); if (!(seoul?.t <= Date.now() && seoul.c)) seoul = null; if (ui.wx === 'auto') soak(); weather(); light(); fetchWx(); go(guest ? 'yard' : D.theme, guest || isOut() ? -1 : Math.max(0, D.list().findIndex(thirsty))); idle();
 // 전에 켜 둔 소리는 첫 손길과 함께 다시 켠다
 if (ui.sound !== 'off') { const on = () => { if (!bed) playSound(); }; addEventListener('pointerup', on, {once: true}); addEventListener('keyup', on, {once: true}); }
 const script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
