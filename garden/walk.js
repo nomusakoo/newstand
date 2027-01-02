@@ -204,7 +204,7 @@ yard.seat = { x: 0.1, z: 6.2, h: 3.3, y: 0.1, f: 0.02 };
 yard.bound = (p, was) => {
   const d = Math.hypot(p.x, p.z + 0.4), far = 10.3; if (d > far) { p.x *= far / d; p.z = (p.z + 0.4) * far / d - 0.4; }
   for (const P of Y.trees()) round(p, P.g.position.x, P.g.position.z, 0.2); for (const q of Y.solid) round(p, q[0], q[1], q[2]); round(p, 4.35, 0.5, 0.3);
-  block(p, HOME[0], HOME[1], 1.5, 1.14); block(p, GLASS[0], GLASS[1], 1.55, 1.15); block(p, 0.1, 6.2, 0.74, 0.24);
+  block(p, HOME[0] - 0.12, HOME[1] + 0.2, 2.06, 1.46); block(p, GLASS[0], GLASS[1], 1.84, 0.8); round(p, GLASS[0], GLASS[1], 1.28); block(p, GLASS[0], GLASS[1] + 1.1, 0.46, 0.4); round(p, GLASS[0] - 0.72, GLASS[1] + 1.65, 0.14); round(p, GLASS[0] + 0.72, GLASS[1] + 1.65, 0.14); block(p, 0.1, 6.2, 0.74, 0.24);
   if (onDeck(p.x, p.z)) return; const k = Y.depth(p.x, p.z); if (k >= 1.2) return;
   if (onDeck(was.x, was.z)) { p.x = clamp(p.x, DECK[0] + 0.01, DECK[1] - 0.01); p.z = clamp(p.z, DECK[2] + 0.01, DECK[3] - 0.01); return; }
   const c = Y.parts.POND; p.x = c[0] + (p.x - c[0]) * 1.2 / k; p.z = c[1] + (p.z - c[1]) * 1.2 / k;
@@ -247,7 +247,7 @@ function movePeers(now, dt, calm) {
 const moving = () => { if (myHi > 0) return true; for (const P of peers.values()) if (P.at && P.at.place === place && (P.go > 0.03 || P.hi > 0 || P.B.wave > 0.02 || Math.abs(P.at.sit - P.B.sit) > 0.01 || Math.hypot(P.at.x - P.x, P.at.z - P.z) > 0.02 || Math.abs(turnTo(P.head, P.at.head)) > 0.02)) return true; return false; }; let myHi = 0;
 function go(to, from) {
   const back = R === yard ? null : place; place = to; R = to === "room" ? den || (den = makeDen()) : to === "house" ? hall || (hall = makeHall()) : yard; sitting = false; goal = null; vx = vz = 0; me.sit = 0;
-  if (to === "yard") { const d = back === "room" ? [HOME[0], HOME[1] + 1.55] : back === "house" ? [GLASS[0], GLASS[1] + 1.6] : from || [-0.75, -1.95]; pos.set(d[0], 0, d[1]); head = back ? 0 : 0.35; } else { pos.set(...R.start); head = R.door.h + (to === "room" ? 0.42 : 0); R.fill(); R.light(); R.dirty = true; }
+  if (to === "yard") { const d = back === "room" ? [HOME[0] + 0.12, HOME[1] + 2.3] : back === "house" ? [GLASS[0], GLASS[1] + 2.1] : from || [-0.75, -1.95]; pos.set(d[0], 0, d[1]); head = back ? 0 : 0.35; } else { pos.set(...R.start); head = R.door.h + (to === "room" ? 0.42 : 0); R.fill(); R.light(); R.dirty = true; }
   was.copy(pos); yaw = head + Math.PI; pit = 0.24; reach = dist = Math.min(R.far, first ? dist : 2.5); R.scene.add(me.g, shade); last = ""; seen = 0; y = 0; if (to === "room") outlook();
 }
 // 창밖 풍경은 들어갈 때와 빛이 바뀔 때 한 장 그린다
@@ -271,7 +271,7 @@ const nearTo = (x, z, r) => Math.hypot(pos.x - x, pos.z - z) < r;
 function offer() {
   if (sitting) return { k: "stand", t: "일어나기" };
   if (R !== yard) return nearTo(R.door.x, R.door.z, 0.75) ? { k: "go", to: "yard", t: "정원으로 나가기" } : R.desk && nearTo(R.desk.x, R.desk.z, 0.8) ? { k: "home", t: "우회로 들어가기" } : nearTo(R.seat.x, R.seat.z, 0.95) ? { k: "sit", t: "앉기" } : null;
-  if (nearTo(HOME[0], HOME[1] + 1.35, 0.7)) return { k: "go", to: "room", t: "내 방 들어가기" }; if (nearTo(GLASS[0], GLASS[1] + 1.35, 0.7)) return { k: "go", to: "house", t: "식물원 들어가기" };
+  if (nearTo(HOME[0] + 0.12, HOME[1] + 2.1, 0.7)) return { k: "go", to: "room", t: "내 방 들어가기" }; if (nearTo(GLASS[0], GLASS[1] + 1.9, 0.7)) return { k: "go", to: "house", t: "식물원 들어가기" };
   if (nearTo(0.1, 6.2, 1)) return { k: "sit", t: "앉기" }; if (D.fishes().length && (onDeck(pos.x, pos.z) || Y.depth(pos.x, pos.z) < 1.42)) { const c = Y.parts.POND, q = Math.hypot(c[0] - pos.x, c[1] - pos.z) || 1; return { k: "feed", t: "물고기 밥 주기", x: pos.x + (c[0] - pos.x) / q * 1.25, z: pos.z + (c[1] - pos.z) / q * 1.25 }; } return null;
 }
 function beside() {
@@ -283,7 +283,7 @@ W.busy = () => moving() || !!(stick[0] || stick[1] || keys[0] || keys[1] || goal
 // 카메라가 벽이나 집, 나뭇잎 속으로 들어가지 않게 당긴다
 function room4(from, dir, want) {
   if (R !== yard) { let t = want; const B = R.box, f = [from.x, from.y, from.z], d = [dir.x, dir.y, dir.z], hi = [B[0], B[1], B[2]], lo = [-B[0], 0.12, -B[2]]; for (let i = 0; i < 3; i++) { if (d[i] > 1e-4) t = Math.min(t, (hi[i] - f[i]) / d[i]); else if (d[i] < -1e-4) t = Math.min(t, (lo[i] - f[i]) / d[i]); } return Math.max(0.25, t); }
-  for (let i = 1; i <= 24; i++) { const t = want * i / 24, x = from.x + dir.x * t, Yy = from.y + dir.y * t, z = from.z + dir.z * t, inBox = (c, a, b, h) => Math.abs(x - c[0]) < a && Math.abs(z - c[1]) < b && Yy < h; if (Yy < 0.1 || inBox(HOME, 1.75, 1.35, 2.75) || inBox(GLASS, 1.65, 1.25, 2.4)) return Math.max(0.3, t - want / 24 - 0.05); for (const P of Y.trees()) { const g = P.g.position, h = P.height, r = P.R * 0.85; if (Math.hypot(x - g.x, (Yy - h * 0.66) * 1.1, z - g.z) < r && Math.hypot(from.x - g.x, (from.y - h * 0.66) * 1.1, from.z - g.z) > r) return Math.max(0.3, t - want / 24 - 0.05); } } return want;
+  for (let i = 1; i <= 24; i++) { const t = want * i / 24, x = from.x + dir.x * t, Yy = from.y + dir.y * t, z = from.z + dir.z * t, inBox = (c, a, b, h) => Math.abs(x - c[0]) < a && Math.abs(z - c[1]) < b && Yy < h; if (Yy < 0.1 || inBox([HOME[0] - 0.05, HOME[1] + 0.2], 2, 1.6, 2.5) || inBox(GLASS, 1.9, 0.85, 1.9) || inBox(GLASS, 1.2, 1.4, 2.6)) return Math.max(0.3, t - want / 24 - 0.05); for (const P of Y.trees()) { const g = P.g.position, h = P.height, r = P.R * 0.85; if (Math.hypot(x - g.x, (Yy - h * 0.66) * 1.1, z - g.z) < r && Math.hypot(from.x - g.x, (from.y - h * 0.66) * 1.1, from.z - g.z) > r) return Math.max(0.3, t - want / 24 - 0.05); } } return want;
 }
 W.frame = (now, dt, calm) => {
   const w = innerWidth, h = innerHeight; cam.aspect = w / h; const fov = first ? (w > h ? 58 : 74) : w > h ? 46 : 58; cam.fov += (fov - cam.fov) * smooth(7, dt); if (!seen) cam.fov = fov; 
