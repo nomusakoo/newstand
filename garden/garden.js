@@ -130,7 +130,9 @@ function toast(s, undo) {
   const t = $('toast'), hide = () => { t.className = ''; }; t.textContent = s; t.className = undo ? 'on undo' : 'on'; clearTimeout(noteT); noteT = setTimeout(hide, undo ? 7000 : 3200 + Math.max(0, s.length - 30) * 90);
   if (undo) { const b = document.createElement('button'); b.textContent = '되돌리기'; b.onclick = () => { hide(); undo(); }; t.append(b); }
 }
-const put = (id, s) => { if ($(id).textContent !== s) $(id).textContent = s; };
+document.querySelectorAll('[data-lang]').forEach(b => { b.onclick = () => { if (b.dataset.lang === window.GARDEN_LANG) return; try { localStorage.setItem('ns_garden_lang', b.dataset.lang); } catch (e) { toast('이 기기에 저장하지 못했어요. 저장 공간을 확인해 주세요.'); return; } location.reload(); }; });
+const T = window.GARDEN_TR || (s => s);
+const put = (id, s) => { s = T(s); if ($(id).textContent !== s) $(id).textContent = s; };
 const near = ms => { const d = Math.max(0, ms) / DAY; return d < 1 ? '오늘' : Math.ceil(d) + '일 뒤'; };
 const daysOf = t => Math.floor((Date.now() - t) / DAY);
 
@@ -385,7 +387,7 @@ const showOf = p => { const k = homeOf(p); if (k === D.theme) redraw(D.list().in
 function careBox() {
   const p = at(); if (!p) return; const pond = D.theme === 'pond', i = D.sel, n = D.list().length;
   $('care-h').textContent = p.name + ' 돌보기'; $('c-span').textContent = pond || AQUA[p.kind] ? '밥 주는 간격' : '물 주는 간격';
-  if (document.activeElement !== $('c-name')) $('c-name').value = p.name;
+  if (document.activeElement !== $('c-name')) $('c-name').value = T(p.name);
   $('c-days').textContent = p.days + '일마다'; $('c-less').disabled = p.days <= 1; $('c-more').disabled = p.days >= 60;
   $('c-row').hidden = isOut() || n < 2; $('c-left').disabled = !i; $('c-right').disabled = i === n - 1; $('c-at').textContent = `${n}개 중 ${i + 1}번째`;
   $('c-spot').hidden = D.theme !== 'yard'; $('c-pot').hidden = D.theme !== 'house'; $('phone').hidden = isOut();
@@ -393,7 +395,7 @@ function careBox() {
 const careOpen = add => add || !at() ? box('add-box', () => { added = []; addBox(); }) : box('care-box', careBox);
 $('c-spot').onclick = () => { const p = at(); $('care-box').close(); if (!p) return; pick(-1); moving = p; texts(); };
 $('c-name').oninput = e => { const p = at(); if (!p) return; p.name = e.target.value.trim().slice(0, 14) || ALL[p.kind][0]; $('care-h').textContent = p.name + ' 돌보기'; $('dock').children[D.sel].querySelector('span').textContent = p.name; texts(); };
-$('c-name').onchange = () => { const p = at(); if (p) { $('c-name').value = p.name; save(); } };
+$('c-name').onchange = () => { const p = at(); if (p) { $('c-name').value = T(p.name); save(); } };
 const interval = d => { const p = at(); if (!p) return; p.days = clamp(p.days + d, 1, 60); save(); careBox(); texts(); };
 $('c-less').onclick = () => interval(-1); $('c-more').onclick = () => interval(1);
 // 선반과 화단에서 옆 식물과 자리를 바꾼다
@@ -687,7 +689,7 @@ async function makeShort() {
 function inviteBox() { $('i-name').value = ui.title || ''; $('i-sum').textContent = `나무 ${inside('yard').length}그루, 물고기 ${inside('pond').length}마리, 내 방 화분 ${inside('room').length}개, 식물원 식물 ${inside('house').length}그루가 담겨요.`; $('i-send').hidden = !navigator.share; $('i-link').hidden = true; liveBox(); makeShort(); }
 $('invite').onclick = () => box('invite-box', inviteBox);
 $('i-name').onchange = () => { ui.title = $('i-name').value.trim().slice(0, 12); saveUi(); makeShort(); };
-$('i-send').onclick = async () => { const url = inviteLink(), t = $('i-name').value.trim(); try { await navigator.share({title: t || '나의 정원', text: (t ? t + '에' : '제 정원에') + ' 놀러 오세요', url}); $('invite-box').close(); } catch (e) { if (e.name !== 'AbortError') copyLink(); } };
+$('i-send').onclick = async () => { const url = inviteLink(), t = $('i-name').value.trim(); try { await navigator.share({title: t || T('나의 정원'), text: T((t ? t + '에' : '제 정원에') + ' 놀러 오세요'), url}); $('invite-box').close(); } catch (e) { if (e.name !== 'AbortError') copyLink(); } };
 async function copyLink() { const url = inviteLink(); try { await navigator.clipboard.writeText(url); $('invite-box').close(); toast('초대 링크를 복사했어요. 메신저에 붙여 넣으세요'); } catch (e) { const f = $('i-link'); f.hidden = false; f.value = url; f.focus(); f.select(); $('i-help').textContent = '자동으로 복사하지 못했어요. 아래 주소를 길게 눌러 복사해 주세요.'; } }
 $('i-copy').onclick = copyLink;
 function liveBox() {
@@ -724,7 +726,7 @@ const desk = () => guest ? guest.live : mine ? null : live, LS_ME = 'ns_garden_v
 const read1 = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, keep1 = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 let vid = ''; const visitor = () => { if (!vid) { const v = read1(LS_ME); vid = typeof v === 'string' && /^[\w-]{16}$/.test(v) ? v : b64(crypto.getRandomValues(new Uint8Array(12))); keep1(LS_ME, vid); } return vid; };
 async function ask(what, body) { const x = desk(), r = await fetch(`https://${x.url}/${what}/${x.room}`, {method: body ? 'POST' : 'GET', body: body && JSON.stringify(body), credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout ? AbortSignal.timeout(9000) : undefined}); if (!r.ok) throw new Error(r.status); return r.json(); }
-const many = n => `지금까지 ${n.toLocaleString('ko-KR')}명이 다녀갔어요`;
+const many = n => `지금까지 ${n.toLocaleString('en-US')}명이 다녀갔어요`;
 async function openDesk() {
   const x = desk(); bookOn = false; $('book').hidden = true; if (!x) return;
   try { if (guest) { const d = await ask('visit', {v: visitor(), quiet: hush === 1 ? 1 : 0}); put('hello-n', many(d.total)); $('h-count').hidden = false; } else { const d = await ask('admin', {key: x.key}); if (x.room !== desk()?.room) return; $('book').classList.toggle('new', (d.list[0]?.id || 0) > seenBook); } if (x.room !== desk()?.room) return; bookOn = true; $('book').hidden = false; } catch (e) {}
@@ -733,7 +735,7 @@ const when = t => { const d = new Date(t), m = (Date.now() - t) / 60000; return 
 function notes(list) {
   const own = read1(LS_NOTES) || [], el = (t, text) => { const q = document.createElement(t); q.textContent = text; return q; };
   $('b-list').replaceChildren(...(list.length ? list.map(q => {
-    const li = document.createElement('li'), shut = q.secret && q.text === undefined, b = el('b', shut ? '비밀글' : q.name || '손님'), my = guest && own.includes(q.id); if (q.secret && !shut) b.append(el('i', '비밀글')); const p = el('p', shut ? '주인만 볼 수 있는 글이에요' : q.text); if (shut) li.className = 'shut';
+    const li = document.createElement('li'), shut = q.secret && q.text === undefined, b = el('b', shut ? T('비밀글') : q.name || T('손님')), my = guest && own.includes(q.id); if (q.secret && !shut) b.append(el('i', T('비밀글'))); const p = el('p', shut ? T('주인만 볼 수 있는 글이에요') : q.text); b.dataset.raw = p.dataset.raw = ''; if (shut) li.className = 'shut';
     li.append(b, el('time', when(q.at)), p); if (!guest || my) { const d = el('button', '지우기'); let sure = 0; d.onclick = async () => { if (Date.now() - sure > 4000) { sure = Date.now(); d.textContent = '한 번 더'; setTimeout(() => { d.textContent = '지우기'; }, 4000); return; } d.disabled = true; try { if (guest) await ask('book', {v: visitor(), del: q.id}); await bookDraw(guest ? 0 : q.id); } catch (e) { d.disabled = false; toast('지우지 못했어요. 잠시 뒤 다시 눌러 주세요'); } }; li.append(d); } return li;
   }) : [Object.assign(el('li', guest ? '아직 글이 없어요. 첫 글을 남겨 주세요.' : '아직 글이 없어요. 초대 링크를 보내 보세요.'), {className: 'none'})]));
 }
@@ -754,7 +756,7 @@ $('b-form').onsubmit = async e => {
 };
 D.onBook = () => { if (guest) return; if ($('book-box').open) bookDraw().catch(() => {}); else { $('book').classList.add('new'); toast('방명록에 새 글이 올라왔어요'); } };
 window.gardenLive = () => { const x = guest ? null : readLive(); if (guest || JSON.stringify(x) === JSON.stringify(live)) return; live = x; shortUrl = ''; startLive(); openDesk(); };
-if (guest) { body.classList.add('guest'); document.title = gardenName() + ' | 초대받은 정원'; addEventListener('hashchange', () => location.reload()); }
+if (guest) { body.classList.add('guest'); document.title = T(gardenName()) + ' | ' + T('초대받은 정원'); addEventListener('hashchange', () => location.reload()); }
 if (mine) { body.classList.add('mine'); addEventListener('hashchange', () => location.reload()); }
 put('own', guest ? '내 정원 가꾸기' : '초대받은 정원 가기');
 $('own').onclick = () => { if (!guest) { location.href = './' + hostLink(); return; } try { if (!guest.bad) localStorage.setItem(LS_VISIT, JSON.stringify('#' + location.hash.match(/visit=[\w-]+|i=[a-z0-9.-]+\/[\w-]{10}/)[0])); } catch (e) {} location.href = './?mine'; };

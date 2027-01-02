@@ -1,6 +1,6 @@
 // 함께 걷기: 같은 초대 링크를 가진 사람들과 위치를 주고받는다. garden.js가 필요할 때만 부른다
 window.makeLive = (D, S) => {
-  const {$, put, toast, josa, guest, ui} = S, WHERE = ['yard', 'room', 'house'], people = new Map();
+  const {$, put, toast, josa, guest, ui} = S, WHERE = ['yard', 'room', 'house'], people = new Map(), T = window.GARDEN_TR || (s => s);
   let ws = null, line = 0, told = 0, tries = 0, retry = 0, heard = 0, sent = '', away = 0, left = false, full = false;
   let myId = '', v2 = false, game = null, gameT = 0, lampT = 0, snapT = 0; const names = new Map();
   const cfg = () => guest ? (S.hush ? null : guest.live) : S.live?.on ? S.live : null, name = p => p.name || (p.host ? '주인' : '손님');
@@ -8,10 +8,11 @@ window.makeLive = (D, S) => {
   const show = id => { const w = D.walker, p = people.get(id); if (w && p) w.peer(id, {me: S.lookIn(p.me), name: name(p)}, p.at && {place: WHERE[p.at[0]], x: p.at[1], z: p.at[2], head: p.at[3], sit: p.at[4]}); };
   /* ── 대화 ── */
   const QUICK = ['안녕하세요', '반가워요', '정원이 예뻐요', '이리 와 보세요', '같이 앉아요', '잠깐만요', '고마워요', '또 만나요'], FACES = ['👋', '😊', '😂', '🥰', '😮', '😴', '👍', '👏', '🎉', '❤️', '🌸', '🍎', '🐟', '☕'];
+  const phrase = t => QUICK.includes(t) ? T(t) : t;   // 준비된 인사말은 받는 사람의 언어로 보인다
   const open1 = id => { for (const k of ['chat', 'funbox']) $(k).hidden = k !== id; document.body.classList.toggle('talking', !!id); if (id === 'chat') { $('talk').classList.remove('new'); $('log').scrollTop = 1e6; } if (!id) scrollTo(0, 0); };
-  function write(who, text, mine) { const p = document.createElement('p'), b = document.createElement('b'); b.textContent = who; p.className = mine ? 'me' : ''; p.append(b, text); const L = $('log'); L.append(p); while (L.children.length > 40) L.firstChild.remove(); L.scrollTop = 1e6; }
-  function talk(raw) { const text = [...raw.replace(/\s+/g, ' ').trim()].slice(0, 60).join(''); if (!text) return; if (ws?.readyState !== 1) { toast('연결이 끊겨 보내지 못했어요'); return; } say({t: 'say', text}); write(ui.me.name || '나', text, true); D.walker?.play.say('me', text); }
-  $('quick').replaceChildren(...QUICK.map(t => { const b = document.createElement('button'); b.textContent = t; b.onclick = () => talk(t); return b; })); $('faces').replaceChildren(...FACES.map(t => { const b = document.createElement('button'); b.textContent = t; b.onclick = () => talk(t); return b; }));
+  function write(who, text, mine) { who = T(who); text = phrase(text); const p = document.createElement('p'), b = document.createElement('b'); b.textContent = who; p.className = mine ? 'me' : ''; p.append(b, text); const L = $('log'); L.append(p); while (L.children.length > 40) L.firstChild.remove(); L.scrollTop = 1e6; }
+  function talk(raw) { const text = [...raw.replace(/\s+/g, ' ').trim()].slice(0, 60).join(''); if (!text) return; if (ws?.readyState !== 1) { toast('연결이 끊겨 보내지 못했어요'); return; } say({t: 'say', text}); write(ui.me.name || '나', text, true); D.walker?.play.say('me', phrase(text)); }
+  $('quick').replaceChildren(...QUICK.map(t => { const b = document.createElement('button'); b.textContent = T(t); b.onclick = () => talk(t); return b; })); $('faces').replaceChildren(...FACES.map(t => { const b = document.createElement('button'); b.textContent = t; b.onclick = () => talk(t); return b; }));
   $('say-form').onsubmit = e => { e.preventDefault(); const i = $('say-text'); talk(i.value); i.value = ''; }; $('talk').onclick = () => open1('chat'); $('fun').onclick = () => open1('funbox'); document.querySelectorAll('[data-shut]').forEach(b => { b.onclick = () => open1(''); });
   /* ── 놀이 ── */
   const here = () => S.walk?.place === 'yard', who = id => id === myId ? (ui.me.name || '나') : names.get(id) || '손님';
@@ -37,7 +38,7 @@ window.makeLive = (D, S) => {
   function onMessage(m) {
     const p = people.get(m.id);
     if (m.t !== 'all' && m.id && p) names.set(m.id, name(p)); if (m.t === 'all') { myId = m.id; v2 = m.v >= 2; if (line) { toast('자리가 났어요. 이제 함께 걸어요'); D.live.me(); } line = 0; clear(); setGame(m.play); for (const q of m.list) names.set(q.id, name(q)); tries = 0; sent = ''; for (const q of m.list) { people.set(q.id, q); show(q.id); } if (!guest && m.list.length) D.liveGarden(); tick(); }
-    else if (m.t === 'say' && p) { write(name(p), m.text); D.walker?.play.say(m.id, m.text); if ($('chat').hidden || !S.walk) { $('talk').classList.add('new'); toast(`${name(p)}: ${m.text}`); } D.wake?.(); return; }
+    else if (m.t === 'say' && p) { write(name(p), m.text); D.walker?.play.say(m.id, phrase(m.text)); if ($('chat').hidden || !S.walk) { $('talk').classList.add('new'); toast(`${T(name(p))}: ${phrase(m.text)}`); } D.wake?.(); return; }
     else if (m.t === 'wait') { const was = line; line = m.n; if (!was) toast(`지금 ${m.max}명이 함께 있어 자리가 없어요. ${line}번째로 기다리는 중이고, 그동안 혼자 둘러볼 수 있어요`); else if (line < was) toast(`이제 ${line}번째예요`); count(); return; }
     else if (m.t === 'rude') { toast('거친 말은 전해지지 않아요'); return; }
     else if (m.t === 'book') { D.onBook?.(); return; }

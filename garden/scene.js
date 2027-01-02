@@ -479,7 +479,7 @@ window.startScene = function (D) {
   window.frame = function (now) {
     const dt = clamp(now - last, 0.001, 0.1), step = (a) => 1 - Math.pow(1 - a, dt * 60), calm = still.matches; last = now;
     fit(); D.touching = fingers.size > 0;
-    if (walk) { yard.frame(now, dt, calm, walk.place !== "yard"); walk.frame(now, dt, calm); st.r.shadowMap.needsUpdate = walk.shadowDirty(); st.r.render(walk.scene, walk.cam); return; }
+    if (walk) { yard.frame(now, dt, calm, walk.place !== "yard"); walk.frame(now, dt, calm); walk.look1(now, calm); st.r.shadowMap.needsUpdate = walk.shadowDirty(); st.r.render(walk.scene, walk.cam); return; }
     if (out()) { yard.frame(now, dt, calm); D.view(yard.away()); st.r.shadowMap.needsUpdate = yard.shadowDirty(); st.r.render(yard.scene, yard.cam); return; }
     if (slide != null) { const to = stick(slide) * gap(), was = x; x += (to - x) * step(0.5); vx += ((x - was) / dt - vx) * step(0.35); }
     else if (calm) { x += (goal - x) * step(0.12); vx = 0; } else for (let k = 0, n = Math.ceil(dt / 0.008), h = dt / n; k < n; k++) { vx += ((goal - x) * 92 - vx * 2 * zeta * 9.6) * h; x += vx * h; }
