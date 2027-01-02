@@ -81,8 +81,8 @@ function blade(len, wid, o) {
     return [len * t * (1 - o.droop * 0.18 * t), len * (0.22 * t - o.droop * t * t) + Math.abs(s) * w * o.fold * 2 + wob, s * w];
   });
 }
-function tube(pts, r0, r1, mat) {
-  const c = new T3.CatmullRomCurve3(pts), n = part(40), S = lod < 1 ? 7 : 10, g = new T3.TubeGeometry(c, n, 1, S), p = g.attributes.position;
+function tube(pts, r0, r1, mat, along, round) {
+  const c = new T3.CatmullRomCurve3(pts), n = along || part(40), S = round || (lod < 1 ? 7 : 10), g = new T3.TubeGeometry(c, n, 1, S), p = g.attributes.position;
   for (let i = 0; i <= n; i++) { const q = c.getPointAt(i / n), r = r0 + (r1 - r0) * i / n; for (let j = 0; j <= S; j++) { const k = i * (S + 1) + j; p.setXYZ(k, q.x + (p.getX(k) - q.x) * r, q.y + (p.getY(k) - q.y) * r, q.z + (p.getZ(k) - q.z) * r); } }
   const m = new T3.Mesh(g, mat || M.stem); m.userData.curve = c; return m;
 }
@@ -339,8 +339,11 @@ window.startScene = function (D) {
   // 식물원: 땅에 낮은 경계석을 두른 흙밭, 앞은 판석 바닥, 그리고 온실 창살 그림자
   const bed = new T3.Group(), sm = soilTex.clone(); sm.repeat.set(LONG / 1.6, 1.6); sm.needsUpdate = true; const dirt = mesh(new T3.BoxGeometry(LONG, 0.12, 2.5), phys({ map: sm, color: "#c9c0b4", roughness: 1, bumpMap: soilBump, bumpScale: 1, envMapIntensity: 0.4 })); dirt.position.set(MID, -0.09, 0.05); dirt.receiveShadow = true; bed.add(dirt);
   seed = 12; const bo = new T3.Object3D(), bc = new T3.Color(), bm = phys({ color: "#b6b3a5", roughness: 0.92, bumpMap: soilBump, bumpScale: 0.7, envMapIntensity: 0.4 });
-  const rows = [], upto = (m, xs) => { rows.push([m, xs]); return m; };
-  const stones = (n, geo, put) => { const m = new T3.InstancedMesh(geo, bm, n), xs = []; for (let i = 0; i < n; i++) { put(i); xs.push(bo.position.x); bo.updateMatrix(); m.setMatrixAt(i, bo.matrix); m.setColorAt(i, bc); } m.receiveShadow = m.castShadow = true; m.frustumCulled = false; bed.add(upto(m, xs)); };
+  const rows = [];
+  // 화단은 길다. 네 걸음씩 나눠 보이는 칸만 그린다
+  const upto = (m, xs) => { const G = new T3.Group(), bins = new Map(), M = new T3.Matrix4(), c = new T3.Color(); xs.forEach((v, i) => { const k = Math.floor(v / 4); bins.has(k) ? bins.get(k).push(i) : bins.set(k, [i]); });
+    for (const L of bins.values()) { const q = new T3.InstancedMesh(m.geometry, m.material, L.length); L.forEach((i, j) => { m.getMatrixAt(i, M); q.setMatrixAt(j, M); if (m.instanceColor) { m.getColorAt(i, c); q.setColorAt(j, c); } }); q.castShadow = m.castShadow; q.receiveShadow = m.receiveShadow; q.computeBoundingSphere(); G.add(q); rows.push([q, L.map((i) => xs[i])]); } m.dispose(); return G; };
+  const stones = (n, geo, put) => { const m = new T3.InstancedMesh(geo, bm, n), xs = []; for (let i = 0; i < n; i++) { put(i); xs.push(bo.position.x); bo.updateMatrix(); m.setMatrixAt(i, bo.matrix); m.setColorAt(i, bc); } m.receiveShadow = m.castShadow = true; bed.add(upto(m, xs)); };
   const base = mesh(new T3.PlaneGeometry(LONG, DEEP).rotateX(-Math.PI / 2), phys({ color: "#8a9468", bumpMap: soilBump, bumpScale: 1, roughness: 1, envMapIntensity: 0.3 })); base.position.set(MID, -0.066, DEEP / 2 + 1); base.receiveShadow = true; bed.add(base);
   const edge = (x) => 1.3 + 0.1 * Math.sin(x * 0.9) + 0.05 * Math.sin(x * 2.3 + 1);
   { const L = [[], [], []]; for (let x = MID - LONG / 2, i = 0; x < MID + LONG / 2; i++) { const k = rnd() < 0.18 ? rr(0.34, 0.46) : rr(0.13, 0.3); L[i % 3].push([x + k, -0.03, edge(x) + rr(-0.05, 0.05), k, k * rr(0.4, 0.62) + 0.02, Math.min(0.26, k * rr(0.65, 0.95)), rr(-0.4, 0.4)]); if (rnd() < 0.35) L[(i + 1) % 3].push([x + k * rr(0.4, 1.8), -0.04, edge(x) + rr(0.2, 0.3), rr(0.05, 0.1), rr(0.03, 0.06), rr(0.05, 0.09), rnd() * 6]); x += k * 1.86; } L.forEach((q, k) => stones(q.length, pebbles[k], (i) => { const [x, y, z, a, b, c, t] = q[i]; bo.position.set(x, y, z); bo.rotation.set(0, t, 0); bo.scale.set(a, b, c); bc.setHSL(rr(0.08, 0.15), rr(0.04, 0.12), rr(0.62, 0.92)); })); }
@@ -358,12 +361,12 @@ window.startScene = function (D) {
   // 나무 사이를 채우는 낮은 풀꽃: 옥잠화, 맥문동, 작은 꽃
   const buds = []; { const A = [], B = [], F = [], K = []; for (let x = -7; x < MID + LONG / 2; x += rr(0.16, 0.55)) { const near = Math.abs(((x % 2.9) + 2.9 + 1.45) % 2.9 - 1.45), z = near < 0.95 ? rr(-1, -0.75) : rr(-0.8, 0.75), kind = rnd(), k = rr(0.7, 1.25); if (near < 0.7 && z > -0.78) continue;
       if (kind < 0.38) { const m = 8 + Math.floor(rnd() * 6); for (let i = 0; i < m; i++) A.push([x, z, i * 2.4, rr(0.25, 1.05), k * rr(0.75, 1.15)]); } else if (kind < 0.75) { const m = 14 + Math.floor(rnd() * 12); for (let i = 0; i < m; i++) B.push([x + rr(-0.05, 0.05), z + rr(-0.04, 0.04), rnd() * 6.28, rr(0.6, 1.4), k * rr(0.7, 1.2)]); for (let i = 0; i < 4; i++) K.push([x + rr(-0.12, 0.12), z + rr(-0.08, 0.08), rr(0.28, 0.44) * k]); } else for (let i = 0; i < 9; i++) { const X = x + rr(-0.26, 0.26), Z = z + rr(-0.15, 0.15); F.push([X, Z, rr(0.08, 0.2), rnd() < 0.7]); buds.push([X, F[F.length - 1][2] + 0.016, Z]); for (let j = 0; j < 3; j++) B.push([X, Z, rnd() * 6.28, rr(0.5, 1.2), rr(0.3, 0.5)]); } }
-    const thin = blade(0.42, 0.024, { droop: 0.75, fold: 0.15, nu: 7, nv: 2 }), sow = (geo, mat, L, put) => { const m = new T3.InstancedMesh(geo, mat, L.length); L.forEach((q, i) => { bo.rotation.order = "YZX"; put(q); bo.updateMatrix(); m.setMatrixAt(i, bo.matrix); m.setColorAt(i, bc); }); m.frustumCulled = false; m.castShadow = geo !== thin; m.receiveShadow = true; bed.add(upto(m, L.map((q) => q[0]))); }, leaf = ([x, z, a, t, k]) => { bo.position.set(x, -0.03, z); bo.rotation.set(0, a, t); bo.scale.setScalar(k); bc.setHSL(rr(0.22, 0.29), rr(0.15, 0.35), rr(0.7, 0.98)); };
-    sow(blade(0.36, 0.19, { droop: 0.55, fold: 0.18, wave: 0.008, peak: 0.95, nu: 10, nv: 6 }), leafMat("#5d9a4c", "#cfe0a4", "#8fbf74"), A, leaf); sow(thin, leafy(phys({ color: "#56853f", roughness: 0.6, envMapIntensity: 0.4 })), B, leaf);
+    const thin = blade(0.42, 0.024, { droop: 0.75, fold: 0.15, nu: 6, nv: 2 }), sow = (geo, mat, L, put) => { const m = new T3.InstancedMesh(geo, mat, L.length); L.forEach((q, i) => { bo.rotation.order = "YZX"; put(q); bo.updateMatrix(); m.setMatrixAt(i, bo.matrix); m.setColorAt(i, bc); }); m.castShadow = geo !== thin; m.receiveShadow = true; bed.add(upto(m, L.map((q) => q[0]))); }, leaf = ([x, z, a, t, k]) => { bo.position.set(x, -0.03, z); bo.rotation.set(0, a, t); bo.scale.setScalar(k); bc.setHSL(rr(0.22, 0.29), rr(0.15, 0.35), rr(0.7, 0.98)); };
+    sow(blade(0.36, 0.19, { droop: 0.55, fold: 0.18, wave: 0.008, peak: 0.95, nu: 8, nv: 4 }), leafMat("#5d9a4c", "#cfe0a4", "#8fbf74"), A, leaf); sow(thin, leafy(phys({ color: "#56853f", roughness: 0.6, envMapIntensity: 0.4 })), B, leaf);
     sow(new T3.CylinderGeometry(0.004, 0.013, 1, 6).translate(0, 0.5, 0), phys({ color: "#fff", roughness: 0.8 }), K, ([x, z, h]) => { bo.position.set(x, 0, z); bo.rotation.set(0, 0, rr(-0.15, 0.15)); bo.scale.set(1, h, 1); bc.setHSL(rr(0.72, 0.77), 0.5, rr(0.36, 0.5)); }); sow(new T3.SphereGeometry(0.026, 10, 6), phys({ color: "#fff", roughness: 0.8 }), F, ([x, z, h, w]) => { bo.position.set(x, h, z); bo.rotation.set(0, 0, 0); bo.scale.set(1, 0.6, 1); bc.set(w ? "#fdf8ec" : "#f2c65a"); }); }
   // 판석 틈에서 자란 풀
-  const moss = new T3.InstancedMesh(blade(0.13, 0.016, { droop: 0.4, fold: 0.1, nu: 5, nv: 2 }), leafy(phys({ color: "#6d9a4a", roughness: 0.7, envMapIntensity: 0.4 })), 900); for (let i = 0; i < 900; i++) { const c = Math.floor(i / 9); const J = joints[c * 3 % joints.length]; bo.position.set(J[0] + rr(-0.05, 0.05), -0.06, J[1] + rr(-0.05, 0.05)); bo.rotation.order = "YZX"; bo.rotation.set(0, rnd() * 6.28, rr(0.7, 1.45)); bo.scale.setScalar(rr(0.4, 1)); bo.updateMatrix(); moss.setMatrixAt(i, bo.matrix); } moss.frustumCulled = false; moss.receiveShadow = true; bed.add(moss);
-  const tuft = new T3.InstancedMesh(blade(0.2, 0.018, { droop: 0.3, fold: 0.1, nu: 6, nv: 2 }), leafy(phys({ color: "#6f9f45", roughness: 0.7, envMapIntensity: 0.4 })), 1680); for (let i = 0; i < 1680; i++) { const c = Math.floor(i / 14), cx = MID - LONG / 2 + c * 0.53 + Math.sin(c * 7) * 0.2, cz = Math.cos(c * 3.7) > 0.1 ? -0.95 : 1.08; bo.position.set(cx + rr(-0.13, 0.13), -0.03, cz + rr(-0.08, 0.08)); bo.rotation.order = "YZX"; bo.rotation.set(0, rnd() * 6.28, rr(0.8, 1.45)); bo.scale.setScalar(rr(0.5, 1.1)); bo.updateMatrix(); tuft.setMatrixAt(i, bo.matrix); } upto(tuft, Array.from({ length: 1680 }, (_, i) => MID - LONG / 2 + Math.floor(i / 14) * 0.53)); tuft.frustumCulled = false; tuft.receiveShadow = true; bed.add(tuft); st.s.add(bed);
+  const mx = [], moss = new T3.InstancedMesh(blade(0.13, 0.016, { droop: 0.4, fold: 0.1, nu: 5, nv: 2 }), leafy(phys({ color: "#6d9a4a", roughness: 0.7, envMapIntensity: 0.4 })), 900); for (let i = 0; i < 900; i++) { const c = Math.floor(i / 9); const J = joints[c * 3 % joints.length]; bo.position.set(J[0] + rr(-0.05, 0.05), -0.06, J[1] + rr(-0.05, 0.05)); bo.rotation.order = "YZX"; bo.rotation.set(0, rnd() * 6.28, rr(0.7, 1.45)); bo.scale.setScalar(rr(0.4, 1)); bo.updateMatrix(); moss.setMatrixAt(i, bo.matrix); mx.push(bo.position.x); } moss.receiveShadow = true; bed.add(upto(moss, mx));
+  const tuft = new T3.InstancedMesh(blade(0.2, 0.018, { droop: 0.3, fold: 0.1, nu: 6, nv: 2 }), leafy(phys({ color: "#6f9f45", roughness: 0.7, envMapIntensity: 0.4 })), 1680); for (let i = 0; i < 1680; i++) { const c = Math.floor(i / 14), cx = MID - LONG / 2 + c * 0.53 + Math.sin(c * 7) * 0.2, cz = Math.cos(c * 3.7) > 0.1 ? -0.95 : 1.08; bo.position.set(cx + rr(-0.13, 0.13), -0.03, cz + rr(-0.08, 0.08)); bo.rotation.order = "YZX"; bo.rotation.set(0, rnd() * 6.28, rr(0.8, 1.45)); bo.scale.setScalar(rr(0.5, 1.1)); bo.updateMatrix(); tuft.setMatrixAt(i, bo.matrix); } tuft.receiveShadow = true; bed.add(upto(tuft, Array.from({ length: 1680 }, (_, i) => MID - LONG / 2 + Math.floor(i / 14) * 0.53))); st.s.add(bed);
   const bars = new T3.Group(), ghost = new T3.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); for (let i = -3; i <= 3; i++) { const b = mesh(new T3.BoxGeometry(0.07, 0.07, 9), ghost); b.position.set(i * 1.15, 3.7, 0); bars.add(b); } for (let i = -2; i <= 2; i++) { const b = mesh(new T3.BoxGeometry(9, 0.06, 0.06), ghost); b.position.set(0, 3.7, i * 1.3); bars.add(b); } bars.traverse((o) => { o.castShadow = true; }); bars.rotation.y = 0.35; st.s.add(bars);
   // 햇살 속 먼지, 밤에는 반딧불
   const K = 26, pos = new Float32Array(K * 3), pt = [], pg = new T3.BufferGeometry(); for (let i = 0; i < K; i++) pt.push([rr(-1.8, 1.8), rr(0.1, 3), rr(-0.8, 1.6), rr(0, 6), rr(0.25, 0.7)]); pg.setAttribute("position", new T3.BufferAttribute(pos, 3));
@@ -458,12 +461,12 @@ window.startScene = function (D) {
 
   const can = wateringCan(); st.s.add(can);
   const N = 110, drop = new T3.InstancedMesh(new T3.SphereGeometry(0.014, 8, 6), phys({ color: "#7fbdf0", roughness: 0.08, transparent: true, opacity: 0.85, envMapIntensity: 0.9 }), N), dr = [], o = new T3.Object3D(); drop.frustumCulled = false; st.s.add(drop); for (let i = 0; i < N; i++) dr.push([rr(-0.13, 0.13), rr(-0.13, 0.13), rr(0, 1)]);
-  let zs = 1, fy = 1, last = 0, turnS = 0;
+  let zs = 1, fy = 1, last = 0, turnS = 0, shadeAt = 0;
   const wall = wallShadow(st.r); U.soft.value = wall.map;
   const draw = () => {
-    st.cam.updateMatrixWorld(); U.inv.value.multiplyMatrices(st.cam.matrixWorld, st.cam.projectionMatrixInverse); st.r.render(st.s, st.cam);
+    st.cam.updateMatrixWorld(); U.inv.value.multiplyMatrices(st.cam.matrixWorld, st.cam.projectionMatrixInverse); const cast = st.r.shadowMap.needsUpdate; st.r.render(st.s, st.cam);
     // 방금 그린 그림자를 다음 장의 벽에 쓴다
-    if (D.theme === "room") { U.hasCast.value = wall.draw(st.key.shadow, x, half) ? 1 : 0; U.area.value.copy(wall.area); }
+    if (D.theme === "room" && cast) { U.hasCast.value = wall.draw(st.key.shadow, x, half) ? 1 : 0; U.area.value.copy(wall.area); }
   };
   // 장소를 옮길 때 지금 화면을 한 장 남겨 천천히 겹쳐 사라지게 한다
   D.still = (to) => { if (!D.ready) return; if (walk) st.r.render(walk.scene, walk.cam); else if (out()) st.r.render(yard.scene, yard.cam); else draw(); to.width = cv.width; to.height = cv.height; to.getContext("2d").drawImage(cv, 0, 0); };
@@ -500,17 +503,20 @@ window.startScene = function (D) {
       can.position.set(X + 0.95 + (1 - i) * 2.2, cy + (1 - i) * 0.5, 0.5); can.rotation.z = 0.05 + tilt * 0.62; can.updateMatrixWorld(); const tp = V(-0.79, 0.37, 0).applyMatrix4(can.matrixWorld), fall = tp.y - P.height;
       for (let j = 0; j < N; j++) { const q = dr[j], t = s - 1.1 - q[2] * 2.1, c = ((t % 0.7) + 0.7) % 0.7, y = tp.y - 0.3 * c - 5.2 * c * c, live = t > 0 && s < 3.45 && tp.y - y < fall; o.position.set(tp.x - c * 0.5 + q[0] * (0.25 + c * 1.5), y, tp.z + q[1] * (0.25 + c * 1.5) - c * 0.5); o.scale.set(1, 2.1, 1).multiplyScalar(live ? 1 : 0.0001); o.updateMatrix(); drop.setMatrixAt(j, o.matrix); } drop.instanceMatrix.needsUpdate = true;
     }
-    st.r.shadowMap.needsUpdate = true; draw();
+    // 살랑이는 잎의 그림자는 느리게 움직여 매 장면 다시 그리지 않아도 된다
+    const brisk = who >= 0 || lift || fingers.size || Math.abs(vx) > 0.02 || Math.abs(spin) > 0.0004 || now - touched < 6 || now - landed < 2.5;
+    if (now >= shadeAt || now < shadeAt - 1) { st.r.shadowMap.needsUpdate = true; shadeAt = now + (brisk ? 0.03 : 0.11); } draw();
   };
 
   // 첫 화면을 그린 다음 나머지를 가까운 것부터 하나씩 만든다
   fit(); D.enter(); if (out()) D.focus(D.sel); else grow1(D.sel); window.frame(T()); D.ready = true; cv.classList.add("on"); if (!out()) queue(); D.started();
   if (window.MANUAL) return;
   // 가만히 바라볼 때는 초당 30번, 움직일 때만 부드럽게 그린다. 느린 기기에서는 해상도를 낮춘다
-  let prev = 0, held = 0, slow = 0, work = 0, step = 0, before = 0, gaps = []; const LV = [1, 0.85, 0.72, 0.62, 0.5], full = ratio;
+  let spot = "", prev = 0, held = 0, slow = 0, work = 0, step = 0, before = 0, gaps = []; const LV = [1, 0.85, 0.72, 0.62, 0.5], full = ratio;
   const sharp = (i) => { step = i; ratio = Math.max(Math.min(1, full), full * LV[i]); st.r.setPixelRatio(ratio); vw = 0; seen0 = ""; prev = 0; };
   // 늦은 프레임이 잦으면 한 단계씩 낮춘다. 끝까지 낮춰도 그대로면 해상도 탓이 아니니(저전력 모드 등) 처음 선명도로 되돌린다
   const pace = () => {
+    const at = walk ? walk.place : D.theme; if (!spot) spot = at; if (at !== spot) { spot = at; gaps = []; slow = work = 0; if (step < 0) step = 0; return; }
     const q = gaps.sort((m, n) => m - n)[Math.floor(gaps.length * 0.65)], bad = q > (work > gaps.length * 0.8 ? 20.5 : 27), last = step === LV.length - 1 || ratio <= 1; gaps = []; slow = work = 0;
     if (step < 0 || !bad && !step) return;
     if (!step) before = q;

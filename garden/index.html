@@ -64,7 +64,7 @@ dialog::backdrop{background:#0e171266}dialog[open]{animation:up .3s ease-out}@ke
 .sheet{padding:20px 22px calc(var(--b) + 24px);display:flex;flex-direction:column;gap:22px}
 .sheet header{display:flex;justify-content:space-between;align-items:center}.sheet h2{font-size:21px;margin:0;letter-spacing:-.02em}.sheet h3{font-size:15px;margin:0 0 10px;font-weight:700}
 .sheet .round{background:#8884;margin:-4px -6px -4px 0}
-.sheet p{margin:8px 0 0;font-size:13.5px;line-height:1.55;opacity:.8}
+.sheet p{word-break:keep-all;margin:8px 0 0;font-size:13.5px;line-height:1.55;opacity:.8}
 .sheet p a{color:inherit}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button,.plain{min-height:44px;padding:0 16px;border-radius:22px;background:#8882;font-size:15px;font-weight:600}.chips [aria-pressed=true]{background:#2c7338;color:#fff}
 .field{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:50px;font-size:15px;font-weight:600}.field+.field{border-top:1px solid #8883}
@@ -72,12 +72,19 @@ dialog::backdrop{background:#0e171266}dialog[open]{animation:up .3s ease-out}@ke
 .step{display:flex;align-items:center;gap:4px}.step button{width:44px;height:44px;border-radius:50%;background:#8882;font-size:22px;line-height:1}.step output{min-width:58px;text-align:center;font-variant-numeric:tabular-nums}
 input[type=range]{width:min(52%,230px);height:44px;accent-color:#2c7338}
 .kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kinds button{padding:8px 4px 12px;border-radius:18px;background:#8881;font-size:13.5px;font-weight:600}.kinds small{display:block;font-size:12px;font-weight:500;opacity:.75}.kinds h3{grid-column:1/-1;margin:10px 0 0}.kinds small:empty{display:none}.kinds img{display:block;height:84px;margin:0 auto 4px}
+.kinds button{position:relative;transition:opacity .2s ease}.kinds button:disabled,.kinds .off{opacity:.45}.kinds b{position:absolute;right:6px;top:6px;min-width:26px;height:26px;padding:0 6px;border-radius:13px;background:#2c7338;color:#fff;font-size:13px;line-height:26px}
+#add-box .sheet{padding-bottom:0}#add-n{margin:0 auto 0 10px;font-size:14px;font-weight:600;opacity:.7;font-variant-numeric:tabular-nums}#kept .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}#kept h3{margin:0}.text{min-height:40px;padding:0 6px;font-size:14px;font-weight:600;opacity:.75}
+#add-foot{position:sticky;bottom:0;display:flex;align-items:center;gap:14px;margin:0 -22px;padding:12px 22px calc(var(--b) + 14px);background:inherit;border-top:1px solid #8883;font-size:14px;line-height:1.45;font-weight:550;word-break:keep-all}#add-foot span{flex:1}#add-foot .plain{flex:none}#add-say button{padding:6px 2px;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}#add-box .sheet{background:inherit}
+#c-at{opacity:.65;font-size:13px;margin-left:4px}.step svg{width:20px;height:20px}.step button:disabled{opacity:.35}
+#dock .add{position:sticky;right:0;flex-basis:72px;justify-content:center;background:#efeae0;color:#2c5b45;box-shadow:-10px 0 14px -8px #0002;z-index:1}:is(.dusk,.night) #dock .add{background:#2d3538;color:#cfe3d6}#dock .add::after{content:"";position:absolute;left:calc(100% - 1px);top:-7px;bottom:-7px;width:9px;background:inherit}#dock .add svg{width:26px;height:26px}
+#toast.undo{display:flex;align-items:center;gap:14px;padding:6px 8px 6px 18px}#toast.undo.on{pointer-events:auto}#toast button{min-height:40px;padding:0 14px;border-radius:14px;background:#ffffff26;color:#fff;font:inherit;font-weight:700;white-space:nowrap}
 .warn{color:#b3402c}.dusk .warn,.night .warn{color:#ff9d88}.line{display:flex;gap:8px;flex-wrap:wrap}
 #pad{position:fixed;inset:0;z-index:1;touch-action:none;cursor:grab}#pad:active{cursor:grabbing}
+#own{position:fixed;right:max(14px,env(safe-area-inset-right));top:calc(var(--t) + 66px);height:44px;padding:0 17px;border-radius:22px;font-size:14px;font-weight:650;z-index:1}.mine #live-set{display:none}.mine #own{top:calc(var(--t) + 174px)}
 #invite{position:fixed;right:max(14px,env(safe-area-inset-right));top:calc(var(--t) + 64px);z-index:1}
 #walkhud{position:fixed;inset:0;z-index:2;pointer-events:none}#walkhud button{pointer-events:auto}.rest #walkhud button{pointer-events:none}
 .walk{--glass:linear-gradient(135deg,#f6f9f4e6,#eef3ecd1 55%,#f6f9f4e0)}.walk.dusk,.walk.night{--glass:linear-gradient(135deg,#2a343bde,#252e35c7)}.walk .glass{-webkit-backdrop-filter:none;backdrop-filter:none}
-.walk :is(#theme,#head,#dock,#acts,#invite,#see){opacity:0!important;pointer-events:none!important;visibility:hidden}.walk #toast{bottom:calc(var(--b) + 176px)}
+.walk :is(#theme,#head,#dock,#acts,#invite,#own,#see){opacity:0!important;pointer-events:none!important;visibility:hidden}.walk #toast{bottom:calc(var(--b) + 176px)}
 #cams{position:absolute;left:50%;top:calc(var(--t) + 12px);transform:translateX(-50%);display:flex;padding:4px;border-radius:24px}#cams button{height:36px;padding:0 17px;border-radius:18px;font-size:14px;font-weight:650;position:relative}#cams button::after{content:"";position:absolute;inset:-4px 0}#cams [aria-pressed=true]{background:var(--on);box-shadow:0 1px 4px #0002}
 #w-card{position:absolute;width:max-content;word-break:keep-all;left:50%;top:calc(var(--t) + 66px);transform:translateX(-50%);max-width:calc(100% - 28px);padding:9px 18px 10px;border-radius:20px;display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center}#w-card b{font-size:16px;font-weight:700;letter-spacing:-.01em}#w-card span{font-size:13.5px;font-weight:550;color:var(--ink-2)}
 #stick{position:absolute;left:calc(max(14px,env(safe-area-inset-left)) + 14px);bottom:calc(var(--b) + 30px);width:108px;height:108px;border-radius:50%;background:#ffffff2e;box-shadow:inset 0 0 0 1.5px #ffffff80;opacity:.75}#stick.on{opacity:1}#nub{position:absolute;left:30px;top:30px;width:48px;height:48px;border-radius:50%;background:#ffffffd9;box-shadow:0 3px 12px #0003}
@@ -100,6 +107,7 @@ input[type=range]{width:min(52%,230px);height:44px;accent-color:#2c7338}
 
 <div id="pad" hidden></div>
 <button id="invite" class="round glass hud" aria-label="정원에 초대하기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9.500" cy="8" r="3.500"/><path d="M3 20c.400-4 2.900-6 6.500-6s6.100 2 6.500 6M18.500 7.500v6M15.500 10.500h6"/></svg></button>
+<button id="own" class="glass hud" hidden></button>
 <div id="walkhud" class="hud" hidden>
   <div id="cams" class="glass" role="group" aria-label="시점"><button data-c="3">3인칭</button><button data-c="1">1인칭</button></div>
   <div id="w-with" class="glass" hidden></div>
@@ -140,10 +148,16 @@ input[type=range]{width:min(52%,230px);height:44px;accent-color:#2c7338}
   <section id="care-one">
     <label class="field"><span>이름</span><input type="text" id="c-name" maxlength="14" autocomplete="off"></label>
     <div class="field"><span id="c-span">물 주는 간격</span><div class="step"><button id="c-less" aria-label="하루 줄이기">−</button><output id="c-days"></output><button id="c-more" aria-label="하루 늘리기">+</button></div></div>
-    <div class="line" style="margin-top:12px"><button class="plain" id="c-spot">자리 옮기기</button><button class="plain warn" id="c-del"></button></div>
+    <div class="field" id="c-row"><span>자리 <small id="c-at"></small></span><div class="step"><button id="c-left" aria-label="왼쪽으로 옮기기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="c-right" aria-label="오른쪽으로 옮기기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+    <div class="line" style="margin-top:12px"><button class="plain" id="c-spot">자리 옮기기</button><button class="plain" id="c-pot">화분에 담아 내 방으로</button><button class="plain" id="c-del">보관함에 넣기</button></div><p>보관함에 넣으면 정원에서 잠시 빠지고, 자란 그대로 언제든 다시 꺼낼 수 있어요.</p>
   </section>
-  <section><h3 id="new-h"></h3><div class="kinds" id="kinds"></div></section>
   <section id="phone"><h3>아이폰 정원 기록</h3><div class="line"><button class="plain" id="c-in">기록 파일 불러오기</button></div><p>Scriptable에서 ExportState를 실행해 저장한 my-garden-state.json을 고르세요. 지금 정원을 그 기록으로 바꿉니다.</p><input type="file" id="c-file" accept=".json,application/json" hidden></section>
+</div></dialog>
+<dialog id="add-box" aria-labelledby="add-h"><div class="sheet">
+  <header><h2 id="add-h"></h2><span id="add-n"></span><button class="round" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <section id="kept"><div class="top"><h3>보관함</h3><button class="text" id="kept-edit"></button></div><div class="kinds" id="keeps"></div><p id="kept-say"></p></section>
+  <section><div class="kinds" id="kinds"></div></section>
+  <div id="add-foot"><span id="add-say" role="status"></span><button class="plain main" data-close>다 됐어요</button></div>
 </div></dialog>
 <dialog id="look-box" aria-labelledby="look-h"><div class="sheet">
   <header><h2 id="look-h">내 모습</h2><button class="round" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
@@ -157,10 +171,10 @@ input[type=range]{width:min(52%,230px);height:44px;accent-color:#2c7338}
   <section><p style="margin:0">링크를 받은 사람은 로그인 없이 정원, 연못, 식물원, 내 방을 걸어 다니며 볼 수 있어요. <span id="i-sum"></span></p></section>
   <section><label class="field"><span>정원 이름</span><input type="text" id="i-name" maxlength="12" placeholder="나의 정원" autocomplete="off"></label>
     <div class="line" style="margin-top:12px"><button class="plain main" id="i-send">링크 보내기</button><button class="plain" id="i-copy">링크 복사</button></div><p id="i-help"></p><input type="text" id="i-link" readonly hidden aria-label="초대 링크"></section>
-  <section><h3>동시에 함께 걷기</h3>
+  <section id="live-set"><h3>동시에 함께 걷기</h3>
     <div id="l-off"><p>작은 정원 서버를 한 번 만들어 두면, 초대한 사람과 서로 보면서 걸을 수 있어요. 무료이고, 만드는 방법은 <a href="https://github.com/nomusakoo/newstand/tree/main/garden-server#readme" target="_blank" rel="noopener">여기</a>에 있어요.</p><label class="field"><span>서버 주소</span><input type="text" id="l-url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="이름.workers.dev"></label><div class="line" style="margin-top:12px"><button class="plain" id="l-save">연결하기</button></div><p id="l-help" role="status"></p></div>
     <div id="l-on" hidden><p id="l-state"></p><div class="line" style="margin-top:12px"><button class="plain" id="l-toggle"></button><button class="plain" id="l-new"></button></div></div></section>
-  <section><h3>알아 두세요</h3><p>링크에는 지금 이 순간의 정원이 담겨요. 나중에 새로 심거나 물을 준 것은 링크를 다시 보내야 보입니다. 함께 걷는 동안에는 바뀐 정원이 바로 보여요. 링크를 가진 사람은 누구나 볼 수 있고, 보낸 링크는 거둘 수 없어요. 손님은 정원을 바꿀 수 없습니다.</p></section>
+  <section><h3>알아 두세요</h3><p>링크에는 지금 이 순간의 정원이 담겨요. 나중에 새로 심거나 물을 준 것은 링크를 다시 보내야 보입니다. 함께 걷는 동안에는 바뀐 정원이 바로 보여요. 링크를 가진 사람은 누구나 볼 수 있고, 보낸 링크는 거둘 수 없어요. 손님은 이 정원을 바꿀 수 없지만, 내 정원 가꾸기를 눌러 자기 기기에서 자기 식물과 물고기를 따로 키울 수 있어요.</p></section>
 </div></dialog>
 <script src="garden.js"></script>
 </body>
