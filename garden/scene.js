@@ -238,11 +238,17 @@ function makeStage(w, h, ratio, cvs) {
   const s = new T3.Scene(), env = new T3.Scene(), box = (c, k, x, y, z, a, b) => { const m = mesh(new T3.PlaneGeometry(a, b), new T3.MeshBasicMaterial({ color: C(c).multiplyScalar(k), side: T3.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m); };
   env.add(mesh(new T3.SphereGeometry(20, 24, 16), new T3.MeshBasicMaterial({ color: "#a3a9ad", side: T3.BackSide }))); box("#ffffff", 7, -6, 5, 5, 5, 7); box("#e4efff", 3, 7, 3, 2, 3, 8); box("#ffe9c8", 2.5, 0, 5, -8, 9, 3); box("#5a4a3a", 1, 0, -8, 0, 20, 20);
   const pm = new T3.PMREMGenerator(r); s.environment = pm.fromScene(env, 0.03).texture;
+  // 실제 하늘과 방을 찍은 사진에서 빛을 가져온다. 사진이 오기 전에는 위의 기본 빛을 쓴다
+  const skies = {}, asked = new Map(), glow = (sc, name) => { asked.set(sc, name); const q = skies[name]; if (q && q.tex) { sc.environment = q.tex; return; } if (q) return; const im = new Image(); skies[name] = {}; im.onload = () => {
+    const W = 1024, H = 512, c = canvas(W, H, (g) => g.drawImage(im, 0, 0, W, H)), d = c.getContext("2d").getImageData(0, 0, W, H).data, lut = new Uint16Array(256), a = new Uint16Array(W * H * 4); for (let i = 0; i < 256; i++) lut[i] = T3.DataUtils.toHalfFloat(Math.pow(i / 255, 3) * 16);
+    for (let y = 0; y < H; y++) for (let x = 0, p = y * W * 4, o = (H - 1 - y) * W * 4; x < W; x++, p += 4, o += 4) { a[o] = lut[d[p]]; a[o + 1] = lut[d[p + 1]]; a[o + 2] = lut[d[p + 2]]; a[o + 3] = 15360; }
+    const t = new T3.DataTexture(a, W, H, T3.RGBAFormat, T3.HalfFloatType); t.mapping = T3.EquirectangularReflectionMapping; t.minFilter = t.magFilter = T3.LinearFilter; t.needsUpdate = true; skies[name].tex = pm.fromEquirectangular(t).texture; t.dispose(); for (const [k, v] of asked) if (v === name) k.environment = skies[name].tex; if (GARDEN.wake) GARDEN.wake();
+  }; im.onerror = () => { delete skies[name]; }; im.src = "light/" + name + ".webp"; };
   const key = new T3.DirectionalLight("#fff0da", 2.6); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 6; key.shadow.bias = -0.0006; key.shadow.normalBias = 0.018; Object.assign(key.shadow.camera, { left: -2.6, right: 2.6, top: 2.6, bottom: -2.2, near: 1, far: 15 }); s.add(key, key.target);
   const rim = new T3.DirectionalLight("#d8e8ff", 1.3); s.add(rim, rim.target);
   const sky = new T3.HemisphereLight("#ffffff", "#6b5a44", 0.5); s.add(sky);
   const sunAt = V(-3.2, 5.8, 4.4), aim = (x) => { key.position.set(x + sunAt.x, sunAt.y, sunAt.z); key.target.position.set(x, 0.9, 0); rim.position.set(x + 4, 3.5, -5); rim.target.position.set(x, 0.8, 0); }; aim(0);
-  return { r, s, cam: new T3.PerspectiveCamera(24, w / h, 0.1, 80), key, rim, sky, aim, sunAt };
+  return { r, s, glow, cam: new T3.PerspectiveCamera(24, w / h, 0.1, 80), key, rim, sky, aim, sunAt };
 }
 
 // 시간대별 빛. wall 벽(위, 가운데, 아래), sun 벽에 드는 창빛
@@ -373,7 +379,7 @@ window.startScene = function (D) {
   const mote = new T3.Points(pg, new T3.PointsMaterial({ transparent: true, opacity: 0.8, depthWrite: false, toneMapped: false, map: dotTex })); mote.frustumCulled = false; st.s.add(mote);
 
   // 바깥 정원(마당과 연못)은 yard.js가 그린다
-  const kit = { T3, V, C, mesh, phys, tex, canvas, tube, grid, blade, soilTex, soilBump, woodTex, rock, rnd, rr, clamp, ease, reseed: (n) => { seed = n; }, env: st.s.environment, r: st.r, dot: dotTex, makePot, small, once, leafMat, leafy, tableTex, footTex };
+  const kit = { T3, V, C, mesh, phys, tex, canvas, tube, grid, blade, soilTex, soilBump, woodTex, rock, rnd, rr, clamp, ease, reseed: (n) => { seed = n; }, env: st.s.environment, glow: st.glow, r: st.r, dot: dotTex, makePot, small, once, leafMat, leafy, tableTex, footTex };
   let yard = null; const out = () => D.theme === "yard" || D.theme === "pond", Y = () => { if (!yard) { yard = window.makeYard(kit, D); once(yard.scene); } return yard; };
   kit.flock = window.makeFlock(kit); let flyOn = false;
   // 식물원에 놀러 오는 나비와 벌. 화분의 잎끝이나 곁의 풀꽃에 앉는다
@@ -381,7 +387,7 @@ window.startScene = function (D) {
   const flock = kit.flock(st.s, { D, spots: perch, roam: () => [x + rr(-1, 1) * Math.min(half, 2), 0, rr(0.3, 1.2)], size: () => 1.05, fly: 2, bee: 2, low: 0.9, high: 2.1 });
   function relight() {
     if (out()) { Y().relight(); if (walk) walk.relight(); wake(); return; }
-    const L = LIGHT[D.tod], h = D.theme === "house"; st.sunAt.set(...(h ? [-3.2, 5.8, 4.4] : L.at)); const dark = D.tod === "night" || D.tod === "dusk";
+    const L = LIGHT[D.tod], h = D.theme === "house"; st.glow(st.s, h ? (D.tod === "day" || D.tod === "dawn" ? "house" : D.tod) : "room"); st.sunAt.set(...(h ? [-3.2, 5.8, 4.4] : L.at)); const dark = D.tod === "night" || D.tod === "dusk";
     st.key.color.set(L.key); st.key.intensity = L.k; st.rim.color.set(L.rim); st.sky.intensity = L.sky; st.r.toneMappingExposure = L.ex;
     U.w0.value.copy(raw(L.wall[0])); U.w1.value.copy(raw(L.wall[1])); U.w2.value.copy(raw(L.wall[2])); U.sun.value.copy(raw(L.sun)); U.lit.value = h && dark ? 0 : L.lit; U.lean.value = L.lean; U.lamp.value = L.lamp || 0; U.house.value = h ? 1 : 0; if (h) U.pic.value = picOf(D.tod);
     Object.assign(mote.material, { size: dark && h ? 0.1 : h ? 0.055 : 0.035, opacity: h ? 0.8 : 0.5 }); mote.material.color.set(dark ? "#ffe08a" : "#fffbe2"); mote.visible = h || !dark; flyOn = h;
@@ -512,7 +518,7 @@ window.startScene = function (D) {
   fit(); D.enter(); if (out()) D.focus(D.sel); else grow1(D.sel); window.frame(T()); D.ready = true; cv.classList.add("on"); if (!out()) queue(); D.started();
   if (window.MANUAL) return;
   // 가만히 바라볼 때는 초당 30번, 움직일 때만 부드럽게 그린다. 느린 기기에서는 해상도를 낮춘다
-  let spot = "", prev = 0, held = 0, slow = 0, work = 0, step = 0, before = 0, gaps = []; const LV = [1, 0.85, 0.72, 0.62, 0.5], full = ratio;
+  let spot = "", prev = 0, held = 0, slow = 0, work = 0, step = 0, before = 0, gaps = []; const LV = [1, 0.87, 0.75], full = ratio;
   const sharp = (i) => { step = i; ratio = Math.max(Math.min(1, full), full * LV[i]); st.r.setPixelRatio(ratio); vw = 0; seen0 = ""; prev = 0; };
   // 늦은 프레임이 잦으면 한 단계씩 낮춘다. 끝까지 낮춰도 그대로면 해상도 탓이 아니니(저전력 모드 등) 처음 선명도로 되돌린다
   const pace = () => {
@@ -520,7 +526,7 @@ window.startScene = function (D) {
     const q = gaps.sort((m, n) => m - n)[Math.floor(gaps.length * 0.65)], bad = q > (work > gaps.length * 0.8 ? 20.5 : 27), last = step === LV.length - 1 || ratio <= 1; gaps = []; slow = work = 0;
     if (step < 0 || !bad && !step) return;
     if (!step) before = q;
-    if (bad && !last && (step < 3 || q > 27)) { if (full > 1) sharp(Math.min(LV.length - 1, step + (q > 45 ? 2 : 1))); } else if (bad && q > before * 0.9) { sharp(0); step = -1; }
+    if (bad && !last) { if (full > 1) sharp(Math.min(LV.length - 1, step + (q > 45 ? 2 : 1))); } else if (bad && q > before * 0.9) { sharp(0); step = -1; }
   };
   (function loop(t) {
     requestAnimationFrame(loop); if (document.hidden || !D.ready || D.paused) { prev = held = t; return; }

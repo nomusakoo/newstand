@@ -105,7 +105,13 @@ if (guest && guest.me.top === ui.me.top) ui.me.top = 2;
 const saveUi = () => { if (guest) return; try { localStorage.setItem(LS_UI, JSON.stringify(ui)); } catch (e) {} };
 if (!ui.yard || !PLACES[ui.theme]) { ui.theme = 'yard'; ui.yard = 1; }
 
-const todNow = () => { if (TODS[ui.tod]) return ui.tod; const h = new Date().getHours(); return h >= 6 && h < 9 ? 'dawn' : h >= 9 && h < 17 ? 'day' : h >= 17 && h < 19 ? 'dusk' : 'night'; };
+// 서울에서 오늘 해가 뜨고 지는 시각(시)
+function sunTimes(t = Date.now()) {
+  const day = (t + 324e5 - Date.UTC(new Date(t + 324e5).getUTCFullYear(), 0, 0)) / DAY | 0, b = 2 * Math.PI * (day - 81) / 364, tilt = -0.4091 * Math.cos(2 * Math.PI * (day + 10) / 365), lat = 0.6557;
+  const half = Math.acos((Math.sin(-0.01454) - Math.sin(lat) * Math.sin(tilt)) / (Math.cos(lat) * Math.cos(tilt))) * 12 / Math.PI, noon = 12 + (135 - 126.98) / 15 - (9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b)) / 60; return [noon - half, noon + half];
+}
+const clockOf = h => `${Math.floor(Math.round(h * 60) / 60)}시 ${Math.round(h * 60) % 60}분`;
+const todNow = () => { if (TODS[ui.tod]) return ui.tod; const h = (Date.now() / 36e5 + 9) % 24, [up, down] = sunTimes(); return h < up - 0.5 || h >= down + 0.7 ? 'night' : h < up + 2 ? 'dawn' : h < down - 1.3 ? 'day' : 'dusk'; };
 
 /* ── 화면 ── */
 const D = {liveGarden() { if (!guest && D.live?.people) { clearTimeout(gardenT); gardenT = setTimeout(() => D.live.garden(inviteCode((ui.title || '').slice(0, 12), true)), 400); } }, sel: -1, theme: ui.theme, tod: todNow(), busy: false, ready: false, rain: false, wx: {rain: 0, snow: 0, wind: 0, cloud: 0, fog: 0, cover: 0}};
@@ -256,7 +262,7 @@ function go(theme, i) {
   observe(false); const pair = t => t === 'yard' || t === 'pond'; if (theme !== D.theme && !(pair(theme) && pair(D.theme))) dissolve();
   moving = null; D.theme = ui.theme = theme; for (const k in PLACES) body.classList.toggle(k, k === theme);
   document.querySelectorAll('#theme button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === theme));
-  D.sel = -1; fill(); if (D.enter) D.enter(); pick(i ?? (isOut() ? -1 : 0), true);
+  tune(); D.sel = -1; fill(); if (D.enter) D.enter(); pick(i ?? (isOut() ? -1 : 0), true);
 }
 /* ── 날씨: 서울의 지금 날씨를 정원에 옮긴다 ── */
 const LS_WX = 'ns_garden_wx', WX = {auto: '서울 날씨', clear: '맑음', cloud: '흐림', rain: '비', snow: '눈', wind: '바람'}, STILL = {rain: 0, snow: 0, wind: 0, cloud: 0, fog: 0, cover: 0};
@@ -275,7 +281,7 @@ function readWx(c) {
 function wet() { D.rain = D.wx.rain > 0 || (rainOn && !D.wx.snow); if (D.wake) D.wake(); }
 function weather() {
   if (seoul && Date.now() - seoul.t > 3 * 36e5) seoul = null;
-  const live = ui.wx === 'auto' ? seoul && readWx(seoul.c) : null; D.wx = {...STILL, ...(SKY[ui.wx] || live || {})}; D.sky = live ? `서울 ${live.word} ${live.temp}°` : ''; wet();
+  const live = ui.wx === 'auto' ? seoul && readWx(seoul.c) : null; D.wx = {...STILL, ...(SKY[ui.wx] || live || {})}; D.sky = live ? `서울 ${live.word} ${live.temp}°` : ''; wet(); tune();
 }
 // 흙이 젖을 만큼(6시간 동안 1mm 이상) 비가 온 시각들. 정원을 닫아 둔 동안의 비도 들어 있다
 function readRain(h) {
@@ -298,7 +304,7 @@ const skySay = () => D.wx.snow ? '눈이 내리고 있어요' : D.wx.rain ? (D.s
 function light() {
   D.tod = todNow(); body.classList.remove(...Object.keys(TODS)); body.classList.add(D.tod);
   if (!D.ready) $('pic').style.backgroundImage = `url(house-${D.tod}.webp)`;
-  if (D.relight) D.relight();
+  if (D.relight) D.relight(); tune();
 }
 
 /* ── 돌보기 ── */
@@ -340,7 +346,7 @@ function feed(x, z) {
   save(); texts();
 }
 D.onPond = (x, z, i) => { if (i >= 0 && i !== D.sel) pick(i); else feed(x, z); };
-D.onEat = () => { if (bed) tone(420 + Math.random() * 160, 190, ac.currentTime, 0.08, 0.03, Math.random() - 0.5); };
+D.onEat = () => { if (heard()) tone(420 + Math.random() * 160, 190, ac.currentTime, 0.08, 0.03); };
 D.onSpot = i => { if (guest) return; if (moving) settle(i); else { wish = i; pick(-1); careOpen(true); } };
 D.visit = k => { if (!moving) { go(k); saveUi(); } };
 function settle(i) {
@@ -459,68 +465,72 @@ $('c-file').onchange = async e => {
 };
 
 /* ── 소리 ── */
-const SOUNDS = {off: '끄기', rain: '빗소리', forest: '숲과 새', stream: '시냇물', night: '풀벌레', wave: '파도'};
-let ac = null, out = null, room = null, bed = null, chirpT = 0;
+const SOUNDS = {off: '끄기', auto: '자연 그대로', rain: '빗소리', storm: '거센 비', forest: '숲과 새', stream: '시냇물', night: '풀벌레', wave: '파도', wind: '바람', fire: '모닥불'};
+// 실제로 녹음한 소리(sound/ 폴더)를 겹쳐 튼다. 출처는 CREDITS.md
+const MIX = {rain: {rain: 1}, storm: {storm: 1, rain: 0.3}, forest: {birds: 1, wind: 0.22}, stream: {stream: 1, birds: 0.2}, night: {night: 1}, wave: {wave: 1}, wind: {wind: 1}, fire: {fire: 1}};
+const LOOP = {birds: 44.9, rain: 36.9, storm: 22.5, stream: 36.905, night: 38.9, wave: 48.9, wind: 12.924, fire: 22.4};
+let ac = null, out = null, near2 = null, clips = {}, on = {}, mixed = '', deaf = 0;
 function audio() {
   if (ac) return ac;
   ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); out.gain.value = 0; out.connect(ac.destination);
-  const len = ac.sampleRate * 2.2, ir = ac.createBuffer(2, len, ac.sampleRate);
-  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
-  room = ac.createConvolver(); room.buffer = ir; const wet = ac.createGain(); wet.gain.value = 0.35; room.connect(wet); wet.connect(out);
-  return ac;
+  near2 = ac.createBiquadFilter(); near2.type = 'lowpass'; near2.frequency.value = 20000; near2.Q.value = 0.3; near2.connect(out); return ac;
+}
+// 지금 있는 곳과 시간, 날씨에 어울리는 소리
+function wild() {
+  const at = W ? W.place : D.theme, w = D.wx, m = {}, dark = D.tod === 'night', cold = window.chilly && window.chilly(D), wetNow = w.rain > 0;
+  if (wetNow) { m.rain = 0.5 + 0.5 * w.rain; if (w.rain > 0.84) m.storm = 0.45; }
+  const air = Math.max(w.snow ? 0.3 : 0, w.wind > 0.2 ? 0.15 + w.wind * 0.75 : 0, cold ? 0.2 : 0.08); m.wind = air;
+  if (!wetNow && !w.snow && w.wind < 0.7) { if (!dark && D.tod !== 'dusk') m.birds = cold ? 0.45 : 0.9; else if (!cold) m.night = dark ? 0.8 : 0.5; }
+  if (at === 'pond') m.stream = 0.7; else if (at === 'yard') m.stream = 0.22;
+  if (at === 'room' && (cold || dark)) m.fire = 0.85;
+  return m;
+}
+const clip = k => clips[k] || (clips[k] = fetch(`sound/${k}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no))).catch(() => { delete clips[k]; return null; }));
+function fadeOut(k) { const q = on[k]; delete on[k]; if (!q || !q.s) return; q.g.gain.setTargetAtTime(0, ac.currentTime, 0.7); q.s.stop(ac.currentTime + 4); q.s.onended = () => q.g.disconnect(); }
+function blend(want) {
+  for (const k of Object.keys(on)) if (!want[k]) fadeOut(k);
+  for (const k in want) {
+    if (on[k]) { on[k].v = want[k]; if (on[k].s) on[k].g.gain.setTargetAtTime(want[k], ac.currentTime, 1); continue; }
+    const q = on[k] = {v: want[k]};
+    clip(k).then(b => {
+      if (on[k] !== q) return; if (!b) { delete on[k]; mixed = ''; if (Date.now() - deaf > 6e4) { deaf = Date.now(); toast('소리를 받지 못했어요. 인터넷 연결을 확인해 주세요'); } return; }
+      q.s = ac.createBufferSource(); q.g = ac.createGain(); q.s.buffer = b; q.s.loop = true; q.s.loopStart = 0.15; q.s.loopEnd = 0.15 + LOOP[k]; q.g.gain.value = 0; q.s.connect(q.g); q.g.connect(k === 'fire' ? out : near2);
+      q.s.start(0, 0.15 + Math.random() * LOOP[k] * 0.9); q.g.gain.setTargetAtTime(q.v, ac.currentTime, 0.9);
+    });
+  }
+  // 오래 안 쓰는 소리는 내려놓는다
+  const idleK = Object.keys(clips).filter(k => !on[k]); while (idleK.length > 2) delete clips[idleK.shift()];
+}
+// 자연 그대로일 때는 장소와 날씨가 바뀔 때마다 다시 섞는다
+function tune() {
+  if (!ac || ui.sound === 'off' || !SOUNDS[ui.sound]) return; const auto = ui.sound === 'auto', want = auto ? wild() : MIX[ui.sound], at = W ? W.place : D.theme, key = ui.sound + JSON.stringify(want) + (auto ? at : ''); if (key === mixed) return; mixed = key;
+  near2.frequency.setTargetAtTime(!auto ? 20000 : at === 'room' ? 1300 : at === 'house' ? 5200 : 20000, ac.currentTime, 0.5); blend(want);
+}
+function playSound() {
+  rainOn = ui.sound === 'rain' || ui.sound === 'storm'; wet(); mixed = '';
+  if (ui.sound === 'off' || !SOUNDS[ui.sound]) { if (out) { out.gain.setTargetAtTime(0, ac.currentTime, 0.4); blend({}); } return; }
+  audio(); ac.resume(); loud(); tune();
 }
 let hiss = null;
 function noise() {
-  if (!hiss) {
-    const n = ac.sampleRate * 6; hiss = ac.createBuffer(2, n, ac.sampleRate);
-    for (let c = 0; c < 2; c++) { const d = hiss.getChannelData(c); let a = 0, b = 0, e = 0; for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; a = 0.99765 * a + w * 0.099; b = 0.963 * b + w * 0.2965; e = 0.57 * e + w * 1.0526; d[i] = (a + b + e + w * 0.1848) * 0.11; } for (let i = 0, k = ac.sampleRate / 4; i < k; i++) d[n - k + i | 0] = d[n - k + i | 0] * (1 - i / k) + d[i] * (i / k); }
-  }
-  const s = ac.createBufferSource(); s.buffer = hiss; s.loop = true; s.loopStart = 0.25; s.playbackRate.value = 0.9 + Math.random() * 0.2; return s;
+  if (!hiss) { const n = ac.sampleRate * 5; hiss = ac.createBuffer(1, n, ac.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * 0.3; }
+  const s = ac.createBufferSource(); s.buffer = hiss; return s;
 }
-function layer(type, freq, q, gain, lfo) {
-  const s = noise(), f = ac.createBiquadFilter(), g = ac.createGain(); f.type = type; f.frequency.value = freq; f.Q.value = q; g.gain.value = gain; s.connect(f); f.connect(g); g.connect(bed); s.start(0, Math.random() * 5);
-  if (lfo) { const o = ac.createOscillator(), d = ac.createGain(); o.frequency.value = lfo[0]; d.gain.value = gain * lfo[1]; o.connect(d); d.connect(g.gain); o.start(); bed.parts.push(o); if (lfo[2]) { const h = ac.createGain(); h.gain.value = lfo[2]; o.connect(h); h.connect(f.frequency); } }
-  bed.parts.push(s);
+function tone(f0, f1, t, dur, vol) {
+  const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.25); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.05);
 }
-function tone(f0, f1, t, dur, vol, pan, type) {
-  const o = ac.createOscillator(), g = ac.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.25); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g);
-  let end = g; if (ac.createStereoPanner) { end = ac.createStereoPanner(); end.pan.value = pan; g.connect(end); } end.connect(bed); end.connect(room); o.start(t); o.stop(t + dur + 0.05);
-}
-const CHIRP = {
-  rain: () => { for (let i = 0; i < 5; i++) { const f = 900 + Math.random() * 1900; tone(f, f * 0.6, ac.currentTime + Math.random() * 0.9, 0.05, 0.012 + Math.random() * 0.02, Math.random() * 1.6 - 0.8); } return 900; },
-  forest: () => {
-    const t = ac.currentTime + 0.05, pan = Math.random() * 1.6 - 0.8, v = 0.03 + Math.random() * 0.035, k = Math.random();
-    if (k < 0.4) { const f = 2600 + Math.random() * 900; for (let i = 0, n = 3 + Math.random() * 4 | 0; i < n; i++) tone(f * (1 + 0.06 * (i % 2)), f * 1.35, t + i * 0.17, 0.11, v, pan); }
-    else if (k < 0.75) { const f = 3300 + Math.random() * 700; tone(f, f * 0.72, t, 0.24, v, pan); tone(f * 0.8, f * 0.95, t + 0.3, 0.3, v, pan); }
-    else { const f = 2000 + Math.random() * 400; for (let i = 0; i < 9; i++) tone(f * 1.2, f, t + i * 0.075, 0.06, v * 0.8, pan); }
-    return 2200 + Math.random() * 5200;
-  },
-  stream: () => { const t = ac.currentTime + 0.05; for (let i = 0; i < 7; i++) { const f = 380 + Math.random() * 900; tone(f, f * 1.5, t + Math.random() * 0.9, 0.06 + Math.random() * 0.06, 0.01 + Math.random() * 0.018, Math.random() * 1.4 - 0.7); } return 700; },
-  night: () => { const t = ac.currentTime + 0.05; for (const [f, pan, gap, v] of [[4150, -0.6, 0.62, 0.016], [4620, 0.55, 0.81, 0.011]]) for (let c = 0; c * gap < 3; c++) for (let i = 0; i < 4; i++) tone(f, f * 1.01, t + c * gap + i * 0.043, 0.036, v, pan); return 2900; },
-};
-function playSound() {
-  clearTimeout(chirpT); rainOn = ui.sound === 'rain'; wet();
-  const old = bed; bed = null;
-  if (old) { old.gain.setTargetAtTime(0, ac.currentTime, 0.5); setTimeout(() => { old.parts.forEach(x => { try { x.stop(); } catch (e) {} }); old.disconnect(); }, 2500); }
-  if (ui.sound === 'off' || !SOUNDS[ui.sound]) { if (out) out.gain.setTargetAtTime(0, ac.currentTime, 0.4); return; }
-  audio(); ac.resume(); bed = ac.createGain(); bed.parts = []; bed.gain.value = 0; bed.connect(out); bed.gain.setTargetAtTime(1, ac.currentTime, 0.9); loud();
-  if (ui.sound === 'rain') { layer('bandpass', 1500, 0.35, 0.95, [0.07, 0.16]); layer('highpass', 4200, 0.3, 0.2); layer('lowpass', 260, 0.4, 0.5); }
-  if (ui.sound === 'forest') { layer('bandpass', 480, 0.5, 0.42, [0.09, 0.7, 130]); layer('highpass', 3200, 0.2, 0.05, [0.13, 0.8]); }
-  if (ui.sound === 'stream') { layer('bandpass', 850, 0.6, 0.5, [0.21, 0.25, 160]); layer('bandpass', 2300, 0.5, 0.18, [0.33, 0.35]); layer('lowpass', 240, 0.3, 0.3); }
-  if (ui.sound === 'night') { layer('lowpass', 420, 0.3, 0.3, [0.06, 0.5]); }
-  if (ui.sound === 'wave') { layer('lowpass', 620, 0.3, 0.75, [0.105, 0.85, 260]); layer('highpass', 2400, 0.2, 0.13, [0.105, 0.98]); layer('lowpass', 190, 0.3, 0.5, [0.071, 0.5]); }
-  const chirp = CHIRP[ui.sound], run = () => { if (!bed) return; const wait = ac.state === 'running' && !document.hidden ? chirp() : 1500; chirpT = setTimeout(run, wait); }; if (chirp) chirpT = setTimeout(run, 900);
-}
+if (window.MANUAL) window.SND = {on, LOOP, sunTimes, clockOf, low: () => near2.frequency.value};
+const heard = () => ac && ui.sound !== 'off';
 const loud = () => { if (out) out.gain.setTargetAtTime(ui.sound === 'off' ? 0 : Math.pow(ui.vol / 100, 1.6) * 0.9, ac.currentTime, 0.25); };
 function pourSound() {
-  if (!bed) return; const s = noise(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime; f.type = 'bandpass'; f.frequency.value = 2100; f.Q.value = 0.8; g.gain.setValueAtTime(0, t); g.gain.setTargetAtTime(0.5, t + 1.1, 0.15); g.gain.setTargetAtTime(0, t + 3.1, 0.18); s.connect(f); f.connect(g); g.connect(out); s.start(); s.stop(t + 4.5);
+  if (!heard()) return; const s = noise(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime; f.type = 'bandpass'; f.frequency.value = 2100; f.Q.value = 0.8; g.gain.setValueAtTime(0, t); g.gain.setTargetAtTime(0.5, t + 1.1, 0.15); g.gain.setTargetAtTime(0, t + 3.1, 0.18); s.connect(f); f.connect(g); g.connect(out); s.start(); s.stop(t + 4.5);
 }
 function moodBox() {
   $('sounds').innerHTML = Object.entries(SOUNDS).map(([k, t]) => `<button data-s="${k}" aria-pressed="${ui.sound === k}">${t}</button>`).join('');
   $('tods').innerHTML = Object.entries({auto: '자동', ...TODS}).map(([k, t]) => `<button data-l="${k}" aria-pressed="${ui.tod === k}">${t}</button>`).join('');
   $('wxs').innerHTML = Object.entries(WX).map(([k, t]) => `<button data-w="${k}" aria-pressed="${ui.wx === k}">${t}</button>`).join(''); $('wx-now').textContent = ui.wx !== 'auto' ? '' : D.sky ? D.sky + '. ' : '지금 날씨를 받지 못해 맑은 날로 보여요. ';
-  $('vol').value = ui.vol; $('vol-row').hidden = ui.sound === 'off';
+  $('sound-say').hidden = ui.sound !== 'auto'; $('sun-say').textContent = (([a, b]) => `오늘 서울은 ${clockOf(a)}에 해가 뜨고 ${clockOf(b - 12).replace(/^/, '오후 ')}에 져요. 자동은 이 시각에 맞춰 아침, 낮, 저녁, 밤으로 바뀝니다.`)(sunTimes()); $('vol').value = ui.vol; $('vol-row').hidden = ui.sound === 'off';
 }
 const refocus = (box, sel) => { moodBox(); box.querySelector(sel)?.focus({preventScroll: true}); };
 $('sounds').onclick = e => { const s = e.target.dataset.s; if (!s) return; ui.sound = s; saveUi(); playSound(); refocus($('sounds'), `[data-s="${s}"]`); };
@@ -578,7 +588,7 @@ function near1(id) {
 }
 D.onWalk = (a, id, place) => {
   nowAct = a; body.classList.toggle('indoor', place !== 'yard'); $('act').hidden = !a; if (a) put('act', a.t); const q = id && near1(id), base = place === 'yard' ? gardenName() : guest ? `${gardenName()} ${place === 'room' ? '방' : '식물원'}` : PLACES[place];
-  put('w-name', q ? q[0] : base); put('w-say', q ? q[1] : D.sky || skySay());
+  if (ui.sound === 'auto') tune(); put('w-name', q ? q[0] : base); put('w-say', q ? q[1] : D.sky || skySay());
 };
 function doAct() {
   if (!W || !nowAct) return; const a = nowAct;
@@ -718,7 +728,7 @@ Object.assign(window, {GARDEN: D, moist, wiltOf, growOf, fruitOf, gardenState: (
 for (const [k, v] of new URLSearchParams(location.hash.slice(1))) if (/^p[tb]$/.test(k)) body.style.setProperty('--' + k, (parseFloat(v) || 0) + 'px');
 load(); seoul = readLS(LS_WX, null); if (Array.isArray(seoul?.r)) soaks = seoul.r.filter(t => Number.isFinite(t) && t <= Date.now()); if (!(seoul?.t <= Date.now() && seoul.c)) seoul = null; if (ui.wx === 'auto') soak(); weather(); light(); fetchWx(); go(guest ? 'yard' : D.theme, guest || isOut() ? -1 : Math.max(0, D.list().findIndex(thirsty))); idle();
 // 전에 켜 둔 소리는 첫 손길과 함께 다시 켠다
-if (ui.sound !== 'off') { const on = () => { if (!bed) playSound(); }; addEventListener('pointerup', on, {once: true}); addEventListener('keyup', on, {once: true}); }
+if (ui.sound !== 'off') { const first = () => { if (!ac) playSound(); }; addEventListener('pointerup', first, {once: true}); addEventListener('keyup', first, {once: true}); }
 const script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
 requestAnimationFrame(() => setTimeout(() => script('three.min.js').then(() => Promise.all([script('scene.js'), script('tank.js'), script('house.js'), script('fly.js'), script('yard.js')])).then(() => window.startScene(D)).then(startLive).catch(e => { console.warn('[정원] 3D를 열지 못했습니다:', e); flat(); }), 30));
 })();

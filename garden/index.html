@@ -121,7 +121,7 @@ input[type=range]{width:min(52%,230px);height:44px;accent-color:#2c7338}
 <div id="bar" class="hud">
   <button id="out" class="round glass" aria-label="정원 닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
   <div id="theme" class="glass" role="group" aria-label="장소"><button data-t="yard">정원</button><button data-t="pond">연못</button><button data-t="room">내 방</button><button data-t="house">식물원</button></div>
-  <div><button id="mood" class="round glass" aria-label="소리와 빛"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/></svg></button></div>
+  <div><button id="mood" class="round glass" aria-label="정원 설정: 소리, 빛, 날씨"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9.500M18.500 7H20M4 17h1.500M10.500 17H20"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/></svg></button></div>
 </div>
 <div id="head" class="hud" aria-live="polite"><div id="name"></div><h1 id="say"></h1><div id="sub"></div><div id="more"></div></div>
 <footer class="hud">
@@ -139,10 +139,11 @@ input[type=range]{width:min(52%,230px);height:44px;accent-color:#2c7338}
 <div id="breath" aria-live="polite"><div id="ring" aria-hidden="true"></div><div id="cue"></div><div id="left" aria-live="off"></div><div class="row"><div class="seg glass" id="mins" role="group" aria-label="시간"><button data-m="1">1분</button><button data-m="3">3분</button><button data-m="5">5분</button></div><button class="big glass" id="stop">그만하기</button></div></div>
 
 <dialog id="mood-box" aria-labelledby="mood-h"><div class="sheet">
-  <header><h2 id="mood-h">소리와 빛</h2><button class="round" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
-  <section><h3>소리</h3><div class="chips" id="sounds"></div><label class="field" id="vol-row"><span>크기</span><input type="range" id="vol" min="5" max="100" step="5"></label></section>
-  <section><h3>빛</h3><div class="chips" id="tods"></div><p>자동은 지금 시각에 맞춰 아침, 낮, 저녁, 밤으로 바뀝니다.</p></section>
+  <header><h2 id="mood-h">정원 설정</h2><button class="round" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <section><h3>소리</h3><div class="chips" id="sounds"></div><p id="sound-say">지금 있는 곳과 시간, 날씨에 맞는 소리가 저절로 섞여요.</p><label class="field" id="vol-row"><span>크기</span><input type="range" id="vol" min="5" max="100" step="5"></label></section>
+  <section><h3>빛</h3><div class="chips" id="tods"></div><p id="sun-say"></p></section>
   <section><h3>날씨</h3><div class="chips" id="wxs"></div><p><span id="wx-now"></span>서울 날씨는 15분마다 새로 받습니다. 서울에 비가 충분히 오면 정원 나무에는 물을 준 것이 됩니다. 나비와 벌은 3월 중순부터 11월 초 사이, 따뜻하고 비바람이 없는 낮에 찾아옵니다. 자료: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p></section>
+  <section><h3>출처</h3><p>소리는 모두 실제로 녹음한 것입니다. 비 <a href="https://freesound.org/people/alex36917/sounds/524605/" target="_blank" rel="noopener">alex36917</a>, 거센 비 <a href="https://freesound.org/people/digifishmusic/sounds/41739/" target="_blank" rel="noopener">digifishmusic</a>, 파도 <a href="https://freesound.org/people/Luftrum/sounds/48412/" target="_blank" rel="noopener">Luftrum</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.ko" target="_blank" rel="noopener">CC BY</a>, 길이와 음량을 다듬음), 새 kvgarlic, 시냇물 gluckose, 바람 felix.blume (CC0), 풀벌레 Lisa Redfern, 모닥불 ezwa (공개 도메인). 빛은 <a href="https://polyhaven.com/hdris" target="_blank" rel="noopener">Poly Haven</a>의 실제 하늘 사진(CC0)에서 가져왔습니다.</p></section>
 </div></dialog>
 
 <dialog id="care-box" aria-labelledby="care-h"><div class="sheet">
