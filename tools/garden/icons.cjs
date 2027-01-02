@@ -8,6 +8,7 @@ const at = (...p) => path.join(__dirname, '../..', ...p), read = p => fs.readFil
   await page.setContent('<body></body>');
   await page.addScriptTag({ content: read('garden/three.min.js') });
   await page.addScriptTag({ content: read('garden/tank.js') });
+  await page.addScriptTag({ content: read('garden/house.js') });
   await page.addScriptTag({ content: read('garden/yard.js') });
   await page.addScriptTag({ content: scene.slice(0, cut) + scene.slice(fly, end) + `
   const cv = document.createElement("canvas"), st = makeStage(300, 456, 1, cv), ease = (t) => t * t * (3 - 2 * t);

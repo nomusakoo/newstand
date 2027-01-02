@@ -4621,7 +4621,7 @@ function scheduleFinance() {
 
 /* ── 새 버전 알림 ──
    이 화면이 배포된 시각(Last-Modified)과 서버의 시각을 견준다. 자료만 갱신된 배포는 코드 지문이 같으므로 알리지 않는다 */
-const UPD_FILES = [location.pathname, 'garden/index.html', 'garden/garden.js', 'garden/scene.js', 'garden/tank.js', 'garden/yard.js', 'garden/walk.js', 'garden/live.js'];
+const UPD_FILES = [location.pathname, 'garden/index.html', 'garden/garden.js', 'garden/scene.js', 'garden/tank.js', 'garden/house.js', 'garden/yard.js', 'garden/walk.js', 'garden/live.js'];
 const updMine = Date.parse(document.lastModified) || 0;
 // lastModified에는 시간대가 적혀 있지 않아, 세계시로 적는 브라우저도 같은 시각으로 알아본다
 const updNewer = t => t - updMine > 1500 && Math.abs(t - Date.parse(document.lastModified + ' UTC')) > 1500;
