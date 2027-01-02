@@ -4,15 +4,16 @@ const at = (...p) => path.join(__dirname, '../..', ...p), read = p => fs.readFil
 (async () => {
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), page = await b.newPage();
   page.on('pageerror', e => { console.error(e.message); process.exit(1); });
-  const scene = read('garden/scene.js'), cut = scene.indexOf('// 시간대별 빛'), fly = scene.indexOf('// ---------- 나비와 빛 점'), end = scene.indexOf('// ---------- 내 정원');
+  const scene = read('garden/scene.js'), cut = scene.indexOf('// 시간대별 빛'), fly = scene.indexOf('const dotTex = tex('), end = scene.indexOf('// ---------- 내 정원');
   await page.setContent('<body></body>');
   await page.addScriptTag({ content: read('garden/three.min.js') });
   await page.addScriptTag({ content: read('garden/tank.js') });
   await page.addScriptTag({ content: read('garden/house.js') });
+  await page.addScriptTag({ content: read('garden/fly.js') });
   await page.addScriptTag({ content: read('garden/yard.js') });
   await page.addScriptTag({ content: scene.slice(0, cut) + scene.slice(fly, end) + `
   const cv = document.createElement("canvas"), st = makeStage(300, 456, 1, cv), ease = (t) => t * t * (3 - 2 * t);
-  const Y = window.makeYard({ T3, V, C, mesh, phys, tex, canvas, tube, grid, blade, butterfly, flutter, soilTex, soilBump, woodTex, rock, rnd, rr, clamp, ease, reseed: (n) => { seed = n; }, env: st.s.environment, r: st.r, dot: dotTex }, { tod: "day" }), { TREE, FISH } = Y.parts;
+  const Y = window.makeYard({ T3, V, C, mesh, phys, tex, canvas, tube, grid, blade, soilTex, soilBump, woodTex, rock, rnd, rr, clamp, ease, reseed: (n) => { seed = n; }, env: st.s.environment, r: st.r, dot: dotTex, flock: () => ({ frame() {} }) }, { tod: "day" }), { TREE, FISH } = Y.parts;
   window.icons = () => [...Object.keys(GROW), ...Object.keys(window.TANKS), ...Object.keys(TREE), ...Object.keys(FISH)];
   window.icon = (k) => {
     if (GROW[k] || window.TANKS[k]) {
