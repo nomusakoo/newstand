@@ -7,7 +7,8 @@ const KINDS = {olive: ['올리브나무', 7], pothos: ['스킨답서스', 8], mo
 const TANKS = {mossjar: ['이끼 테라리움', 10, '숲속 이끼와 버섯'], fernhouse: ['고사리 온실', 7, '작은 유리집'], desert: ['사막 테라리움', 21, '선인장과 모래'], neon: ['네온테트라 수조', 2, '떼 지어 헤엄쳐요'], guppy: ['구피 수조', 2, '새끼를 낳아요'], betta: ['베타 어항', 2, '한 마리의 주인공']};
 const AQUA = {neon: 1, guppy: 1, betta: 1};
 const TREES = {apple: ['사과나무', 7, '사과'], tangerine: ['귤나무', 6, '귤'], persimmon: ['감나무', 8, '감'], peach: ['복숭아나무', 6, '복숭아'], cherry: ['벚나무', 7], maple: ['단풍나무', 7], ginkgo: ['은행나무', 9], pine: ['소나무', 12]};
-const FISH = {koi: ['홍백잉어', 2], sanke: ['삼색잉어', 2], gold: ['황금잉어', 2], asagi: ['청잉어', 2], goldfish: ['금붕어', 2], medaka: ['송사리', 2]};
+const FISH = {koi: ['홍백잉어', 2], sanke: ['삼색잉어', 2], gold: ['황금잉어', 2], asagi: ['청잉어', 2], goldfish: ['금붕어', 2], medaka: ['송사리', 2],
+  tancho: ['단정잉어', 2], platinum: ['백금잉어', 2], ink: ['먹빛잉어', 2], butterfly: ['나비잉어', 2], shubunkin: ['얼룩 금붕어', 2], moor: ['검은 툭눈금붕어', 2], redmedaka: ['홍송사리', 2], reeves: ['남생이', 3], slider: ['노란배거북', 3]};
 // 반려동물. 셋째 자리는 강아지(0)와 고양이(1)
 const PETS = {shiba: ['시바견', 1, 0], jindo: ['진돗개', 1, 0], corgi: ['웰시코기', 1, 0], golden: ['골든 리트리버', 1, 0], beagle: ['비글', 1, 0], dachs: ['닥스훈트', 1, 0], poodle: ['푸들', 1, 0], maltese: ['말티즈', 1, 0], cheese: ['치즈냥이', 1, 1], tabby: ['고등어냥이', 1, 1], calico: ['삼색냥이', 1, 1], tuxedo: ['턱시도냥이', 1, 1], snow: ['하얀 고양이', 1, 1], siamese: ['샴', 1, 1], russian: ['러시안블루', 1, 1], persian: ['페르시안', 1, 1]};
 const PET_AGE = ['아기', '청소년', '어른', '노년'];
@@ -400,7 +401,7 @@ D.stroke = () => { const p = at(); if (p && !ui.stroked) { ui.stroked = 1; saveU
 const SHOW = {cherry: '꽃잎이 날려요', maple: '붉게 물들어요', ginkgo: '노랗게 물들어요', pine: '늘 푸르러요'};
 const glassy = p => Object.hasOwn(TANKS, p.kind || p), LIMIT = {yard: MAX_TREE, pond: MAX_FISH, house: MAX_HOUSE};
 const roomFor = p => { const k = homeOf(p); if (k === 'pet') return inside(k).length < MAX_PET; return k === 'room' ? inside(k).filter(x => glassy(x) === glassy(p)).length < (glassy(p) ? MAX_TANK : MAX_ROOM) : inside(k).length < LIMIT[k]; };
-const fullSay = p => { const k = homeOf(p); return k === 'pet' ? `반려동물은 ${MAX_PET}마리까지 함께 살 수 있어요` : k === 'pond' ? `물고기는 ${MAX_FISH}마리까지 키울 수 있어요` : k === 'yard' ? `나무는 ${MAX_TREE}그루까지 심을 수 있어요` : k === 'house' ? `식물원에는 ${MAX_HOUSE}그루까지 심을 수 있어요` : glassy(p) ? `테라리움과 수족관은 ${MAX_TANK}개까지 둘 수 있어요` : `화분은 ${MAX_ROOM}개까지 둘 수 있어요`; };
+const fullSay = p => { const k = homeOf(p); return k === 'pet' ? `반려동물은 ${MAX_PET}마리까지 함께 살 수 있어요` : k === 'pond' ? `연못에는 ${MAX_FISH}마리까지 키울 수 있어요` : k === 'yard' ? `나무는 ${MAX_TREE}그루까지 심을 수 있어요` : k === 'house' ? `식물원에는 ${MAX_HOUSE}그루까지 심을 수 있어요` : glassy(p) ? `테라리움과 수족관은 ${MAX_TANK}개까지 둘 수 있어요` : `화분은 ${MAX_ROOM}개까지 둘 수 있어요`; };
 // 뺀 것이 있던 자리 둘레를 다시 그린다
 const redraw = i => { if (isOut()) refresh(i); else go(D.theme, Math.max(0, i)); };
 const showOf = p => { const k = homeOf(p); if (k === D.theme) redraw(D.list().indexOf(p)); else { go(k, inside(k).indexOf(p)); saveUi(); } };
@@ -452,7 +453,7 @@ $('c-del').onclick = () => {
 /* ── 반려동물 ── 함께 산책하면 걷는 동안 곁을 따르고, 따로 놀기면 정원에서 자기 하루를 보낸다 */
 let petSel = '', petNew = 0, petCat = 0, petBye = false, script2 = null;
 const herd = async () => { const L = inside('pet'); if (D.flat || !D.ready || (!L.length && !D.herd)) return; try { await (script2 = script2 || script('pet.js')); D.herdStart().sync(inside('pet')); D.wake(); } catch (e) { script2 = null; console.warn('[정원] 반려동물을 불러오지 못했습니다:', e); } };
-const petSay = p => { const o = D.herd?.at(p.id), s = o?.st, duo = o?.duo, left = now => now - p.last > DAY && p.count; return D.rain && !(p.with && W) ? '비를 피해 내 방에 있어요' : duo ? duo === 'nap' ? '친구 곁에서 쉬고 있어요' : duo === 'meet' || duo === 'greet' ? '친구와 인사하고 있어요' : '친구와 장난치고 있어요' : s === 'sleep' ? '새근새근 자고 있어요' : p.with && W && !guest ? '곁에 함께 있어요' : !guest && left(Date.now()) ? '간식을 기다리고 있어요' : {sniff: '킁킁 냄새를 맡고 있어요', lie: '편하게 누워 쉬고 있어요', sit: '얌전히 앉아 있어요'}[s] || '정원에서 놀고 있어요'; };
+const petSay = p => { const o = D.herd?.at(p.id), s = o?.st, duo = o?.duo, left = now => now - p.last > DAY && p.count; return D.rain && !(W && o?.place === W.place) ? '비를 피해 내 방에 있어요' : duo ? duo === 'nap' ? '친구 곁에서 쉬고 있어요' : duo === 'meet' || duo === 'greet' ? '친구와 인사하고 있어요' : '친구와 장난치고 있어요' : s === 'sleep' ? '새근새근 자고 있어요' : p.with && W && !guest ? '곁에 함께 있어요' : !guest && left(Date.now()) ? '간식을 기다리고 있어요' : {sniff: '킁킁 냄새를 맡고 있어요', lie: '편하게 누워 쉬고 있어요', sit: '얌전히 앉아 있어요'}[s] || '정원에서 놀고 있어요'; };
 D.onPet = id => { const p = plants.find(x => x.id === id); if (!p || !D.herd?.pat(id)) return; toast(josa(p.name, '이', '가') + ' 기분 좋아해요'); };
 function petBox(say) {
   const L = inside('pet'), K = plants.filter(p => p.kept && homeOf(p) === 'pet'), p = L.find(x => x.id === petSel) || L[0]; petSel = p?.id || ''; put('pet-n', `${L.length}/${MAX_PET}`);
@@ -774,7 +775,7 @@ let W = null, opening = false, script1 = null, nowAct = null;
 const KIT = {straw: '밀짚모자', knit: '털모자', beret: '베레모', crown: '화관', none: '모자 없이'};
 async function stroll(on) {
   if (!on) {
-    if (!W) return; const to = W.place; dissolve(); pad.clear(); W = null; D.live?.walked(); body.classList.remove('walk', 'indoor'); D.onPiano(false); $('pad').hidden = $('walkhud').hidden = true; for (const id of ['theme', 'head', 'dock', 'acts']) $(id).inert = false; D.walkStop(); if (to !== 'yard') go(to); else { texts(); if (D.home) D.home(); } $('walk').focus({preventScroll: true}); return;
+    if (!W) return; const to = W.place; dissolve(); pad.clear(); W = null; endCall(); D.live?.walked(); body.classList.remove('walk', 'indoor'); D.onPiano(false); $('pad').hidden = $('walkhud').hidden = true; for (const id of ['theme', 'head', 'dock', 'acts']) $(id).inert = false; D.walkStop(); if (to !== 'yard') go(to); else { texts(); if (D.home) D.home(); } $('walk').focus({preventScroll: true}); return;
   }
   if (W || opening || D.busy || moving || waitFor3d()) return; if (D.flat) { toast('이 기기에서는 걸어 다닐 수 없어요.'); return; }
   opening = true; observe(false); calm(false); const to = isOut() ? 'yard' : D.theme; if (!window.MANUAL) trip('걸을 준비를 하고 있어요');
@@ -793,8 +794,20 @@ function near1(id) {
 }
 D.onWalk = (a, id, place) => {
   nowAct = a; body.classList.toggle('indoor', place !== 'yard'); $('act').hidden = !a; if (a) put('act', a.t); const q = id && near1(id), base = place === 'yard' ? gardenName() : guest ? `${gardenName()} ${place === 'room' ? '방' : '식물원'}` : PLACES[place];
-  musicBar(); if (ui.sound === 'auto') tune(); put('w-name', a?.say ? '마시멜로' : q ? q[0] : base); put('w-say', a?.say ? a.say : q ? q[1] : D.sky || skySay());
+  picks(); musicBar(); if (ui.sound === 'auto') tune(); put('w-name', a?.say ? '마시멜로' : q ? q[0] : base); put('w-say', a?.say ? a.say : q ? q[1] : D.sky || skySay());
 };
+// 지금 고를 수 있는 것: 부른 반려동물과 어떻게 놀지, 앉아서 무엇을 마실지
+let callT = 0;
+function picks() {
+  const L = !W ? [] : callT ? [['with', '같이 놀기'], ['free', '따로 놀기']] : nowAct?.more || [], el = $('picks'), key = L.map(q => q[0]).join(); $('call').hidden = !W || !!guest || !inside('pet').length; if (el.dataset.of === key) return; el.dataset.of = key; el.hidden = !L.length;
+  el.replaceChildren(...L.map(([k, t]) => { const b = document.createElement('button'); b.className = 'glass'; b.dataset.k = k; b.textContent = t; return b; }));
+}
+$('picks').onclick = async e => {
+  const k = e.target.closest('button')?.dataset.k; if (!k || !W) return; if (k !== 'with' && k !== 'free') { W.act(k); return; }
+  endCall(); const L = inside('pet'); for (const p of L) p.with = k === 'with' ? 1 : 0; save(); await herd(); D.herd?.answer(); toast(k === 'with' ? '이제 곁에서 함께 다녀요' : '근처에서 놀다가 마음껏 돌아다닐 거예요');
+};
+const endCall = () => { clearTimeout(callT); callT = 0; picks(); };
+$('call').onclick = async () => { if (!D.herd) await herd(); const n = D.herd?.call(16) || 0, L = inside('pet'); if (!n) return; clearTimeout(callT); callT = setTimeout(endCall, 16000); picks(); toast(L.length === 1 ? josa(L[0].name, '이', '가') + ' 달려오고 있어요' : '모두 달려오고 있어요'); };
 function doAct() {
   if (!W || !nowAct) return; const a = nowAct;
   if (a.k === 'go') { pad.clear(); D.enterWalk(a.to); return; }
@@ -811,7 +824,7 @@ const veil = (text, job) => { trip(text); return new Promise(ok => setTimeout(()
 let onWay = false;
 D.enterWalk = to => {
   if (window.MANUAL) { dissolve(); if (W) W.go(to, true); return; }
-  if (onWay) return; onWay = true; veil(WAY[to], () => { if (W) W.go(to, true); }).finally(() => { onWay = false; });
+  if (onWay) return; onWay = true; veil(WAY[to], async () => { if (W) { W.go(to, true); await W.ready(); } }).finally(() => { onWay = false; });
 };
 $('act').onclick = doAct; $('walk').onclick = () => stroll(true);
 // 왼쪽 아래는 걷기, 나머지는 둘러보기. 짧게 누르면 그 자리로 걸어간다
@@ -850,9 +863,9 @@ const dressBox = closet => { pad.clear(); turn = 0.35; $('look-box').classList.t
 $('dress').onclick = () => dressBox(false);
 // 방 안의 물건
 D.kept = k => ui[k]; D.keep = (k, v) => { ui[k] = v; saveUi(); }; D.tuned = () => songOn;
-D.onThing = k => { if (k === 'closet') dressBox(true); else if (k === 'radio') { if (songOn) stopSong(); else playSong(firstSong()); musicBar(); } };
+D.onThing = k => { if (k === 'arcade') openArcade(); else if (k === 'closet') dressBox(true); else if (k === 'radio') { if (songOn) stopSong(); else playSong(firstSong()); musicBar(); } };
 const TASTE = ['아직 말랑하고 달콤해요. 조금 더 구워도 좋아요', '살짝 노릇해요. 부드럽고 달콤해요', '겉은 바삭, 속은 사르르. 딱 좋게 구웠어요', '진한 캐러멜 맛이 나요', '새까맣게 탔어요. 다음에는 조금 일찍 꺼내 보세요'];
-D.onEat = i => toast(TASTE[i]);
+D.onToast = i => toast(TASTE[i]);
 $('look-box').onclick = e => { const b = e.target.closest('button'), {k, v, h} = b?.dataset || {}; if (h) { ui.me.hat = h; wearNow(`[data-h="${h}"]`); } else if (k) { ui.me[k] = +v; wearNow(`[data-k="${k}"][data-v="${v}"]`); } };
 $('me-dice').onclick = () => { const any = n => Math.floor(Math.random() * n); ui.me.top = any(8); ui.me.hat = HATS[any(HATS.length)]; for (const k of LOOK) ui.me[k] = any(LOOK_N[k]); wearNow('#me-dice'); };
 { const c = $('me-pic'); let x = null; c.onpointerdown = e => { x = e.clientX; c.setPointerCapture(e.pointerId); }; c.onpointermove = e => { if (x === null) return; turn += (e.clientX - x) * 0.012; x = e.clientX; showMe(); }; c.onpointerup = c.onpointercancel = () => { x = null; }; }
@@ -1060,6 +1073,8 @@ for (const [k, v] of new URLSearchParams(location.hash.slice(1))) if (/^p[tb]$/.
 load(); seoul = readLS(LS_WX, null); if (Array.isArray(seoul?.r)) soaks = seoul.r.filter(t => Number.isFinite(t) && t <= Date.now()); if (!(seoul?.t <= Date.now() && seoul.c)) seoul = null; if (ui.wx === 'auto') soak(); weather(); light(); fetchWx(); go(guest ? 'yard' : D.theme, guest || isOut() ? -1 : Math.max(0, D.list().findIndex(thirsty))); idle();
 // 전에 켜 둔 소리는 첫 손길과 함께 다시 켠다
 if (ui.sound !== 'off') { const first = () => { if (!ac) playSound(); }; addEventListener('pointerup', first, {once: true}); addEventListener('keyup', first, {once: true}); }
+// 오락기: 게임 목록과 기록판은 처음 쓸 때 불러온다
+let arcade = null; const openArcade = async () => { pad.clear(); try { await (arcade = arcade || script('games/list.js').then(() => script('arcade.js')).then(() => window.makeArcade(D, {$, T, box: () => box('arcade', () => {}), ask, online: () => bookOn, visitor, guest, key: () => live?.key, name: () => ui.me.name || '', read1, keep1, josa, tone: (f, len) => { if (heard()) tone(f, f, ac.currentTime, len || 0.09, 0.05); }, script}))); (await arcade).open(); } catch (e) { arcade = null; console.warn('[정원] 오락기를 켜지 못했습니다:', e); toast('오락기를 켜지 못했어요. 잠시 뒤 다시 눌러 주세요'); } };
 const script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
 requestAnimationFrame(() => setTimeout(() => script('three.min.js').then(() => Promise.all([script('scene.js'), script('tank.js'), script('house.js'), script('fly.js'), script('yard.js')])).then(() => window.startScene(D)).then(startLive).catch(e => { console.warn('[정원] 3D를 열지 못했습니다:', e); flat(); }), 30));
 })();

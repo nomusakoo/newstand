@@ -49,6 +49,42 @@ const LANG = window.GARDEN_LANG, N = LANG === 'ja' ? 2 : 1, TABLE = `
 삼색잉어|Sanke koi|三色の鯉
 황금잉어|Golden koi|黄金の鯉
 청잉어|Asagi koi|浅葱の鯉
+단정잉어|Tancho koi|丹頂の鯉
+백금잉어|Platinum koi|プラチナの鯉
+먹빛잉어|Black koi|烏鯉
+나비잉어|Butterfly koi|ヒレナガ鯉
+얼룩 금붕어|Shubunkin|朱文金
+검은 툭눈금붕어|Black moor|黒出目金
+홍송사리|Red medaka|ヒメダカ
+남생이|Reeves' turtle|クサガメ
+노란배거북|Yellow-bellied slider|キバラガメ
+흔들의자에 앉기|Sit in the rocker|ロッキングチェアに座る
+커피 마시기|Have a coffee|コーヒーを飲む
+차 마시기|Have some tea|お茶を飲む
+잔 내려놓기|Put the cup down|カップを置く
+고르기|Choose|選ぶ
+반려동물 부르기|Call your pets|ペットを呼ぶ
+같이 놀기|Play together|いっしょに遊ぶ
+이제 곁에서 함께 다녀요|They'll stay by your side now|これからはそばについて歩きます
+근처에서 놀다가 마음껏 돌아다닐 거예요|They'll play nearby, then roam freely|近くで遊んでから、自由に歩き回ります
+*@ 달려오고 있어요|$1 is running over|$1が走ってきます
+모두 달려오고 있어요|They're all running over|みんな走ってきます
+오락기|Arcade|ゲーム機
+오락기 하기|Play the arcade|ゲーム機で遊ぶ
+첫 게임을 준비하고 있어요|The first game is on its way|最初のゲームを準備しています
+게임이 들어오면 여기에서 골라 바로 할 수 있어요. 다녀간 사람들의 기록도 게임마다 함께 남아요.|Once games arrive, pick one here and play right away. Every visitor's score is kept for each game.|ゲームが入ったら、ここで選んですぐに遊べます。訪れた人の記録もゲームごとに残ります。
+오락기를 켜지 못했어요. 잠시 뒤 다시 눌러 주세요|Couldn't turn on the arcade. Please try again shortly|ゲーム機を起動できませんでした。しばらくしてからもう一度押してください
+게임 그만하기|Stop playing|ゲームをやめる
+이번 기록|This round|今回の記録
+다시 하기|Play again|もう一度
+목록으로|Back to list|一覧へ
+아직 기록이 없어요. 첫 기록을 남겨 보세요.|No scores yet. Set the first one.|まだ記録がありません。最初の記録を残してみましょう。
+지금은 이 기기의 내 기록만 보여요.|Only your scores on this device are shown for now.|今はこの端末の自分の記録だけが表示されます。
+게임을 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.|Couldn't load the game. Please try again shortly.|ゲームを読み込めませんでした。しばらくしてからもう一度押してください。
+내 가장 좋은 기록이에요|Your best score yet|自己ベストです
+내 가장 좋은 기록이에요. 지금 #등|Your best score yet. Now ranked $1|自己ベストです。現在$1位
+내 순위는 #등이에요|You're ranked $1|順位は$1位です
+연못에는 #마리까지 키울 수 있어요|The pond can hold up to $1 animals|池では$1匹まで育てられます
 금붕어|Goldfish|金魚
 송사리|Medaka|メダカ
 아침|Morning|朝

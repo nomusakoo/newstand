@@ -20,7 +20,7 @@ export default {
       const code = await linkRoom(env, short[2]).readLink(); return code ? reply({code}) : reply({error: '끝난 초대입니다'}, 404);
     }
     if (pathname === '/link' && request.method === 'POST') return saveLink(request, env);
-    const desk = /^\/(book|visit|admin|move)\/([\w-]{22})$/.exec(pathname);
+    const desk = /^\/(book|visit|admin|move|play)\/([\w-]{22})$/.exec(pathname);
     if (desk) return frontDesk(request, env, desk[1], desk[2]);
     const music = /^\/(songs|song)\/([\w-]{22})(?:\/([a-z0-9]{6,24})\/(\d{1,2}))?$/.exec(pathname);
     if (music) return songDesk(request, env, music[1], music[2], music[3], +music[4]);
@@ -59,11 +59,17 @@ async function frontDesk(request, env, what, id) {
     const ok = await roomFor(env, await roomOf(m.to)).takeIn(await room.packUp()); if (ok) await room.clearOut(); return reply({ok});
   }
   if (typeof m.v !== 'string' || !/^[\w-]{16,32}$/.test(m.v)) return reply({error: '잘못된 요청입니다'}, 400);
+  if (what === 'play') {
+    if (typeof m.game !== 'string' || !/^[a-z0-9-]{1,24}$/.test(m.game)) return reply({error: '잘못된 요청입니다'}, 400);
+    if (Number.isInteger(m.del)) { if (typeof m.key !== 'string' || !KEY.test(m.key) || await roomOf(m.key) !== id) return reply({error: '주인만 지울 수 있습니다'}, 403); await room.dropPlay(m.game, m.del); }
+    const raw = cleanText(m.name, 60), bare = personal(raw) || linky(raw) ? '' : politeName(m.name), score = Number.isInteger(m.score) && Math.abs(m.score) <= 1e9 ? m.score : null;
+    return reply(await room.playBoard({v: m.v, game: m.game, low: m.low ? 1 : 0, score, name: bare}, from));
+  }
   if (what === 'visit') return reply(await room.visit(m.v, from, !!m.quiet));
   if (Number.isInteger(m.del)) return reply(await room.takeBack(m.v, m.del));
   const text = cleanText(m.text, MAX_NOTE), name = cleanName(m.name);
   if (!text) return reply({no: 'empty'});
-  if (rude(text) || rude(name)) return reply({no: 'rude'}); if (personal(text) || personal(name)) return reply({no: 'personal'}); if (linky(text) || linky(name)) return reply({no: 'link'});
+  if (rude(text) || rude(name)) return reply({no: 'rude'}); if (personal(text) || personal(cleanText(m.name, 60))) return reply({no: 'personal'}); if (linky(text) || linky(cleanText(m.name, 60))) return reply({no: 'link'});
   return reply(await room.sign({v: m.v, name, text, secret: m.secret ? 1 : 0}, from));
 }
 
@@ -127,7 +133,7 @@ export class Room extends DurableObject {
 
   /* ── 방명록과 방문자 수 ── */
   sql(q, ...a) {
-    if (!this.tables) { this.tables = true; for (const t of ['book(id INTEGER PRIMARY KEY AUTOINCREMENT, v TEXT, name TEXT, text TEXT, secret INTEGER, at INTEGER)', 'who(v TEXT PRIMARY KEY, last INTEGER, n INTEGER, q TEXT)', 'day(d TEXT PRIMARY KEY, people INTEGER, visits INTEGER, fresh INTEGER, quiet INTEGER)', 'song(id TEXT PRIMARY KEY, name TEXT, len REAL, n INTEGER, size INTEGER, type TEXT, at INTEGER, home TEXT)']) this.ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS ' + t); }
+    if (!this.tables) { this.tables = true; for (const t of ['book(id INTEGER PRIMARY KEY AUTOINCREMENT, v TEXT, name TEXT, text TEXT, secret INTEGER, at INTEGER)', 'who(v TEXT PRIMARY KEY, last INTEGER, n INTEGER, q TEXT)', 'day(d TEXT PRIMARY KEY, people INTEGER, visits INTEGER, fresh INTEGER, quiet INTEGER)', 'song(id TEXT PRIMARY KEY, name TEXT, len REAL, n INTEGER, size INTEGER, type TEXT, at INTEGER, home TEXT)', 'play(id INTEGER PRIMARY KEY AUTOINCREMENT, game TEXT, v TEXT, name TEXT, score INTEGER, at INTEGER, UNIQUE(game, v))']) this.ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS ' + t); }
     return this.ctx.storage.sql.exec(q, ...a).toArray();
   }
   // 접속 주소는 잦은 요청을 막는 데만 쓰고 메모리에서 10분 안에 잊는다
@@ -163,13 +169,25 @@ export class Room extends DurableObject {
   addSong(q) { this.sql('INSERT OR REPLACE INTO song VALUES (?, ?, ?, ?, ?, ?, ?, ?)', q.id, q.name, q.len, q.n, q.size, q.type, Date.now(), q.home); }
   nameSong(id, name) { return this.sql('UPDATE song SET name = ? WHERE id = ? RETURNING id', name, id).length > 0; }
   dropSong(id) { return this.sql('DELETE FROM song WHERE id = ? RETURNING home, size', id)[0] || null; }
-  packUp() { return {song: this.sql('SELECT * FROM song'), book: this.sql('SELECT * FROM book ORDER BY id'), who: this.sql('SELECT * FROM who'), day: this.sql('SELECT * FROM day')}; }
+  /* ── 오락기 기록 ── 한 사람의 가장 좋은 기록만 남긴다 */
+  playBoard(q, from) {
+    const dir = q.low ? 'ASC' : 'DESC', old = this.sql('SELECT score FROM play WHERE game = ? AND v = ?', q.game, q.v)[0];
+    if (q.score !== null && !this.often('p' + from, 120)) {
+      if (!old && this.sql('SELECT COUNT(DISTINCT game) AS n FROM play WHERE game <> ?', q.game)[0].n >= 60) return {no: 'full', list: []};
+      if (!old || (q.low ? q.score < old.score : q.score > old.score)) this.sql('INSERT INTO play (game, v, name, score, at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(game, v) DO UPDATE SET name = excluded.name, score = excluded.score, at = excluded.at', q.game, q.v, q.name, q.score, Date.now());
+      this.sql(`DELETE FROM play WHERE game = ? AND id NOT IN (SELECT id FROM play WHERE game = ? ORDER BY score ${dir}, at LIMIT 300)`, q.game, q.game);
+    }
+    const all = this.sql(`SELECT id, v, name, score, at FROM play WHERE game = ? ORDER BY score ${dir}, at`, q.game);
+    return {rank: all.findIndex(x => x.v === q.v) + 1, n: all.length, list: all.slice(0, 20).map(x => ({id: x.id, name: x.name, score: x.score, at: x.at, mine: x.v === q.v ? 1 : 0}))};
+  }
+  dropPlay(game, id) { this.sql('DELETE FROM play WHERE game = ? AND id = ?', game, id); }
+  packUp() { return {play: this.sql('SELECT * FROM play'), song: this.sql('SELECT * FROM song'), book: this.sql('SELECT * FROM book ORDER BY id'), who: this.sql('SELECT * FROM who'), day: this.sql('SELECT * FROM day')}; }
   takeIn(p) {
     if (this.sql('SELECT COUNT(*) AS n FROM day')[0].n || this.sql('SELECT COUNT(*) AS n FROM book')[0].n) return false;
-    this.ctx.storage.transactionSync(() => { for (const q of p.song) this.sql('INSERT INTO song VALUES (?, ?, ?, ?, ?, ?, ?, ?)', q.id, q.name, q.len, q.n, q.size, q.type, q.at, q.home); for (const q of p.book) this.sql('INSERT INTO book VALUES (?, ?, ?, ?, ?, ?)', q.id, q.v, q.name, q.text, q.secret, q.at); for (const q of p.who) this.sql('INSERT INTO who VALUES (?, ?, ?, ?)', q.v, q.last, q.n, q.q); for (const q of p.day) this.sql('INSERT INTO day VALUES (?, ?, ?, ?, ?)', q.d, q.people, q.visits, q.fresh, q.quiet); });
+    this.ctx.storage.transactionSync(() => { for (const q of p.play || []) this.sql('INSERT INTO play (game, v, name, score, at) VALUES (?, ?, ?, ?, ?)', q.game, q.v, q.name, q.score, q.at); for (const q of p.song) this.sql('INSERT INTO song VALUES (?, ?, ?, ?, ?, ?, ?, ?)', q.id, q.name, q.len, q.n, q.size, q.type, q.at, q.home); for (const q of p.book) this.sql('INSERT INTO book VALUES (?, ?, ?, ?, ?, ?)', q.id, q.v, q.name, q.text, q.secret, q.at); for (const q of p.who) this.sql('INSERT INTO who VALUES (?, ?, ?, ?)', q.v, q.last, q.n, q.q); for (const q of p.day) this.sql('INSERT INTO day VALUES (?, ?, ?, ?, ?)', q.d, q.people, q.visits, q.fresh, q.quiet); });
     return true;
   }
-  clearOut() { for (const t of ['book', 'who', 'day', 'song']) this.sql('DELETE FROM ' + t); }
+  clearOut() { for (const t of ['book', 'who', 'day', 'song', 'play']) this.sql('DELETE FROM ' + t); }
 
   // 별 줍기: 먼저 닿은 사람의 것이 되도록 서버가 정한다
   async game() { if (this.play === undefined) this.play = await this.ctx.storage.get('play') || null; return this.play && this.play.end > Date.now() && this.play.got.some(g => !g) ? this.play : null; }

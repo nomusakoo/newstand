@@ -42,7 +42,12 @@ function palmMap(base, edge, vein, bump) {
     g.globalAlpha = 1;
   }), !bump);
 }
-const phys = (o) => new T3.MeshPhysicalMaterial(Object.assign({ roughness: 0.55, side: T3.DoubleSide }, o));
+// 코팅이나 투명한 두께가 없는 재질은 모습이 같은 가벼운 셰이더로 그린다. 걸어 다니는 공간의 화분은 옅은 코팅도 뺀다
+let lod = 1; const RICH = ["clearcoat", "sheen", "transmission", "iridescence", "specularIntensity", "specularColor", "ior", "anisotropy"];
+const phys = (o) => {
+  o = Object.assign({ roughness: 0.55, side: T3.DoubleSide }, o); if (lod < 1 && o.clearcoat <= 0.2) { o.clearcoat = 0; o.roughness *= 0.94; } if (RICH.some((k) => o[k])) return new T3.MeshPhysicalMaterial(o);
+  for (const k of ["clearcoat", "clearcoatRoughness", "clearcoatMap", "sheen", "sheenColor", "sheenRoughness", "transmission", "thickness", "ior", "specularIntensity", "specularColor", "iridescence", "anisotropy"]) delete o[k]; return new T3.MeshStandardMaterial(o);
+};
 const veinB = leafMap("", "", "", true), palmB = palmMap("", "", "", true);
 // 잎 뒤로 비친 햇빛과, 무늬로 오려 낸 잎의 매끈한 가장자리
 function leafy(m) {
@@ -62,7 +67,7 @@ const M = {
 const mesh = (g, m) => new T3.Mesh(g, m);
 // ---------- 모양 ----------
 // 걸어 다니는 공간에서는 화분이 작게 보이므로 같은 모양을 더 적은 조각으로 만든다
-let lod = 1; const part = (n) => n > 9 ? Math.round(n * lod) : n;
+const part = (n) => n > 9 ? Math.round(n * lod) : n;
 function grid(nu, nv, f) {
   nu = part(nu); nv = part(nv);
   const p = [], uv = [], ix = [];
@@ -234,7 +239,7 @@ const tableTex = () => tex(canvas(2048, 1024, (g, w, h) => {
 }), true);
 // ---------- 무대 ----------
 function makeStage(w, h, ratio, cvs) {
-  const r = new T3.WebGLRenderer({ antialias: true, alpha: true, canvas: cvs, powerPreference: "low-power" }); r.setPixelRatio(ratio); r.setSize(w, h, false); r.toneMapping = T3.ACESFilmicToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = T3.PCFSoftShadowMap; r.setClearColor(0, 0);
+  const r = new T3.WebGLRenderer({ antialias: true, alpha: true, canvas: cvs, powerPreference: "high-performance" }); r.setPixelRatio(ratio); r.setSize(w, h, false); r.toneMapping = T3.ACESFilmicToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = T3.PCFSoftShadowMap; r.setClearColor(0, 0);
   const s = new T3.Scene(), env = new T3.Scene(), box = (c, k, x, y, z, a, b) => { const m = mesh(new T3.PlaneGeometry(a, b), new T3.MeshBasicMaterial({ color: C(c).multiplyScalar(k), side: T3.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m); };
   env.add(mesh(new T3.SphereGeometry(20, 24, 16), new T3.MeshBasicMaterial({ color: "#a3a9ad", side: T3.BackSide }))); box("#ffffff", 7, -6, 5, 5, 5, 7); box("#e4efff", 3, 7, 3, 2, 3, 8); box("#ffe9c8", 2.5, 0, 5, -8, 9, 3); box("#5a4a3a", 1, 0, -8, 0, 20, 20);
   const pm = new T3.PMREMGenerator(r); s.environment = pm.fromScene(env, 0.03).texture;

@@ -132,14 +132,17 @@ function aim(Q, W, near) { for (let i = 0; i < 26; i++) { const c = near && i < 
 let pets = [], sig = "";
 function drop(Q) { Q.B.g.removeFromParent(); Q.shade.removeFromParent(); Q.B.geos.forEach((g) => g.dispose()); Q.shade.children.at(-1).geometry.dispose(); }
 function sync(list) {
-  const key = list.map((p) => [p.id, p.kind, p.age, p.with].join()).join("|"); if (key === sig) return; sig = key; const old = pets; pets = list.map((p, i) => { const was = old.find((q) => q.id === p.id); if (was && was.kind === p.kind && was.age === p.age) { was.with = p.with; was.no = i; return was; } const B = build(p.kind, p.age); B.seed = R() * 40; B.glad = 0; const Q = { id: p.id, kind: p.kind, age: p.age, with: p.with, no: i, B, shade: shadeOf(B), R: Math.max(0.07, B.H * 0.34), x: 0, z: 0, h: R() * TAU, v: 0, t: 0, st: "stand", at: "" }; if (was) Object.assign(Q, { x: was.x, z: was.z, h: was.h, at: was.at }); if (Q.at && placeAt(Q.at)) placeAt(Q.at).scene.add(B.g, Q.shade); return Q; }); for (const q of old) if (!pets.includes(q)) { if (q.duo) part(q.duo); drop(q); }
+  const key = list.map((p) => [p.id, p.kind, p.age, p.with].join()).join("|"); if (key === sig) return; sig = key; const old = pets; pets = list.map((p, i) => { const was = old.find((q) => q.id === p.id); if (was && was.kind === p.kind && was.age === p.age) { if (was.with && !p.with && D.walking && was.at) settle(was); was.with = p.with; was.no = i; return was; } const B = build(p.kind, p.age); B.seed = R() * 40; B.glad = 0; const Q = { id: p.id, kind: p.kind, age: p.age, with: p.with, no: i, B, shade: shadeOf(B), R: Math.max(0.07, B.H * 0.34), x: 0, z: 0, h: R() * TAU, v: 0, t: 0, st: "stand", at: "" }; if (was) Object.assign(Q, { x: was.x, z: was.z, h: was.h, at: was.at }); if (Q.at && placeAt(Q.at)) placeAt(Q.at).scene.add(B.g, Q.shade); return Q; }); for (const q of old) if (!pets.includes(q)) { if (q.duo) part(q.duo); drop(q); }
 }
 // 비가 오면 방으로 들어가고, 함께 걷는 아이는 사람을 따라 어디든 간다
 // 멀리서 내려다볼 때는 눈에 띄도록 크게 그린다
 const big = () => D.walking ? 1 : 1.75;
-const follow = (Q) => Q.with && walker() && !D.visiting, walker = () => D.walking && D.walker ? D.walker.here() : null, homeFor = (Q) => follow(Q) ? D.walker.place : D.rain ? "room" : "yard";
+const follow = (Q) => Q.with && walker() && !D.visiting && !(Q.call > 0), walker = () => D.walking && D.walker ? D.walker.here() : null, // 따로 노는 아이도 보고 있는 자리에서 갑자기 사라지지 않는다. 사람이 다른 곳으로 가면 그때 제자리로 돌아간다
+homeFor = (Q) => follow(Q) || Q.call > 0 ? D.walker.place : D.walking && Q.at && Q.at === D.walker.place ? Q.at : D.rain ? "room" : "yard";
+// 함께 걷다가 따로 놀게 되면 그 자리에 앉았다가, 한동안 가까운 곳에서만 논다
+function settle(Q) { if (Q.duo) part(Q.duo); Q.call = 0; Q.near = rr(35, 55); Q.st = R() < 0.6 ? "sit" : "stand"; Q.t = rr(3, 7); Q.tx = Q.x; Q.tz = Q.z; }
 function enter(Q, to) {
-  Q.at = to; const W = placeAt(to); Q.B.g.removeFromParent(); Q.shade.removeFromParent(); if (!W) return; W.scene.add(Q.B.g, Q.shade); let c; const w = follow(Q) && walker(); Q.wx = Q.wh = Q.y = undefined; Q.ws = 0; Q.tip = 0; if (Q.duo) part(Q.duo); if (w) { const a = w.head + (Q.no % 2 ? -1 : 1); c = { x: w.x + Math.sin(a) * 0.55, z: w.z + Math.cos(a) * 0.55 }; Q.h = w.head; } else { const r = W.rest[Q.no % W.rest.length]; c = { x: r[0] + rr(-0.3, 0.3), z: r[1] + rr(-0.3, 0.3) }; }
+  Q.at = to; const W = placeAt(to); Q.B.g.removeFromParent(); Q.shade.removeFromParent(); if (!W) return; W.scene.add(Q.B.g, Q.shade); let c; const w = (follow(Q) || Q.call > 0) && walker(); Q.near = 0; Q.wx = Q.wh = Q.y = undefined; Q.ws = 0; Q.tip = 0; if (Q.duo) part(Q.duo); if (w) { const a = w.head + (Q.no % 2 ? -1 : 1), far = Q.call > 0 ? 2.6 : 0.55; c = { x: w.x + Math.sin(a) * far, z: w.z + Math.cos(a) * far }; Q.h = w.head; } else { const r = W.rest[Q.no % W.rest.length]; c = { x: r[0] + rr(-0.3, 0.3), z: r[1] + rr(-0.3, 0.3) }; }
   for (let i = 0; i < 5; i++) W.push(c, Q.R); Q.x = c.x; Q.z = c.z; Q.v = 0; Q.t = 0; Q.st = "stand"; Q.tx = Q.x; Q.tz = Q.z;
 }
 /* ── 어울리기 ── 다가가 코를 맞대고, 놀자고 엎드리고, 번갈아 쫓고, 투닥거리고, 나란히 잔다 */
@@ -176,17 +179,21 @@ function duet(Q, W, dt, base) {
 function decide(Q, W) {
   const night = D.tod === "night", pep = Q.B.pep * (night ? 0.3 : 1), u = R(), pals = Q.again > 0 ? [] : mates(Q, 4.6).filter((p) => !(p.again > 6) && open(W, Q.x, Q.z, p.x, p.z, Q.R));
   if (pals.length && R() < (night ? 0.2 : 0.5)) { const p = pals[Math.floor(R() * pals.length)]; pair(Q, p, gameFor(Q, p)); return; }
-  if (Q.st !== "go" && u < 0.34 + 0.24 * pep && aim(Q, W, R() < 0.55 ? 1.8 : 0)) { Q.st = "go"; Q.fast = R() < 0.16 * pep ? 1 : 0; Q.t = 14; return; }
+  if (Q.st !== "go" && u < 0.34 + 0.24 * pep && aim(Q, W, Q.near > 0 ? 1.3 : R() < 0.55 ? 1.8 : 0)) { Q.st = "go"; Q.fast = R() < 0.16 * pep ? 1 : 0; Q.t = 14; return; }
   const rest = Q.B.cat ? 0.5 : 0.36, v = R(); Q.st = v < 0.2 ? "sniff" : v < 0.2 + 0.28 * (night ? 0.3 : 1) ? "sit" : v < 0.5 + (1 - rest) * 0.3 * (night ? 0.2 : 1) ? "stand" : R() < (night ? 0.85 : Q.age === 3 || Q.B.cat ? 0.5 : 0.22) ? "sleep" : "lie"; Q.t = { sniff: rr(2, 4.5), sit: rr(5, 11), stand: rr(1.5, 4), lie: rr(9, 20), sleep: rr(22, 48) }[Q.st];
 }
 function live(Q, dt, now, calm) {
-  const to = homeFor(Q); if (to !== Q.at || !Q.B.g.parent && placeAt(to)) enter(Q, to); const W = placeAt(Q.at); if (!W) return; const B = Q.B, w = D.walking ? walker() : null, near = w && w.place === Q.at ? Math.hypot(w.x - Q.x, w.z - Q.z) : 99, base = B.H * 2.1 * B.pace + 0.12; let gx = 0, gz = 0, top = 0, act = "stand", face = null, back = 0; Q.t -= dt; if (Q.again > 0) Q.again -= dt;
+  const to = homeFor(Q); if (to !== Q.at || !Q.B.g.parent && placeAt(to)) enter(Q, to); const W = placeAt(Q.at); if (!W) return; const B = Q.B, w = D.walking ? walker() : null, near = w && w.place === Q.at ? Math.hypot(w.x - Q.x, w.z - Q.z) : 99, base = B.H * 2.1 * B.pace + 0.12; let gx = 0, gz = 0, top = 0, act = "stand", face = null, back = 0; Q.t -= dt; if (Q.again > 0) Q.again -= dt; if (Q.near > 0) Q.near -= dt;
   if (Q.pat > 0) { Q.pat -= dt; act = Q.B.lie > 0.5 ? "lie" : "sit"; }
-  else if (follow(Q) && w) {
+  else if (Q.call > 0 && w) {
+    // 부르면 어디서든 달려와 앞에 앉는다
+    Q.call -= dt; const a = w.head + [0.35, -0.35, 1.1, -1.1][Q.no % 4], x = w.x + Math.sin(a) * 0.85 - Q.x, z = w.z + Math.cos(a) * 0.85 - Q.z, d = Math.hypot(x, z); Q.came = Q.came ? d < 0.5 : d < 0.16; if (near > 8) enter(Q, Q.at);
+    if (!Q.came) { gx = x; gz = z; top = clamp(d * 1.5, 0.3, Math.max(base * 2.1, 1.5)); } else { act = "sit"; face = Math.atan2(w.x - Q.x, w.z - Q.z); B.glad = Math.max(B.glad, 0.4); } if (Q.call <= 0) { Q.came = false; if (!Q.with) settle(Q); }
+  } else if (follow(Q) && w) {
     // 눈에 보이도록 비스듬한 앞에서 나란히 걷는다. 멈추면 곁에 앉고, 오래 머물면 눕는다.
     // 사람의 걸음과 방향을 느긋하게 따라잡아, 몸을 휙 돌려도 달려오지 않는다
     const ws = dt > 0 && Q.wx !== undefined ? Math.min(Math.hypot(w.x - Q.wx, w.z - Q.wz) / dt, 2.6) : 0; Q.wx = w.x; Q.wz = w.z; Q.ws = (Q.ws || 0) + (ws - (Q.ws || 0)) * soft(ws < (Q.ws || 0) ? 4 : 1.8, dt); Q.wh = Q.wh === undefined ? w.head : Q.wh + turnTo(Q.wh, w.head) * soft(1.3, dt);
-    const side = [0.78, -0.78, 1.5, -1.5][Q.no % 4], back = Q.wh + side, d0 = 0.72 - 0.1 * (Q.no >> 1), x = w.x + Math.sin(back) * d0, z = w.z + Math.cos(back) * d0, d = Math.hypot(x - Q.x, z - Q.z); Q.moving = Q.moving ? d > 0.16 : d > (Q.duo ? 1.5 : 0.55); if (near > 7 || (Q.lost = near > 2.6 && Q.v < 0.12 ? (Q.lost || 0) + dt : 0) > 2.5) { Q.lost = 0; enter(Q, Q.at); }
+    const slot = Q.wh + [0.78, -0.78, 1.5, -1.5][Q.no % 4], d0 = 0.72 - 0.1 * (Q.no >> 1), x = w.x + Math.sin(slot) * d0, z = w.z + Math.cos(slot) * d0, d = Math.hypot(x - Q.x, z - Q.z); Q.moving = Q.moving ? d > 0.16 : d > (Q.duo ? 1.5 : 0.55); if (near > 7 || (Q.lost = near > 2.6 && Q.v < 0.12 ? (Q.lost || 0) + dt : 0) > 2.5) { Q.lost = 0; enter(Q, Q.at); }
     if (Q.moving) { Q.still = 0; gx = x - Q.x; gz = z - Q.z; top = clamp(Q.ws * 0.8 + d * 0.55, Math.min(base * 0.5, 0.3), Math.max(clamp(base, 0.7, 0.95), Q.ws + (near > 2.6 ? 0.45 : near > 1.5 ? 0.24 : 0.06))); } else { Q.still = (Q.still || 0) + dt; act = Q.still > 16 ? "lie" : Q.still > 1.6 ? "sit" : "stand"; }
     // 산책하다 멈추면 저희끼리 잠깐 논다
     if (Q.duo && (Q.moving || Q.ws > 0.35)) part(Q.duo); else if (Q.duo) { const o = duet(Q, W, dt, base); gx = o.gx; gz = o.gz; top = o.top; act = o.act; face = o.face; back = o.back || 0; Q.still = 2; } else if (Q.still > 5 && !(Q.again > 0) && R() < dt * 0.25) { const L = mates(Q, 2.2).filter((p) => p.still > 3); if (L[0]) pair(Q, L[0], gameFor(Q, L[0])); }
@@ -209,6 +216,9 @@ const api = {
   build, pose, worlds, sync, pair(a, b, game) { const p = find(a), q = find(b); for (const r of [p, q]) if (r.duo) part(r.duo); pair(p, q, game); }, get list() { return pets; },
   frame(now, dt, calm) { if (!pets.length) return; const d = Math.min(dt, 0.1), on = here(), dim = D.tod === "night" ? 0.35 : 1 - 0.55 * Y.air.gray; shadeM.opacity = 0.28 * dim; for (const Q of pets) if (homeFor(Q) === on || Q.at === on) live(Q, d, now, calm); else Q.at = ""; for (let i = hearts.length - 1; i >= 0; i--) { const q = hearts[i]; q.t += d; if (q.t > 1.7 || !q.B.g.parent) { q.s.removeFromParent(); q.s.material.dispose(); hearts.splice(i, 1); continue; } q.s.visible = q.t > 0; if (!q.s.parent) q.B.g.parent.add(q.s); const e = clamp(q.t / 1.7, 0, 1); q.s.position.set(q.B.g.position.x + Math.sin(q.B.g.rotation.y) * q.B.H * q.B.L * 0.8 + q.x + Math.sin(q.t * 3) * 0.02, q.B.g.position.y + q.B.tall + 0.05 + e * 0.3, q.B.g.position.z + Math.cos(q.B.g.rotation.y) * q.B.H * q.B.L * 0.8 + q.z); q.s.scale.setScalar(0.1 * step(0, 0.15, e) * (1 - step(0.7, 1, e))); } },
   pat(id, eat) { const Q = find(id); if (!Q) return false; if (Q.duo) part(Q.duo); if (Q.st === "sleep" || Q.st === "go") { Q.st = "sit"; Q.t = 5; } Q.pat = 3; Q.B.glad = 3.2; if (Q.B.g.parent) heart(Q.B); D.wake(); return true; },
+  // 걷는 사람 곁으로 모두 부른다. 답(같이 놀기, 따로 놀기)을 고르면 바로 그대로 한다
+  call(sec) { if (!walker()) return 0; for (const Q of pets) { if (Q.duo) part(Q.duo); Q.came = false; Q.call = sec ?? 16; Q.st = "stand"; Q.pat = 0; Q.B.glad = 1.2; } D.wake(); return pets.length; },
+  answer() { for (const Q of pets) if (Q.call > 0) { Q.call = 0; Q.came = false; if (!Q.with) settle(Q); } D.wake(); },
   // 걷는 사람 곁의 아이
   near(x, z, r) { let b = null, m = r; for (const Q of pets) if (Q.at === here()) { const d = Math.hypot(Q.x - x, Q.z - z); if (d < m) { m = d; b = Q; } } return b; },
   hit(ray) { let b = null, m = 1e9; for (const Q of pets) { if (Q.at !== here() || !Q.B.g.parent) continue; ball.center.set(Q.x, (Q.y || 0) + Q.B.tall * 0.45 * big(), Q.z); ball.radius = Math.max(Q.B.size * 0.55 * big(), ray.origin.distanceTo(ball.center) * 0.016); if (ray.intersectsSphere(ball)) { const d = ray.origin.distanceTo(ball.center); if (d < m) { m = d; b = Q; } } } return b && { id: b.id, d: m, x: b.x, z: b.z }; },
