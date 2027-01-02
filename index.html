@@ -626,6 +626,11 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
 /* ── 모달 ── */
 .modal-bg{display:none;position:fixed;inset:0;z-index:300;background:rgba(6,18,13,.6);align-items:center;justify-content:center;padding:16px;}
 .modal-bg.open{display:flex;}
+.garden-bg,[data-look="glass"] .garden-bg{padding:0;background:#dedbcd;} .garden-bg iframe{width:100%;height:100%;border:0;display:block;opacity:0;transition:opacity .25s;} .garden-bg iframe.on{opacity:1;}
+.in-garden :is(.mast,#finance-bar,main,.bottom-nav){visibility:hidden;}
+.garden-card{position:relative;display:flex;flex-direction:column;justify-content:center;gap:3px;width:100%;height:136px;padding:0 150px 14px 20px;border-radius:16px;overflow:hidden;text-align:left;color:#1f2a25;background:linear-gradient(#b98c5c,#b98c5c) 0 100%/100% 5px no-repeat,linear-gradient(#d6b88f,#cdae86) 0 100%/100% 22px no-repeat,linear-gradient(105deg,transparent 52%,#fffaeaa6 52.500%,#fffaeaa6 64%,transparent 64.500%,transparent 66%,#fffaeaa6 66.500%,#fffaeaa6 78%,transparent 78.500%),linear-gradient(#cfd7cf,#dedbcd);}
+.garden-card .g-t{font-size:13px;font-weight:650;color:#3c4a43;} .garden-card .g-m{font-size:18px;font-weight:700;letter-spacing:-.02em;line-height:1.35;word-break:keep-all;} .garden-card img{position:absolute;right:26px;bottom:-2px;height:128px;width:auto;} .garden-card:hover img{transform:rotate(-1.500deg);} .garden-card img{transition:transform .3s;transform-origin:50% 100%;}
+.garden-card.dark{color:#fff;background:linear-gradient(#6f5034,#6f5034) 0 100%/100% 5px no-repeat,linear-gradient(#93704c,#876443) 0 100%/100% 22px no-repeat,radial-gradient(60% 120% at 70% 20%,#ffc98a3d,transparent),linear-gradient(#1b222d,#2b323b);} .garden-card.dark .g-t{color:#d5dbd6;}
 .modal{background:var(--surface);border-radius:12px;width:min(500px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;box-shadow:var(--shadow);padding:22px 24px;}
 .modal>*+*{margin-top:18px;}
 .modal-hd{display:flex;align-items:center;justify-content:space-between;}
@@ -913,6 +918,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 4v5h-5M4 20v-5h5M19.5 9A8 8 0 0 0 5.6 7.2M4.5 15a8 8 0 0 0 13.9 1.8"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0-6v2.500M12 19.500V22M2 12h2.500M19.5 12H22M4.9 4.900l1.8 1.800M17.3 17.300l1.8 1.800M19.1 4.900l-1.8 1.800M6.7 17.300l-1.8 1.8"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.500Z"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M12 20v-8M12 13c0-4-2.500-6-7-6 0 4.300 2.500 6 7 6ZM12 11c0-3.700 2.300-6 7-6 0 4-2.500 6-7 6Z"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9M15.5 4.500a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Zm-7 10a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm5 12 4.5 4.5"/></symbol>
   <symbol id="i-keep" viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4.500L6 20V4Z"/></symbol>
@@ -954,6 +960,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
   <div class="mast-tools">
     <span id="clock"></span>
     <button id="mast-radio" onclick="playRadio(radioOn)" hidden></button>
+    <button id="garden-btn" onclick="openGarden()" title="나만의 정원" aria-label="나만의 정원"><svg class="i" aria-hidden="true"><use href="#i-leaf"/></svg></button>
     <button id="theme-toggle-btn" onclick="toggleTheme()"><svg class="i" aria-hidden="true"><use id="theme-icon" href="#i-sun"/></svg></button>
     <button id="worker-btn" onclick="openWorkerModal()" title="설정" aria-label="설정"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg><span class="setup-dot" id="setup-dot" hidden></span></button>
   </div>
@@ -991,6 +998,7 @@ tr.void td{color:var(--fg-3);} tr.void .amt{text-decoration:line-through;font-we
       <div class="panel"><div class="hd"><h2>내 보유 종목, 오늘</h2><div class="end"><button class="link" onclick="switchTab('stock')">주식 보기</button></div></div><div id="td-pf"></div></div>
       <div class="panel"><div class="hd"><h2>시장</h2></div><div id="td-market"></div></div>
       <div class="panel"><div class="hd"><h2>관심 아파트</h2></div><div id="td-apt"></div></div>
+      <button class="garden-card" id="garden-card" onclick="openGarden()"><span class="g-t">나만의 정원</span><span class="g-m" id="garden-say"></span><img id="garden-img" alt="" loading="lazy" width="300" height="456"></button>
     </div>
     <div class="td-main">
       <div class="hd"><h2>주요 뉴스</h2><div class="end"><button class="link" onclick="switchTab('news')">전체 뉴스</button></div></div>
@@ -2519,6 +2527,7 @@ function hideModal(id) {
   const el = document.getElementById(id);
   if (!el?.classList.contains('open')) return;
   el.classList.remove('open');
+  if (id === 'garden-modal') endGarden();
   if (history.state?.modal === id) navFix();
   document.body.style.overflow = '';
   modalReturnFocus?.focus?.();
@@ -3913,6 +3922,7 @@ function showKeyBar() {
 const keyChecks = () => Object.keys(KEYS).map(k => ({k, left: keyEnded[k] ? Math.min(-1, keyLeft(k) ?? -1) : keyLeft(k)})).filter(x => x.left != null && x.left <= KEY_WARN_DAYS).sort((a, b) => a.left - b.left)
   .map(({k, left}) => ({t: `${KEYS[k].name} 인증키 ${left < 0 ? '만료' : left ? `${left}일 뒤 만료` : '오늘 만료'}`, m: `${keyDate(k).to ? `${keyDay(keyDate(k).to)}까지, ` : ''}${KEYS[k].use} 조회에 씁니다`, go: `openKeySettings('${k}')`}));
 
+let gardenList = lsGetJSON('ns_garden', []);
 const SYNC_STORES = {
   key_dates:     {label:'인증키 기간',   ls:'ns_key_dates',     id: x => x.k,                                get: () => keyDates,       set: v => { keyDates = v; },       render: () => { showKeyBar(); todaySoon(); }},
   watched_apts:  {label:'관심 아파트',   ls:'ns_watched_apts',  id: w => `${w.guCode}|${w.dong}|${w.name}`, get: () => watchedApts,    set: v => { watchedApts = v; },    render: () => renderWatchList()},
@@ -3931,6 +3941,7 @@ const SYNC_STORES = {
   hold_log:      {label:'보유 진단 기록', ls:'ns_hold_log',     id: x => x.k,                                get: () => holdLog,        set: v => { holdLog = v.sort((a,b) => a.d.localeCompare(b.d)); }, render: () => { renderHold(); todaySoon(); }},
   hold_alerts:   {label:'보유 종목 알림', ls:'ns_hold_alerts',  id: x => x.k,                                get: () => holdAlerts,     set: v => { holdAlerts = v; },     render: () => {}},
   hold_set:      {label:'보유 진단 설정', ls:'ns_hold_set',     id: x => x.k,                                get: () => holdSet,        set: v => { holdSet = v; applyHoldSet(); }, render: () => { renderHold(); if (holdAt) { holdAt = 0; loadHold(); } }},
+  garden:        {label:'정원',          ls:'ns_garden',        id: p => p.id,                               get: () => gardenList,     set: v => { gardenList = v; },     render: () => { renderGardenCard(); try { gardenFrame()?.contentWindow.gardenPull?.(); } catch(e) {} }},
   journal:       {label:'투자일지',      ls:'ns_journal',       id: j => String(j.id),                      get: () => journalEntries, set: v => { journalEntries = v; }, render: () => renderJournal()},
 };
 const syncTimers = {}, syncChains = {}, syncErrs = {};
@@ -10525,11 +10536,44 @@ function todayChecks() {
   return out;
 }
 
+/* ── 나만의 정원 ─────────────────────────────────────────────
+   garden/ 은 따로 도는 화면이다. 열 때만 불러오고 닫으면 통째로 치워, 평소에는 아무 부담이 없다. */
+const gardenFrame = () => document.querySelector('#garden-modal iframe');
+function renderGardenCard() {
+  const el = document.getElementById('garden-card'), now = Date.now(), left = p => 1 - (now - p.last) / (p.days * 86400000);
+  const dry = gardenList.filter(p => left(p) <= .12).sort((a, b) => left(a) - left(b)), p = dry[0] || gardenList[new Date().getDate() % gardenList.length], h = new Date().getHours();
+  document.getElementById('garden-say').textContent = !gardenList.length ? '초록을 돌보며 잠깐 쉬어 가세요' : dry.length > 1 ? `${dry[0].name} 외 ${dry.length - 1}개가 목말라요` : dry.length ? `${withJosa(p.name, '이', '가')} 목말라요` : `${withJosa(p.name, '이', '가')} 잘 자라고 있어요`;
+  const src = `garden/${/^[a-z]+$/.test(p?.kind || '') ? p.kind : 'olive'}.webp`, img = document.getElementById('garden-img');
+  if (img.getAttribute('src') !== src) img.src = src;
+  el.classList.toggle('dark', h < 6 || h >= 18);
+}
+async function openGarden() {
+  if (document.getElementById('garden-modal')) return;
+  const box = document.createElement('div'), probe = document.createElement('div'), f = document.createElement('iframe');
+  box.className = 'modal-bg garden-bg'; box.id = 'garden-modal';
+  box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', '나만의 정원');
+  probe.style.cssText = 'position:fixed;visibility:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)';
+  box.append(probe); document.body.append(box);
+  const pad = getComputedStyle(probe), pt = pad.paddingTop, pb = pad.paddingBottom; probe.remove();
+  f.title = '나만의 정원'; f.allow = 'autoplay'; f.onload = () => { f.classList.add('on'); f.focus(); };
+  showModal(box.id); document.body.classList.add('in-garden');
+  // 이 기기에서 처음이면 다른 기기의 정원부터 받아 온다
+  if (localStorage.getItem('ns_garden') === null && getSbCfg()) await Promise.race([syncStore('garden'), new Promise(ok => setTimeout(ok, 2500))]);
+  if (!box.isConnected) return;
+  f.src = `garden/index.html#pt=${parseFloat(pt) || 0}&pb=${parseFloat(pb) || 0}`;
+  box.append(f);
+}
+function endGarden() { document.body.classList.remove('in-garden'); document.getElementById('garden-modal')?.remove(); renderGardenCard(); }
+function closeGarden() { hideModal('garden-modal'); }
+function gardenSaved() { gardenList = lsGetJSON('ns_garden', []); syncSoon('garden'); renderGardenCard(); }
+window.addEventListener('storage', e => { if (e.key === 'ns_garden') gardenSaved(); });
+
 function renderToday() {
   if (!document.getElementById('tab-today').classList.contains('active')) return;
   const now = new Date();
   document.getElementById('td-date').textContent = now.toLocaleDateString('ko-KR', {month:'long', day:'numeric', weekday:'long'});
 
+  renderGardenCard();
   const checks = todayChecks();
   document.getElementById('td-checks').hidden = !checks.length;
   setHtml(document.getElementById('td-checks-list'), checks.map(c => `
