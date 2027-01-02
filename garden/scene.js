@@ -512,7 +512,7 @@ window.startScene = function (D) {
   fit(); D.enter(); if (out()) D.focus(D.sel); else grow1(D.sel); window.frame(T()); D.ready = true; cv.classList.add("on"); if (!out()) queue(); D.started();
   if (window.MANUAL) return;
   // 가만히 바라볼 때는 초당 30번, 움직일 때만 부드럽게 그린다. 느린 기기에서는 해상도를 낮춘다
-  let spot = "", prev = 0, held = 0, slow = 0, work = 0, step = 0, before = 0, gaps = []; const LV = [1, 0.85, 0.72, 0.62, 0.5], full = ratio;
+  let spot = "", prev = 0, held = 0, slow = 0, work = 0, step = 0, before = 0, gaps = []; const LV = [1, 0.87, 0.75], full = ratio;
   const sharp = (i) => { step = i; ratio = Math.max(Math.min(1, full), full * LV[i]); st.r.setPixelRatio(ratio); vw = 0; seen0 = ""; prev = 0; };
   // 늦은 프레임이 잦으면 한 단계씩 낮춘다. 끝까지 낮춰도 그대로면 해상도 탓이 아니니(저전력 모드 등) 처음 선명도로 되돌린다
   const pace = () => {
@@ -520,7 +520,7 @@ window.startScene = function (D) {
     const q = gaps.sort((m, n) => m - n)[Math.floor(gaps.length * 0.65)], bad = q > (work > gaps.length * 0.8 ? 20.5 : 27), last = step === LV.length - 1 || ratio <= 1; gaps = []; slow = work = 0;
     if (step < 0 || !bad && !step) return;
     if (!step) before = q;
-    if (bad && !last && (step < 3 || q > 27)) { if (full > 1) sharp(Math.min(LV.length - 1, step + (q > 45 ? 2 : 1))); } else if (bad && q > before * 0.9) { sharp(0); step = -1; }
+    if (bad && !last) { if (full > 1) sharp(Math.min(LV.length - 1, step + (q > 45 ? 2 : 1))); } else if (bad && q > before * 0.9) { sharp(0); step = -1; }
   };
   (function loop(t) {
     requestAnimationFrame(loop); if (document.hidden || !D.ready || D.paused) { prev = held = t; return; }
