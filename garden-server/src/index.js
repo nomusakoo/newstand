@@ -1,15 +1,23 @@
 // 우회로 정원: 함께 걷기
-// 같은 초대 링크를 가진 사람들의 위치를 서로 전해 준다. 아무것도 저장하지 않고, 비밀값도 없다.
+// 같은 초대 링크를 가진 사람들의 위치와 대화, 놀이를 서로 전해 준다. 비밀값은 없다.
+// 저장하는 것은 짧은 초대 링크가 가리키는 정원 모습과, 놀이가 열린 2분 동안의 점수뿐이다. 대화는 저장하지 않는다.
 import {DurableObject} from 'cloudflare:workers';
 
-const MAX_PEOPLE = 8, MAX_TEXT = 300, MAX_GARDEN = 24000, BURST = 40, PER_SECOND = 15;
+const MAX_PEOPLE = 8, MAX_TEXT = 300, MAX_GARDEN = 24000, BURST = 40, PER_SECOND = 15, MAX_SAY = 60, STARS = 12, GAME_MS = 90000, KEEP_MS = 180 * 864e5;
 const HEAD = {'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store'};
 const reply = (data, status = 200) => new Response(JSON.stringify(data), {status, headers: HEAD});
 
 export default {
   async fetch(request, env) {
     const {pathname} = new URL(request.url), room = /^\/room\/([\w-]{22})$/.exec(pathname);
-    if (pathname === '/') return reply({app: 'woohoero-garden', v: 1});
+    if (pathname === '/') return reply({app: 'woohoero-garden', v: 2});
+    const short = /^\/(i|link)\/([\w-]{10})$/.exec(pathname);
+    if (short && request.method === 'GET') {
+      const host = new URL(request.url).hostname.replace(/\.workers\.dev$/, '');
+      if (short[1] === 'i') return new Response(null, {status: 302, headers: {Location: `${env.ORIGIN}/newstand/garden/#i=${host}/${short[2]}`, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer'}});
+      const code = await linkRoom(env, short[2]).readLink(); return code ? reply({code}) : reply({error: '끝난 초대입니다'}, 404);
+    }
+    if (pathname === '/link' && request.method === 'POST') return saveLink(request, env);
     if (!room) return reply({error: '없는 주소입니다'}, 404);
     if (request.headers.get('Upgrade') !== 'websocket') return reply({error: '정원에서만 열 수 있습니다'}, 426);
     if (env.ORIGIN && request.headers.get('Origin') !== env.ORIGIN) return reply({error: '허용하지 않은 사이트입니다'}, 403);
@@ -18,12 +26,23 @@ export default {
 };
 
 const num = (v, lim) => typeof v === 'number' && Number.isFinite(v) ? Math.max(-lim, Math.min(lim, Math.round(v * 100) / 100)) : 0;
-const cleanMe = m => [Math.max(0, Math.min(5, Math.trunc(num(m?.[0], 9)))), ['straw', 'knit', 'none'].includes(m?.[1]) ? m[1] : 'none'];
+const whole = v => Math.max(0, Math.trunc(num(v, 9))), cleanMe = m => [Math.min(7, whole(m?.[0])), ['straw', 'knit', 'beret', 'crown', 'none'].includes(m?.[1]) ? m[1] : 'none', ...[2, 3, 4, 5, 6, 7, 8].map(i => whole(m?.[i]))];
 const cleanName = s => typeof s === 'string' ? [...s.replace(/[\p{C}\p{Z}]+/gu, ' ').trim()].slice(0, 8).join('') : '';
+const cleanSay = s => typeof s === 'string' ? [...s.replace(/[\p{Cc}\p{Cs}\p{Co}\p{Z}\u202a-\u202e\u2066-\u2069]+/gu, ' ').trim()].slice(0, MAX_SAY).join('') : '', MOVES = ['cheer', 'dance', 'clap'];
 const cleanAt = a => Array.isArray(a) ? [Math.max(0, Math.min(2, Math.trunc(num(a[0], 9)))), num(a[1], 12), num(a[2], 12), num(a[3], 1000), a[4] ? 1 : 0] : null;
 async function roomOf(key) {
   const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key)));
   return btoa(String.fromCharCode(...hash)).replace(/\+/g, '-').replace(/\//g, '_').slice(0, 22);
+}
+
+const linkRoom = (env, id) => env.ROOM.get(env.ROOM.idFromName('link:' + id));
+// 방의 비밀키를 아는 주인만 자기 링크를 만들고 바꾸고 지울 수 있다
+async function saveLink(request, env) {
+  if (env.ORIGIN && request.headers.get('Origin') !== env.ORIGIN) return reply({error: '허용하지 않은 사이트입니다'}, 403);
+  const raw = await request.text(); let m = null; if (raw.length > MAX_GARDEN + 200) return reply({error: '너무 큽니다'}, 413);
+  try { m = JSON.parse(raw); } catch (e) {}
+  if (typeof m?.key !== 'string' || !/^[\w-]{22,64}$/.test(m.key) || (m.code !== null && !(typeof m.code === 'string' && /^[\w-]{1,24000}$/.test(m.code)))) return reply({error: '잘못된 요청입니다'}, 400);
+  const id = (await roomOf('link:' + m.key)).slice(0, 10); await linkRoom(env, id).writeLink(m.code); return reply({id});
 }
 
 export class Room extends DurableObject {
@@ -32,6 +51,17 @@ export class Room extends DurableObject {
     this.rate = new WeakMap();
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
   }
+
+  async readLink() { return await this.ctx.storage.get('link') || null; }
+  async writeLink(code) {
+    if (code === null) { await this.ctx.storage.deleteAlarm(); await this.ctx.storage.deleteAll(); return; }
+    await this.ctx.storage.put('link', code); await this.ctx.storage.setAlarm(Date.now() + KEEP_MS);
+  }
+  async alarm() { await this.ctx.storage.deleteAll(); }
+
+  // 별 줍기: 먼저 닿은 사람의 것이 되도록 서버가 정한다
+  async game() { if (this.play === undefined) this.play = await this.ctx.storage.get('play') || null; return this.play && this.play.end > Date.now() && this.play.got.some(g => !g) ? this.play : null; }
+  async setGame(p) { this.play = p; await this.ctx.storage.put('play', p); await this.ctx.storage.setAlarm(p.end + 5000); }
 
   fetch(request) {
     const [client, server] = Object.values(new WebSocketPair()), full = this.ctx.getWebSockets().length >= MAX_PEOPLE;
@@ -64,13 +94,26 @@ export class Room extends DurableObject {
       const me = {id: crypto.randomUUID().slice(0, 8), host: host ? 1 : 0, me: cleanMe(m.me), name: cleanName(m.name), at: null};
       if (ws.deserializeAttachment().id) return;
       ws.serializeAttachment({room: a.room, ...me});
-      ws.send(JSON.stringify({t: 'all', id: me.id, host: me.host, list: this.others(ws).map(([, {room, ...p}]) => p)}));
+      const g = await this.game();
+      ws.send(JSON.stringify({t: 'all', v: 2, play: g && {at: g.at, got: g.got, left: g.end - Date.now()}, id: me.id, host: me.host, list: this.others(ws).map(([, {room, ...p}]) => p)}));
       this.tell(ws, {t: 'in', ...me});
       return;
     }
     if (m.t === 'at') { a.at = cleanAt(m.at); ws.serializeAttachment(a); this.tell(ws, {t: 'at', id: a.id, at: a.at}); }
     else if (m.t === 'me') { a.me = cleanMe(m.me); a.name = cleanName(m.name); ws.serializeAttachment(a); this.tell(ws, {t: 'me', id: a.id, me: a.me, name: a.name}); }
     else if (m.t === 'wave') this.tell(ws, {t: 'wave', id: a.id});
+    else if (m.t === 'say') { const text = cleanSay(m.text); if (text) this.tell(ws, {t: 'say', id: a.id, text}); }
+    else if (m.t === 'move' && MOVES.includes(m.k)) this.tell(ws, {t: 'move', id: a.id, k: m.k});
+    else if (m.t === 'lamp' && a.at?.[0] === 0) this.tell(ws, {t: 'lamp', id: a.id, x: a.at[1], z: a.at[2]});
+    else if (m.t === 'snap') this.tell(ws, {t: 'snap', id: a.id});
+    else if (m.t === 'play' && Array.isArray(m.at) && m.at.length === STARS) {
+      if (await this.game()) return;
+      const p = {at: m.at.map(q => [num(q?.[0], 12), num(q?.[1], 12)]), got: Array(STARS).fill(0), end: Date.now() + GAME_MS}; await this.setGame(p);
+      const out = {t: 'play', id: a.id, at: p.at, got: p.got, left: GAME_MS}; ws.send(JSON.stringify(out)); this.tell(ws, out);
+    } else if (m.t === 'got') {
+      const g = await this.game(), i = m.i, at = a.at; if (!g || !Number.isInteger(i) || !g.at[i] || g.got[i] || at?.[0] !== 0 || Math.hypot(at[1] - g.at[i][0], at[2] - g.at[i][1]) > 1.5) return;
+      g.got[i] = a.id; await this.setGame(g); const out = {t: 'got', id: a.id, i}; ws.send(JSON.stringify(out)); this.tell(ws, out);
+    }
     else if (m.t === 'feed') this.tell(ws, {t: 'feed', id: a.id, x: num(m.x, 12), z: num(m.z, 12)});
     else if (m.t === 'garden' && a.host && /^[\w-]+$/.test(m.code)) this.tell(ws, {t: 'garden', code: m.code}, true);
   }

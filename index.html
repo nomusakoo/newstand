@@ -10632,7 +10632,7 @@ function renderGardenCard() {
   el.classList.toggle('dark', h < 6 || h >= 18);
 }
 // 손님은 초대받은 정원으로 돌아간다
-function backToGarden() { const v = sessionStorage.getItem('ns_visit') || ''; if (v === '?mine' || /^#visit=[\w-]+/.test(v)) location.href = 'garden/' + v; else history.back(); }
+function backToGarden() { const v = sessionStorage.getItem('ns_visit') || ''; if (v === '?mine' || /^#(visit=[\w-]+|i=[a-z0-9.-]+\/[\w-]{10}$)/.test(v)) location.href = 'garden/' + v; else history.back(); }
 async function openGarden() {
   if (GUEST) { backToGarden(); return; }
   if (document.getElementById('garden-modal')) return;

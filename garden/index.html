@@ -19,7 +19,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .yard #sky,.pond #sky{background:linear-gradient(#79b5e2,#dcedf2 40%,#8fb35c 44%,#6f9a45)}.yard.dawn #sky,.pond.dawn #sky{background:linear-gradient(#a9c6dc,#fbe3c8 40%,#97a65c 44%,#74853f)}.yard.dusk #sky,.pond.dusk #sky{background:linear-gradient(#4b4680,#f0a074 40%,#5f6a42 44%,#3d4a30)}.yard.night #sky,.pond.night #sky{background:linear-gradient(#0a1226,#22344c 40%,#1d2f2a 44%,#13211c)}
 #pic{position:fixed;inset:0;background-size:cover;background-position:50%;display:none}.house #pic{display:block}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;opacity:0;transition:opacity 1.2s ease;cursor:grab}canvas#c.on{opacity:1}canvas#c:active{cursor:grabbing}
-#poster{position:fixed;display:none}#fade{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#poster{position:fixed;display:none}#trip{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;color:#fff;background:#24382ff2;font-size:18px;font-weight:650;opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s .4s}#trip.on{opacity:1;visibility:visible;transition:opacity .18s ease}#trip div{display:flex;gap:12px}#trip i{width:11px;height:17px;border-radius:50% 50% 46% 46%;background:#fff;opacity:.2;will-change:opacity,transform}#trip.on i{animation:trip 1.2s ease-in-out infinite}#trip i:nth-child(2){animation-delay:.2s!important;translate:0 -9px}#trip i:nth-child(3){animation-delay:.4s!important}#trip i{rotate:90deg}@keyframes trip{0%,70%,100%{opacity:.2;transform:scale(.85)}30%{opacity:1;transform:scale(1.1)}}#fade{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 .glass{background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);box-shadow:var(--rim)}
 .hud{transition:opacity .9s ease}
 .rest .hud,.breathing .hud{opacity:0;pointer-events:none}.rest .hud:focus-within{opacity:1}
@@ -90,9 +90,16 @@ input[type=range]{width:min(52%,230px);height:44px;accent-color:#2c7338}
 #w-card{position:absolute;width:max-content;word-break:keep-all;left:50%;top:calc(var(--t) + 66px);transform:translateX(-50%);max-width:calc(100% - 28px);padding:9px 18px 10px;border-radius:20px;display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center}#w-card b{font-size:16px;font-weight:700;letter-spacing:-.01em}#w-card span{font-size:13.5px;font-weight:550;color:var(--ink-2)}
 #stick{position:absolute;left:calc(max(14px,env(safe-area-inset-left)) + 14px);bottom:calc(var(--b) + 30px);width:108px;height:108px;border-radius:50%;background:#ffffff2e;box-shadow:inset 0 0 0 1.5px #ffffff80;opacity:.75}#stick.on{opacity:1}#nub{position:absolute;left:30px;top:30px;width:48px;height:48px;border-radius:50%;background:#ffffffd9;box-shadow:0 3px 12px #0003}
 #w-acts{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:calc(var(--b) + 30px);display:flex;flex-direction:column-reverse;align-items:flex-end;gap:12px}#act{color:#fff;background:#2f6552;box-shadow:inset 0 1px 1px #ffffff40,0 10px 26px #14302633}#w-acts .round{width:50px;height:50px}
+#chat,#funbox{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--b) + 14px);width:min(calc(100% - 28px),440px);padding:12px 14px 14px;border-radius:26px;display:flex;flex-direction:column;gap:10px;pointer-events:auto}#chat[hidden],#funbox[hidden]{display:none}#chat header,#funbox header{display:flex;justify-content:space-between;align-items:center;font-size:16px;padding-left:4px}#walkhud section .round{width:40px;height:40px;margin:-4px -4px -4px 0;background:#8883}
+.talking :is(#w-acts,#stick){visibility:hidden}.talking #w-acts button,.rest.talking #walkhud section button{pointer-events:none}.talking #walkhud section button{pointer-events:auto}
+#log{max-height:min(24vh,190px);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.4}#log:empty{display:none}#log p{margin:0;align-self:flex-start;max-width:86%;padding:7px 13px;border-radius:16px;background:#8883;overflow-wrap:anywhere}#log b{display:block;font-size:12px;font-weight:650;color:var(--ink-2)}#log .me{align-self:flex-end;background:#2f6552;color:#fff}#log .me b{display:none}
+.run{display:flex;gap:8px;overflow-x:auto;margin:0 -14px;padding:0 14px;scrollbar-width:none}.run::-webkit-scrollbar{display:none}.run button{flex:none;min-height:42px;padding:0 15px;border-radius:21px;background:#8883;font-size:14.5px;font-weight:600;white-space:nowrap}#faces{gap:2px}#faces button{min-width:44px;min-height:44px;padding:0;background:none;font-size:25px}
+#say-form{display:flex;gap:8px}#say-text{flex:1;min-width:0;height:46px;padding:0 16px;border:1px solid #8886;border-radius:23px;background:#fff9;font-size:16px;color:#1f2a25;-webkit-user-select:text;user-select:text}#plays{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#plays[hidden]{display:none}#plays button{display:flex;flex-direction:column;justify-content:center;gap:3px;min-height:76px;padding:9px 10px;border-radius:18px;background:#8883;text-align:left;word-break:keep-all}#plays b{font-size:14.5px}#plays span{font-size:12.5px;line-height:1.35;font-weight:550;color:var(--ink-2)}
+#w-game{position:absolute;left:50%;top:calc(var(--t) + 134px);transform:translateX(-50%);width:max-content;max-width:calc(100% - 130px);padding:8px 16px;border-radius:20px;font-size:14px;font-weight:700;line-height:1.4;text-align:center;word-break:keep-all;font-variant-numeric:tabular-nums}#w-game[hidden],#count[hidden]{display:none}#count{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-size:120px;font-weight:800;color:#fff;text-shadow:0 4px 30px #0007}#talk{position:relative}#talk.new::after{content:"";position:absolute;right:3px;top:3px;width:12px;height:12px;border-radius:50%;background:#d9482f;box-shadow:0 0 0 2px #fff}
+#me-box{position:sticky;top:-20px;z-index:1;display:flex;justify-content:center;margin:-8px -22px 0;padding:4px 0;background:inherit}.sheet{background:inherit}#me-pic{width:170px;height:200px;touch-action:none;cursor:grab}#me-dice{position:absolute;right:22px;bottom:12px}
 #music{display:flex;align-items:center;height:50px;padding:0 5px;border-radius:25px}#music[hidden]{display:none}#music button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}#music svg{width:22px;height:22px}#m-name{font-size:14px;font-weight:650;white-space:nowrap;padding:0 4px 0 2px}
 @media (pointer:fine){#stick{display:none}}
-#tops button{width:44px;padding:0;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px #0002}#tops [aria-pressed=true]{background:var(--c);box-shadow:inset 0 0 0 3px #fff,0 0 0 3px #2c7338}
+.dots button{width:44px;padding:0;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px #0002}.dots [aria-pressed=true]{background:var(--c);box-shadow:inset 0 0 0 3px #fff,0 0 0 3px #2c7338}
 .plain.main{background:#2c7338;color:#fff}#i-link{width:100%;height:44px;margin-top:10px;padding:0 14px;border:1px solid #8886;border-radius:12px;background:#fff8;font-size:16px;-webkit-user-select:text;user-select:text}#i-help:empty,#l-help:empty{display:none}#l-url{text-transform:none}
 #w-with{position:absolute;left:calc(max(14px,env(safe-area-inset-left)));top:calc(var(--t) + 68px);height:32px;padding:0 13px;border-radius:16px;display:flex;align-items:center;font-size:13px;font-weight:650}#w-with[hidden]{display:none}
 @media (max-width:420px){#theme button{padding:0 10px;font-size:13.5px}#bar>div:last-child{gap:0}}
@@ -108,6 +115,7 @@ input[type=range]{width:min(52%,230px);height:44px;accent-color:#2c7338}
 <div id="sky"></div><div id="pic"></div><img id="poster" alt=""><canvas id="c" role="img"></canvas>
 
 <canvas id="fade" aria-hidden="true" hidden></canvas>
+<div id="trip" role="status"><div><i></i><i></i><i></i></div><span id="trip-say"></span></div>
 
 <div id="pad" hidden></div>
 <button id="invite" class="round glass hud" aria-label="정원에 초대하기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9.500" cy="8" r="3.500"/><path d="M3 20c.400-4 2.900-6 6.500-6s6.100 2 6.500 6M18.500 7.500v6M15.500 10.500h6"/></svg></button>
@@ -116,8 +124,11 @@ input[type=range]{width:min(52%,230px);height:44px;accent-color:#2c7338}
   <div id="cams" class="glass" role="group" aria-label="시점"><button data-c="3">3인칭</button><button data-c="1">1인칭</button></div>
   <div id="w-with" class="glass" hidden></div>
   <div id="w-card" class="glass" aria-live="polite"><b id="w-name"></b><span id="w-say"></span></div>
+  <div id="w-game" class="glass" role="status" hidden></div><div id="count" aria-live="assertive" hidden></div>
+  <section id="chat" class="glass" aria-label="대화" hidden><header><b>대화</b><button class="round" data-shut aria-label="대화 닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><div id="log" aria-live="polite"></div><div id="faces" class="run"></div><div id="quick" class="run"></div><form id="say-form"><input type="text" id="say-text" maxlength="60" placeholder="하고 싶은 말" aria-label="하고 싶은 말" autocomplete="off" enterkeyhint="send"><button class="plain main">보내기</button></form></section>
+  <section id="funbox" class="glass" aria-label="함께 놀기" hidden><header><b>함께 놀기</b><button class="round" data-shut aria-label="놀이 닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><div class="run"><button id="wave" hidden>손 흔들기</button><button data-m="cheer">만세</button><button data-m="dance">춤추기</button><button data-m="clap">박수</button></div><div id="plays"><button data-p="star"><b>별 줍기</b><span>90초 동안 별 12개 모으기</span></button><button data-p="lamp"><b>소원 등불</b><span>하늘로 날려 보내기</span></button><button data-p="snap"><b>다 같이 사진</b><span>셋 세고 함께 찰칵</span></button></div></section>
   <div id="stick" aria-hidden="true"><i id="nub"></i></div>
-  <div id="w-acts"><button id="act" class="big go" hidden></button><div id="music" class="glass" role="group" aria-label="음악" hidden><button id="m-play" aria-label="음악 듣기"></button><span id="m-name" aria-live="polite"></span><button id="m-next" aria-label="다음 곡"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6v12l9-6ZM18 6v12"/></svg></button></div><button id="wave" class="round glass" aria-label="손 흔들어 인사하기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12.500V6.300a1.400 1.400 0 0 1 2.800 0V11M10.800 11V4.900a1.400 1.400 0 0 1 2.800 0V11M13.600 11V6.300a1.400 1.400 0 0 1 2.800 0v6.200M16.400 10.500a1.400 1.400 0 0 1 2.800 0V14c0 4-2.600 6.500-6.200 6.500-3 0-4.600-1.300-6-3.700l-2-3.500c-.900-1.600 1.100-2.800 2.200-1.400L8 12.900"/></svg></button><button id="dress" class="round glass" aria-label="내 모습 바꾸기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 4 4 6.500l1.500 4L8 9.800V20h8V9.800l2.500.700 1.500-4L15.500 4c-.700 1.400-1.900 2-3.500 2s-2.800-.600-3.500-2Z"/></svg></button></div>
+  <div id="w-acts"><button id="act" class="big go" hidden></button><div id="music" class="glass" role="group" aria-label="음악" hidden><button id="m-play" aria-label="음악 듣기"></button><span id="m-name" aria-live="polite"></span><button id="m-next" aria-label="다음 곡"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6v12l9-6ZM18 6v12"/></svg></button></div><button id="fun" class="round glass" aria-label="함께 놀기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 2.400 5 5.400.700-4 3.800 1 5.400-4.800-2.600-4.800 2.600 1-5.400-4-3.800 5.400-.700Z"/></svg></button><button id="talk" class="round glass" aria-label="대화하기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.500h14A1.500 1.500 0 0 1 20.500 7v8a1.500 1.500 0 0 1-1.500 1.500h-7L7.500 20v-3.500H5A1.500 1.500 0 0 1 3.500 15V7A1.500 1.500 0 0 1 5 5.500Z"/><path d="M8 11h.010M12 11h.010M16 11h.010"/></svg></button><button id="dress" class="round glass" aria-label="내 모습 바꾸기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 4 4 6.500l1.500 4L8 9.800V20h8V9.800l2.500.700 1.500-4L15.500 4c-.700 1.400-1.900 2-3.500 2s-2.800-.600-3.500-2Z"/></svg></button></div>
 </div>
 <button id="cam" class="round glass" aria-label="사진과 동영상 찍기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.500A1.500 1.500 0 0 1 5.500 7H8l1.500-2.300h5L16 7h2.500A1.500 1.500 0 0 1 20 8.500v9a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 17.500Z"/><circle cx="12" cy="12.800" r="3.400"/></svg></button>
 <button id="see" class="glass" aria-pressed="false" hidden>관찰하기</button>
@@ -173,10 +184,18 @@ input[type=range]{width:min(52%,230px);height:44px;accent-color:#2c7338}
   <div id="add-foot"><span id="add-say" role="status"></span><button class="plain main" data-close>다 됐어요</button></div>
 </div></dialog>
 <dialog id="look-box" aria-labelledby="look-h"><div class="sheet">
-  <header><h2 id="look-h">내 모습</h2><button class="round" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
-  <section><label class="field"><span>이름표</span><input type="text" id="my-name" maxlength="8" placeholder="함께 걸을 때 보여요" autocomplete="off"></label></section>
-  <section><h3>옷 색</h3><div class="chips" id="tops"></div></section>
+  <header><h2 id="look-h">내 캐릭터</h2><button class="round" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <div id="me-box"><canvas id="me-pic" width="340" height="400" role="img" aria-label="내 캐릭터 미리보기. 좌우로 끌면 돌아봅니다"></canvas><button class="plain" id="me-dice">마음대로</button></div>
+  <section><label class="field"><span>이름</span><input type="text" id="my-name" maxlength="8" placeholder="함께 걸을 때 보여요" autocomplete="off"></label></section>
+  <section><h3>얼굴</h3><div class="chips" id="p-face"></div></section>
+  <section><h3>눈</h3><div class="chips" id="p-eye"></div></section>
+  <section><h3>피부색</h3><div class="chips dots" id="skins"></div></section>
+  <section><h3>머리 모양</h3><div class="chips" id="p-hair"></div></section>
+  <section><h3>머리 색</h3><div class="chips dots" id="tints"></div></section>
+  <section><h3>옷</h3><div class="chips" id="p-wear"></div></section>
+  <section><h3>옷 색</h3><div class="chips dots" id="tops"></div></section>
   <section><h3>모자</h3><div class="chips" id="hats"></div></section>
+  <section><h3>안경</h3><div class="chips" id="p-specs"></div></section>
 </div></dialog>
 
 <dialog id="invite-box" aria-labelledby="invite-h"><div class="sheet">
@@ -187,8 +206,17 @@ input[type=range]{width:min(52%,230px);height:44px;accent-color:#2c7338}
   <section id="live-set"><h3>동시에 함께 걷기</h3>
     <div id="l-off"><p>작은 정원 서버를 한 번 만들어 두면, 초대한 사람과 서로 보면서 걸을 수 있어요. 무료이고, 만드는 방법은 <a href="https://github.com/nomusakoo/newstand/tree/main/garden-server#readme" target="_blank" rel="noopener">여기</a>에 있어요.</p><label class="field"><span>서버 주소</span><input type="text" id="l-url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="이름.workers.dev"></label><div class="line" style="margin-top:12px"><button class="plain" id="l-save">연결하기</button></div><p id="l-help" role="status"></p></div>
     <div id="l-on" hidden><p id="l-state"></p><div class="line" style="margin-top:12px"><button class="plain" id="l-toggle"></button><button class="plain" id="l-new"></button></div></div></section>
-  <section><h3>알아 두세요</h3><p>링크에는 지금 이 순간의 정원이 담겨요. 나중에 새로 심거나 물을 준 것은 링크를 다시 보내야 보입니다. 함께 걷는 동안에는 바뀐 정원이 바로 보여요. 링크를 가진 사람은 누구나 볼 수 있고, 보낸 링크는 거둘 수 없어요. 손님은 이 정원을 바꿀 수 없지만, 내 정원 가꾸기를 눌러 자기 기기에서 자기 식물과 물고기를 따로 키울 수 있어요.</p></section>
+  <section><h3>알아 두세요</h3><p>링크를 가진 사람은 누구나 정원을 볼 수 있어요. 정원 서버를 연결해 두면 링크가 짧아지고, 같은 링크에서 늘 새 모습이 보이며, 지난 링크 막기로 거둘 수 있어요. 긴 링크에는 보낸 순간의 정원이 담기고 거둘 수 없어요. 손님은 이 정원을 바꿀 수 없지만, 내 정원 가꾸기를 눌러 자기 기기에서 자기 식물과 물고기를 따로 키울 수 있어요.</p></section>
 </div></dialog>
-<script src="garden.js"></script>
+<script>
+if (/^#(i|visit)=/.test(location.hash)) { document.getElementById('trip-say').textContent = '초대받은 정원으로 가는 중'; document.getElementById('trip').className = 'on'; }
+// 짧은 초대 링크(#i=서버/번호)는 정원 모습을 먼저 받아 온 뒤에 연다
+(function () {
+  var go = function () { var s = document.createElement('script'); s.src = 'garden.js'; document.body.append(s); }, m = /^#i=([a-z0-9-]{1,63}(?:\.[a-z0-9-]{1,63})?)\/([\w-]{10})$/.exec(location.hash);
+  if (!m) { go(); return; }
+  window.INVITE = ''; var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 12000);
+  fetch('https://' + m[1] + '.workers.dev/link/' + m[2], {credentials: 'omit', referrerPolicy: 'no-referrer', signal: c.signal}).then(function (r) { return r.json(); }).then(function (j) { if (typeof j.code === 'string') window.INVITE = j.code; }).catch(function () {}).then(function () { clearTimeout(t); go(); });
+})();
+</script>
 </body>
 </html>

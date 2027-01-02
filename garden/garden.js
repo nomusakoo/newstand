@@ -65,23 +65,27 @@ let live = null, liveReady = null;
 /* ── 초대 ── 정원 기록을 주소의 # 뒤에 담는다. # 뒤는 서버로 가지 않고, 받은 쪽은 보기만 한다 */
 const pack = s => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unpack = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
+// 캐릭터: 옷 색, 모자, 얼굴, 눈, 피부, 머리 모양, 머리 색, 옷, 안경
+const HATS = ['straw', 'knit', 'beret', 'crown', 'none'], LOOK = ['face', 'eye', 'skin', 'hair', 'tint', 'wear', 'specs'], LOOK_N = {face: 4, eye: 4, skin: 4, hair: 5, tint: 6, wear: 4, specs: 2};
+const fixLook = (m, top) => { const int = (v, n) => Number.isInteger(v) && v >= 0 && v < n ? v : 0, o = {top: Number.isInteger(m?.top) && m.top >= 0 && m.top < 8 ? m.top : top || 0, hat: HATS.includes(m?.hat) ? m.hat : 'straw'}; for (const k of LOOK) o[k] = int(m?.[k], LOOK_N[k]); return o; };
+const lookOut = m => [m.top, m.hat, ...LOOK.map(k => m[k] || 0)], lookIn = a => fixLook(Array.isArray(a) ? {top: a[0], hat: a[1], ...Object.fromEntries(LOOK.map((k, i) => [k, a[i + 2]]))} : null);
 const MIN = 60000, HOLD = {room: MAX_ROOM + MAX_TANK, house: MAX_HOUSE, yard: MAX_TREE, pond: MAX_FISH};
 function inviteCode(title, bare) {
   const t0 = Math.floor(Date.now() / MIN), ago = t => t0 - Math.floor(t / MIN), r1 = v => Math.round(v * 10) / 10;
-  return pack(JSON.stringify([1, title, [ui.me.top, ui.me.hat], t0, plants.filter(p => !p.kept).map(p => { const a = [p.kind, p.name === ALL[p.kind][0] ? 0 : p.name, p.days, p.n, p.gen, ago(p.last), ago(p.born), p.count, r1(p.grown), p.moved ? ago(p.moved) : -1, p.spot || 0, r1(p.picked || 0), p.got || 0]; while (!a[a.length - 1]) a.pop(); return a; }), ...(!bare && live?.on ? [[live.url, live.room]] : [])]));
+  return pack(JSON.stringify([1, title, lookOut(ui.me), t0, plants.filter(p => !p.kept).map(p => { const a = [p.kind, p.name === ALL[p.kind][0] ? 0 : p.name, p.days, p.n, p.gen, ago(p.last), ago(p.born), p.count, r1(p.grown), p.moved ? ago(p.moved) : -1, p.spot || 0, r1(p.picked || 0), p.got || 0]; while (!a[a.length - 1]) a.pop(); return a; }), ...(!bare && live?.on ? [[live.url, live.room]] : [])]));
 }
 function readInvite(code) {
   const whole = (v, d, hi) => clamp(Math.round(num(v, d)), 0, hi);
   try {
     const [v, title, me, t0, list, door] = JSON.parse(unpack(code)); if (v !== 1 || !Number.isFinite(t0) || !Array.isArray(list)) return null; const room = {}, at = m => (t0 - num(m, 0)) * MIN;
     const got = list.slice(0, 60).map((a, i) => Array.isArray(a) && typeof a[0] === 'string' && Object.hasOwn(ALL, a[0]) ? clean({id: `v${i}${a[0]}`, kind: a[0], name: typeof a[1] === 'string' ? a[1] : '', days: a[2], n: whole(a[3], 0, 999), gen: whole(a[4], 0, 99), last: at(a[5]), born: at(a[6]), count: whole(a[7], 0, 99999), grown: a[8], moved: (a[9] ?? -1) >= 0 ? at(a[9]) : 0, spot: a[10], picked: a[11], got: whole(a[12], 0, 99999)}) : null).filter(Boolean).filter(p => { const k = placeOf(p); room[k] = (room[k] || 0) + 1; return room[k] <= HOLD[k]; });
-    return {title: typeof title === 'string' ? title.trim().slice(0, 12) : '', me: Array.isArray(me) ? {top: whole(me[0], 0, 5), hat: String(me[1])} : {top: 0, hat: 'straw'}, list: got, live: Array.isArray(door) && SERVER.test(door[0]) && /^[\w-]{22}$/.test(door[1]) ? {url: door[0], room: door[1]} : null};
+    return {title: typeof title === 'string' ? title.trim().slice(0, 12) : '', me: lookIn(me), list: got, live: Array.isArray(door) && SERVER.test(door[0]) && /^[\w-]{22}$/.test(door[1]) ? {url: door[0], room: door[1]} : null};
   } catch (e) { return null; }
 }
-const code = /(?:^#|&)visit=([\w-]*)/.exec(location.hash)?.[1], guest = code === undefined ? null : readInvite(code) || {bad: true, title: '', me: {top: 0, hat: 'straw'}, list: []};
+const code = window.INVITE ?? /(?:^#|&)visit=([\w-]*)/.exec(location.hash)?.[1], guest = code === undefined ? null : readInvite(code) || {bad: true, title: '', me: lookIn(), list: []};
 // 초대받아 온 사람이 자기 기기에 가꾸는 자기 정원(?mine). 기록은 그 브라우저에만 남는다
 const mine = !guest && new URLSearchParams(location.search).has('mine'), LS_VISIT = 'ns_garden_visit';
-const hostLink = () => { const s = readLS(LS_VISIT, null); return typeof s === 'string' && /^#visit=[\w-]+$/.test(s) ? s : ''; };
+const hostLink = () => { const s = readLS(LS_VISIT, null); return typeof s === 'string' && /^#(visit=[\w-]+|i=[a-z0-9.-]+\/[\w-]{10})$/.test(s) ? s : ''; };
 const gardenName = () => guest ? (guest.title || '초대받은 정원') : '나의 정원';
 live = guest ? null : readLive();
 function load() {
@@ -98,9 +102,9 @@ function seat() {
 }
 const spare = used => { for (let i = 0; i < MAX_TREE; i++) if (!used.has(i)) return i; return 0; };
 // 처음에는 저장하지 않는다. 다른 기기의 정원을 새 모종으로 덮지 않기 위해서다
-function save(rain) { if (guest) return; if (mine && fresh) try { navigator.storage?.persist?.().catch(() => {}); } catch (e) {} fresh = false; try { localStorage.setItem(LS, JSON.stringify([...plants, ...other])); } catch (e) { toast('이 기기에 저장하지 못했어요. 저장 공간을 확인해 주세요.'); } try { if (parent !== window) parent.gardenSaved?.(rain === true); } catch (e) {} D.liveGarden(); }
+function save(rain) { if (guest) return; republish(); if (mine && fresh) try { navigator.storage?.persist?.().catch(() => {}); } catch (e) {} fresh = false; try { localStorage.setItem(LS, JSON.stringify([...plants, ...other])); } catch (e) { toast('이 기기에 저장하지 못했어요. 저장 공간을 확인해 주세요.'); } try { if (parent !== window) parent.gardenSaved?.(rain === true); } catch (e) {} D.liveGarden(); }
 const ui = {theme: 'yard', sound: 'off', vol: 50, tod: 'auto', wx: 'auto', hint: 0, me: null, ...(guest ? {seen: 1, hint: 1} : readLS(LS_UI, {}))};
-ui.me = {top: Number.isInteger(ui.me?.top) ? clamp(ui.me.top, 0, 5) : guest ? 1 : 0, hat: ['straw', 'knit', 'none'].includes(ui.me?.hat) ? ui.me.hat : guest ? 'none' : 'straw', name: typeof ui.me?.name === 'string' ? ui.me.name.slice(0, 8) : ''};
+{ const was = ui.me, name = typeof was?.name === 'string' ? was.name.slice(0, 8) : ''; ui.me = {...fixLook(was || (guest ? {top: 1, hat: 'none'} : null)), name}; }
 if (guest && guest.me.top === ui.me.top) ui.me.top = 2;
 const saveUi = () => { if (guest) return; try { localStorage.setItem(LS_UI, JSON.stringify(ui)); } catch (e) {} };
 if (!ui.yard || !PLACES[ui.theme]) { ui.theme = 'yard'; ui.yard = 1; }
@@ -583,15 +587,16 @@ for (const t of ['pointerdown', 'pointermove', 'keydown', 'wheel']) addEventList
 
 /* ── 걸어서 둘러보기 ── */
 let W = null, opening = false, script1 = null, nowAct = null;
-const KIT = {straw: '밀짚모자', knit: '털모자', none: '모자 없이'};
+const KIT = {straw: '밀짚모자', knit: '털모자', beret: '베레모', crown: '화관', none: '모자 없이'};
 async function stroll(on) {
   if (!on) {
     if (!W) return; const to = W.place; dissolve(); pad.clear(); W = null; D.live?.walked(); body.classList.remove('walk', 'indoor'); $('pad').hidden = $('walkhud').hidden = true; for (const id of ['theme', 'head', 'dock', 'acts']) $(id).inert = false; D.walkStop(); if (to !== 'yard') go(to); else { texts(); if (D.home) D.home(); } $('walk').focus({preventScroll: true}); return;
   }
   if (W || opening || D.busy || moving || waitFor3d()) return; if (D.flat) { toast('이 기기에서는 걸어 다닐 수 없어요.'); return; }
-  opening = true; observe(false); calm(false); const to = isOut() ? 'yard' : D.theme; toast('걸을 준비를 하고 있어요');
-  try { await (script1 = script1 || script('walk.js')); await new Promise(ok => setTimeout(ok, window.MANUAL ? 0 : 60)); dissolve(); if (D.theme !== 'yard') go('yard'); pick(-1); W = D.walkStart(to, {me: ui.me, first: !!ui.first, host: guest ? guest.me : null, at: D.live?.people ? [-0.75 + Math.random() * 0.9 - 0.45, -2.05] : null}); D.live?.walked(); }
-  catch (e) { script1 = null; console.warn('[정원] 걷기를 열지 못했습니다:', e); toast('걷기를 열지 못했어요. 잠시 뒤 다시 눌러 주세요.'); opening = false; W = null; D.walkStop(); return; }
+  opening = true; observe(false); calm(false); const to = isOut() ? 'yard' : D.theme; if (!window.MANUAL) trip('걸을 준비를 하고 있어요');
+  try { await (script1 = script1 || script('walk.js')); await new Promise(ok => setTimeout(ok, window.MANUAL ? 0 : 240)); if (window.MANUAL) dissolve(); if (D.theme !== 'yard') go('yard'); pick(-1); W = D.walkStart(to, {me: ui.me, first: !!ui.first, host: guest ? guest.me : null, at: D.live?.people ? [-0.75 + Math.random() * 0.9 - 0.45, -2.05] : null}); D.live?.walked(); }
+  catch (e) { script1 = null; console.warn('[정원] 걷기를 열지 못했습니다:', e); trip(''); toast('걷기를 열지 못했어요. 잠시 뒤 다시 눌러 주세요.'); opening = false; W = null; D.walkStop(); return; }
+  requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => trip(''), 240)));
   opening = false; body.classList.add('walk'); body.classList.remove('look', 'close'); $('pad').hidden = $('walkhud').hidden = false; for (const id of ['theme', 'head', 'dock', 'acts']) $(id).inert = true; cams(); idle();
   toast(matchMedia('(pointer: fine)').matches ? 'W A S D로 걷고, 끌어서 둘러보세요. 바닥이나 문을 누르면 그리로 가요' : '왼쪽 아래를 밀어 걷고, 화면을 밀어 둘러보세요. 바닥이나 문을 누르면 그리로 가요');
 }
@@ -608,13 +613,21 @@ D.onWalk = (a, id, place) => {
 };
 function doAct() {
   if (!W || !nowAct) return; const a = nowAct;
-  if (a.k === 'go') { pad.clear(); dissolve(); D.enterWalk(a.to); return; }
+  if (a.k === 'go') { pad.clear(); D.enterWalk(a.to); return; }
   if (a.k === 'home') { D.onHome(); return; }
   W.act(); if (a.k === 'feed') feed(a.x, a.z);
 }
 // 문으로 걸어 들어가면 손잡이를 놓지 않아도 이어서 걷는다
-D.onDoor = to => { dissolve(); D.enterWalk(to); };
-D.enterWalk = to => { const run = () => { if (W) W.go(to, true); }; if (window.MANUAL) run(); else requestAnimationFrame(() => setTimeout(run, 20)); };
+D.onDoor = to => D.enterWalk(to);
+// 공간을 짓는 동안 화면이 멈추므로, 어디로 가는지 먼저 보여 준 다음에 옮겨 간다. 점은 멈춘 동안에도 움직인다
+const WAY = {yard: '정원으로 나가는 중', room: '방으로 들어가는 중', house: '식물원으로 들어가는 중'};
+function trip(text) { const t = $('trip'); if (text) { put('trip-say', text); } t.classList.toggle('on', !!text); }
+const veil = (text, job) => { trip(text); return new Promise(ok => setTimeout(() => requestAnimationFrame(() => setTimeout(async () => { try { await job(); } finally { D.wake?.(); requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => { trip(''); ok(); }, 240))); } }, 20)), 220)); };
+let onWay = false;
+D.enterWalk = to => {
+  if (window.MANUAL) { dissolve(); if (W) W.go(to, true); return; }
+  if (onWay) return; onWay = true; veil(WAY[to], () => { if (W) W.go(to, true); }).finally(() => { onWay = false; });
+};
 $('act').onclick = doAct; $('walk').onclick = () => stroll(true);
 // 왼쪽 아래는 걷기, 나머지는 둘러보기. 짧게 누르면 그 자리로 걸어간다
 const pad = (() => {
@@ -633,25 +646,47 @@ const pad = (() => {
   el.addEventListener('wheel', e => { e.preventDefault(); W?.zoom(Math.exp(-e.deltaY * 0.002)); }, {passive: false}); el.addEventListener('gesturestart', e => e.preventDefault());
   return {clear() { on.clear(); keys.clear(); pinch = 0; rest(); W?.drag(false); W?.keys(0, 0, false); }, key(e, down) { if (e.key === 'Shift') { press(e); return true; } if (!KEY[e.code]) return false; down ? keys.add(e.code) : keys.delete(e.code); press(e); return true; }};
 })();
-addEventListener('keyup', e => { if (W) pad.key(e, false); }); addEventListener('blur', () => { if (W) pad.clear(); }); document.addEventListener('visibilitychange', () => { if (document.hidden && W) pad.clear(); });
+addEventListener('keyup', e => { if (W && e.target.tagName !== 'INPUT') pad.key(e, false); }); addEventListener('blur', () => { if (W) pad.clear(); }); document.addEventListener('visibilitychange', () => { if (document.hidden && W) pad.clear(); });
 function walkKey(e) {
-  if (e.key === 'Escape') { stroll(false); return; } if (pad.key(e, true)) { e.preventDefault(); return; } if (e.repeat) return;
+  if (e.key === 'Escape') { if (D.live?.shut?.()) return; stroll(false); return; } if (e.target.tagName === 'INPUT') return; if (pad.key(e, true)) { e.preventDefault(); return; } if (e.repeat) return;
   if (e.code === 'KeyV') { $('cams').querySelector(`[data-c="${W.first ? 3 : 1}"]`).click(); } else if ((e.key === 'Enter' || e.key === ' ' || e.code === 'KeyE') && e.target.tagName !== 'BUTTON') { e.preventDefault(); doAct(); }
 }
+// 캐릭터를 고르는 창
+const PICK = {face: ['동그란 얼굴', '갸름한 얼굴', '통통한 얼굴', '작은 얼굴'], eye: ['또렷한 눈', '웃는 눈', '졸린 눈', '큰 눈'], hair: ['짧은 머리', '단발', '긴 머리', '양갈래', '묶은 머리'], wear: ['멜빵바지', '스웨터', '원피스', '후드티'], specs: ['안경 없이', '동그란 안경']};
+let turn = 0.35;
+function showMe() { if (W) try { W.portrait($('me-pic'), ui.me, turn); } catch (e) { console.warn('[정원] 미리보기를 그리지 못했습니다:', e); } }
 function lookBox() {
-  $('my-name').value = ui.me.name;
-  $('tops').innerHTML = window.LOOKS.top.map((c, i) => `<button data-t="${i}" aria-pressed="${ui.me.top === i}" aria-label="옷 색 ${i + 1}" style="--c:${c}"></button>`).join(''); $('hats').innerHTML = Object.entries(KIT).map(([k, t]) => `<button data-h="${k}" aria-pressed="${ui.me.hat === k}">${t}</button>`).join('');
+  $('my-name').value = ui.me.name; const L = window.LOOKS, color = (id, k, list, name) => { $(id).innerHTML = list.map((c, i) => `<button data-k="${k}" data-v="${i}" aria-pressed="${ui.me[k] === i}" aria-label="${name} ${i + 1}" style="--c:${c}"></button>`).join(''); };
+  color('tops', 'top', L.top, '옷 색'); color('skins', 'skin', L.skin, '피부색'); color('tints', 'tint', L.tint, '머리 색'); $('hats').innerHTML = Object.entries(KIT).map(([k, t]) => `<button data-h="${k}" aria-pressed="${ui.me.hat === k}">${t}</button>`).join('');
+  for (const k in PICK) $('p-' + k).innerHTML = PICK[k].map((t, i) => `<button data-k="${k}" data-v="${i}" aria-pressed="${ui.me[k] === i}">${t}</button>`).join(''); showMe();
 }
-$('dress').onclick = () => { pad.clear(); box('look-box', lookBox); };
-$('look-box').onclick = e => { const t = e.target.dataset?.t, h = e.target.dataset?.h; if (t === undefined && !h) return; if (h) ui.me.hat = h; else ui.me.top = +t; saveUi(); lookBox(); $('look-box').querySelector(h ? `[data-h="${h}"]` : `[data-t="${t}"]`).focus({preventScroll: true}); W?.dress(ui.me); D.live?.me(); D.wake(); };
+function wearNow(f) { saveUi(); const top = $('look-box').scrollTop; lookBox(); if (f) $('look-box').querySelector(f)?.focus({preventScroll: true}); $('look-box').scrollTop = top; W?.dress(ui.me); D.live?.me(); D.wake(); }
+$('dress').onclick = () => { pad.clear(); turn = 0.35; box('look-box', lookBox); };
+$('look-box').onclick = e => { const b = e.target.closest('button'), {k, v, h} = b?.dataset || {}; if (h) { ui.me.hat = h; wearNow(`[data-h="${h}"]`); } else if (k) { ui.me[k] = +v; wearNow(`[data-k="${k}"][data-v="${v}"]`); } };
+$('me-dice').onclick = () => { const any = n => Math.floor(Math.random() * n); ui.me.top = any(8); ui.me.hat = HATS[any(HATS.length)]; for (const k of LOOK) ui.me[k] = any(LOOK_N[k]); wearNow('#me-dice'); };
+{ const c = $('me-pic'); let x = null; c.onpointerdown = e => { x = e.clientX; c.setPointerCapture(e.pointerId); }; c.onpointermove = e => { if (x === null) return; turn += (e.clientX - x) * 0.012; x = e.clientX; showMe(); }; c.onpointerup = c.onpointercancel = () => { x = null; }; }
 $('my-name').onchange = () => { ui.me.name = [...$('my-name').value.trim()].slice(0, 8).join(''); saveUi(); D.live?.me(); };
 $('wave').onclick = () => D.live?.wave();
 
 /* ── 초대하기 ── */
-const inviteLink = () => new URL('./', location.href).href.replace(/[?#].*$/, '') + '#visit=' + inviteCode($('i-name').value.trim().slice(0, 12));
-function inviteBox() { $('i-name').value = ui.title || ''; $('i-sum').textContent = `나무 ${inside('yard').length}그루, 물고기 ${inside('pond').length}마리, 내 방 화분 ${inside('room').length}개, 식물원 식물 ${inside('house').length}그루가 담겨요.`; $('i-send').hidden = !navigator.share; liveBox(); }
+const longLink = () => new URL('./', location.href).href.replace(/[?#].*$/, '') + '#visit=' + inviteCode($('i-name').value.trim().slice(0, 12));
+// 짧은 링크: 정원 모습을 내 정원 서버에 두고, 링크에는 그 번호만 담는다. 정원이 바뀌면 같은 링크에서 새 모습이 보인다
+let shortUrl = '', pubT = 0, pubN = 0;
+const inviteLink = () => shortUrl || longLink();
+async function post(x, code) { const r = await fetch(`https://${x.url}/link`, {method: 'POST', body: JSON.stringify({key: x.key, code}), credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout ? AbortSignal.timeout(7000) : undefined}); if (r.status === 404) return null; if (!r.ok) throw new Error(r.status); return (await r.json()).id; }
+async function publish() {
+  clearTimeout(pubT); pubT = 0; const x = live, n = ++pubN; if (guest || mine || !x) { shortUrl = ''; return 'none'; }
+  try { const id = await post(x, inviteCode((ui.title || '').slice(0, 12))); if (n !== pubN || live !== x) return 'late'; shortUrl = id ? `https://${x.url}/i/${id}` : ''; if (id && !x.short) { live = {...x, short: 1}; keepLive(); } return id ? 'ok' : 'old'; } catch (e) { if (n === pubN) shortUrl = ''; return 'fail'; }
+}
+// 링크를 만든 뒤로는 정원이 바뀔 때마다 조금 기다렸다가 새 모습을 올린다
+const republish = () => { if (!live?.short || guest || mine) return; clearTimeout(pubT); pubT = setTimeout(publish, 6000); };
+async function makeShort() {
+  if (!live) return; $('i-send').disabled = $('i-copy').disabled = true; put('i-help', '링크를 만들고 있어요'); const r = await publish(); $('i-send').disabled = $('i-copy').disabled = false;
+  put('i-help', r === 'old' ? '정원 서버를 새 버전으로 바꾸면 링크가 짧아지고 대화와 놀이도 할 수 있어요.' : r === 'fail' ? '정원 서버에 닿지 않아 긴 링크로 보내요.' : '');
+}
+function inviteBox() { $('i-name').value = ui.title || ''; $('i-sum').textContent = `나무 ${inside('yard').length}그루, 물고기 ${inside('pond').length}마리, 내 방 화분 ${inside('room').length}개, 식물원 식물 ${inside('house').length}그루가 담겨요.`; $('i-send').hidden = !navigator.share; $('i-link').hidden = true; liveBox(); makeShort(); }
 $('invite').onclick = () => box('invite-box', inviteBox);
-$('i-name').onchange = () => { ui.title = $('i-name').value.trim().slice(0, 12); saveUi(); };
+$('i-name').onchange = () => { ui.title = $('i-name').value.trim().slice(0, 12); saveUi(); makeShort(); };
 $('i-send').onclick = async () => { const url = inviteLink(), t = $('i-name').value.trim(); try { await navigator.share({title: t || '나의 정원', text: (t ? t + '에' : '제 정원에') + ' 놀러 오세요', url}); $('invite-box').close(); } catch (e) { if (e.name !== 'AbortError') copyLink(); } };
 async function copyLink() { const url = inviteLink(); try { await navigator.clipboard.writeText(url); $('invite-box').close(); toast('초대 링크를 복사했어요. 메신저에 붙여 넣으세요'); } catch (e) { const f = $('i-link'); f.hidden = false; f.value = url; f.focus(); f.select(); $('i-help').textContent = '자동으로 복사하지 못했어요. 아래 주소를 길게 눌러 복사해 주세요.'; } }
 $('i-copy').onclick = copyLink;
@@ -661,8 +696,9 @@ function liveBox() {
 let newRoomT = 0;
 const b64 = u => btoa(String.fromCharCode(...u)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 async function newRoom() { const key = b64(crypto.getRandomValues(new Uint8Array(24))); return {key, room: b64(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key)))).slice(0, 22)}; }
-function saveLive(x) { live = x; try { localStorage.setItem(LS_LIVE, JSON.stringify(x ? [x] : [])); } catch (e) {} try { if (parent !== window) parent.gardenLiveSaved?.(); } catch (e) {} liveBox(); startLive(); }
-const startLive = async () => { if (!(guest ? guest.live : live?.on) && !D.live) return; try { await (liveReady = liveReady || script('live.js').then(() => window.makeLive(D, {$, put, toast, josa, guest, ui, get live() { return live; }, get walk() { return W; }}))); D.live.restart(); } catch (e) { liveReady = null; } };
+function keepLive() { try { localStorage.setItem(LS_LIVE, JSON.stringify(live ? [live] : [])); } catch (e) {} try { if (parent !== window) parent.gardenLiveSaved?.(); } catch (e) {} }
+function saveLive(x) { live = x; shortUrl = ''; keepLive(); liveBox(); startLive(); makeShort(); }
+const startLive = async () => { if (!(guest ? guest.live : live?.on) && !D.live) return; try { await (liveReady = liveReady || script('live.js').then(() => window.makeLive(D, {$, put, toast, josa, guest, ui, photo: takePhoto, lookIn, lookOut, get live() { return live; }, get walk() { return W; }}))); D.live.restart(); } catch (e) { liveReady = null; } };
 $('l-save').onclick = async () => {
   const url = $('l-url').value.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, ''); if (!SERVER.test(url)) { $('l-help').textContent = '주소는 이름.workers.dev로 끝나야 해요.'; return; }
   $('l-help').textContent = '연결해 보고 있어요'; $('l-save').disabled = true;
@@ -671,12 +707,12 @@ $('l-save').onclick = async () => {
   $('l-save').disabled = false;
 };
 $('l-toggle').onclick = () => saveLive({...live, on: live.on ? 0 : 1});
-$('l-new').onclick = async () => { if (Date.now() - newRoomT > 4000) { newRoomT = Date.now(); $('l-new').textContent = '한 번 더 누르면 막아요'; return; } saveLive({...live, ...await newRoom()}); toast('전에 보낸 링크로는 이제 함께 걸을 수 없어요'); };
-window.gardenLive = () => { const x = guest ? null : readLive(); if (guest || JSON.stringify(x) === JSON.stringify(live)) return; live = x; startLive(); };
+$('l-new').onclick = async () => { if (Date.now() - newRoomT > 4000) { newRoomT = Date.now(); $('l-new').textContent = '한 번 더 누르면 막아요'; return; } const was = live; let gone = !was.short; if (was.short) try { await post(was, null); gone = true; } catch (e) {} saveLive({...was, short: 0, ...await newRoom()}); toast(gone ? '전에 보낸 링크를 막았어요. 새 링크를 보내 주세요' : '함께 걷기는 막았지만, 서버에 닿지 않아 예전 모습은 아직 보여요'); };
+window.gardenLive = () => { const x = guest ? null : readLive(); if (guest || JSON.stringify(x) === JSON.stringify(live)) return; live = x; shortUrl = ''; startLive(); };
 if (guest) { body.classList.add('guest'); document.title = gardenName() + ' | 초대받은 정원'; addEventListener('hashchange', () => location.reload()); }
 if (mine) { body.classList.add('mine'); addEventListener('hashchange', () => location.reload()); }
 put('own', guest ? '내 정원 가꾸기' : '초대받은 정원 가기');
-$('own').onclick = () => { if (!guest) { location.href = './' + hostLink(); return; } try { if (!guest.bad) localStorage.setItem(LS_VISIT, JSON.stringify(location.hash.match(/visit=[\w-]+/)[0].replace(/^/, '#'))); } catch (e) {} location.href = './?mine'; };
+$('own').onclick = () => { if (!guest) { location.href = './' + hostLink(); return; } try { if (!guest.bad) localStorage.setItem(LS_VISIT, JSON.stringify('#' + location.hash.match(/visit=[\w-]+|i=[a-z0-9.-]+\/[\w-]{10}/)[0])); } catch (e) {} location.href = './?mine'; };
 
 /* ── 단추와 글쇠 ── */
 $('see').onclick = () => observe(!body.classList.contains('observe')); $('water').onclick = water; $('move').onclick = transplant; $('reset').onclick = () => { if (!D.home) return; if (isOut() && !D.away()) pick(-1); else D.home(); };
@@ -758,12 +794,12 @@ function poster() {
   im.style.cssText = `display:block;height:${H}px;left:${f.w / 2 - H * 300 / 456 / 2}px;top:${f.h / 2 + f.lookY * f.unit - H * 0.9286}px;` + (wiltOf(moist(p, Date.now())) > 0.2 ? 'filter:saturate(.7) sepia(.25);' : '');
 }
 D.started = () => {
-  $('poster').style.display = 'none'; texts(); if (guest) { setTimeout(() => toast(guest.bad ? '초대장을 읽지 못했어요. 링크를 끝까지 복사했는지 확인해 주세요' : gardenName() + '에 오신 걸 환영해요'), 700); return; }
+  trip('');  $('poster').style.display = 'none'; texts(); if (guest) { setTimeout(() => toast(guest.bad ? window.INVITE === '' ? '초대장을 찾지 못했어요. 새 링크를 부탁해 보세요' : '초대장을 읽지 못했어요. 링크를 끝까지 복사했는지 확인해 주세요' : gardenName() + '에 오신 걸 환영해요'), 700); return; }
   if (D.wait) { D.wait = false; water(); }
   else if (isOut()) { if (!ui.seen) { ui.seen = 1; saveUi(); setTimeout(() => toast(mine ? '여기는 나만의 정원이에요. 나무를 심고 물고기를 데려와 보세요. 이 브라우저에 저장돼요' : '나무, 연못, 집, 온실을 눌러 보세요'), 900); } }
   else if (!ui.hint && at()) { ui.hint = 1; saveUi(); setTimeout(() => toast(matchMedia('(pointer: fine)').matches ? '좌우로 끌면 다른 화분으로 넘어가요' : '좌우로 밀면 다른 화분으로 넘어가요'), 900); }
 };
-function flat() { if (D.ready) return; D.flat = true; $('c').style.display = 'none'; if (D.wait) { D.wait = false; water(); } texts(); poster(); toast('이 기기에서는 3D를 쓸 수 없어 그림으로 보여 드려요.'); }
+function flat() { if (D.ready) return; trip(''); D.flat = true; $('c').style.display = 'none'; if (D.wait) { D.wait = false; water(); } texts(); poster(); toast('이 기기에서는 3D를 쓸 수 없어 그림으로 보여 드려요.'); }
 addEventListener('resize', () => { poster(); if (D.resized) D.resized(); });
 
 // 다른 기기나 다른 창에서 바뀐 기록

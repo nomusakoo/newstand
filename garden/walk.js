@@ -1,6 +1,6 @@
 /* 걸어서 둘러보기: 캐릭터, 이동, 1인칭과 3인칭 시점, 걸어 들어가는 내 방과 식물원. 걷기를 시작할 때만 불러온다 */
 (function () {
-window.LOOKS = { top: ["#5f7f9e", "#c9785a", "#6f8f5f", "#d9a63f", "#8a6f9c", "#4a5158"], hat: ["straw", "knit", "none"] };
+window.LOOKS = { top: ["#5f7f9e", "#c9785a", "#6f8f5f", "#d9a63f", "#8a6f9c", "#4a5158", "#dd97a0", "#efe6d4"], hat: ["straw", "knit", "beret", "crown", "none"], skin: ["#eec3a0", "#f7d9c2", "#d8a172", "#94664a"], tint: ["#4a3428", "#211d1f", "#8b5b38", "#c8a064", "#b4603f", "#a3a3a0"] };
 window.makeWalk = function (kit, D, Y) {
 const { T3, V, C, mesh, phys, tex, canvas, tube, grid, blade, soilTex, soilBump, woodTex, rock, rnd, rr, clamp, reseed, small, once, leafMat, leafy, tableTex, footTex } = kit, { makeTree, crown, matOf, inst, shrubs, cross, tuftM, fuse, std } = Y.parts;
 const TAU = Math.PI * 2, mix = (a, b, t) => a + (b - a) * t, turnTo = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), smooth = (r, dt) => 1 - Math.exp(-r * dt);
@@ -17,25 +17,43 @@ function soft(w, h, d, r, m) {
 /* ── 사람 ── */
 function makeBody(me) {
   const G = new T3.Group(), k = Number.isInteger(me.top) ? me.top : 0, dye = C(LOOKS.top[k] || LOOKS.top[0]), mats = [], m = (o) => { const q = std(Object.assign({ roughness: 0.85, envMapIntensity: 0.45 }, o)); q.userData.snowy = true; mats.push(q); return q; };
-  const skin = m({ color: "#eec3a0", roughness: 0.62 }), cloth = m({ color: dye, bumpMap: soilBump, bumpScale: 0.12 }), deep = m({ color: dye.clone().multiplyScalar(0.72) }), shirt = m({ color: "#f3ecdf" }), hair = m({ color: "#4a3428", roughness: 0.7 }), boot = m({ color: "#6e4a34", roughness: 0.6 }), dark = m({ color: "#2b201b", roughness: 0.3 }), blush = m({ color: "#e79f86", roughness: 0.8 });
+  const pick = (L, i) => L[i] || L[0], wear = me.wear | 0, skin = m({ color: pick(LOOKS.skin, me.skin), roughness: 0.62 }), cloth = m({ color: dye, bumpMap: soilBump, bumpScale: 0.12 }), deep = m({ color: dye.clone().multiplyScalar(0.72) }), shirt = m({ color: "#f3ecdf" }), hair = m({ color: pick(LOOKS.tint, me.tint), roughness: 0.7 }), pants = wear === 0 ? deep : wear === 2 ? skin : m({ color: "#55606e" }), boot = m({ color: "#6e4a34", roughness: 0.6 }), dark = m({ color: "#2b201b", roughness: 0.3 }), blush = m({ color: "#e79f86", roughness: 0.8 });
   const put = (o, x, y, z, p) => { o.position.set(x, y, z); p.add(shaded(o)); return o; }, ball = (r, mt, a, b, c) => { const q = mesh(new T3.SphereGeometry(r, 24, 18), mt); q.scale.set(a || 1, b || 1, c || 1); return q; };
   const body = new T3.Group(); G.add(body);
   body.add(lathe([[0, 0.3], [0.105, 0.3], [0.142, 0.335], [0.148, 0.4], [0.132, 0.5], [0.108, 0.575], [0.06, 0.615], [0, 0.62]], cloth));
-  const bib = lathe([[0.1505, 0.35], [0.152, 0.4], [0.138, 0.49], [0.13, 0.515]], deep, 14); bib.geometry.dispose(); bib.geometry = new T3.LatheGeometry([[0.1505, 0.35], [0.1525, 0.4], [0.1385, 0.49], [0.131, 0.515]].map((p) => new T3.Vector2(...p)), 14, -0.55, 1.1); deep.side = T3.DoubleSide; body.add(bib);
+  const bib = lathe([[0.1505, 0.35], [0.152, 0.4], [0.138, 0.49], [0.13, 0.515]], deep, 14); bib.geometry.dispose(); bib.geometry = new T3.LatheGeometry([[0.1505, 0.35], [0.1525, 0.4], [0.1385, 0.49], [0.131, 0.515]].map((p) => new T3.Vector2(...p)), 14, -0.55, 1.1); deep.side = T3.DoubleSide; if (!wear) body.add(bib);
+  const ring = (y, r, t, mt) => { const q = mesh(new T3.TorusGeometry(r, t, 10, 36), mt); q.rotation.x = Math.PI / 2; return put(q, 0, y, 0, body); };
+  if (wear === 1) { ring(0.318, 0.13, 0.017, deep); ring(0.43, 0.1455, 0.0065, shirt); ring(0.462, 0.1405, 0.0065, shirt); }
+  if (wear === 2) { cloth.side = T3.DoubleSide; body.add(lathe([[0.139, 0.42], [0.148, 0.37], [0.168, 0.28], [0.196, 0.195], [0.191, 0.195], [0.16, 0.29]], cloth, 40)); ring(0.415, 0.142, 0.009, deep); ring(0.199, 0.194, 0.007, shirt); }
+  if (wear === 3) { ring(0.318, 0.13, 0.015, deep); const hood = mesh(new T3.TorusGeometry(0.088, 0.036, 12, 28), cloth); hood.rotation.x = 1.15; put(hood, 0, 0.59, -0.035, body); const bag = lathe([[0.1515, 0.345], [0.154, 0.38], [0.145, 0.425]], deep, 14); bag.geometry.dispose(); bag.geometry = new T3.LatheGeometry([[0.1515, 0.345], [0.154, 0.38], [0.145, 0.425]].map((p) => new T3.Vector2(...p)), 14, -0.5, 1); body.add(bag); for (const s of [-1, 1]) body.add(shaded(tube([V(s * 0.03, 0.565, 0.118), V(s * 0.034, 0.53, 0.137), V(s * 0.032, 0.49, 0.146)], 0.004, 0.004, shirt))); }
   const scarf = mesh(new T3.TorusGeometry(0.073, 0.03, 12, 28), shirt); scarf.rotation.x = 1.5; put(scarf, 0, 0.612, 0.004, body);
   const head = new T3.Group(); head.position.y = 0.745; body.add(head);
-  put(ball(0.142, skin, 1, 0.95, 0.95), 0, 0, 0, head); put(ball(0.02, skin), 0, -0.018, 0.137, head);
-  for (const s of [-1, 1]) { put(ball(0.0165, dark, 0.85, 1.2, 0.6), s * 0.05, 0.008, 0.1275, head); put(ball(0.024, blush, 1, 0.7, 0.35), s * 0.078, -0.034, 0.1085, head); put(ball(0.03, skin, 0.5, 1, 0.8), s * 0.14, -0.008, 0, head); }
+  const shape = pick([[1, 1], [0.91, 1.07], [1.07, 0.97], [0.93, 0.94]], me.face), look = me.eye | 0; head.scale.set(shape[0], shape[1], 1);
+  put(ball(0.142, skin, 1, 0.95, 0.95), 0, 0, 0, head); if (me.face === 2) put(ball(0.136, skin, 1.1, 0.8, 0.9), 0, -0.034, 0.0, head); put(ball(0.02, skin), 0, -0.018, 0.137, head);
+  for (const s of [-1, 1]) {
+    const line = (L, w) => head.add(tube(L.map((p) => V(s * p[0], p[1], p[2])), w, w, dark));
+    if (look === 1) line([[0.031, 0.002, 0.1335], [0.05, 0.02, 0.1305], [0.069, 0.002, 0.1235]], 0.0042); else if (look === 2) line([[0.031, 0.008, 0.1335], [0.05, 0.001, 0.13], [0.07, 0.008, 0.1225]], 0.0042);
+    else { const k = look === 3 ? 1.35 : 1; put(ball(0.0165 * k, dark, 0.85, 1.2, 0.6), s * 0.05, 0.008, 0.1275, head); if (look === 3) { put(ball(0.0062, shirt), s * 0.05 - 0.005, 0.019, 0.1385, head); line([[0.066, 0.026, 0.1275], [0.076, 0.034, 0.1235], [0.083, 0.036, 0.119]], 0.003); } }
+    if (me.specs) { const q = mesh(new T3.TorusGeometry(0.034, 0.0036, 8, 28), dark); q.rotation.y = s * 0.3; put(q, s * 0.05, 0.008, 0.141, head); line([[0.083, 0.012, 0.131], [0.13, 0.012, 0.07], [0.146, 0.008, 0.0]], 0.003); }
+    put(ball(0.024, blush, 1, 0.7, 0.35), s * (me.face === 2 ? 0.086 : 0.078), -0.034, me.face === 2 ? 0.103 : 0.1085, head); put(ball(0.03, skin, 0.5, 1, 0.8), s * 0.14, -0.008, 0, head); }
+  if (me.specs) head.add(tube([V(-0.018, 0.012, 0.146), V(0, 0.018, 0.149), V(0.018, 0.012, 0.146)], 0.003, 0.003, dark));
   const smile = tube([V(-0.022, -0.05, 0.1255), V(0, -0.057, 0.1265), V(0.022, -0.05, 0.1255)], 0.0032, 0.0032, dark); head.add(smile);
   // 뒤통수를 덮고 이마에서 갈라지는 머리
   head.add(shaded(mesh(grid(18, 40, (u, v) => { const a = v * TAU, front = Math.max(0, Math.cos(a)), low = mix(2.25, 0.98, Math.pow(front, 0.55)) + 0.05 * Math.sin(a * 7), t = u * low, r = 0.151 + 0.004 * Math.sin(a * 9 + t * 3); return [Math.sin(a) * Math.sin(t) * r, Math.cos(t) * r * 0.98, Math.cos(a) * Math.sin(t) * r * 0.98 - 0.003]; }), hair))); hair.side = T3.DoubleSide;
+  // 귀 뒤로 늘어진 머리
+  const fall = (a0, low, r1) => head.add(shaded(mesh(grid(12, 44, (u, v) => { const a = a0 + v * (TAU - a0 * 2), e = Math.sin(Math.PI * v), r = mix(0.143, r1, Math.pow(u, 0.45)) + 0.004 * Math.sin(a * 11) * u; return [Math.sin(a) * r, mix(0.055, low - 0.014 * Math.sin(a * 5), u) * (0.75 + 0.25 * Math.pow(e, 0.3)), Math.cos(a) * r * 0.98 - 0.004]; }), hair)));
+  const style = me.hair | 0; if (style === 1) fall(0.95, -0.125, 0.162); if (style === 2) { fall(1.15, -0.16, 0.16); fall(1.95, -0.33, 0.178); }
+  if (style === 3) for (const s of [-1, 1]) { put(ball(0.022, cloth), s * 0.142, -0.055, -0.045, head); const q = put(ball(0.05, hair, 0.85, 1.7, 0.85), s * 0.172, -0.135, -0.045, head); q.rotation.z = s * 0.28; }
+  if (style === 4) { put(ball(0.03, cloth, 1, 1, 0.6), 0, 0.005, -0.15, head); put(ball(0.066, hair, 1, 0.95, 0.9), 0, 0.005, -0.2, head); }
   const hat = LOOKS.hat.includes(me.hat) ? me.hat : "straw";
   if (hat === "straw") {
     const straw = m({ map: weave(), color: "#f0d79f", roughness: 0.95, side: T3.DoubleSide }), h = lathe(new T3.CatmullRomCurve3([[0, 0.146], [0.055, 0.143], [0.105, 0.125], [0.128, 0.085], [0.143, 0.03], [0.165, 0.017], [0.21, 0.01], [0.262, 0.0], [0.272, -0.006]].map((p) => V(p[0], p[1], 0))).getPoints(34).map((p) => [Math.max(0, p.x), p.y]), straw, 64), q = h.geometry.attributes.position; for (let i = 0; i < q.count; i++) { const x = q.getX(i), z = q.getZ(i), d = Math.hypot(x, z); if (d > 0.15) q.setY(i, q.getY(i) + (d - 0.15) * 0.16 * Math.sin(Math.atan2(z, x) * 2 + 0.6)); } h.geometry.computeVertexNormals(); h.position.set(0, 0.065, -0.012); h.rotation.x = -0.1; head.add(h);
     const band = lathe([[0.133, 0.08], [0.1385, 0.058], [0.147, 0.03]], deep, 64); band.position.copy(h.position); band.rotation.x = -0.1; head.add(band);
   } else if (hat === "knit") { const knit = m({ color: dye.clone().lerp(C("#fff"), 0.25), bumpMap: soilBump, bumpScale: 0.5, roughness: 1, side: T3.DoubleSide }); const h = lathe([[0, 0.205], [0.045, 0.2], [0.09, 0.18], [0.13, 0.142], [0.155, 0.095], [0.165, 0.05], [0.166, 0.02]], knit, 40); h.position.y = -0.008; h.rotation.x = -0.12; head.add(h); const cuff = mesh(new T3.TorusGeometry(0.158, 0.021, 12, 36), shirt); cuff.rotation.x = 1.45; put(cuff, 0, 0.03, 0, head); put(ball(0.036, shirt), 0, 0.212, -0.026, head); }
+  else if (hat === "beret") { const felt = m({ color: dye.clone().lerp(C("#7c2f2a"), wear === 0 ? 0.55 : 0.25), roughness: 1, bumpMap: soilBump, bumpScale: 0.2 }), q = ball(0.168, felt, 1, 0.38, 1); put(q, 0.022, 0.118, -0.016, head); q.rotation.set(-0.1, 0, -0.2); const e = mesh(new T3.CylinderGeometry(0.005, 0.007, 0.03, 10), felt); put(e, 0.034, 0.188, -0.018, head); }
+  else if (hat === "crown") { const leaf = m({ color: "#6d9150" }), q = mesh(new T3.TorusGeometry(0.148, 0.011, 10, 40), leaf); q.rotation.x = Math.PI / 2 - 0.14; put(q, 0, 0.062, 0, head); const petal = ["#f4f0e4", "#e9a3ad", "#f1cf6a"].map((c) => m({ color: c })); for (let i = 0; i < 13; i++) { const a = i / 13 * TAU, y = 0.064 + Math.cos(a) * 0.021, x = Math.sin(a) * 0.152, z = Math.cos(a) * 0.15; put(ball(i % 2 ? 0.024 : 0.03, petal[i % 3], 1, 0.9, 1), x, y + 0.004, z, head); put(ball(0.011, petal[2]), x * 1.15, y + 0.01, z * 1.15, head); } }
   const limb = (x, y, r, len, top, tip, end) => { const g = new T3.Group(); g.position.set(x, y, 0); const c = mesh(new T3.CapsuleGeometry(r, len, 6, 16), top); put(c, 0, -len / 2, 0, g); put(tip, ...end, g); body.add(g); return g; };
-  const arms = [-1, 1].map((s) => limb(s * 0.125, 0.565, 0.038, 0.17, cloth, ball(0.036, skin), [0, -0.215, 0])), legs = [-1, 1].map((s) => limb(s * 0.062, 0.335, 0.054, 0.17, deep, ball(0.062, boot, 0.95, 0.8, 1.45), [0, -0.284, 0.022]));
+  const arms = [-1, 1].map((s) => limb(s * 0.125, 0.565, 0.038, 0.17, cloth, ball(0.036, skin), [0, -0.215, 0])), legs = [-1, 1].map((s) => limb(s * 0.062, 0.335, 0.054, 0.17, pants, ball(0.062, boot, 0.95, 0.8, 1.45), [0, -0.284, 0.022]));
   legs.forEach((g) => G.add(g)); for (const g of [head, ...arms, ...legs]) fuse(g);
   G.rotation.order = "YXZ"; return { g: G, body, head, arms, legs, mats, gait: 0, sit: 0, lie: 0, wave: 0 };
 }
@@ -43,6 +61,13 @@ let strawT = null; const weave = () => strawT || (strawT = (() => { const t = te
 function pose(B, dt, now, go, calm) {
   B.gait += go * dt * 5.6; const q = clamp(go / 1.5, 0, 1), s = Math.sin(B.gait), bob = Math.abs(Math.cos(B.gait)), still = 1 - q, seat = B.sit * (1 - B.lie); B.g.rotation.x = -Math.PI / 2 * B.sit * B.lie;
   B.legs.forEach((g, i) => { g.rotation.x = mix((i ? s : -s) * 0.62 * q, -1.42, seat); g.rotation.z = (i ? 1 : -1) * 0.05 * seat; }); B.arms.forEach((g, i) => { const w = i ? B.wave : 0; g.rotation.x = mix((i ? -s : s) * 0.52 * q, -0.55, seat) * (1 - w); g.rotation.z = (i ? 1 : -1) * mix(0.13, 2.55 + Math.sin(now * 6) * 0.22, w); });
+  const M = B.mood; if (M) {
+    M.t += dt; const e = clamp(M.t / 0.25, 0, 1) * clamp((M.len - M.t) / 0.35, 0, 1), up = 1 - seat, T = M.t;
+    if (M.k === "cheer") { const j = Math.abs(Math.sin(T * 6.2)); B.g.position.y += (calm ? 0 : j * 0.13) * e * up; B.arms.forEach((g, i) => { g.rotation.x *= 1 - e; g.rotation.z = mix(g.rotation.z, (i ? 1 : -1) * (2.6 + Math.sin(T * 12) * 0.15), e); }); }
+    else if (M.k === "dance") { const w = Math.sin(T * 6.5); B.g.position.y += Math.abs(w) * 0.035 * e * up; B.g.rotation.y += Math.sin(T * 3.25) * 0.55 * e * up; B.arms.forEach((g, i) => { g.rotation.x = mix(g.rotation.x, -0.5, e); g.rotation.z = mix(g.rotation.z, (i ? 1 : -1) * (1.3 + (i ? w : -w) * 0.95), e); }); B.legs.forEach((g, i) => { g.rotation.x += Math.max(0, i ? w : -w) * -0.5 * e * up; }); }
+    else { const c = Math.abs(Math.sin(T * 9)); B.arms.forEach((g, i) => { g.rotation.x = mix(g.rotation.x, -1.35, e); g.rotation.z = mix(g.rotation.z, (i ? -1 : 1) * (0.12 + (1 - c) * 0.3 - 0.3 * (1 - c) * 2), e); }); }
+    if (M.t >= M.len) B.mood = null;
+  }
   B.body.position.y = bob * 0.016 * q + (calm ? 0 : Math.sin(now * 1.7) * 0.0035 * still); B.body.rotation.x = 0.05 * q; B.head.rotation.y = calm ? 0 : Math.sin(now * 0.43) * 0.18 * still; B.head.rotation.x = Math.sin(now * 0.31) * 0.04 * still;
 }
 // 그림자는 몸을 해의 반대쪽 바닥에 눕혀 그린다. 걸을 때마다 정원 전체 그림자를 다시 그리지 않아도 된다
@@ -301,7 +326,7 @@ function nameTag(text) {
   const q = new T3.Sprite(new T3.SpriteMaterial({ map: tex(c, true), transparent: true, depthWrite: false, toneMapped: false, fog: false })); q.material.userData.snowy = true; q.scale.set(0.84, 0.21, 1); q.renderOrder = 5; return q;
 }
 function wipe(B, S) { B.g.removeFromParent(); S.removeFromParent(); B.g.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); B.mats.forEach((m) => m.dispose()); }
-function dropPeer(id) { const P = peers.get(id); if (!P) return; peers.delete(id); wipe(P.B, P.shade); P.tag.removeFromParent(); P.tag.material.map.dispose(); P.tag.material.dispose(); }
+function dropPeer(id) { const P = peers.get(id); if (!P) return; hush(id); peers.delete(id); wipe(P.B, P.shade); P.tag.removeFromParent(); P.tag.material.map.dispose(); P.tag.material.dispose(); }
 function peer(id, who, at) {
   if (!who) { dropPeer(id); D.wake(); return; } const sig = JSON.stringify(who); let P = peers.get(id), old = null; if (P && P.sig !== sig) { old = P; dropPeer(id); P = null; }
   if (!P) { const B = makeBody(who.me); P = { B, shade: makeShade(B), tag: nameTag(who.name), sig, name: who.name, at: null, x: 0, z: 0, y: 0, head: 0, go: 0, hi: 0 }; if (old) for (const k of ["at", "x", "z", "y", "head"]) P[k] = old[k]; peers.set(id, P); }
@@ -315,7 +340,54 @@ function movePeers(now, dt, calm) {
     const d = Math.hypot(P.x - cam.position.x, P.z - cam.position.z); P.tag.material.opacity = clamp((d - 0.35) * 2, 0, 1) * clamp((16 - d) / 4, 0, 1); B.g.visible = d > 0.32; const s = clamp(d / 3.4, 0.55, 1.9); P.tag.scale.set(0.84 * s, 0.21 * s, 1);
   }
 }
-const moving = () => { if (myHi > 0) return true; for (const P of peers.values()) if (P.at && P.at.place === place && (P.go > 0.03 || P.hi > 0 || P.B.wave > 0.02 || Math.abs(P.at.sit - P.B.sit) > 0.01 || Math.hypot(P.at.x - P.x, P.at.z - P.z) > 0.02 || Math.abs(turnTo(P.head, P.at.head)) > 0.02)) return true; return false; }; let myHi = 0;
+const moving = () => { if (myHi > 0 || me?.mood) return true; for (const P of peers.values()) if (P.B.mood || P.at && P.at.place === place && (P.go > 0.03 || P.hi > 0 || P.B.wave > 0.02 || Math.abs(P.at.sit - P.B.sit) > 0.01 || Math.hypot(P.at.x - P.x, P.at.z - P.z) > 0.02 || Math.abs(turnTo(P.head, P.at.head)) > 0.02)) return true; return false; }; let myHi = 0;
+/* ── 함께 놀기 ── 말풍선, 몸짓, 별 줍기, 소원 등 */
+const LEN = { cheer: 2.6, dance: 6.5, clap: 2.8 }, bodyOf = (id) => id === "me" ? me : peers.get(id)?.B, says = new Map();
+const glowT = tex(canvas(128, 128, (g) => { const q = g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, "rgba(255,255,255,1)"); q.addColorStop(0.25, "rgba(255,255,255,.45)"); q.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = q; g.fillRect(0, 0, 128, 128); }), true);
+const glowOf = (color, k) => { const q = new T3.Sprite(new T3.SpriteMaterial({ map: glowT, color, transparent: true, opacity: k, depthWrite: false, fog: false, toneMapped: false })); q.material.userData.snowy = true; q.renderOrder = 4; return q; };
+const hush = (id) => { const q = says.get(id); if (!q) return; says.delete(id); q.s.removeFromParent(); q.s.material.map.dispose(); q.s.material.dispose(); };
+function bubble(id, text) {
+  hush(id); const face = /^(?:\p{Extended_Pictographic}[\uFE0F\u200D\u{1F3FB}-\u{1F3FF}]*){1,3}$/u.test(text), F = `600 ${face ? 150 : 46}px -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif`, L = []; let wide = 0;
+  canvas(8, 8, (g) => { g.font = F; let line = ""; if (face) { L.push(text); wide = g.measureText(text).width; return; } for (const c of text) { if (line && g.measureText(line + c).width > 640) { const cut = line.lastIndexOf(" "); if (cut > 4) { L.push(line.slice(0, cut)); line = line.slice(cut + 1) + c; } else { L.push(line); line = c.trim(); } } else line += c; } L.push(line); wide = Math.max(...L.map((t) => g.measureText(t).width)); });
+  const w = Math.ceil(wide + (face ? 24 : 76)), h = face ? 200 : L.length * 60 + 74;
+  const c = canvas(w, h, (g) => { g.font = F; g.textAlign = "center"; g.textBaseline = "middle"; if (!face) { const b = h - 24, r = 40; g.fillStyle = "rgba(255,253,246,.96)"; g.beginPath(); g.moveTo(r, 0); g.arcTo(w, 0, w, b, r); g.arcTo(w, b, 0, b, r); g.lineTo(w / 2 + 20, b); g.lineTo(w / 2, h); g.lineTo(w / 2 - 20, b); g.arcTo(0, b, 0, 0, r); g.arcTo(0, 0, w, 0, r); g.fill(); g.fillStyle = "#25332c"; } L.forEach((t, i) => g.fillText(t, w / 2, face ? 104 : 57 + i * 60)); });
+  const s = new T3.Sprite(new T3.SpriteMaterial({ map: tex(c, true), transparent: true, depthWrite: false, toneMapped: false, fog: false })); s.material.userData.snowy = true; s.center.set(0.5, 0); s.renderOrder = 6; says.set(id, { s, w: w / 560, h: h / 560, t: 0, len: 4.5 + text.length * 0.07 }); D.wake();
+}
+const starG = (() => { const q = new T3.Shape(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 + Math.PI / 2, r = i % 2 ? 0.075 : 0.15; q[i ? "lineTo" : "moveTo"](Math.cos(a) * r, Math.sin(a) * r); } q.closePath(); const g = new T3.ExtrudeGeometry(q, { depth: 0.03, bevelEnabled: true, bevelSize: 0.018, bevelThickness: 0.018, bevelSegments: 3 }); g.translate(0, 0, -0.015); return g; })();
+const starM = std({ color: "#ffd452", emissive: "#ffb52e", emissiveIntensity: 0.75, roughness: 0.35 }); starM.userData.snowy = true;
+let stars = null; const sky = []; const lampM = new T3.MeshStandardMaterial({ color: "#ffdca8", emissive: "#ff9a3c", emissiveIntensity: 1.1, roughness: 0.9, side: T3.DoubleSide }), lampB = std({ color: "#7a5230" }); lampM.userData.snowy = lampB.userData.snowy = true;
+const lampG = new T3.LatheGeometry([[0.085, 0], [0.12, 0.09], [0.135, 0.2], [0.115, 0.29], [0.05, 0.33], [0, 0.335]].map((p) => new T3.Vector2(...p)), 24), lampR = new T3.TorusGeometry(0.086, 0.007, 8, 24).rotateX(Math.PI / 2);
+function playFrame(now, dt, calm) {
+  for (const [id, q] of [...says]) {
+    q.t += dt; const P = id === "me" ? null : peers.get(id), B = bodyOf(id); if (q.t > q.len || !B) { hush(id); continue; }
+    const on = id === "me" ? !first : !!(P.at && P.at.place === place); q.s.visible = on; if (!on) continue; if (q.s.parent !== R.scene) R.scene.add(q.s);
+    const p = B.g.position, d = Math.hypot(p.x - cam.position.x, p.z - cam.position.z), s = clamp(d / 3.4, 0.5, 2.2) * (calm ? 1 : Math.min(1, 0.6 + q.t * 2.5)); q.s.position.set(p.x, p.y + (B.lie ? 0.5 : 1.06) + (P ? 0.14 + 0.13 * clamp(d / 3.4, 0.55, 1.9) : 0), p.z); q.s.scale.set(q.w * s, q.h * s, 1); q.s.material.opacity = clamp((q.len - q.t) * 2.5, 0, 1);
+  }
+  if (stars) for (const q of stars.list) {
+    if (q.got) { q.fly += dt; const k = q.fly / 0.55; q.g.visible = k < 1; q.g.position.y = q.y + k * 0.9; q.g.scale.setScalar(Math.max(0.01, 1 - k)); continue; }
+    q.g.position.y = q.y + (calm ? 0 : Math.sin(now * 2 + q.i) * 0.05); q.m.rotation.y = calm ? 0.4 : now * 1.6 + q.i; q.wait = Math.max(0, q.wait - dt); if (R === yard && !sitting && !q.wait && Math.hypot(pos.x - q.x, pos.z - q.z) < 0.62) { q.wait = 0.8; D.live?.pick(q.i); }
+  }
+  for (let i = sky.length; i--;) { const q = sky[i]; q.t += dt; if (q.t > 34) { q.g.removeFromParent(); q.glow.material.dispose(); sky.splice(i, 1); continue; } const t = q.t, k = clamp((34 - t) / 6, 0, 1); q.g.position.set(q.x + Math.sin(t * 0.35 + q.a) * 0.05 * t, 1.05 + 0.16 * t + 0.012 * t * t, q.z - 0.13 * t + Math.cos(t * 0.3 + q.a) * 0.03 * t); q.g.rotation.z = Math.sin(t * 0.9 + q.a) * 0.06; q.g.scale.setScalar(Math.min(1, 0.3 + t) * k + 0.001); q.glow.material.opacity = (D.tod === "night" || D.tod === "dusk" ? 0.6 : 0.22) * (0.9 + 0.1 * Math.sin(now * 9 + q.a)); }
+}
+// 누구나 걸어서 닿을 수 있는 빈자리에 흩어 놓는다
+function starSpots(n) { const L = [], p = V(0, 0, 0); for (let i = 0; i < 4000 && L.length < n; i++) { const a = Math.random() * TAU, d = 1.5 + Math.sqrt(Math.random()) * 7.4, x = Math.cos(a) * d, z = Math.sin(a) * d - 0.4; if (Y.depth(x, z) < 1.3 || onDeck(x, z) || footY(x, z) || L.some((q) => Math.hypot(q[0] - x, q[1] - z) < (i < 2500 ? 1.9 : 1))) continue; let free = true; for (const [u, v] of [[0, 0], [0.25, 0], [-0.25, 0], [0, 0.25], [0, -0.25]]) { p.set(x + u, 0, z + v); yard.bound(p, p.clone()); if (Math.hypot(p.x - x - u, p.z - z - v) > 1e-4) free = false; } if (free) L.push([Math.round(x * 100) / 100, Math.round(z * 100) / 100]); } return L; }
+function setStars(at, got) {
+  if (stars) { stars.g.removeFromParent(); stars.list.forEach((q) => q.glow.material.dispose()); stars = null; } D.wake(); if (!at) return; const g = new T3.Group(); stars = { g, list: at.map(([x, z], i) => { const o = new T3.Group(), m = mesh(starG, starM), glow = glowOf("#ffd76a", 0.5); glow.scale.setScalar(0.75); o.add(m, glow); const top = 0.5; o.position.set(x, top, z); o.visible = !got[i]; g.add(o); return { g: o, m, glow, x, z, y: top, i, got: !!got[i], fly: got[i] ? 9 : 0, wait: 0 }; }) }; Y.scene.add(g);
+}
+// 캐릭터를 고르는 창의 미리보기: 같은 화면에서 한 장 그려 옮긴다
+const booth = { s: null, B: null, sig: "", cam: new T3.PerspectiveCamera(20, 1, 0.1, 20) };
+function portrait(to, look, turn) {
+  if (!booth.s) { booth.s = new T3.Scene(); booth.s.environment = kit.env; const a = new T3.DirectionalLight("#fff3e0", 2.3), b = new T3.HemisphereLight("#fff", "#b9a58c", 1.1); a.position.set(1.6, 2.6, 3); booth.s.add(a, b); }
+  const sig = JSON.stringify(look); if (sig !== booth.sig) { if (booth.B) { booth.B.g.removeFromParent(); booth.B.g.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); booth.B.mats.forEach((m) => m.dispose()); } booth.B = makeBody(look); booth.sig = sig; booth.s.add(booth.B.g); }
+  const g = kit.r, cv = g.domElement, pr = g.getPixelRatio(), w = Math.min(to.width, cv.width), h = Math.min(to.height, cv.height), v = new T3.Vector2(), sh = g.shadowMap.needsUpdate, auto = g.shadowMap.autoUpdate; g.getSize(v); booth.B.g.rotation.y = turn; pose(booth.B, 0.016, 0, 0, true); booth.B.g.rotation.y = turn;
+  booth.cam.aspect = w / h; booth.cam.position.set(0, 0.62, 3.05); booth.cam.lookAt(0, 0.5, 0); booth.cam.updateProjectionMatrix(); g.shadowMap.autoUpdate = false; g.shadowMap.needsUpdate = false; g.setViewport(0, 0, w / pr, h / pr); g.clear(); g.render(booth.s, booth.cam);
+  const c = to.getContext("2d"); c.clearRect(0, 0, to.width, to.height); c.drawImage(cv, 0, cv.height - h, w, h, 0, 0, to.width, to.height); g.setViewport(0, 0, v.x, v.y); g.shadowMap.autoUpdate = auto; g.shadowMap.needsUpdate = sh; g.render(R.scene, cam); D.wake();
+}
+const PLAY = {
+  say: bubble, mood(id, k) { const B = bodyOf(id); if (!B || !LEN[k]) return; B.mood = { k, t: 0, len: LEN[k] }; D.wake(); }, starSpots, stars: setStars, caught(i) { const q = stars?.list[i]; if (q) { q.got = true; D.wake(); } },
+  lamp(x, z) { if (sky.length > 29) return; const g = new T3.Group(), glow = glowOf("#ffb45a", 0.5); g.add(mesh(lampG, lampM), mesh(lampR, lampB), glow); glow.position.y = 0.14; glow.scale.setScalar(1); Y.scene.add(g); sky.push({ g, glow, x, z, a: Math.random() * TAU, t: 0 }); D.wake(); },
+  clear() { for (const id of [...says.keys()]) hush(id); for (const q of sky.splice(0)) { q.g.removeFromParent(); q.glow.material.dispose(); } setStars(null); },
+};
 // 다가가면 열리고 멀어지면 닫힌다
 const swings = () => R === yard ? GATES : [R]; let swinging = false;
 function swing(dt, calm) {
@@ -342,12 +414,12 @@ function go(to, from, door) {
 }
 // 창밖 풍경은 들어갈 때와 빛이 바뀔 때 한 장 그린다
 function outlook() { const g = kit.r, t = g.getRenderTarget(); if (host) host.g.visible = hostShade.visible = !hostHere; g.shadowMap.needsUpdate = true; Y.lin.value = 1; g.setRenderTarget(den.view); g.clear(); g.render(Y.scene, den.eye); g.setRenderTarget(den.out); g.clear(); g.render(Y.scene, den.step); g.setRenderTarget(t); Y.lin.value = 0; Y.touch(); }
-const W = { peer, hello(id) { if (id === "me") myHi = 2.4; else { const P = peers.get(id); if (P) P.hi = 2.4; } }, hostHere(on) { hostHere = on; if (host) host.g.visible = hostShade.visible = !on; last = ""; }, get peers() { return peers; },
+const W = { peer, play: PLAY, hello(id) { if (id === "me") myHi = 2.4; else { const P = peers.get(id); if (P) P.hi = 2.4; } }, hostHere(on) { hostHere = on; if (host) host.g.visible = hostShade.visible = !on; last = ""; }, get peers() { return peers; },
   here() { const S = seat; return { place, x: sitting ? S.x + Math.sin(S.h) * S.f : pos.x, z: sitting ? S.z + Math.cos(S.h) * S.f : pos.z, head: Math.atan2(Math.sin(head), Math.cos(head)), sit: sitting ? 1 : 0 }; }, get resting() { return sitting; },
   get place() { return place; }, get first() { return first; }, get pos() { return [pos.x, pos.z]; }, get yaw() { return yaw; }, get scene() { return R.scene; }, cam };
 W.start = (to, o) => { first = !!o.first; Y.strolling(true); grass.visible = true; dress(o.me); if (o.host) greet(o.host); else if (host) { host.g.removeFromParent(); hostShade.removeFromParent(); host = null; } if (host) host.g.visible = hostShade.visible = !hostHere; R = yard; go(to, o.at); };
-W.stop = () => { Y.who = null; for (const g of GATES) opened(g, 0); for (const P of peers.values()) { P.B.g.removeFromParent(); P.shade.removeFromParent(); P.tag.removeFromParent(); } Y.strolling(false); grass.visible = false; me.g.removeFromParent(); shade.removeFromParent(); stick[0] = stick[1] = keys[0] = keys[1] = 0; for (const q of [den, hall]) if (q) { clearPots(q); q.sig = ""; } };
-W.go = (to, door) => { go(to, undefined, door); D.wake(); }; W.dress = dress; W.view = (f) => { first = f; pit = clamp(pit, f ? -1.1 : -0.08, 1.2); D.wake(); };
+W.stop = () => { PLAY.clear(); Y.who = null; for (const g of GATES) opened(g, 0); for (const P of peers.values()) { P.B.g.removeFromParent(); P.shade.removeFromParent(); P.tag.removeFromParent(); } Y.strolling(false); grass.visible = false; me.g.removeFromParent(); shade.removeFromParent(); stick[0] = stick[1] = keys[0] = keys[1] = 0; for (const q of [den, hall]) if (q) { clearPots(q); q.sig = ""; } };
+W.go = (to, door) => { go(to, undefined, door); D.wake(); }; W.dress = dress; W.portrait = portrait; W.view = (f) => { first = f; pit = clamp(pit, f ? -1.1 : -0.08, 1.2); D.wake(); };
 W.sync = () => { if (R !== yard) R.fill(); }; W.relight = () => { R.light(); R.dirty = true; if (R === den) outlook(); };
 W.look = (dx, dy, k) => { yaw -= dx * 0.0052 * (k || 1); pit = clamp(pit + dy * 0.0042 * (k || 1) * (first ? 1 : 1), first ? -1.1 : -0.08, 1.25); D.wake(); };
 W.drag = (on) => { dragging = on; }; W.zoom = (k) => { dist = clamp(dist / k, 1.2, R.far); D.wake(); };
@@ -404,7 +476,7 @@ W.frame = (now, dt, calm) => {
   const cp = Math.cos(pit), dir = eye.set(Math.sin(yaw) * cp, Math.sin(pit), Math.cos(yaw) * cp);
   if (first) { cam.position.copy(target).addScaledVector(V(Math.sin(head), 0, Math.cos(head)), 0); hit.copy(target).sub(dir); cam.lookAt(hit); reach = 0.3; } else { const r = room4(target, dir, dist); reach += (r - reach) * (r < reach ? 1 : smooth(3.5, dt)); if (!seen) reach = r; cam.position.copy(target).addScaledVector(dir, reach); cam.lookAt(target); } cam.updateProjectionMatrix(); cam.updateMatrixWorld();
   me.g.visible = !first && reach > 0.72; shade.visible = !(sitting && S.lie); if (first) { me.g.visible = false; }
-  R.light(); shade.cast(R.toSun, y); movePeers(now, dt, calm); const dim = D.tod === "night" ? 0.35 : 1 - 0.55 * Y.air.gray; shadeM.opacity = 0.3 * dim; shade.children[0].visible = true;
+  R.light(); shade.cast(R.toSun, y); movePeers(now, dt, calm); playFrame(now, dt, calm); const dim = D.tod === "night" ? 0.35 : 1 - 0.55 * Y.air.gray; shadeM.opacity = 0.3 * dim; shade.children[0].visible = true;
   Y.who = R === yard ? [pos.x, pos.z] : null; if (R === yard) { const f = Y.scene.fog; f.near = 19 - Y.air.fog * 14; f.far = 68 - Y.air.fog * 44; } else { R.sky?.(now, calm); R.bugs?.frame(now, dt, calm, [pos.x, pos.z]); R.pots.forEach((q, i) => q.P.update(now, calm ? 0.1 : 0.55 + 0.3 * Math.sin(now * 0.17 + i), 1)); }
   seen++; const o = offer(), b = beside(), key = (o ? o.t : "") + "|" + (b || "") + "|" + place; if (key !== last) { last = key; D.onWalk(o, b, place); }
   const to = through(gz); if (to) { leaving = true; D.onDoor(to); }
