@@ -61,7 +61,10 @@ const M = {
 };
 const mesh = (g, m) => new T3.Mesh(g, m);
 // ---------- 모양 ----------
+// 걸어 다니는 공간에서는 화분이 작게 보이므로 같은 모양을 더 적은 조각으로 만든다
+let lod = 1; const part = (n) => n > 9 ? Math.round(n * lod) : n;
 function grid(nu, nv, f) {
+  nu = part(nu); nv = part(nv);
   const p = [], uv = [], ix = [];
   for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { const q = f(i / nu, j / nv); p.push(q[0], q[1], q[2]); uv.push(i / nu, j / nv); }
   for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const a = i * (nv + 1) + j, b = a + nv + 1; ix.push(a, a + 1, b, b, a + 1, b + 1); }
@@ -79,8 +82,8 @@ function blade(len, wid, o) {
   });
 }
 function tube(pts, r0, r1, mat) {
-  const c = new T3.CatmullRomCurve3(pts), n = 40, g = new T3.TubeGeometry(c, n, 1, 10), p = g.attributes.position;
-  for (let i = 0; i <= n; i++) { const q = c.getPointAt(i / n), r = r0 + (r1 - r0) * i / n; for (let j = 0; j <= 10; j++) { const k = i * 11 + j; p.setXYZ(k, q.x + (p.getX(k) - q.x) * r, q.y + (p.getY(k) - q.y) * r, q.z + (p.getZ(k) - q.z) * r); } }
+  const c = new T3.CatmullRomCurve3(pts), n = part(40), S = lod < 1 ? 7 : 10, g = new T3.TubeGeometry(c, n, 1, S), p = g.attributes.position;
+  for (let i = 0; i <= n; i++) { const q = c.getPointAt(i / n), r = r0 + (r1 - r0) * i / n; for (let j = 0; j <= S; j++) { const k = i * (S + 1) + j; p.setXYZ(k, q.x + (p.getX(k) - q.x) * r, q.y + (p.getY(k) - q.y) * r, q.z + (p.getZ(k) - q.z) * r); } }
   const m = new T3.Mesh(g, mat || M.stem); m.userData.curve = c; return m;
 }
 
@@ -162,7 +165,7 @@ const GROW = {
   olive(P, g) {
     vessel(P, 0.36, 0.5, 0.86, "clay"); const H = 0.62 + 0.42 * g, bark = P.mat("bark", { roughness: 0.95 }), leaf = P.mat("olive", { roughness: 0.58 }), wood = P.mat(null, { color: "#77745a", roughness: 0.8 });
     const tr = tube([V(0, -0.05, 0), V(0.05, H * 0.3, 0.02), V(-0.04, H * 0.65, -0.02), V(0.02, H, 0)], 0.062 + 0.02 * g, 0.036, bark); P.top.add(tr);
-    const n = Math.round(13 + 23 * g), R = 0.4 + 0.24 * g, lg = blade(0.17, 0.037, { droop: 0.12, fold: 0.1, wave: 0, peak: 0.95 }), o = new T3.Object3D(), c = new T3.Color(), fruit = P.mat(null, { color: "#3c2a3f", roughness: 0.25, clearcoat: 0.7 });
+    const n = Math.round(13 + 23 * g), R = 0.4 + 0.24 * g, lg = blade(0.17, 0.037, { droop: 0.12, fold: 0.1, wave: 0, peak: 0.95, nu: 9, nv: 4 }), o = new T3.Object3D(), c = new T3.Color(), fruit = P.mat(null, { color: "#3c2a3f", roughness: 0.25, clearcoat: 0.7 });
     for (let i = 0; i < n; i++) {
       const k = (i + 0.5) / n, el = Math.asin(1 - 1.35 * k), L = R * rr(0.82, 1.12), at = V(0.01, H * (1 - 0.22 * k), 0), b = new T3.Group(), pts = [V(0, 0, 0), V(L * 0.5, L * 0.07, 0), V(L, -L * 0.03, 0)], tw = tube(pts, 0.014, 0.004, wood); b.add(tw);
       const N = 24, im = new T3.InstancedMesh(lg, leaf, N); for (let j = 0; j < N; j++) { const t = 0.22 + 0.78 * Math.floor(j / 2) / (N / 2 - 1), q = tw.userData.curve.getPointAt(t); o.position.copy(q); o.rotation.order = "YZX"; o.rotation.set(rr(-0.7, 0.7), (j % 2 ? 1 : -1) * rr(0.6, 1.1), rr(-0.2, 0.75)); if (j > N - 3) o.rotation.set(0, j % 2 ? 0.3 : -0.3, 0.1); o.scale.setScalar(rr(0.75, 1.15)); o.updateMatrix(); im.setMatrixAt(j, o.matrix); im.setColorAt(j, c.setHSL(rr(0.2, 0.27), rr(0.1, 0.3), rr(0.72, 0.98))); } im.castShadow = im.receiveShadow = true; b.add(im);
@@ -201,6 +204,9 @@ const GROW = {
 const FOOT = { olive: 0.86, pothos: 0.66, monstera: 0.78, snake: 0.7, rubber: 0.8, succulent: 0.46 };
 const footTex = tex(canvas(128, 128, (g) => { const k = g.createRadialGradient(64, 64, 30, 64, 64, 64); k.addColorStop(0, "rgba(255,255,255,1)"); k.addColorStop(0.35, "rgba(255,255,255,.55)"); k.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = k; g.fillRect(0, 0, 128, 128); }), true);
 let tanks = null;
+const small = (...a) => { lod = 0.55; try { return makePot(...a); } finally { lod = 1; } };
+// 깊이를 쓰지 않는 유리는 앞뒷면을 한 번에 그린다
+const once = (root) => root.traverse((o) => { for (const m of o.material ? [].concat(o.material) : []) if (m.transparent && !m.depthWrite && m.side === T3.DoubleSide) m.forceSinglePass = true; });
 function makePot(kind, g, n, ground) {
   if (window.TANKS[kind]) {
     tanks = tanks || window.makeTanks({ T3, V, C, mesh, phys, tex, canvas, tube, grid, soilBump, woodTex, rock, rnd, rr, clamp }); seed = 300 + kind.length * 37 + kind.charCodeAt(0) + (n || 0) * 211; const P = new Pot(); P.kind = kind; P.no = n || 0; tanks.dress(P); tanks.GROW[kind](P, clamp(g, 0, 1.2)); P.g.traverse((o) => { if (o.isMesh) { o.castShadow = !o.userData.clear; o.receiveShadow = !o.userData.clear; } });
@@ -364,8 +370,8 @@ window.startScene = function (D) {
   const mote = new T3.Points(pg, new T3.PointsMaterial({ transparent: true, opacity: 0.8, depthWrite: false, toneMapped: false, map: dotTex })); mote.frustumCulled = false; st.s.add(mote);
 
   // 바깥 정원(마당과 연못)은 yard.js가 그린다
-  const kit = { T3, V, C, mesh, phys, tex, canvas, tube, grid, blade, soilTex, soilBump, woodTex, rock, rnd, rr, clamp, ease, reseed: (n) => { seed = n; }, env: st.s.environment, r: st.r, dot: dotTex, makePot, leafMat, leafy, tableTex, footTex };
-  let yard = null; const out = () => D.theme === "yard" || D.theme === "pond", Y = () => yard || (yard = window.makeYard(kit, D));
+  const kit = { T3, V, C, mesh, phys, tex, canvas, tube, grid, blade, soilTex, soilBump, woodTex, rock, rnd, rr, clamp, ease, reseed: (n) => { seed = n; }, env: st.s.environment, r: st.r, dot: dotTex, makePot, small, once, leafMat, leafy, tableTex, footTex };
+  let yard = null; const out = () => D.theme === "yard" || D.theme === "pond", Y = () => { if (!yard) { yard = window.makeYard(kit, D); once(yard.scene); } return yard; };
   kit.flock = window.makeFlock(kit); let flyOn = false;
   // 식물원에 놀러 오는 나비와 벌. 화분의 잎끝이나 곁의 풀꽃에 앉는다
   const ray = new T3.Raycaster(), down = V(0, -1, 0), perch = () => { const L = buds.filter((q) => Math.abs(q[0] - x) < Math.min(half, 2.2)); if (me && me.g) for (let i = 0; i < 5; i++) { ray.set(V(x + rr(-0.45, 0.45), 4, rr(-0.35, 0.4)), down); const q = ray.intersectObject(me.g, true)[0]; if (q && q.point.y > me.tall * 0.55) { L.push([q.point.x, q.point.y, q.point.z], [q.point.x, q.point.y, q.point.z], [q.point.x, q.point.y, q.point.z]); break; } } return L; };
@@ -464,7 +470,7 @@ window.startScene = function (D) {
   window.frame = function (now) {
     const dt = clamp(now - last, 0.001, 0.1), step = (a) => 1 - Math.pow(1 - a, dt * 60), calm = still.matches; last = now;
     fit(); D.touching = fingers.size > 0;
-    if (walk) { yard.frame(now, dt, calm); walk.frame(now, dt, calm); st.r.shadowMap.needsUpdate = walk.shadowDirty(); st.r.render(walk.scene, walk.cam); return; }
+    if (walk) { yard.frame(now, dt, calm, walk.place !== "yard"); walk.frame(now, dt, calm); st.r.shadowMap.needsUpdate = walk.shadowDirty(); st.r.render(walk.scene, walk.cam); return; }
     if (out()) { yard.frame(now, dt, calm); D.view(yard.away()); st.r.shadowMap.needsUpdate = yard.shadowDirty(); st.r.render(yard.scene, yard.cam); return; }
     if (slide != null) { const to = stick(slide) * gap(), was = x; x += (to - x) * step(0.5); vx += ((x - was) / dt - vx) * step(0.35); }
     else if (calm) { x += (goal - x) * step(0.12); vx = 0; } else for (let k = 0, n = Math.ceil(dt / 0.008), h = dt / n; k < n; k++) { vx += ((goal - x) * 92 - vx * 2 * zeta * 9.6) * h; x += vx * h; }
@@ -501,11 +507,19 @@ window.startScene = function (D) {
   fit(); D.enter(); if (out()) D.focus(D.sel); else grow1(D.sel); window.frame(T()); D.ready = true; cv.classList.add("on"); if (!out()) queue(); D.started();
   if (window.MANUAL) return;
   // 가만히 바라볼 때는 초당 30번, 움직일 때만 부드럽게 그린다. 느린 기기에서는 해상도를 낮춘다
-  let prev = 0, slow = 0, seen = 0, held = 0;
+  let prev = 0, held = 0, slow = 0, work = 0, step = 0, before = 0, gaps = []; const LV = [1, 0.85, 0.72, 0.62, 0.5], full = ratio;
+  const sharp = (i) => { step = i; ratio = Math.max(Math.min(1, full), full * LV[i]); st.r.setPixelRatio(ratio); vw = 0; seen0 = ""; prev = 0; };
+  // 늦은 프레임이 잦으면 한 단계씩 낮춘다. 끝까지 낮춰도 그대로면 해상도 탓이 아니니(저전력 모드 등) 처음 선명도로 되돌린다
+  const pace = () => {
+    const q = gaps.sort((m, n) => m - n)[Math.floor(gaps.length * 0.65)], bad = q > (work > gaps.length * 0.8 ? 20.5 : 27), last = step === LV.length - 1 || ratio <= 1; gaps = []; slow = work = 0;
+    if (step < 0 || !bad && !step) return;
+    if (!step) before = q;
+    if (bad && !last && (step < 3 || q > 27)) { if (full > 1) sharp(Math.min(LV.length - 1, step + (q > 45 ? 2 : 1))); } else if (bad && q > before * 0.9) { sharp(0); step = -1; }
+  };
   (function loop(t) {
     requestAnimationFrame(loop); if (document.hidden || !D.ready || D.paused) { prev = held = t; return; }
     const busy = (walk && walk.busy()) || fingers.size || D.busy || home || slide != null || Math.abs(goal - x) > 0.002 || Math.abs(vx) > 0.01 || Math.abs(spin) > 0.0004 || performance.now() < hot || (out() && !yard.idle()), d = t - held; held = t;
-    if (d > 0 && d < 1000) { slow += d; if (++seen >= 45 || (slow > 1500 && seen >= 5)) { if (slow / seen > 27 && ratio > 1) { ratio = Math.max(1, ratio - 0.5); st.r.setPixelRatio(ratio); st.key.shadow.mapSize.set(1024, 1024); if (st.key.shadow.map) { st.key.shadow.map.dispose(); st.key.shadow.map = null; } if (yard) yard.lower(); if (walker) walker.lower(); vw = 0; seen0 = ""; } slow = seen = 0; } }
+    if (d > 0 && d < 1000) { gaps.push(d); slow += d; if (busy) work++; if (gaps.length >= 45 || (slow > 1500 && gaps.length >= 5)) pace(); }
     if (!busy && t - prev < 30) return; prev = t; window.frame(clock.getElapsedTime());
   })(0);
 };

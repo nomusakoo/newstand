@@ -2,7 +2,7 @@
 (function () {
 window.LOOKS = { top: ["#5f7f9e", "#c9785a", "#6f8f5f", "#d9a63f", "#8a6f9c", "#4a5158"], hat: ["straw", "knit", "none"] };
 window.makeWalk = function (kit, D, Y) {
-const { T3, V, C, mesh, phys, tex, canvas, tube, grid, blade, soilTex, soilBump, woodTex, rock, rnd, rr, clamp, reseed, makePot, leafMat, leafy, tableTex, footTex } = kit, { makeTree, crown, matOf, inst, shrubs, cross, tuftM, fuse, std } = Y.parts;
+const { T3, V, C, mesh, phys, tex, canvas, tube, grid, blade, soilTex, soilBump, woodTex, rock, rnd, rr, clamp, reseed, small, once, leafMat, leafy, tableTex, footTex } = kit, { makeTree, crown, matOf, inst, shrubs, cross, tuftM, fuse, std } = Y.parts;
 const TAU = Math.PI * 2, mix = (a, b, t) => a + (b - a) * t, turnTo = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), smooth = (r, dt) => 1 - Math.exp(-r * dt);
 const shaded = (o) => { o.castShadow = o.receiveShadow = true; return o; };
 const lathe = (pts, m, n) => shaded(mesh(new T3.LatheGeometry(pts.map((p) => new T3.Vector2(p[0], p[1])), n || 28), m));
@@ -62,7 +62,7 @@ function indoor() {
 const sigOf = (p) => { const now = Date.now(); return [p.id, p.kind, Math.round(growOf(p, now) * 25), Math.round(wiltOf(moist(p, now)) * 10), p.gen].join(); };
 function fillPots(R, list, place) {
   const sig = list.map(sigOf).join("|"); if (sig === R.sig) return; R.sig = sig; clearPots(R); const now = Date.now(), todo = list.map((p, i) => [p, i]), one = () => {
-    const q = todo.shift(); if (!q) return; const [p, i] = q, at = place(i, list.length), P = makePot(p.kind, growOf(p, now), (p.n || 0) + (p.gen || 0) * 5, !!p.moved), k = at.k, g = new T3.Group(); g.add(P.g); g.scale.setScalar(k); g.position.set(at.x, at.y, at.z); g.rotation.y = at.a; P.setWilt(wiltOf(moist(p, now))); P.setWet(clamp(moist(p, now), 0, 1)); P.update(1, 0.5, 1); R.scene.add(g); R.pots.push({ P, g, id: p.id, x: at.x, z: at.z }); R.dirty = true; D.wake();
+    const q = todo.shift(); if (!q) return; const [p, i] = q, at = place(i, list.length), P = small(p.kind, growOf(p, now), (p.n || 0) + (p.gen || 0) * 5, !!p.moved), k = at.k, g = new T3.Group(); g.add(P.g); g.scale.setScalar(k); g.position.set(at.x, at.y, at.z); g.rotation.y = at.a; P.setWilt(wiltOf(moist(p, now))); P.setWet(clamp(moist(p, now), 0, 1)); P.update(1, 0.5, 1); once(g); R.scene.add(g); R.pots.push({ P, g, id: p.id, x: at.x, z: at.z }); R.dirty = true; D.wake();
   };
   const run = () => { one(); if (todo.length) R.timer = setTimeout(run, 40); }; if (window.MANUAL) while (todo.length) one(); else run();
 }
@@ -171,7 +171,7 @@ let den = null; function makeDen() {
   fuse(G); Object.assign(R.sun.shadow.camera, { left: -5.1, right: 5.1, top: 4, bottom: -4, near: 0.5, far: 14 }); R.sun.position.set(-2.1, 4.6, -5.4); R.sun.target.position.set(0.2, 0, -0.2); R.toSun = V(-2.3, 4.6, -5.2).normalize();
   R.pit = 0.1; R.door = { x: 2.3, z: RD - 0.3, h: Math.PI }; R.box = [RW - 0.06, RH - 0.25, RD - 0.06]; R.far = 2.6; R.start = [1.35, 0, 0.6]; R.bound = (p) => { p.x = clamp(p.x, -RW + 0.2, RW - 0.2); p.z = clamp(p.z, -RD + 0.2, RD - 0.2); };
   R.fill = () => { const L = D.pots("room"); let pot = 0, tank = 0; const nth = L.map((p) => (window.TANKS[p.kind] ? -1 - tank++ : pot++)); R.wet = L.some((p) => window.TANKS[p.kind] === "water"); fillPots(R, L, (n) => { const i = nth[n], t = ((Math.abs(i) * 7919) % 13) / 13 - 0.5; if (i < 0) return { x: RW - 0.34, y: 0.5235, z: -1.32 + [-0.35, 0.35, -1.05, 1.05][(-1 - i) % 4], k: 0.36, a: -Math.PI / 2 }; return i < 7 ? { x: 0.3 + [0, -0.7, 0.7, -1.4, 1.4, -2.1, 2.1][i], y: 0.526, z: -RD + 0.35 + t * 0.07, k: 0.37, a: t * 1.4 } : { x: -RW + 0.35 + t * 0.06, y: 0.526, z: -0.15 + [0, -0.64, 0.64, -1.28, 1.28][i - 7], k: 0.37, a: 1.57 + t }; }); };
-  R.light = () => { const night = D.tod === "night", dusk = D.tod === "dusk", on = night ? 1 : dusk ? 0.75 : Y.air.gray > 0.6 ? 0.35 : 0; R.sun.color.copy(Y.sun.color); R.sun.intensity = Y.sun.intensity * (night ? 0.5 : 1.15); R.hemi.color.set(night ? "#8d9cc4" : dusk ? "#e8c8b8" : "#fff8ee"); R.hemi.groundColor.set("#9a8266"); R.hemi.intensity = (night ? 0.3 : dusk ? 0.6 : 1.15) * (1 - 0.15 * Y.air.gray); glow.emissiveIntensity = on * 1.5; R.lamp.intensity = on * 3.2; R.lamp2.intensity = on * 4.2; R.aqua.intensity = R.wet ? on * 1.1 : 0; R.lit = window.chilly(D) || (on >= 0.75 && ![5, 6, 7].includes(new Date().getMonth())) ? (night ? 2.6 : dusk ? 2.2 : 1.1) : 0; if (!R.lit) R.hearth.intensity = 0; glow0.emissiveIntensity = on * 2.2; R.plank.emissiveIntensity = night ? 0.01 : dusk ? 0.05 : 0.2; R.show(); for (const o of [R.scene]) o.environment = kit.env; envs(R, night ? 0.35 : dusk ? 0.6 : 1); };
+  R.light = () => { const night = D.tod === "night", dusk = D.tod === "dusk", on = night ? 1 : dusk ? 0.75 : Y.air.gray > 0.6 ? 0.35 : 0; R.sun.color.copy(Y.sun.color); R.sun.intensity = Y.sun.intensity * (night ? 0.5 : 1.15); R.hemi.color.set(night ? "#8d9cc4" : dusk ? "#e8c8b8" : "#fff8ee"); R.hemi.groundColor.set("#9a8266"); R.hemi.intensity = (night ? 0.3 : dusk ? 0.6 : 1.15) * (1 - 0.15 * Y.air.gray); glow.emissiveIntensity = on * 1.5; R.lamp.intensity = on * 3.2; R.lamp2.intensity = on * 4.2; R.aqua.intensity = R.wet ? on * 1.1 : 0; R.lit = window.chilly(D) || (on >= 0.75 && ![5, 6, 7].includes(new Date().getMonth())) ? (night ? 2.6 : dusk ? 2.2 : 1.1) : 0; if (!R.lit) R.hearth.intensity = 0; for (const l of [R.lamp, R.lamp2, R.aqua]) l.visible = l.intensity > 0; R.hearth.visible = !!R.lit; glow0.emissiveIntensity = on * 2.2; R.plank.emissiveIntensity = night ? 0.01 : dusk ? 0.05 : 0.2; R.show(); for (const o of [R.scene]) o.environment = kit.env; envs(R, night ? 0.35 : dusk ? 0.6 : 1); };
   return R;
 }
 function envs(R, k) { if (R.envK === k) return; R.envK = k; R.scene.traverse((o) => { for (const m of [].concat(o.material || [])) if (m.isMeshStandardMaterial) { m.userData.e0 ??= m.envMapIntensity; m.envMapIntensity = m.userData.e0 * k; } }); }
@@ -232,7 +232,7 @@ let hall = null; function makeHall() {
   fuse(G); Object.assign(R.sun.shadow.camera, { left: -7.5, right: 7.5, top: 7.5, bottom: -7.5, near: 1, far: 34 }); R.toSun = V(0, 1, 0); const green = C("#7fa352"), white = C("#e6ecf4");
   R.pit = -0.04; R.door = { x: way(5.6), z: GL - 0.35, h: Math.PI }; R.far = 2.7; R.start = [way(3.1), 0, 3.1]; R.box = [GW - 0.3, 3, GL - 0.12]; R.bound = (p) => { p.z = clamp(p.z, -GL + 0.55, GL - 0.28); const w = wide(p.z) - 0.1, c = way(p.z); p.x = clamp(p.x, c - w, c + w); };
   R.fill = () => fillPots(R, D.pots("house"), (i) => { const q = slots[i % 16]; return { x: q[0], y: 0.1, z: q[1], k: 0.6, a: q[2] * -0.6 + i }; });
-  R.light = () => { const night = D.tod === "night", dusk = D.tod === "dusk"; R.sun.color.copy(Y.sun.color); R.sun.intensity = Y.sun.intensity * 0.95; R.toSun.copy(Y.sun.position).normalize(); if (R.toSun.y < 0.5) { R.toSun.y = 0.5; R.toSun.normalize(); } R.sun.position.copy(R.toSun).multiplyScalar(16); R.hemi.color.copy(Y.hemi.color); R.hemi.groundColor.copy(Y.hemi.groundColor); R.hemi.intensity = Y.hemi.intensity * 1.05; s.fog.color.copy(Y.scene.fog.color); s.fog.near = 12 - Y.air.fog * 6; s.fog.far = 50 - Y.air.fog * 26; lawn.color.copy(green).lerp(white, clamp(Y.snow.value * 1.2, 0, 0.92)); glow.emissiveIntensity = night ? 2.4 : dusk ? 1.7 : 0; R.lamps.forEach((l) => { l.intensity = night ? 5 : dusk ? 3 : 0; }); envs(R, night ? 0.4 : dusk ? 0.7 : 1); };
+  R.light = () => { const night = D.tod === "night", dusk = D.tod === "dusk"; R.sun.color.copy(Y.sun.color); R.sun.intensity = Y.sun.intensity * 0.95; R.toSun.copy(Y.sun.position).normalize(); if (R.toSun.y < 0.5) { R.toSun.y = 0.5; R.toSun.normalize(); } R.sun.position.copy(R.toSun).multiplyScalar(16); R.hemi.color.copy(Y.hemi.color); R.hemi.groundColor.copy(Y.hemi.groundColor); R.hemi.intensity = Y.hemi.intensity * 1.05; s.fog.color.copy(Y.scene.fog.color); s.fog.near = 12 - Y.air.fog * 6; s.fog.far = 50 - Y.air.fog * 26; lawn.color.copy(green).lerp(white, clamp(Y.snow.value * 1.2, 0, 0.92)); glow.emissiveIntensity = night ? 2.4 : dusk ? 1.7 : 0; R.lamps.forEach((l) => { l.intensity = night ? 5 : dusk ? 3 : 0; l.visible = l.intensity > 0; }); envs(R, night ? 0.4 : dusk ? 0.7 : 1); };
   return R;
 }
 
@@ -284,10 +284,12 @@ function movePeers(now, dt, calm) {
   }
 }
 const moving = () => { if (myHi > 0) return true; for (const P of peers.values()) if (P.at && P.at.place === place && (P.go > 0.03 || P.hi > 0 || P.B.wave > 0.02 || Math.abs(P.at.sit - P.B.sit) > 0.01 || Math.hypot(P.at.x - P.x, P.at.z - P.z) > 0.02 || Math.abs(turnTo(P.head, P.at.head)) > 0.02)) return true; return false; }; let myHi = 0;
+// 둘러보다가 멈칫하지 않게, 쓰일 재질과 그림을 들어가기 전에 모두 올려 둔다
+function warm(s) { once(s); kit.r.compile(s, cam); const seen = new Set(); s.traverse((o) => { for (const m of o.material ? [].concat(o.material) : []) for (const t of [m.map, m.alphaMap, m.bumpMap, m.normalMap, m.roughnessMap]) if (t && t.image && !t.isRenderTargetTexture && !seen.has(t)) { seen.add(t); kit.r.initTexture(t); } }); }
 function go(to, from) {
   const back = R === yard ? null : place; place = to; R = to === "room" ? den || (den = makeDen()) : to === "house" ? hall || (hall = makeHall()) : yard; sitting = false; goal = null; vx = vz = 0; me.sit = 0;
   if (to === "yard") { const d = back === "room" ? [HOME[0] + 0.12, HOME[1] + 2.3] : back === "house" ? [GLASS[0], GLASS[1] + 2.1] : from || [-0.75, -1.95]; pos.set(d[0], 0, d[1]); head = back ? 0 : 0.35; } else { pos.set(...R.start); head = R.door.h + (to === "room" ? 0.42 : 0); R.fill(); R.light(); R.dirty = true; }
-  was.copy(pos); yaw = head + Math.PI; pit = R.pit ?? 0.24; reach = dist = Math.min(R.far, first ? dist : 2.5); R.scene.add(me.g, shade); last = ""; seen = 0; y = 0; if (to === "room") outlook();
+  was.copy(pos); yaw = head + Math.PI; pit = R.pit ?? 0.24; reach = dist = Math.min(R.far, first ? dist : 2.5); R.scene.add(me.g, shade); last = ""; if (R !== yard && !R.warm) { R.warm = true; warm(R.scene); } seen = 0; y = 0; if (to === "room") outlook();
 }
 // 창밖 풍경은 들어갈 때와 빛이 바뀔 때 한 장 그린다
 function outlook() { const g = kit.r, t = g.getRenderTarget(); if (host) host.g.visible = hostShade.visible = !hostHere; g.shadowMap.needsUpdate = true; g.setRenderTarget(den.view); g.clear(); g.render(Y.scene, den.eye); g.setRenderTarget(t); Y.touch(); }
@@ -348,7 +350,6 @@ W.frame = (now, dt, calm) => {
   seen++; const o = offer(), b = beside(), key = (o ? o.t : "") + "|" + (b || "") + "|" + place; if (key !== last) { last = key; D.onWalk(o, b, place); }
 };
 W.shadowDirty = () => { if (R === yard) return Y.shadowDirty(); const d = R.dirty; R.dirty = false; return d; };
-W.lower = () => { for (const q of [den, hall]) if (q) { q.sun.shadow.mapSize.set(1024, 1024); q.sun.shadow.map?.dispose(); q.sun.shadow.map = null; q.dirty = true; } };
 return W;
 };
 })();
