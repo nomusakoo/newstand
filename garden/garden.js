@@ -215,9 +215,10 @@ function fill() {
     const b = document.createElement('button'), pic = document.createElement('div'), c = document.createElement('canvas'), em = document.createElement('em'), t = document.createElement('span');
     pic.className = 'pic'; c.width = 150; c.height = 228; c.setAttribute('aria-hidden', 'true'); if (!out) pic.append(c);
     if (!p.moved) { const im = new Image(); im.src = p.kind + '.webp'; im.alt = ''; pic.append(im); }
-    em.append(document.createElement('i')); t.textContent = p.name; b.append(pic, em, t); b.onclick = () => tapOn(i, true); dock.append(b);
+    em.append(document.createElement('i')); t.textContent = p.name.length > 7 ? p.name.replace(/ (수조|테라리움)$/, '') : p.name; b.append(pic, em, t); b.onclick = () => tapOn(i, true); dock.append(b);
   });
   if (!guest) { const b = document.createElement('button'); b.className = 'add'; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span></span>'; b.lastChild.textContent = ADD[D.theme][0]; b.setAttribute('aria-label', ADD[D.theme][1]); b.onclick = () => { if (D.busy || moving) return; wish = -1; careOpen(true); }; dock.append(b); }
+  dock.style.width = list.length * 80 + (guest ? 14 : 88) + 'px';
 }
 // 바깥에서는 고른 것을 한 번 더 누르면 전체가 보인다
 function tapOn(i, dock) {
@@ -541,7 +542,7 @@ function breathe() {
 function calm(on) {
   cancelAnimationFrame(breathRaf); body.classList.toggle('breathing', on); D.breath = on ? () => swell(Math.max(0, performance.now() - breathAt)) : null; $('ring').style.transform = '';
   $('mins').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.m === mins));
-  if (on) { if (D.home) D.home(); breathAt = performance.now() + 2500; breathe(); } else { idle(); $('calm').focus({preventScroll: true}); }
+  if (on) { $('toast').className = ''; if (D.home) D.home(); breathAt = performance.now() + 2500; breathe(); } else { idle(); $('calm').focus({preventScroll: true}); }
 }
 $('calm').onclick = () => { calm(true); $('stop').focus({preventScroll: true}); }; $('stop').onclick = () => calm(false);
 $('mins').onclick = e => { const m = +e.target.dataset.m; if (m) { mins = m; calm(true); } };
@@ -550,7 +551,7 @@ $('mins').onclick = e => { const m = +e.target.dataset.m; if (m) { mins = m; cal
 let idleT = 0;
 function idle() {
   body.classList.remove('rest'); clearTimeout(idleT);
-  idleT = setTimeout(() => { if (!document.querySelector('dialog[open]') && !body.classList.contains('breathing') && !document.querySelector('.hud :focus-visible')) body.classList.add('rest'); }, 25000);
+  idleT = setTimeout(() => { if (!document.querySelector('dialog[open]') && !body.classList.contains('breathing') && !document.querySelector('.hud :focus-visible')) body.classList.add('rest'); }, 60000);
 }
 for (const t of ['pointerdown', 'pointermove', 'keydown', 'wheel']) addEventListener(t, idle, {passive: true, capture: true});
 
