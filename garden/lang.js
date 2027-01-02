@@ -49,6 +49,42 @@ const LANG = window.GARDEN_LANG, N = LANG === 'ja' ? 2 : 1, TABLE = `
 삼색잉어|Sanke koi|三色の鯉
 황금잉어|Golden koi|黄金の鯉
 청잉어|Asagi koi|浅葱の鯉
+단정잉어|Tancho koi|丹頂の鯉
+백금잉어|Platinum koi|プラチナの鯉
+먹빛잉어|Black koi|烏鯉
+나비잉어|Butterfly koi|ヒレナガ鯉
+얼룩 금붕어|Shubunkin|朱文金
+검은 툭눈금붕어|Black moor|黒出目金
+홍송사리|Red medaka|ヒメダカ
+남생이|Reeves' turtle|クサガメ
+노란배거북|Yellow-bellied slider|キバラガメ
+흔들의자에 앉기|Sit in the rocker|ロッキングチェアに座る
+커피 마시기|Have a coffee|コーヒーを飲む
+차 마시기|Have some tea|お茶を飲む
+잔 내려놓기|Put the cup down|カップを置く
+고르기|Choose|選ぶ
+반려동물 부르기|Call your pets|ペットを呼ぶ
+같이 놀기|Play together|いっしょに遊ぶ
+이제 곁에서 함께 다녀요|They'll stay by your side now|これからはそばについて歩きます
+근처에서 놀다가 마음껏 돌아다닐 거예요|They'll play nearby, then roam freely|近くで遊んでから、自由に歩き回ります
+*@ 달려오고 있어요|$1 is running over|$1が走ってきます
+모두 달려오고 있어요|They're all running over|みんな走ってきます
+오락기|Arcade|ゲーム機
+오락기 하기|Play the arcade|ゲーム機で遊ぶ
+첫 게임을 준비하고 있어요|The first game is on its way|最初のゲームを準備しています
+게임이 들어오면 여기에서 골라 바로 할 수 있어요. 다녀간 사람들의 기록도 게임마다 함께 남아요.|Once games arrive, pick one here and play right away. Every visitor's score is kept for each game.|ゲームが入ったら、ここで選んですぐに遊べます。訪れた人の記録もゲームごとに残ります。
+오락기를 켜지 못했어요. 잠시 뒤 다시 눌러 주세요|Couldn't turn on the arcade. Please try again shortly|ゲーム機を起動できませんでした。しばらくしてからもう一度押してください
+게임 그만하기|Stop playing|ゲームをやめる
+이번 기록|This round|今回の記録
+다시 하기|Play again|もう一度
+목록으로|Back to list|一覧へ
+아직 기록이 없어요. 첫 기록을 남겨 보세요.|No scores yet. Set the first one.|まだ記録がありません。最初の記録を残してみましょう。
+지금은 이 기기의 내 기록만 보여요.|Only your scores on this device are shown for now.|今はこの端末の自分の記録だけが表示されます。
+게임을 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.|Couldn't load the game. Please try again shortly.|ゲームを読み込めませんでした。しばらくしてからもう一度押してください。
+내 가장 좋은 기록이에요|Your best score yet|自己ベストです
+내 가장 좋은 기록이에요. 지금 #등|Your best score yet. Now ranked $1|自己ベストです。現在$1位
+내 순위는 #등이에요|You're ranked $1|順位は$1位です
+연못에는 #마리까지 키울 수 있어요|The pond can hold up to $1 animals|池では$1匹まで育てられます
 금붕어|Goldfish|金魚
 송사리|Medaka|メダカ
 아침|Morning|朝
@@ -355,14 +391,56 @@ Scriptable에서 ExportState를 실행해 저장한 my-garden-state.json을 고�
 음악 끄기|Turn music off|音楽を消す
 재생 위치|Playback position|再生位置
 내 노래|My songs|マイソング
+사티|Satie|サティ
+드뷔시|Debussy|ドビュッシー
+바흐|Bach|バッハ
+슈만|Schumann|シューマン
+리스트|Liszt|リスト
+쇼팽|Chopin|ショパン
+브람스|Brahms|ブラームス
+베토벤|Beethoven|ベートーヴェン
+모차르트|Mozart|モーツァルト
+노래 모음|Song collections|曲のリスト
+내 노래 #|My songs $1|マイソング $1
+주인의 노래 #|Host's songs $1|主人の曲 $1
+주인의 노래|Host's songs|主人の曲
+피아노 #|Piano $1|ピアノ $1
+제목으로 찾기|Search by title|タイトルで探す
+최근순|Newest|新しい順
+이름순|By name|名前順
+섞어 듣기|Shuffle|シャッフル
+정리하기|Organize|整理する
+정리 끝내기|Done|整理を終える
+제목|Title|タイトル
+손님에게 들려주기|Let guests listen|ゲストに聴かせる
+그만 들려주기|Stop sharing|共有をやめる
+손님도 들을 수 있어요|Guests can listen too|ゲストも聴けます
+#곡 지우기|Delete ($1)|$1曲を削除
+한 번 더 누르면 지워요|Tap again to delete|もう一度押すと削除します
+손님은 듣기만 할 수 있고 내려받기 단추가 없어요. 다만 소리를 녹음하거나 기술로 빼내는 것까지는 막지 못해요.|Guests can only listen, and there is no download button. Recording or technical extraction cannot be fully prevented.|ゲストは聴くだけで、ダウンロードボタンはありません。ただし、録音や技術的な抜き取りまでは防げません。
+올린 노래는 이 기기에만 저장돼요. 정리하기에서 고른 노래만 손님도 들을 수 있어요.|Songs you add stay on this device. Guests can hear only the ones you choose in Organize.|追加した曲はこの端末にだけ保存されます。「整理する」で選んだ曲だけゲストも聴けます。
+찾는 노래가 없어요.|No songs found.|曲が見つかりません。
+노래를 불러오고 있어요|Loading the song|曲を読み込んでいます
+노래를 받지 못했어요. 인터넷 연결을 확인해 주세요|Could not load the song. Check your connection|曲を受信できませんでした。接続を確認してください
+제목을 바꿨어요|Title changed|タイトルを変更しました
+제목을 바꾸지 못했어요|Could not change the title|タイトルを変更できませんでした
+먼저 초대하기 화면에서 정원 서버를 연결해 주세요.|First connect your garden server on the Invite screen.|先に招待画面で庭サーバーを接続してください。
+정원 서버를 확인하고 있어요|Checking the garden server|庭サーバーを確認しています
+정원 서버를 새 버전으로 바꾸면 손님에게 들려줄 수 있어요.|Update the garden server to let guests listen.|庭サーバーを新しい版にするとゲストに聴かせられます。
+정원 서버에 닿지 않아요. 잠시 뒤 다시 눌러 주세요.|Cannot reach the garden server. Try again shortly.|庭サーバーにつながりません。少しあとでもう一度押してください。
+24MB가 넘는 노래는 MP3로 줄여서 올려 주세요.|Songs over 24MB need to be converted to MP3 first.|24MBを超える曲はMP3にしてから追加してください。
+#곡 중 #번째 노래를 보내고 있어요 #%|Sending songs (total $1, now $2) $3%|$1曲中$2曲目を送っています $3%
+정원 서버에 노래를 더 둘 자리가 없어요.|The garden server has no room for more songs.|庭サーバーにこれ以上曲を置けません。
+보내다가 끊겼어요. 잠시 뒤 다시 눌러 주세요.|The upload was interrupted. Try again shortly.|送信が途切れました。少しあとでもう一度押してください。
+이제 손님도 #곡을 들을 수 있어요|Guests can now hear $1 songs|ゲストも$1曲を聴けるようになりました
+이제 손님에게는 들리지 않아요|Guests can no longer hear them|ゲストには聴こえなくなりました
+노래는 100곡까지 담을 수 있어요|You can keep up to 100 songs|曲は100曲まで保存できます
+노래와 피아노 열세 곡을 골라 들을 수 있어요.|Choose from songs and thirteen piano pieces.|曲とピアノ13曲から選んで聴けます。
 노래 올리기|Add songs|曲を追加
 피아노|Piano|ピアノ
-노래 지우기|Delete song|曲を削除
 내가 만든 노래 파일(MP3, M4A, WAV)을 올리면 여기에 모여요.|Song files you add (MP3, M4A, WAV) appear here.|自分の曲ファイル(MP3、M4A、WAV)を追加すると、ここに並びます。
-올린 노래는 이 기기의 브라우저에만 저장되고, 다른 사람에게는 들리지 않아요.|Your songs stay in this browser on this device. No one else hears them.|追加した曲はこの端末のブラウザにだけ保存され、ほかの人には聞こえません。
 노래를 담는 중이에요|Adding songs|曲を追加しています
-#곡을 담았어요|Added # songs|#曲を追加しました
-노래는 50곡까지 담을 수 있어요|You can keep up to 50 songs|曲は50曲まで保存できます
+#곡을 담았어요|Added $1 songs|$1曲を追加しました
 100MB가 넘는 파일은 담을 수 없어요|Files over 100 MB cannot be added|100MBを超えるファイルは追加できません
 재생할 수 없는 파일이 있어요. MP3나 M4A 파일로 올려 주세요|Some files cannot be played. Please use MP3 or M4A|再生できないファイルがあります。MP3かM4Aにしてください
 기기에 남은 공간이 모자라요|Not enough space left on this device|端末の空き容量が足りません
@@ -606,7 +684,6 @@ W A S D로 걷고, 끌어서 둘러보세요. 바닥이나 문을 누르면 그�
 소리|Sound|音
 지금 있는 곳과 시간, 날씨에 맞는 소리가 저절로 섞여요.|Sounds blend to match where you are, the time and the weather.|今いる場所や時間、天気に合った音が自然に混ざります。
 크기|Volume|音量
-내 노래를 올리거나 피아노 열세 곡을 들을 수 있어요.|Add your own songs or listen to thirteen piano pieces.|自分の曲を追加したり、ピアノ13曲を聴いたりできます。
 빛|Light|光
 날씨|Weather|天気
 서울 날씨는 15분마다 새로 받습니다. 서울에 비가 충분히 오면 정원 나무에는 물을 준 것이 됩니다. 나비와 벌은 3월 중순부터 11월 초 사이, 따뜻하고 비바람이 없는 낮에 찾아옵니다. 자료:|Seoul weather refreshes every 15 minutes. Enough rain in Seoul waters the garden trees. Butterflies and bees visit on warm, calm days from mid-March to early November. Data:|ソウルの天気は15分ごとに更新します。ソウルに十分な雨が降ると、庭の木に水をあげたことになります。蝶と蜂は3月中旬から11月初めの、暖かく雨風のない昼に訪れます。データ:

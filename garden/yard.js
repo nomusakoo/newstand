@@ -11,11 +11,12 @@ const mix = (a, b, t) => a + (b - a) * t, std = (o) => new T3.MeshStandardMateri
 // 같은 재질의 조각을 하나로 합쳐 그리는 횟수를 줄인다
 function fuse(G) {
   const sets = new Map(); G.updateMatrixWorld(true); const inv = G.matrixWorld.clone().invert(), M = new T3.Matrix4();
-  G.traverse((o) => { if (!o.isMesh || o.isInstancedMesh || o.customDepthMaterial || o.userData.what || o.userData.free || o.renderOrder || o.material.isShaderMaterial) return; const k = o.material.uuid + o.castShadow + o.receiveShadow + !!o.geometry.attributes.color; sets.has(k) ? sets.get(k).push(o) : sets.set(k, [o]); });
+  G.traverse((o) => { if (!o.isMesh || o.isInstancedMesh || o.customDepthMaterial || o.userData.what || o.userData.free || o.renderOrder || o.material.isShaderMaterial) return; const k = o.material.uuid + o.castShadow + o.receiveShadow + !!o.geometry.attributes.color + !!o.geometry.attributes.uv; sets.has(k) ? sets.get(k).push(o) : sets.set(k, [o]); });
   for (const L of sets.values()) {
-    if (L.length < 2) continue; const out = { position: [], normal: [], uv: [], color: [] };
-    for (const o of L) { let g = o.geometry.clone(); if (g.index) g = g.toNonIndexed(); g.applyMatrix4(M.multiplyMatrices(inv, o.matrixWorld)); for (const k in out) { const a = g.attributes[k]?.array; if (a) out[k].push(a); } o.geometry.dispose(); g.dispose(); o.parent.remove(o); }
+    if (L.length < 2) continue; const out = { position: [], normal: [], uv: [], color: [] }, ix = []; let n0 = 0;
+    for (const o of L) { const g = o.geometry.clone(), N = g.attributes.position.count; M.multiplyMatrices(inv, o.matrixWorld); g.applyMatrix4(M); { const q = g.index ? g.index.array : null, n = q ? q.length : N, a = new Uint32Array(n), flip = M.determinant() < 0; for (let i = 0; i < n; i++) a[i] = n0 + (q ? q[i] : i); if (flip) for (let i = 0; i + 2 < n; i += 3) { const t = a[i]; a[i] = a[i + 1]; a[i + 1] = t; } ix.push(a); n0 += N; } for (const k in out) { const a = g.attributes[k]?.array; if (a) out[k].push(a); } o.geometry.dispose(); g.dispose(); o.parent.remove(o); }
     const g = new T3.BufferGeometry(); for (const k in out) { if (!out[k].length) continue; const a = new Float32Array(out[k].reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of out[k]) { a.set(x, i); i += x.length; } g.setAttribute(k, new T3.BufferAttribute(a, k === "uv" ? 2 : 3)); }
+    { const a = new Uint32Array(ix.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of ix) { a.set(x, i); i += x.length; } g.setIndex(new T3.BufferAttribute(a, 1)); }
     const m = mesh(g, L[0].material); m.castShadow = L[0].castShadow; m.receiveShadow = L[0].receiveShadow; G.add(m);
   }
 }
@@ -120,25 +121,51 @@ const FISH = {
   gold: { base: "#f2b431", spots: [["#ffdc78", 12, 0.5]], w: 0.11, h: 0.125, tail: 0.27, big: 1.02, shine: 0.3 },
   asagi: { base: "#6d8ba6", spots: [["#40607f", 26, 0.3]], belly: "#e07a4a", w: 0.112, h: 0.13, tail: 0.25, big: 0.94 },
   goldfish: { base: "#f46a1c", spots: [["#ffb066", 5, 0.7]], w: 0.16, h: 0.19, tail: 0.42, big: 0.55, fancy: true },
+  tancho: { base: "#faf6ee", spots: [], crown: "#d8321f", fin: "#f3ece0", w: 0.115, h: 0.13, tail: 0.26, big: 0.98 },
+  platinum: { base: "#eceff0", spots: [["#ffffff", 10, 0.6]], w: 0.113, h: 0.128, tail: 0.27, big: 1.02, shine: 0.45 },
+  ink: { base: "#2b3036", spots: [["#15181c", 14, 0.7]], belly: "#8b9298", fin: "#30363d", w: 0.118, h: 0.132, tail: 0.27, big: 1.04, shine: 0.15 },
+  butterfly: { base: "#f9f1e2", spots: [["#e8872f", 7, 0.95], ["#2a2c31", 4, 0.3]], fin: "#f7dcc0", w: 0.108, h: 0.125, tail: 0.5, big: 0.9, fancy: true },
+  shubunkin: { base: "#e9e3dc", spots: [["#e87336", 7, 0.6], ["#5b7390", 8, 0.45], ["#23252b", 16, 0.16]], fin: "#efe0d6", w: 0.165, h: 0.195, tail: 0.44, big: 0.55, fancy: true },
+  moor: { base: "#33302f", spots: [["#1a191b", 9, 0.6]], belly: "#6d5b48", fin: "#2c2a2b", w: 0.17, h: 0.2, tail: 0.46, big: 0.55, fancy: true },
+  redmedaka: { base: "#f0823a", spots: [["#f7b071", 5, 0.5]], w: 0.085, h: 0.1, tail: 0.17, big: 0.3 },
+  reeves: { turtle: true, shell: ["#5a4a32", "#3a2f20", "#8c7448"], skin: "#4f4a38", line: "#cfc070", tail: 0.2, big: 0.72 },
+  slider: { turtle: true, shell: ["#4c5f38", "#2c3a22", "#c2ae4a"], skin: "#4a6137", line: "#e6d257", tail: 0.14, big: 0.66 },
   medaka: { base: "#e8d9a4", spots: [["#a9c3c9", 5, 0.5]], w: 0.085, h: 0.1, tail: 0.17, big: 0.3 },
 };
+// 거북이: 등딱지를 얹고 네 발을 번갈아 저어 헤엄친다
+function makeTurtle(K, n) {
+  const G = new T3.Group(), ph = { value: 0 }, amp = { value: 1 }; reseed(700 + K.shell[0].charCodeAt(2) * 7 + (n || 0) * 131); const [a0, b0, c0] = K.shell, TAU = 6.2832;
+  const plate = tex(canvas(256, 256, (g) => {
+    g.fillStyle = b0; g.fillRect(0, 0, 256, 256); const cell = (x, y, rx, ry, k) => { for (let i = 4; i > 0; i--) { g.fillStyle = i === 4 ? c0 : "#" + C(a0).lerp(C(b0), (4 - i) * 0.24 + rr(0, 0.08)).getHexString(); g.globalAlpha = i === 4 ? 0.55 : 1; g.beginPath(); for (let j = 0; j < k; j++) { const t = (j + 0.5) / k * TAU, r = (i === 4 ? 0.98 : i * 0.3); g[j ? "lineTo" : "moveTo"](x + Math.cos(t) * rx * r, y + Math.sin(t) * ry * r); } g.closePath(); g.fill(); } g.globalAlpha = 1; };
+    for (let i = 0; i < 5; i++) cell(44 + i * 42, 128, 25, 32, 6); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) cell(65 + i * 42, 128 + s * 58, 26, 32, 6); for (let i = 0; i < 26; i++) { const t = i / 26 * TAU; cell(128 + Math.cos(t) * 119, 128 + Math.sin(t) * 117, 15, 15, 4); }
+  }), true), hide = tex(canvas(128, 64, (g) => { g.fillStyle = K.skin; g.fillRect(0, 0, 128, 64); g.strokeStyle = K.line; g.lineWidth = 2.2; for (let i = 0; i < 7; i++) { g.globalAlpha = rr(0.5, 0.95); g.beginPath(); g.moveTo(0, 5 + i * 9); g.bezierCurveTo(40, 2 + i * 9, 80, 9 + i * 9, 128, 4 + i * 9); g.stroke(); } }), true);
+  const top = phys({ map: plate, roughness: 0.42, clearcoat: 0.4, clearcoatRoughness: 0.3, envMapIntensity: 0.6 }), skin = std({ map: hide, roughness: 0.6, side: T3.DoubleSide }), egg = (x) => 0.3 * (1 + 0.09 * x);
+  const dome = mesh(kit.grid(14, 36, (v, u) => { const t = u * TAU, r = Math.sin(v * 1.5708), x = Math.cos(t) * r, z = Math.sin(t) * r; return [x * 0.4 - 0.03, 0.17 * Math.pow(Math.cos(v * 1.5708), 0.8) + 0.008 * Math.cos(z * 19) * (1 - r), z * egg(-x)]; }), top); { const p = dome.geometry.attributes.position, u = dome.geometry.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, 0.5 + (p.getX(i) + 0.03) / 0.82, 0.5 + p.getZ(i) / 0.64); } G.add(dome);
+  const under = mesh(new T3.SphereGeometry(1, 24, 10), std({ color: C(K.line).lerp(C(K.skin), 0.35), roughness: 0.7 })); under.scale.set(0.37, 0.05, 0.27); under.position.set(-0.03, 0.005, 0); G.add(under);
+  const head = new T3.Group(), skull = mesh(new T3.SphereGeometry(1, 20, 14), skin); skull.scale.set(0.095, 0.062, 0.07); skull.position.x = 0.14; const neck = mesh(new T3.CylinderGeometry(0.045, 0.06, 0.16, 14).rotateZ(-1.5708), skin); neck.position.x = 0.05; head.add(skull, neck); const ink = std({ color: "#12140f", roughness: 0.2 }); for (const s of [-1, 1]) { const e = mesh(new T3.SphereGeometry(0.014, 10, 8), ink); e.position.set(0.18, 0.026, s * 0.052); head.add(e); } head.position.set(0.34, 0.035, 0); G.add(head); fuse(head);
+  const legs = [[0.22, 0.2, 0.62, 0.24], [0.22, -0.2, -0.62, 0.24], [-0.27, 0.17, 2.35, 0.19], [-0.27, -0.17, -2.35, 0.19]].map(([x, z, a, l]) => { const g = new T3.Group(), m = mesh(kit.grid(9, 8, (t, v) => { const s = (v - 0.5) * 2, w = 0.05 + 0.038 * Math.sin(Math.PI * Math.min(1, t * 0.92)), e = 0.022 * (1 - t * 0.75) * Math.sqrt(Math.max(0, 1 - s * s)); return [t * l, e + (t > 0.9 ? 0.004 * Math.cos(v * 25) : 0), s * w]; }), skin), b = mesh(kit.grid(9, 8, (t, v) => { const s = (v - 0.5) * 2, w = 0.05 + 0.038 * Math.sin(Math.PI * Math.min(1, t * 0.92)); return [t * l, -0.016 * (1 - t * 0.75) * Math.sqrt(Math.max(0, 1 - s * s)), s * w]; }), skin); g.add(m, b); g.position.set(x, 0, z); g.rotation.order = "YXZ"; g.rotation.y = -a; G.add(g); fuse(g); return { g, a, s: Math.sign(z), back: x < 0 }; });
+  const tail = mesh(new T3.ConeGeometry(0.022, K.tail, 8).rotateZ(1.5708), skin); tail.position.set(-0.42 - K.tail * 0.35, 0.01, 0); G.add(tail);
+  const row = () => { const A = amp.value; legs.forEach((q, i) => { const t = ph.value * 0.8 + (i === 0 || i === 3 ? 0 : Math.PI); q.g.rotation.y = -q.a + q.s * Math.sin(t) * (q.back ? 0.38 : 0.55) * A; q.g.rotation.z = Math.cos(t) * 0.34 * A; }); head.rotation.y = Math.sin(ph.value * 0.23) * 0.3; head.rotation.z = 0.12 + Math.sin(ph.value * 0.17) * 0.1; tail.rotation.y = Math.sin(ph.value * 0.5) * 0.2; }; row();
+  return { g: G, ph, amp, K, row };
+}
 function makeFish(kind, n) {
-  const K = FISH[kind], G = new T3.Group(), ph = { value: 0 }, amp = { value: 1 }; reseed(300 + kind.length * 29 + (n || 0) * 173);
+  if (FISH[kind].turtle) return makeTurtle(FISH[kind], n); const K = FISH[kind], G = new T3.Group(), ph = { value: 0 }, amp = { value: 1 }; reseed(300 + kind.length * 29 + (n || 0) * 173);
   const skin = tex(canvas(256, 128, (g, w, h) => {
     g.fillStyle = K.base; g.fillRect(0, 0, w, h); const k = g.createLinearGradient(0, 0, 0, h); k.addColorStop(0.3, "rgba(255,255,255,0)"); k.addColorStop(0.5, K.belly || "rgba(255,255,255,.55)"); k.addColorStop(0.7, "rgba(255,255,255,0)"); g.fillStyle = k; g.fillRect(0, 0, w, h);
     for (const [c, m, s] of K.spots) { g.fillStyle = c; for (let i = 0; i < m; i++) { const x = rr(14, 225), y = rr(-20, 20); for (const Y of [y, y + h]) { g.beginPath(); for (let j = 0; j <= 12; j++) { const a = j / 12 * 6.283, r = 21 * s * (1 + 0.3 * Math.sin(a * 3 + i) + 0.16 * Math.sin(a * 5 + i * 2)); g[j ? "lineTo" : "moveTo"](x + Math.cos(a) * r * 1.25, Y + Math.sin(a) * r); } g.fill(); } } }
+    if (K.crown) { g.fillStyle = K.crown; for (const Y of [0, h]) { g.beginPath(); g.ellipse(40, Y, 17, 15, 0, 0, 7); g.fill(); } }
     g.globalAlpha = 0.16; g.strokeStyle = "#5a3a20"; for (let x = 44; x < 220; x += 9) for (let y = 0; y < h; y += 10) { g.beginPath(); g.arc(x + (y / 10 % 2) * 4.5, y, 5, -1.2, 1.2); g.stroke(); } g.globalAlpha = 1;
     for (const y of [26, h - 26]) { g.fillStyle = "#f4e7b8"; g.beginPath(); g.arc(17, y, 6, 0, 7); g.fill(); g.fillStyle = "#14161a"; g.beginPath(); g.arc(17, y, 4, 0, 7); g.fill(); }
   }), true);
   const bend = (m) => { m.onBeforeCompile = (s) => { s.uniforms.uPh = ph; s.uniforms.uAmp = amp; s.vertexShader = "uniform float uPh, uAmp;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n float bk = clamp(0.5 - position.x, 0.0, 1.5); transformed.z += sin(uPh - bk * 3.6) * uAmp * 0.11 * bk * bk + sin(uPh) * uAmp * 0.012;"); }; return m; };
-  const mat = bend(phys({ map: skin, roughness: 0.34, clearcoat: 0.55, clearcoatRoughness: 0.25, envMapIntensity: 0.55, metalness: K.shine || 0 })), fin = bend(phys({ color: C(K.spots[0][0]).lerp(C(K.base), K.fancy || kind === "gold" ? 0.3 : 0.75), transparent: true, opacity: 0.72, roughness: 0.5, depthWrite: false }));
+  const mat = bend(phys({ map: skin, roughness: 0.34, clearcoat: 0.55, clearcoatRoughness: 0.25, envMapIntensity: 0.55, metalness: K.shine || 0 })), fin = bend(phys({ color: K.fin ? C(K.fin) : C(K.spots[0][0]).lerp(C(K.base), K.fancy || kind === "gold" ? 0.3 : 0.75), transparent: true, opacity: 0.72, roughness: 0.5, depthWrite: false }));
   const prof = (t) => Math.pow(Math.sin(Math.PI * Math.pow(clamp(t * 0.965 + 0.022, 0, 1), 0.72)), 0.8) * (1 - 0.15 * t) + 0.02;
   G.add(mesh(kit.grid(30, 18, (t, v) => { const a = v * 6.2832, r = prof(t); return [0.5 - t, Math.cos(a) * r * K.h, Math.sin(a) * r * K.w]; }), mat));
   const flap = (x, z, len, wid, a, y, tilt) => { const q = mesh(kit.grid(8, 6, (t, v) => { const s = (v - 0.5) * 2, w = wid * (0.25 + 0.75 * Math.sin(Math.PI * 0.55 * t)) * (1 - 0.25 * t * s * s), X = -t * len * (1 - 0.3 * (1 - s * s) * (tilt ? 1 : 0)), Z = s * w / 2; return [x + X * Math.cos(a) - Z * Math.sin(a), y - t * 0.03, z + X * Math.sin(a) + Z * Math.cos(a)]; }), fin); G.add(q); return q; };
   const T = K.tail; for (const s of K.fancy ? [-0.5, 0.5, -0.16, 0.16] : [-0.34, 0.34]) flap(-0.43, 0, T, T * 0.55, s, K.fancy ? s * 0.06 : 0.01, true);
   for (const s of [-1, 1]) { flap(0.2, s * K.w * 0.8, 0.17, 0.1, -s * 0.95, -0.03); flap(-0.12, s * K.w * 0.66, 0.1, 0.06, -s * 0.7, -0.05); }
   const dors = mesh(kit.grid(10, 4, (t, v) => [0.14 - t * 0.34, K.h * prof(0.36 + t * 0.34) * 0.94 + v * 0.07 * Math.sin(Math.PI * (0.15 + t * 0.8)) * (K.fancy ? 1.6 : 1), 0]), fin); G.add(dors);
-  return { g: G, ph, amp, K };
+  fuse(G); return { g: G, ph, amp, K };
 }
 
 // ---------- 마당 ----------
@@ -301,7 +328,7 @@ const air = { wind: 0, gray: 0, fog: 0, rain: 0, fall: 0, set: false };
 function relight() {
   kit.glow(S, D.tod); const A = AIR[D.tod], q = sky.material.uniforms; raw(q.top.value, A.top); raw(q.low.value, A.low); raw(q.glow.value, A.glow); q.star.value = A.star || 0; fogC.set(A.low); sun.color.set(A.sun); sun.position.set(...A.at); hemi.color.set(A.hemi[0]); hemi.groundColor.set(A.hemi[1]); dark = !!A.lamp;
   raw(wat.sky.value, A.top); wat.sky.value.lerp((raw(wat.hue.value, A.low), wat.hue.value.clone()), 0.35); skyW.copy(wat.sky.value); raw(wat.hue.value, A.water); raw(wat.sunC.value, A.sun); wat.sunD.value.set(...A.at).normalize(); sunD.set(A.at[0] / A.at[1], 1, A.at[2] / A.at[1]); raw(bot.lit.value, A.bot);
-  lampM.emissiveIntensity = A.lamp || 0; homes.night(A.lamp || 0); lampA.intensity = (A.lamp || 0) * 2.4; lampB.intensity = (A.lamp || 0) * 2; lampA.visible = lampB.visible = !!A.lamp; fire.visible = dark && !(D.wx.temp < 12); kit.r.toneMappingExposure = A.ex; dirty = true;
+  lampM.emissiveIntensity = A.lamp || 0; homes.night(A.lamp || 0); lampA.intensity = (A.lamp || 0) * 2.4; lampB.intensity = (A.lamp || 0) * 0.75; lampA.visible = lampB.visible = !!A.lamp; fire.visible = dark && !(D.wx.temp < 12); kit.r.toneMappingExposure = A.ex; dirty = true;
   { const T = { day: [[1, 1, 1], [0, 0, 0]], dawn: [[1.02, 0.9, 0.82], [0.2, 0.08, 0.02]], dusk: [[0.72, 0.5, 0.56], [0.5, 0.2, 0.06]], night: [[0.17, 0.23, 0.38], [0.05, 0.07, 0.12]] }[D.tod]; alpU.tint.value.set(...T[0]); alpU.rim.value.set(...T[1]); raw(alpU.low.value, A.low); }
 }
 
@@ -382,13 +409,13 @@ const puffs = [], cloudOf = (i) => puffs[i] || (puffs[i] = cloudM.clone()), clou
 const o = new T3.Object3D(), ZERO = new T3.Matrix4().makeScale(0, 0, 0);
 function swim(F, i, dt, now) {
   F.t -= dt; let fx = null, near = 99; for (const f of foods) if (f.y <= 0) { const d = Math.hypot(f.x - F.x, f.z - F.z); if (d < near) { near = d; fx = f; } }
-  if (!fx && F.t <= 0) { F.t = rr(7, 16); const a = rnd() * 6.28, d = Math.sqrt(rnd()) * 0.72; F.tx = PX + Math.cos(a) * RX * d; F.tz = PZ + Math.sin(a) * RZ * d; F.go = rr(0.07, 0.2); F.dy = rr(-0.42, -0.2); }
+  if (!fx && F.t <= 0) { F.t = rr(7, 16); const a = rnd() * 6.28, d = Math.sqrt(rnd()) * 0.72; F.tx = PX + Math.cos(a) * RX * d; F.tz = PZ + Math.sin(a) * RZ * d; F.go = rr(0.07, 0.2); F.dy = F.K.turtle ? (rnd() < 0.4 ? -0.1 : rr(-0.34, -0.16)) : rr(-0.42, -0.2); if (F.K.turtle) { F.go *= 0.62; if (F.dy === -0.1) { F.tx = F.x; F.tz = F.z; } } }
   const tx = fx ? fx.x : F.tx, tz = fx ? fx.z : F.tz; let vx = tx - F.x, vz = tz - F.z; const d = Math.hypot(vx, vz) + 0.001; vx /= d; vz /= d;
   fish.forEach((G, j) => { if (j === i) return; const ex = F.x - G.x, ez = F.z - G.z, e = Math.hypot(ex, ez) + 0.001, r = (F.s + G.s) * 0.4; if (e < r) { vx += ex / e * (r - e) * 3; vz += ez / e * (r - e) * 3; } });
   const k = depthAt(F.x + Math.cos(F.a) * F.s * 0.5, F.z - Math.sin(F.a) * F.s * 0.5); if (k > 0.74) { const q = (k - 0.74) * 9; vx += (PX - F.x) / RX * q; vz += (PZ - F.z) / RZ * q; }
   const goal = Math.atan2(-vz, vx), diff = Math.atan2(Math.sin(goal - F.a), Math.cos(goal - F.a)), fast = fx ? 0.62 : d < 0.5 ? 0.05 : F.go || 0.14, tr = fx ? 2 : 0.7; F.w = (F.w || 0) + (clamp(diff * 1.6, -tr, tr) - (F.w || 0)) * (1 - Math.pow(0.06, dt)); const turn = F.w * dt; F.a += turn; F.v += (fast * (0.55 + 0.45 * Math.cos(diff)) * mix(0.7, 1.1, F.s) - F.v) * (1 - Math.pow(0.1, dt * (fx ? 3 : 1)));
   F.x += Math.cos(F.a) * F.v * dt; F.z -= Math.sin(F.a) * F.v * dt; const o1 = depthAt(F.x, F.z); if (o1 > 0.88) { F.x = PX + (F.x - PX) * 0.88 / o1; F.z = PZ + (F.z - PZ) * 0.88 / o1; }
-  F.y += ((fx && near < 0.8 ? -0.13 : F.dy || -0.3) - F.y) * (1 - Math.pow(0.15, dt)); F.s += (F.size - F.s) * (1 - Math.pow(0.3, dt)); F.ph.value += dt * (1.3 + F.v * 8.5) / Math.max(0.6, F.s); F.amp.value = clamp(0.34 + F.v * 1.1 + Math.abs(F.w) * 0.25, 0.3, 1.2);
+  F.y += ((fx && near < 0.8 ? -0.13 : F.dy || -0.3) - F.y) * (1 - Math.pow(0.15, dt)); F.s += (F.size - F.s) * (1 - Math.pow(0.3, dt)); F.ph.value += dt * (1.3 + F.v * 8.5) / Math.max(0.6, F.s); F.amp.value = clamp(0.34 + F.v * 1.1 + Math.abs(F.w) * 0.25, 0.3, 1.2); F.row?.();
   F.g.position.set(F.x, F.y, F.z); F.g.rotation.y = F.a; if (i < NF) fshade[i].set(F.x - sunD.x * (F.y + 0.6), F.z - sunD.z * (F.y + 0.6), F.a, F.s); F.g.scale.setScalar(F.s);
   if (fx && near < 0.12 + F.s * 0.42) { foods.splice(foods.indexOf(fx), 1); ripple(fx.x, fx.z, 0.5); F.v *= 0.5; if (D.onEat) D.onEat(); }
 }
@@ -426,6 +453,6 @@ Y.frame = (now, dt, calm, inside) => {
   petal.visible = sheds.length > 0 && !calm; if (petal.visible) { for (let i = 0; i < PN; i++) { const P = sheds[i % sheds.length], q = petalS[i], u = (U.air.value * 0.035 * (0.8 + q[3] * 0.06) + q[1]) % 1, h = P.height * 0.85 * (1 - u); o.position.set(P.g.position.x + q[0] * P.R * 0.9 + u * (1.5 + air.wind * 4.5) + Math.sin(now * 0.6 + q[3]) * 0.28, h + 0.06, P.g.position.z + q[2] * P.R * 0.9 + Math.cos(now + q[3]) * 0.15); o.rotation.set(now * 0.55 + q[3], now * 0.4 + q[3] * 2, q[3]); o.scale.setScalar(u > 0.94 ? (1 - u) * 16 : 1); o.updateMatrix(); petal.setMatrixAt(i, o.matrix); petal.setColorAt(i, colOf(TREE[P.kind].petals)); } petal.instanceMatrix.needsUpdate = true; petal.instanceColor.needsUpdate = true; }
 };
 const tmpC = new T3.Color(), cols = {}, colOf = (h) => cols[h] || (cols[h] = C(h)); Y.air = air; Y.sun = sun; Y.hemi = hemi; Y.snow = U.snow; Y.sky = sky; Y.lin = linU; Y.bare = (on) => plots.forEach((q) => { q.plus.material.visible = !on; }); Y.ground = groundAt; Y.boulders = boulders; Y.depth = depthAt; Y.solid = solid; Y.trees = () => trees; Y.touch = () => { dirty = true; }; Y.strolling = (on) => { walking = on; sync(false); };
-Y.parts = { crown, matOf, inst, shrubs, cross, tuftM, fuse, std, clear, HOME, GLASS, POND: [PX, PZ], makeTree, makeFish, dress, TREE, FISH, S, doors: homes.doors };
+Y.parts = { crown, matOf, inst, shrubs, cross, tuftM, fuse, std, clear, HOME, GLASS, POND: [PX, PZ], makeTree, makeFish, dress, TREE, FISH, S, doors: homes.doors, rocker: homes.rocker };
 return Y;
 };
