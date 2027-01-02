@@ -301,7 +301,7 @@ const DECK = [-3.52, -1.68, 0.36, 2.14], onDeck = (x, z) => x > DECK[0] && x < D
 yard.seat = { x: 0.1, z: 6.2, h: 3.3, y: 0.1, f: 0.02 };
 // 두 건물의 문: z는 문턱, f는 벽 앞, t는 들어간 것으로 보는 거리, s는 계단 높이(여기까지, 높이)
 const GATES = [{ to: "room", x: HOME[0] + 0.12, z: HOME[1] + 0.7, f: HOME[1] + 1.84, w: 0.19, t: 0.2, y: 0.25, s: [[0.93, 0.25], [1.27, 0.15], [1.53, 0.085]] }, { to: "house", x: GLASS[0], z: GLASS[1] + 1.416, f: GLASS[1] + 1.69, w: 0.15, t: 0.1, y: 0.38, s: [[0.03, 0.38], [0.26, 0.265], [0.44, 0.125]] }]; for (const g of GATES) g.leaves = Y.parts.doors[g.to];
-const gateAt = (x, z) => GATES.find((g) => z < g.f && z > g.z - 0.3 && Math.abs(x - g.x) < g.w + 0.08), footY = (x, z) => { if (onDeck(x, z)) return 0.2; for (const g of GATES) if (Math.abs(x - g.x) < 0.46 && z > g.z - 0.2) for (const [d, h] of g.s) if (z < g.z + d) return h; return 0; };
+const gateAt = (x, z) => GATES.find((g) => z < g.f && z > g.z - 0.3 && Math.abs(x - g.x) < g.w + 0.08), footY = (x, z) => { if (onDeck(x, z)) return 0.2; for (const g of GATES) if (Math.abs(x - g.x) < 0.46 && z > g.z - 0.2) for (const [d, h] of g.s) if (z < g.z + d) return h; return Y.ground(x, z); };
 // 마당의 집은 조금 작게 지어져 있어 문에 다가갈수록 사람도 살짝 작게 그린다
 const sizeAt = (x, z) => { for (const g of GATES) if (Math.abs(x - g.x) < 0.46 && z > g.z - 0.3 && z < g.f + 0.3) return 1 - 0.14 * clamp((g.f + 0.3 - z) / 0.7, 0, 1); return 1; };
 yard.bound = (p, was) => {

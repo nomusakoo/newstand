@@ -452,7 +452,7 @@ $('c-del').onclick = () => {
 /* ── 반려동물 ── 함께 산책하면 걷는 동안 곁을 따르고, 따로 놀기면 정원에서 자기 하루를 보낸다 */
 let petSel = '', petNew = 0, petCat = 0, petBye = false, script2 = null;
 const herd = async () => { const L = inside('pet'); if (D.flat || !D.ready || (!L.length && !D.herd)) return; try { await (script2 = script2 || script('pet.js')); D.herdStart().sync(inside('pet')); D.wake(); } catch (e) { script2 = null; console.warn('[정원] 반려동물을 불러오지 못했습니다:', e); } };
-const petSay = p => { const s = D.herd?.at(p.id)?.st, left = now => now - p.last > DAY && p.count; return D.rain && !(p.with && W) ? '비를 피해 내 방에 있어요' : s === 'sleep' ? '새근새근 자고 있어요' : p.with && W && !guest ? '곁에 함께 있어요' : !guest && left(Date.now()) ? '간식을 기다리고 있어요' : {sniff: '킁킁 냄새를 맡고 있어요', lie: '편하게 누워 쉬고 있어요', sit: '얌전히 앉아 있어요'}[s] || '정원에서 놀고 있어요'; };
+const petSay = p => { const o = D.herd?.at(p.id), s = o?.st, duo = o?.duo, left = now => now - p.last > DAY && p.count; return D.rain && !(p.with && W) ? '비를 피해 내 방에 있어요' : duo ? duo === 'nap' ? '친구 곁에서 쉬고 있어요' : duo === 'meet' || duo === 'greet' ? '친구와 인사하고 있어요' : '친구와 장난치고 있어요' : s === 'sleep' ? '새근새근 자고 있어요' : p.with && W && !guest ? '곁에 함께 있어요' : !guest && left(Date.now()) ? '간식을 기다리고 있어요' : {sniff: '킁킁 냄새를 맡고 있어요', lie: '편하게 누워 쉬고 있어요', sit: '얌전히 앉아 있어요'}[s] || '정원에서 놀고 있어요'; };
 D.onPet = id => { const p = plants.find(x => x.id === id); if (!p || !D.herd?.pat(id)) return; toast(josa(p.name, '이', '가') + ' 기분 좋아해요'); };
 function petBox(say) {
   const L = inside('pet'), K = plants.filter(p => p.kept && homeOf(p) === 'pet'), p = L.find(x => x.id === petSel) || L[0]; petSel = p?.id || ''; put('pet-n', `${L.length}/${MAX_PET}`);
