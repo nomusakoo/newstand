@@ -594,20 +594,79 @@ function tone(f0, f1, t, dur, vol) {
 }
 if (window.MANUAL) window.SND = {on, LOOP, sunTimes, clockOf, low: () => near2.frequency.value};
 // 음악: 길어서 통째로 풀지 않고 흘려 듣는다
-const TUNES = [['satie', '짐노페디 1번', '사티'], ['debussy', '달빛', '드뷔시'], ['bach', '전주곡 C장조', '바흐'], ['traumerei', '트로이메라이', '슈만'], ['liszt', '위안 3번', '리스트'], ['satie2', '짐노페디 2번', '사티'], ['rain', '빗방울 전주곡', '쇼팽'], ['arabesque', '아라베스크 1번', '드뷔시'], ['brahms', '왈츠 15번', '브람스'], ['intermezzo', '간주곡 작품 118-2', '브람스'], ['elise', '엘리제를 위하여', '베토벤'], ['mozart', '소나타 11번 주제', '모차르트'], ['waltz', '왈츠 작품 69-2', '쇼팽']], ICON = {play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.500V6l10-2v11.500"/><circle cx="6.500" cy="17.500" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/></svg>', stop: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>'};
-let song = null, songAt = 0, songOn = false;
-function playSong(i) {
-  songAt = (i + TUNES.length) % TUNES.length; if (!song) { song = new Audio(); song.preload = 'none'; song.onended = () => playSong(songAt + 1); song.onerror = () => { if (!songOn) return; stopSong(); toast('음악을 받지 못했어요. 인터넷 연결을 확인해 주세요'); }; song.onpause = () => { if (songOn && !song.ended) { songOn = false; musicBar(); } }; song.onplay = () => { songOn = true; musicBar(); }; }
-  const src = `music/${TUNES[songAt][0]}.mp3`; if (!song.src.endsWith(src)) song.src = src; songOn = true; loudSong(); loud(); musicBar(); song.play().catch(() => { if (songOn && song.paused) { songOn = false; musicBar(); } });
+const TUNES = [['satie', '짐노페디 1번', '사티'], ['debussy', '달빛', '드뷔시'], ['bach', '전주곡 C장조', '바흐'], ['traumerei', '트로이메라이', '슈만'], ['liszt', '위안 3번', '리스트'], ['satie2', '짐노페디 2번', '사티'], ['rain', '빗방울 전주곡', '쇼팽'], ['arabesque', '아라베스크 1번', '드뷔시'], ['brahms', '왈츠 15번', '브람스'], ['intermezzo', '간주곡 작품 118-2', '브람스'], ['elise', '엘리제를 위하여', '베토벤'], ['mozart', '소나타 11번 주제', '모차르트'], ['waltz', '왈츠 작품 69-2', '쇼팽']];
+const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`, ICON = {play: svg('<path d="M8 5.500v13l10.500-6.500Z"/>'), stop: svg('<path d="M9 6v12M15 6v12"/>')};
+let song = null, songOn = false, songLive = false, cur = null, songNode = null, songGain = null, tracks = [], fixed = false, blobUrl = '', blobOf = '', seeking = false;
+// 내가 올린 노래는 이 기기의 브라우저(IndexedDB)에만 둔다. 서버나 손님에게 보내지 않는다
+const songDb = (mode, job) => new Promise((ok, no) => { const q = indexedDB.open('ns_garden_songs', 1); q.onupgradeneeded = () => q.result.createObjectStore('songs', {keyPath: 'id'}); q.onerror = () => no(q.error); q.onsuccess = () => { const db = q.result, t = db.transaction('songs', mode), x = job(t.objectStore('songs')); t.oncomplete = () => { db.close(); ok(x && x.result); }; t.onerror = t.onabort = () => { db.close(); no(t.error); }; }; });
+const PIANO = TUNES.map(([k, t, by]) => ({k, t, by})), ownList = () => tracks.map(q => ({k: 'my-' + q.id, t: q.name, by: '내 노래', own: q})), listOf = q => q && q.own ? ownList() : PIANO;
+const mm = t => Number.isFinite(t) && t >= 0 ? `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}` : '0:00';
+const firstSong = () => cur || [...ownList(), ...PIANO].find(q => q.k === ui.song) || ownList()[0] || PIANO[0];
+function makeSong() {
+  song = new Audio(); song.preload = 'none'; song.volume = 0.3; fixed = Math.abs(song.volume - 0.3) > 0.01;
+  song.onended = () => step(1); song.onerror = () => { if (!songOn || !song.getAttribute('src')) return; stopSong(); toast(cur.own ? '이 노래를 재생하지 못했어요' : '음악을 받지 못했어요. 인터넷 연결을 확인해 주세요'); };
+  song.onpause = () => { if (songOn && !song.ended) { songOn = false; loud(); musicBar(); } }; song.onplay = () => { if (song.paused) return; songOn = true; loud(); musicBar(); }; song.ontimeupdate = song.ondurationchange = seekBar;
+  const ms = navigator.mediaSession; if (ms) for (const [k, f] of Object.entries({play: () => playSong(firstSong()), pause: stopSong, previoustrack: () => step(-1), nexttrack: () => step(1), seekto: e => { song.currentTime = e.seekTime; }})) try { ms.setActionHandler(k, f); } catch (e) {}
 }
+// 아이폰은 음악 크기를 직접 못 바꾸게 막아 두어, 크기를 조절했을 때만 소리 장치를 거친다
+function wireSong() { audio(); ac.resume(); if (songNode) return; songNode = ac.createMediaElementSource(song); songGain = ac.createGain(); songNode.connect(songGain); songGain.connect(ac.destination); }
+function playSong(q) {
+  if (!song) makeSong(); if (!cur || cur.k !== q.k || !song.getAttribute('src')) { if (blobUrl && blobOf !== q.k) { URL.revokeObjectURL(blobUrl); blobUrl = ''; } if (q.own) { if (!blobUrl) blobUrl = URL.createObjectURL(q.own.blob); blobOf = q.k; } song.src = q.own ? blobUrl : `music/${q.k}.mp3`; }
+  cur = q; songOn = songLive = true; if (ui.song !== q.k) { ui.song = q.k; if (!q.own) ui.piano = q.k; saveUi(); } if (songNode) ac.resume(); loudSong(); loud(); musicBar(); if (navigator.mediaSession && window.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({title: q.own ? q.t : T(q.t), artist: T(q.by)});
+  song.play().catch(() => { if (songOn && song.paused) { songOn = false; loud(); musicBar(); } });
+}
+// 이전 곡은 3초가 지났으면 처음으로 되감는다
+function step(d) { const L = listOf(cur), i = L.findIndex(q => q.k === cur?.k); if (d < 0 && song && song.currentTime > 3) { song.currentTime = 0; playSong(cur); return; } const q = L.length ? L[(Math.max(i, 0) + d + L.length) % L.length] : PIANO[0]; if (song && q.k === cur?.k) song.currentTime = 0; playSong(q); }
 function stopSong() { songOn = false; if (song) song.pause(); loud(); musicBar(); }
-const loudSong = () => { if (song) song.volume = Math.min(1, 0.25 + 0.75 * Math.pow(ui.vol / 100, 1.3)); };
+const loudSong = () => { if (!song) return; const v = Math.pow((ui.mvol ?? 70) / 100, 1.5); if (fixed && ui.mvol !== undefined) { wireSong(); songGain.gain.setTargetAtTime(v, ac.currentTime, 0.05); } else song.volume = v; };
+function seekBar() { const len = song && Number.isFinite(song.duration) ? song.duration : cur?.own?.len || 0, t = song ? song.currentTime : 0; if (!seeking) { $('p-seek').max = Math.max(1, Math.round(len)); $('p-seek').value = t; $('p-at').textContent = mm(t); } $('p-len').textContent = mm(len); $('p-seek').disabled = !len; $('p-seek').setAttribute('aria-valuetext', `${mm(t)} / ${mm(len)}`); $('m-line').style.transform = `scaleX(${len ? Math.min(1, t / len) : 0})`; }
+const nameIn = (el, q) => { el.toggleAttribute('data-raw', !!q.own); const s = q.own ? q.t : T(q.t); if (el.textContent !== s) el.textContent = s; };
 function musicBar() {
-  const on = !!W && (W.resting || songOn); $('music').hidden = !on; $('m-play').innerHTML = songOn ? ICON.stop : ICON.play; $('m-play').setAttribute('aria-label', songOn ? '음악 멈추기' : '음악 듣기'); put('m-name', songOn ? TUNES[songAt][1] : '음악 듣기'); $('m-next').hidden = !songOn;
-  $('tunes').innerHTML = `<button data-m="" aria-pressed="${!songOn}">끄기</button>` + TUNES.map(([, t, by], i) => `<button data-m="${i}" aria-pressed="${songOn && i === songAt}">${by} ${t}</button>`).join('');
+  const bar = $('music'), home = W ? $('w-acts') : document.querySelector('footer'), q = firstSong(); if (bar.parentElement !== home) home.insertBefore(bar, W ? $('fun') : home.firstChild);
+  const show = songLive || !!W && W.resting; bar.hidden = !show; bar.classList.toggle('idle', !songLive); document.body.classList.toggle('tuned', show && !W); document.body.classList.toggle('playing', songOn);
+  for (const id of ['m-play', 'p-play']) { $(id).innerHTML = songOn ? ICON.stop : ICON.play; $(id).setAttribute('aria-label', T(songOn ? '일시정지' : '재생')); } nameIn($('m-name'), songLive ? q : {t: '음악 듣기'}); $('m-open').setAttribute('aria-label', T('음악 화면 열기'));
+  if ($('music-box').open) musicBox();
 }
-$('m-play').onclick = () => songOn ? stopSong() : playSong(songAt); $('m-next').onclick = () => playSong(songAt + 1); $('m-name').onclick = () => $('m-play').click();
-$('tunes').onclick = e => { const k = e.target.dataset.m; if (k === undefined) return; if (k === '') stopSong(); else playSong(+k); $('tunes').querySelector(`[data-m="${k}"]`)?.focus({preventScroll: true}); };
+function musicBox() {
+  const q = firstSong(), L = ownList(); nameIn($('p-name'), q); $('p-by').textContent = T(q.by); $('p-off').hidden = !songLive; $('p-vol').value = ui.mvol ?? 70; seekBar();
+  const row = (x, i) => `<li><button class="pick" data-k="${esc(x.k)}"${songLive && x.k === cur?.k ? ' aria-current="true"' : ''}><i class="eq" aria-hidden="true"><b></b><b></b><b></b></i><span${x.own ? ' data-raw' : ''}>${esc(x.t)}</span><small>${x.own ? mm(x.own.len) : x.by}</small></button>${x.own ? `<button class="round" data-del="${esc(x.own.id)}" aria-label="노래 지우기">${svg('<path d="M5 7h14M10 7V4.500h4V7M7 7l1 12.500h8L17 7"/>')}</button>` : ''}</li>`;
+  const html = [L.map(row).join(''), PIANO.map(row).join('')]; ['p-mine', 'p-piano'].forEach((id, i) => { if ($(id).was !== html[i]) { $(id).innerHTML = $(id).was = html[i]; } }); $('p-none').hidden = !!L.length;
+}
+// 피아노에 앉으면 피아노 곡이 나오고, 일어나면 멈춘다
+let atPiano = false; const pianoSong = () => firstSong().own ? PIANO.find(q => q.k === ui.piano) || PIANO[0] : firstSong();
+// 아이폰은 누른 순간에만 소리를 허락하므로, 걸어가는 동안을 위해 미리 열어 둔다
+function warmPiano() { if (songOn) return; if (!song) makeSong(); if (!song.getAttribute('src')) { cur = pianoSong(); song.src = `music/${cur.k}.mp3`; } song.play().catch(() => {}); song.pause(); }
+D.playing = () => songOn && !!cur && !cur.own;
+D.onPiano = on => { if (on) { atPiano = !D.playing(); if (atPiano) playSong(pianoSong()); } else if (atPiano) { atPiano = false; if (D.playing()) stopSong(); } musicBar(); };
+const openMusic = () => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); $('music-box').showModal(); musicBox(); };
+for (const id of ['m-play', 'p-play']) $(id).onclick = () => songOn ? stopSong() : playSong(firstSong());
+$('m-prev').onclick = $('p-prev').onclick = () => step(-1); $('m-next').onclick = $('p-next').onclick = () => step(1); $('m-open').onclick = $('s-music').onclick = openMusic;
+$('p-off').onclick = () => { stopSong(); songLive = false; musicBar(); };
+$('p-seek').oninput = e => { seeking = true; $('p-at').textContent = mm(+e.target.value); }; $('p-seek').onchange = e => { seeking = false; if (!song || !song.getAttribute('src')) playSong(firstSong()); song.currentTime = +e.target.value; seekBar(); };
+$('p-vol').oninput = e => { ui.mvol = +e.target.value; loudSong(); }; $('p-vol').onchange = saveUi;
+$('music-box').addEventListener('click', e => {
+  const k = e.target.closest('[data-k]')?.dataset.k, d = e.target.closest('[data-del]'); if (k) { const q = [...ownList(), ...PIANO].find(x => x.k === k); if (songOn && cur?.k === k) stopSong(); else playSong(q); $('music-box').querySelector(`[data-k="${CSS.escape(k)}"]`)?.focus({preventScroll: true}); return; } if (!d) return;
+  // 실수로 지우지 않게 한 번 더 누르게 한다
+  if (!d.classList.contains('sure')) { d.classList.add('sure'); d.innerHTML = T('지우기'); setTimeout(() => { $('p-mine').was = ''; if ($('music-box').open) musicBox(); }, 3500); return; } dropSong(d.dataset.del);
+});
+async function dropSong(id) {
+  try { await songDb('readwrite', o => o.delete(id)); } catch (e) { toast('노래를 지우지 못했어요'); return; }
+  tracks = tracks.filter(q => q.id !== id); if (cur?.own?.id === id) { stopSong(); song.removeAttribute('src'); song.load(); URL.revokeObjectURL(blobUrl); blobUrl = ''; cur = null; songLive = false; } musicBar();
+}
+const songLen = f => new Promise((ok, no) => { const a = new Audio(), u = URL.createObjectURL(f), end = (g, v) => { clearTimeout(t); a.onloadedmetadata = a.onerror = null; a.removeAttribute('src'); URL.revokeObjectURL(u); g(v); }, t = setTimeout(() => end(ok, 0), 12000); a.preload = 'metadata'; a.onloadedmetadata = () => end(ok, Number.isFinite(a.duration) ? a.duration : 0); a.onerror = () => end(no); a.src = u; a.load(); });
+$('p-add').onclick = () => $('p-file').click();
+$('p-file').onchange = async e => {
+  const files = [...e.target.files]; e.target.value = ''; if (!files.length) return; let n = 0, why = ''; $('p-add').disabled = true; put('p-say', '노래를 담는 중이에요');
+  for (const f of files) {
+    if (tracks.length >= 50) { why = '노래는 50곡까지 담을 수 있어요'; break; } if (f.size > 1e8) { why = '100MB가 넘는 파일은 담을 수 없어요'; continue; }
+    let len; try { len = await songLen(f); } catch (x) { why = '재생할 수 없는 파일이 있어요. MP3나 M4A 파일로 올려 주세요'; continue; }
+    const q = {id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name: f.name.replace(/\.[a-z0-9]{2,4}$/i, '').replace(/_/g, ' ').trim().slice(0, 80) || '노래', blob: f, len, at: Date.now() + n};
+    try { await songDb('readwrite', o => o.put(q)); tracks.push(q); n++; } catch (x) { why = x && x.name === 'QuotaExceededError' ? '기기에 남은 공간이 모자라요' : '이 브라우저에서는 노래를 저장할 수 없어요'; break; }
+  }
+  $('p-add').disabled = false; put('p-say', ''); if (n) navigator.storage?.persist?.().catch(() => {}); musicBox(); toast(why || `${n}곡을 담았어요`); if (n && !songOn) playSong(ownList()[tracks.length - n]);
+};
+songDb('readonly', o => o.getAll()).then(L => { tracks = L.sort((a, b) => a.at - b.at); musicBar(); }).catch(() => {});
+document.addEventListener('visibilitychange', () => { if (!document.hidden && songOn && songNode) ac.resume(); });
 const heard = () => ac && ui.sound !== 'off';
 const loud = () => { if (out) out.gain.setTargetAtTime(ui.sound === 'off' ? 0 : Math.pow(ui.vol / 100, 1.6) * (songOn ? 0.4 : 0.9), ac.currentTime, 0.25); };
 function pourSound() {
@@ -618,13 +677,13 @@ function moodBox() {
   $('sounds').innerHTML = Object.entries(SOUNDS).map(([k, t]) => `<button data-s="${k}" aria-pressed="${ui.sound === k}">${t}</button>`).join('');
   $('tods').innerHTML = Object.entries({auto: '자동', ...TODS}).map(([k, t]) => `<button data-l="${k}" aria-pressed="${ui.tod === k}">${t}</button>`).join('');
   $('wxs').innerHTML = Object.entries(WX).map(([k, t]) => `<button data-w="${k}" aria-pressed="${ui.wx === k}">${t}</button>`).join(''); $('wx-now').textContent = ui.wx !== 'auto' ? '' : D.sky ? D.sky + '. ' : '지금 날씨를 받지 못해 맑은 날로 보여요. ';
-  $('sound-say').hidden = ui.sound !== 'auto'; $('sun-say').textContent = (([a, b]) => `오늘 서울은 ${clockOf(a)}에 해가 뜨고 ${clockOf(b - 12).replace(/^/, '오후 ')}에 져요. 자동은 이 시각에 맞춰 아침, 낮, 저녁, 밤으로 바뀝니다.`)(sunTimes()); $('vol').value = ui.vol; $('vol-row').hidden = ui.sound === 'off' && !songOn;
+  $('sound-say').hidden = ui.sound !== 'auto'; $('sun-say').textContent = (([a, b]) => `오늘 서울은 ${clockOf(a)}에 해가 뜨고 ${clockOf(b - 12).replace(/^/, '오후 ')}에 져요. 자동은 이 시각에 맞춰 아침, 낮, 저녁, 밤으로 바뀝니다.`)(sunTimes()); $('vol').value = ui.vol; $('vol-row').hidden = ui.sound === 'off';
 }
 const refocus = (box, sel) => { moodBox(); box.querySelector(sel)?.focus({preventScroll: true}); };
 $('sounds').onclick = e => { const s = e.target.dataset.s; if (!s) return; ui.sound = s; saveUi(); playSound(); refocus($('sounds'), `[data-s="${s}"]`); };
 $('tods').onclick = e => { const l = e.target.dataset.l; if (!l) return; ui.tod = l; saveUi(); light(); refocus($('tods'), `[data-l="${l}"]`); };
 $('wxs').onclick = e => { const w = e.target.dataset.w; if (!w) return; ui.wx = w; saveUi(); weather(); texts(); fetchWx(); refocus($('wxs'), `[data-w="${w}"]`); };
-$('vol').oninput = e => { ui.vol = +e.target.value; loud(); loudSong(); }; $('vol').onchange = saveUi;
+$('vol').oninput = e => { ui.vol = +e.target.value; loud(); }; $('vol').onchange = saveUi;
 
 /* ── 숨 고르기: 4초 들이마시고 6초 내쉰다 ── */
 const IN = 4000, OUT = 6000;
@@ -658,7 +717,7 @@ let W = null, opening = false, script1 = null, nowAct = null;
 const KIT = {straw: '밀짚모자', knit: '털모자', beret: '베레모', crown: '화관', none: '모자 없이'};
 async function stroll(on) {
   if (!on) {
-    if (!W) return; const to = W.place; dissolve(); pad.clear(); W = null; D.live?.walked(); body.classList.remove('walk', 'indoor'); $('pad').hidden = $('walkhud').hidden = true; for (const id of ['theme', 'head', 'dock', 'acts']) $(id).inert = false; D.walkStop(); if (to !== 'yard') go(to); else { texts(); if (D.home) D.home(); } $('walk').focus({preventScroll: true}); return;
+    if (!W) return; const to = W.place; dissolve(); pad.clear(); W = null; D.live?.walked(); body.classList.remove('walk', 'indoor'); D.onPiano(false); $('pad').hidden = $('walkhud').hidden = true; for (const id of ['theme', 'head', 'dock', 'acts']) $(id).inert = false; D.walkStop(); if (to !== 'yard') go(to); else { texts(); if (D.home) D.home(); } $('walk').focus({preventScroll: true}); return;
   }
   if (W || opening || D.busy || moving || waitFor3d()) return; if (D.flat) { toast('이 기기에서는 걸어 다닐 수 없어요.'); return; }
   opening = true; observe(false); calm(false); const to = isOut() ? 'yard' : D.theme; if (!window.MANUAL) trip('걸을 준비를 하고 있어요');
@@ -677,7 +736,7 @@ function near1(id) {
 }
 D.onWalk = (a, id, place) => {
   nowAct = a; body.classList.toggle('indoor', place !== 'yard'); $('act').hidden = !a; if (a) put('act', a.t); const q = id && near1(id), base = place === 'yard' ? gardenName() : guest ? `${gardenName()} ${place === 'room' ? '방' : '식물원'}` : PLACES[place];
-  musicBar(); if (ui.sound === 'auto') tune(); put('w-name', q ? q[0] : base); put('w-say', q ? q[1] : D.sky || skySay());
+  musicBar(); if (ui.sound === 'auto') tune(); put('w-name', a?.say ? '마시멜로' : q ? q[0] : base); put('w-say', a?.say ? a.say : q ? q[1] : D.sky || skySay());
 };
 function doAct() {
   if (!W || !nowAct) return; const a = nowAct;
@@ -704,7 +763,7 @@ const pad = (() => {
   const KEY = {KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0]};
   const press = e => { let x = 0, z = 0; for (const k of keys) if (KEY[k]) { x += KEY[k][0]; z += KEY[k][1]; } W?.keys(clamp(x, -1, 1), clamp(z, -1, 1), !!e?.shiftKey); D.wake?.(); };
   const rest = () => { nub.style.transform = base.style.transform = ''; base.classList.remove('on'); W?.stick(0, 0); };
-  const end = e => { const f = on.get(e.pointerId); if (!f) return; on.delete(e.pointerId); pinch = 0; if (f.walk) rest(); if (![...on.values()].some(q => !q.walk)) W?.drag(false); if (e.type === 'pointerup' && f.far < 9 && performance.now() - f.t < 400 && !f.held) W?.walkTo(e.clientX / innerWidth, e.clientY / innerHeight); };
+  const end = e => { const f = on.get(e.pointerId); if (!f) return; on.delete(e.pointerId); pinch = 0; if (f.walk) rest(); if (![...on.values()].some(q => !q.walk)) W?.drag(false); if (e.type === 'pointerup' && f.far < 9 && performance.now() - f.t < 400 && !f.held && W) { W.walkTo(e.clientX / innerWidth, e.clientY / innerHeight); if (W.toPiano) warmPiano(); } };
   el.addEventListener('pointerdown', e => { if (!W) return; el.setPointerCapture(e.pointerId); const walk = e.pointerType !== 'mouse' && e.clientX < innerWidth * 0.46 && e.clientY > innerHeight * 0.58 && ![...on.values()].some(f => f.walk); on.set(e.pointerId, {x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, far: 0, t: performance.now(), walk}); if (!walk) W.drag(true); });
   el.addEventListener('pointermove', e => {
     const f = on.get(e.pointerId); if (!f || !W) return; const dx = e.clientX - f.x, dy = e.clientY - f.y; f.x = e.clientX; f.y = e.clientY; f.far += Math.abs(dx) + Math.abs(dy);
@@ -730,7 +789,13 @@ function lookBox() {
   for (const k in PICK) $('p-' + k).innerHTML = PICK[k].map((t, i) => `<button data-k="${k}" data-v="${i}" aria-pressed="${ui.me[k] === i}">${t}</button>`).join(''); showMe();
 }
 function wearNow(f) { saveUi(); const top = $('look-box').scrollTop; lookBox(); if (f) $('look-box').querySelector(f)?.focus({preventScroll: true}); $('look-box').scrollTop = top; W?.dress(ui.me); D.live?.me(); D.wake(); }
-$('dress').onclick = () => { pad.clear(); turn = 0.35; box('look-box', lookBox); };
+const dressBox = closet => { pad.clear(); turn = 0.35; $('look-box').classList.toggle('closet', closet); put('look-h', closet ? '옷장' : '내 캐릭터'); box('look-box', lookBox); };
+$('dress').onclick = () => dressBox(false);
+// 방 안의 물건
+D.kept = k => ui[k]; D.keep = (k, v) => { ui[k] = v; saveUi(); }; D.tuned = () => songOn;
+D.onThing = k => { if (k === 'closet') dressBox(true); else if (k === 'radio') { if (songOn) stopSong(); else playSong(firstSong()); musicBar(); } };
+const TASTE = ['아직 말랑하고 달콤해요. 조금 더 구워도 좋아요', '살짝 노릇해요. 부드럽고 달콤해요', '겉은 바삭, 속은 사르르. 딱 좋게 구웠어요', '진한 캐러멜 맛이 나요', '새까맣게 탔어요. 다음에는 조금 일찍 꺼내 보세요'];
+D.onEat = i => toast(TASTE[i]);
 $('look-box').onclick = e => { const b = e.target.closest('button'), {k, v, h} = b?.dataset || {}; if (h) { ui.me.hat = h; wearNow(`[data-h="${h}"]`); } else if (k) { ui.me[k] = +v; wearNow(`[data-k="${k}"][data-v="${v}"]`); } };
 $('me-dice').onclick = () => { const any = n => Math.floor(Math.random() * n); ui.me.top = any(8); ui.me.hat = HATS[any(HATS.length)]; for (const k of LOOK) ui.me[k] = any(LOOK_N[k]); wearNow('#me-dice'); };
 { const c = $('me-pic'); let x = null; c.onpointerdown = e => { x = e.clientX; c.setPointerCapture(e.pointerId); }; c.onpointermove = e => { if (x === null) return; turn += (e.clientX - x) * 0.012; x = e.clientX; showMe(); }; c.onpointerup = c.onpointercancel = () => { x = null; }; }
@@ -834,7 +899,7 @@ document.querySelectorAll('#theme button').forEach(b => { b.onclick = () => { if
 const box = (id, draw) => { draw(); $(id).showModal(); $(id).scrollTop = 0; };
 $('mood').onclick = () => { hushBox(); box('mood-box', moodBox); }; $('care').onclick = () => { if (!D.busy && !moving) { wish = -1; careOpen(false); } };
 /* ── 사진과 동영상 ── */
-let shot = null, film = null, songNode = null;
+let shot = null, film = null;
 const stamp = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return `garden-${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`; };
 const filmType = () => !window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream ? '' : ['video/mp4;codecs=avc1.640033,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)) || '';
 const canShare = f => matchMedia('(pointer: coarse)').matches && !!navigator.canShare && navigator.canShare({files: [f]});
@@ -853,7 +918,7 @@ function takePhoto() {
 // 들리는 소리를 동영상에도 담는다
 function filmSound(stream) {
   if (!(ac || songOn)) return null; audio(); ac.resume(); const to = ac.createMediaStreamDestination(); out.connect(to);
-  if (song) { if (!songNode) { songNode = ac.createMediaElementSource(song); songNode.connect(ac.destination); } songNode.connect(to); } to.stream.getAudioTracks().forEach(t => stream.addTrack(t)); return () => { out.disconnect(to); if (songNode) try { songNode.disconnect(to); } catch (e) {} };
+  if (song) { wireSong(); songGain.connect(to); } to.stream.getAudioTracks().forEach(t => stream.addTrack(t)); return () => { out.disconnect(to); if (songGain) try { songGain.disconnect(to); } catch (e) {} };
 }
 function startFilm() {
   const type = filmType(); $('cam-box').close(); if (!type || film || !D.ready) return; let quiet = null, stream = null;
