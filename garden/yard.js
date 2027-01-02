@@ -267,7 +267,7 @@ const flakes = new T3.Points(flakeG, new T3.PointsMaterial({ color: "#ffffff", s
 const GN = 44, gale = new T3.InstancedMesh(new T3.PlaneGeometry(0.2, 0.1), new T3.MeshStandardMaterial({ side: T3.DoubleSide, roughness: 0.9 }), GN), galeS = Array.from({ length: GN }, (_, i) => { gale.setColorAt(i, C(["#a9b85a", "#c9a24a", "#8fae4e", "#d9b96a"][i % 4])); return [rnd() * 24, rr(0.2, 3), rr(-7, 7), rnd() * 6.28, rr(0.7, 1.4)]; }); gale.frustumCulled = false; gale.visible = false; S.add(gale);
 const air = { wind: 0, gray: 0, fog: 0, rain: 0, fall: 0, set: false };
 function relight() {
-  const A = AIR[D.tod], q = sky.material.uniforms; raw(q.top.value, A.top); raw(q.low.value, A.low); raw(q.glow.value, A.glow); q.star.value = A.star || 0; fogC.set(A.low); sun.color.set(A.sun); sun.position.set(...A.at); hemi.color.set(A.hemi[0]); hemi.groundColor.set(A.hemi[1]); dark = !!A.lamp;
+  kit.glow(S, D.tod); const A = AIR[D.tod], q = sky.material.uniforms; raw(q.top.value, A.top); raw(q.low.value, A.low); raw(q.glow.value, A.glow); q.star.value = A.star || 0; fogC.set(A.low); sun.color.set(A.sun); sun.position.set(...A.at); hemi.color.set(A.hemi[0]); hemi.groundColor.set(A.hemi[1]); dark = !!A.lamp;
   raw(wat.sky.value, A.top); wat.sky.value.lerp((raw(wat.hue.value, A.low), wat.hue.value.clone()), 0.35); skyW.copy(wat.sky.value); raw(wat.hue.value, A.water); raw(wat.sunC.value, A.sun); wat.sunD.value.set(...A.at).normalize(); sunD.set(A.at[0] / A.at[1], 1, A.at[2] / A.at[1]); raw(bot.lit.value, A.bot);
   lampM.emissiveIntensity = A.lamp || 0; homes.night(A.lamp || 0); lampA.intensity = (A.lamp || 0) * 2.4; lampB.intensity = (A.lamp || 0) * 2; lampA.visible = lampB.visible = !!A.lamp; fire.visible = dark; kit.r.toneMappingExposure = A.ex; dirty = true;
 }
