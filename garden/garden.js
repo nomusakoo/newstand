@@ -175,7 +175,7 @@ D.thumb = i => $('dock').querySelectorAll('canvas')[i];
 function pick(i, jump) {
   const n = D.list().length; i = n ? clamp(i, isOut() ? -1 : 0, n - 1) : -1;
   if (i === D.sel && !jump) return;
-  D.sel = i; sure = sureDel = 0; texts(); poster();
+  D.sel = i; sure = sureDel = 0; texts(); poster(); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) $('head').animate([{opacity: 0}, {opacity: 1}], {duration: 700, easing: 'ease-out'});
   if (isOut()) { if (D.focus) D.focus(i); }
   else { if (D.move && i >= 0) D.move(i);
   if (D.glide) D.glide(Math.max(0, i), jump); }
@@ -184,7 +184,13 @@ function pick(i, jump) {
 }
 D.pick = i => tapOn(i);
 
+// 장소가 바뀔 때 앞 화면이 천천히 겹쳐 사라진다
+function dissolve() {
+  const f = $('fade'); if (!D.ready || !D.still || window.MANUAL || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  D.still(f); f.getAnimations().forEach(a => a.cancel()); f.hidden = false; f.animate([{opacity: 1}, {opacity: 0}], {duration: 1100, easing: 'cubic-bezier(.45,0,.3,1)'}).onfinish = () => { f.hidden = true; };
+}
 function go(theme, i) {
+  const pair = t => t === 'yard' || t === 'pond'; if (theme !== D.theme && !(pair(theme) && pair(D.theme))) dissolve();
   moving = null; D.theme = ui.theme = theme; for (const k in PLACES) body.classList.toggle(k, k === theme);
   document.querySelectorAll('#theme button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === theme));
   D.sel = -1; fill(); if (D.enter) D.enter(); pick(i ?? (isOut() ? -1 : 0), true);
